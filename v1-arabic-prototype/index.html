@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ChemTrack AI</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: calm control-room software, clinical and clear, a shipped product.
+   IDEA: a hazmat operations console; the GHS red diamond is the only loud mark.
+   PICTURE: a live route map of Oman with the truck, coverage gap and alerts.
+   COLOUR and TYPE: white/charcoal, hazard red accent, steel teal support; IBM Plex Sans Arabic.
+   LAYOUT: top bar with tabs; each view leads with its working tool, details beside it. */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#121417);--ink:light-dark(#16181d,#eceef1);--mut:light-dark(#5d636c,#9aa1ab);--panel:light-dark(#f3f5f7,#1b1f24);--line:light-dark(#e1e4e8,#2c3138);--red:light-dark(#d7261e,#ff5a4e);--redbg:light-dark(#fdecea,#3a1715);--teal:light-dark(#1f6f8b,#5fb3cf);--sky:light-dark(#3b6fd4,#7fa6ff);--ok:light-dark(#1d7a46,#53c286);--okbg:light-dark(#e6f4ec,#14301f);--warn:light-dark(#9a6200,#f0b44c);--warnbg:light-dark(#fdf3e1,#33270f);--land:light-dark(#eef1f3,#1e2329)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "IBM Plex Sans Arabic",system-ui,sans-serif;overflow-x:clip}
+header{display:flex;flex-wrap:wrap;align-items:center;gap:12px 24px;padding:14px max(4vw,16px);border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--bg);z-index:5}
+.brand{display:flex;align-items:center;gap:10px;font-weight:700;font-size:20px;direction:ltr}
+.brand svg{width:30px;height:30px}
+nav{display:flex;gap:4px;overflow-x:auto;flex:1}
+nav a{flex:none;padding:10px 14px;border-radius:8px;color:var(--mut);text-decoration:none;font-weight:500;min-height:44px;display:flex;align-items:center}
+nav a.on{background:var(--panel);color:var(--ink)}
+nav a:focus-visible,button:focus-visible,select:focus-visible,textarea:focus-visible,input:focus-visible{outline:2px solid var(--teal);outline-offset:2px}
+main{max-width:1240px;margin:auto;padding:24px max(4vw,16px) 48px}
+section{display:none}section.on{display:block}
+h1{font-size:clamp(26px,3.4vw,36px);line-height:1.1;margin:0 0 6px;text-wrap:balance}
+h2{font-size:19px;margin:0 0 12px}
+.sub{color:var(--mut);margin:0 0 20px}
+.grid{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:20px}
+.card{background:var(--panel);border-radius:14px;padding:18px}
+.fig{position:relative;min-height:440px;background:var(--panel);border-radius:14px;overflow:hidden}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;margin:0}
+.kv dt{color:var(--mut)}.kv dd{margin:0;font-weight:500;text-align:left;white-space:nowrap}
+.badge{display:inline-flex;align-items:center;gap:6px;padding:4px 12px;border-radius:99px;font-weight:700;font-size:14px;white-space:nowrap}
+.b5g{background:var(--okbg);color:var(--ok)}.bsat{background:light-dark(#e8eefb,#1a2440);color:var(--sky)}
+.big{font-size:clamp(30px,4vw,42px);font-weight:700;line-height:1;direction:ltr;text-align:right}
+.alert{display:none;margin-top:14px;border:2px solid var(--red);background:var(--redbg);border-radius:12px;padding:14px}
+.alert.on{display:block}.alert b{color:var(--red)}
+button{font:inherit;font-weight:700;min-height:44px;padding:8px 18px;border-radius:10px;border:0;background:var(--ink);color:var(--bg);cursor:pointer}
+button.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+button.red{background:var(--red);color:#fff}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.log{list-style:none;margin:0;padding:0;font-size:14px;max-height:190px;overflow:auto}
+.log li{padding:6px 0;border-bottom:1px solid var(--line)}.log time{color:var(--mut);margin-inline-end:8px;direction:ltr;display:inline-block}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:14px;margin-bottom:20px}
+.kpi span{color:var(--mut);font-size:14px}.kpi small{display:block;color:var(--mut);font-size:13px;margin-top:6px}
+.bar{display:grid;grid-template-columns:9em 1fr 3em;gap:10px;align-items:center;margin:8px 0;font-size:15px}
+.bar i{display:block;height:12px;border-radius:6px;background:var(--teal)}.bar b{text-align:left}
+label{display:block;font-weight:500;margin:12px 0 6px}
+select,textarea,input[type=number]{font:inherit;font-size:16px;width:100%;min-height:44px;padding:8px 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+textarea{min-height:84px;resize:vertical}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.chips button{background:var(--bg);color:var(--ink);border:1px solid var(--line);font-weight:500;font-size:14px}
+.verdict{border-radius:14px;padding:20px;margin-top:4px}
+.verdict h3{font-size:24px;margin:0 0 8px}
+.v-ok{background:var(--okbg)}.v-ok h3{color:var(--ok)}.v-warn{background:var(--warnbg)}.v-warn h3{color:var(--warn)}.v-bad{background:var(--redbg)}.v-bad h3{color:var(--red)}
+.empty{color:var(--mut);border:1px dashed var(--line);border-radius:14px;padding:28px;text-align:center}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{padding:10px 8px;border-bottom:1px solid var(--line);text-align:start}th{color:var(--mut);font-weight:500}
+.scroll{overflow-x:auto}
+.steps{list-style:none;padding:0;margin:12px 0 0}.steps li{padding:4px 0;color:var(--mut)}.steps li.done{color:var(--ink)}.steps li.done::before{content:"✓ ";color:var(--ok)}
+.note{font-size:13px;color:var(--mut);margin-top:14px}
+pre{white-space:pre-wrap;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:16px;font:15px/1.8 inherit;font-family:inherit;max-height:460px;overflow:auto}
+.dia{display:inline-block;width:12px;height:12px;border:2px solid var(--red);transform:rotate(45deg);margin-inline-end:8px}
+@media(max-width:860px){.grid{grid-template-columns:minmax(0,1fr)}.fig{min-height:360px}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;color:var(--mut)}.bar{grid-template-columns:7em 1fr 2.5em}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<header>
+  <div class="brand"><svg viewBox="0 0 30 30" aria-hidden="true"><rect x="6" y="6" width="18" height="18" rx="2" transform="rotate(45 15 15)" fill="none" stroke="currentColor" stroke-width="2.4" style="color:var(--red)"/><circle cx="15" cy="15" r="3.4" fill="var(--teal)"/></svg>ChemTrack AI</div>
+  <nav id="nav">
+    <a href="#tracking">التتبع المباشر</a><a href="#dashboard">لوحة التحكم</a><a href="#advisor">مستشار التخزين</a><a href="#shipments">الشحنات</a><a href="#reports">التقارير</a>
+  </nav>
+</header>
+<main>
+
+<section id="v-tracking">
+  <h1>تتبع شحنة أمونيا من صحار إلى صلالة</h1>
+  <p class="sub">بيانات الحساسات تصل مباشرة عبر بوابة الاتصال في الشاحنة، بشبكة الجوال أو بالقمر الصناعي.</p>
+  <div class="grid">
+    <div class="fig"><svg id="map" viewBox="0 0 500 440" role="img" aria-label="خريطة مسار الشاحنة في عُمان"></svg></div>
+    <div>
+      <div class="card">
+        <div class="row" style="justify-content:space-between"><h2 style="margin:0">الشحنة CT-2481</h2><span id="conn" class="badge b5g">📶 شبكة 5G</span></div>
+        <p class="note" id="connNote" style="margin:6px 0 14px">إرسال البيانات كل ٥ ثوانٍ</p>
+        <div class="row" style="justify-content:space-between;align-items:flex-end">
+          <div><span style="color:var(--mut)">حرارة الحمولة</span><div class="big" id="temp">24°</div></div>
+          <div><span style="color:var(--mut)">غاز الأمونيا</span><div class="big" id="gas" style="font-size:26px">2 ppm</div></div>
+        </div>
+        <dl class="kv" style="margin-top:16px">
+          <dt>المادة</dt><dd>أمونيا لا مائية · UN1005</dd>
+          <dt>الموقع</dt><dd id="loc">صحار</dd>
+          <dt>الإحداثيات</dt><dd id="gps" dir="ltr">24.36, 56.74</dd>
+          <dt>السرعة</dt><dd id="spd">82 كم/س</dd>
+        </dl>
+        <div class="alert" id="alert" role="alert"></div>
+        <div class="row" style="margin-top:14px"><button class="red" id="spike">محاكاة ارتفاع الحرارة</button><button class="ghost" id="pause">إيقاف مؤقت</button></div>
+      </div>
+      <div class="card" style="margin-top:16px"><h2>سجل الأحداث</h2><ul class="log" id="log"></ul></div>
+    </div>
+  </div>
+</section>
+
+<section id="v-dashboard">
+  <h1>المواد الخطرة في عُمان اليوم</h1>
+  <p class="sub">لوحة الجهة الرقابية: صورة لحظية للشحنات والمخازن والتنبيهات.</p>
+  <div class="kpis">
+    <div class="card kpi"><span>شحنات نشطة الآن</span><div class="big">24</div><small>+3 منذ الصباح</small></div>
+    <div class="card kpi"><span>مخازن متصلة</span><div class="big">41</div><small>جميعها ضمن الحدود الآمنة</small></div>
+    <div class="card kpi"><span>تنبيهات اليوم</span><div class="big" style="color:var(--red)">3</div><small>تم حل 2 منها</small></div>
+    <div class="card kpi"><span>شحنات عبر القمر الصناعي</span><div class="big">6</div><small>على طرق خارج التغطية</small></div>
+  </div>
+  <div class="grid">
+    <div class="card"><h2>أكثر المواد تداولًا هذا الأسبوع (طن)</h2><div id="bars"></div></div>
+    <div class="card"><h2>آخر التنبيهات</h2><ul class="log" id="dlog" style="max-height:none"></ul></div>
+  </div>
+  <p class="note">جميع الأرقام بيانات تجريبية لأغراض العرض.</p>
+</section>
+
+<section id="v-advisor">
+  <h1>المستشار الذكي للتخزين الآمن</h1>
+  <p class="sub">اسأل: هل يمكن تخزين هذه المادة هنا أو بجوار تلك؟</p>
+  <div class="grid">
+    <div class="card">
+      <label for="q">اكتب سؤالك</label>
+      <textarea id="q" placeholder="مثال: هل ينفع أخزّن الأمونيا جنب الكلور؟"></textarea>
+      <div class="chips" id="chips"></div>
+      <div class="row" style="gap:14px;margin-top:6px">
+        <div style="flex:1 1 160px"><label for="a">المادة الأولى</label><select id="a"></select></div>
+        <div style="flex:1 1 160px"><label for="b">المادة الثانية</label><select id="b"></select></div>
+      </div>
+      <div class="row" style="gap:14px">
+        <div style="flex:1 1 140px"><label for="t">حرارة المخزن (°م)</label><input type="number" id="t" value="28" inputmode="numeric"></div>
+        <div style="flex:1 1 140px"><label for="vent">التهوية</label><select id="vent"><option value="1">جيدة</option><option value="0">ضعيفة</option></select></div>
+      </div>
+      <div class="row" style="margin-top:16px"><button id="ask">اسأل المستشار</button></div>
+    </div>
+    <div id="answer"><div class="empty">اختر مادتين أو اكتب سؤالًا لتظهر الإجابة هنا.</div></div>
+  </div>
+  <p class="note">النموذج الأولي يستخدم قواعد مبسطة؛ في النسخة الكاملة يُحلَّل السؤال بالذكاء الاصطناعي اعتمادًا على صحائف بيانات السلامة. البيانات تحتاج مراجعة مهندس كيميائي قبل الاعتماد.</p>
+</section>
+
+<section id="v-shipments">
+  <h1>تسجيل شحنة جديدة</h1>
+  <p class="sub">ارفع صحيفة بيانات السلامة (SDS) أو بوليصة الشحن، ويستخرج الذكاء الاصطناعي بياناتها.</p>
+  <div class="grid">
+    <div class="card">
+      <label for="file">المستند</label>
+      <input type="file" id="file" accept=".pdf,.png,.jpg,.jpeg" style="font-size:15px">
+      <div class="row" style="margin-top:12px"><button class="ghost" id="sample">استخدم مستندًا تجريبيًا</button></div>
+      <ul class="steps" id="steps"></ul>
+      <div id="extract"></div>
+    </div>
+    <div class="card"><h2>الشحنات المسجلة</h2><div class="scroll"><table class="stack" id="ship"><thead><tr><th>الرقم</th><th>المادة</th><th>المسار</th><th>الحالة</th></tr></thead><tbody></tbody></table></div></div>
+  </div>
+</section>
+
+<section id="v-reports">
+  <h1>التقرير الأسبوعي للجهة الرقابية</h1>
+  <p class="sub">يُنشأ تلقائيًا من بيانات الشحنات والمخازن والتنبيهات.</p>
+  <div class="row"><button id="gen">إنشاء التقرير</button><button class="ghost" id="copy" style="display:none">نسخ</button></div>
+  <div id="rep" style="margin-top:16px"><div class="empty">اضغط "إنشاء التقرير".</div></div>
+</section>
+
+</main>
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const now=()=>new Date().toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit',second:'2-digit'});
+
+/* ---------- routing ---------- */
+const views=['tracking','dashboard','advisor','shipments','reports'];
+function route(){const v=views.includes(location.hash.slice(1))?location.hash.slice(1):'tracking';
+  views.forEach(x=>$('#v-'+x).classList.toggle('on',x===v));
+  document.querySelectorAll('#nav a').forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+v));}
+addEventListener('hashchange',route);route();
+
+/* ---------- map ---------- */
+const stops=[['صحار',250,62,24.36,56.74],['مسقط',338,104,23.59,58.41],['نزوى',272,150,22.93,57.53],['أدم',262,196,22.38,57.53],['هيما',214,286,19.96,56.28],['ثمريت',150,360,17.67,54.03],['صلالة',132,398,17.02,54.09]];
+const satSeg=[3,4];
+const land="M150,58 L205,40 L262,48 L320,86 L372,104 L428,150 L440,178 L398,214 L372,262 L330,300 L282,320 L232,352 L190,392 L120,418 L64,410 L52,372 L118,300 L150,200 L130,120 Z";
+const lens=[];let total=0;for(let i=0;i<stops.length-1;i++){const d=Math.hypot(stops[i+1][1]-stops[i][1],stops[i+1][2]-stops[i][2]);lens.push(d);total+=d}
+let segPaths='';for(let i=0;i<stops.length-1;i++){const s=stops[i],e=stops[i+1],sat=satSeg.includes(i);
+  segPaths+=`<line x1="${s[1]}" y1="${s[2]}" x2="${e[1]}" y2="${e[2]}" stroke="${sat?'var(--sky)':'var(--teal)'}" stroke-width="4" stroke-linecap="round" ${sat?'stroke-dasharray="2 9"':''}/>`}
+$('#map').innerHTML=`<defs><filter id="sh"><feDropShadow dx="0" dy="3" stdDeviation="4" flood-opacity=".18"/></filter></defs>
+<path d="${land}" fill="var(--land)" stroke="var(--line)" stroke-width="2" filter="url(#sh)"/>
+<text x="470" y="250" fill="var(--mut)" font-size="13" text-anchor="end">بحر العرب</text>
+<text x="420" y="60" fill="var(--mut)" font-size="13" text-anchor="end">خليج عُمان</text>
+<path d="M232,236 Q170,240 160,300" fill="none"/>
+<g>${segPaths}</g>
+<text x="120" y="250" fill="var(--sky)" font-size="13" font-weight="700">خارج تغطية الجوال</text>
+<text x="120" y="268" fill="var(--sky)" font-size="12">الاتصال عبر القمر الصناعي</text>
+${stops.map(s=>`<circle cx="${s[1]}" cy="${s[2]}" r="6" fill="var(--bg)" stroke="var(--ink)" stroke-width="2"/><text x="${s[1]+12}" y="${s[2]+5}" font-size="14" font-weight="700" fill="var(--ink)" text-anchor="end" transform="translate(-24 0)">${s[0]}</text>`).join('')}
+<g id="sat" opacity="0"><g transform="translate(70 70)"><rect x="-8" y="-6" width="16" height="12" rx="2" fill="var(--sky)"/><rect x="-30" y="-4" width="18" height="8" fill="var(--sky)" opacity=".6"/><rect x="12" y="-4" width="18" height="8" fill="var(--sky)" opacity=".6"/></g><line id="beam" x1="70" y1="80" x2="0" y2="0" stroke="var(--sky)" stroke-width="2" stroke-dasharray="4 5"/></g>
+<g id="truck"><circle r="18" fill="var(--teal)" opacity=".18" id="halo"/><circle r="9" fill="var(--teal)" stroke="var(--bg)" stroke-width="3" id="dot"/></g>`;
+
+let t=0,paused=false,spikeUntil=0,lastConn=null,lastAlert=false,lastStop=-1;
+const log=(m)=>{$('#log').insertAdjacentHTML('afterbegin',`<li><time>${now()}</time>${esc(m)}</li>`)};
+log('بدء الرحلة من ميناء صحار — الحمولة 18 طنًا من الأمونيا');
+function pos(t){let d=t*total;for(let i=0;i<lens.length;i++){if(d<=lens[i]){const f=d/lens[i],s=stops[i],e=stops[i+1];return{x:s[1]+(e[1]-s[1])*f,y:s[2]+(e[2]-s[2])*f,lat:s[3]+(e[3]-s[3])*f,lng:s[4]+(e[4]-s[4])*f,seg:i,f}}d-=lens[i]}const l=stops.at(-1);return{x:l[1],y:l[2],lat:l[3],lng:l[4],seg:lens.length-1,f:1}}
+function tick(){
+  if(!paused){t+=0.0016;if(t>1){t=0;log('وصلت الشحنة إلى صلالة — إعادة المحاكاة')}}
+  const p=pos(t),sat=satSeg.includes(p.seg);
+  $('#truck').setAttribute('transform',`translate(${p.x} ${p.y})`);
+  $('#sat').setAttribute('opacity',sat?1:0);$('#beam').setAttribute('x2',p.x);$('#beam').setAttribute('y2',p.y);
+  const col=sat?'var(--sky)':'var(--teal)';$('#dot').setAttribute('fill',col);$('#halo').setAttribute('fill',col);
+  if(sat!==lastConn){lastConn=sat;const c=$('#conn');c.className='badge '+(sat?'bsat':'b5g');c.textContent=sat?'🛰️ قمر صناعي':'📶 شبكة 5G';
+    $('#connNote').textContent=sat?'خارج التغطية: إرسال كل ٥ دقائق، والتنبيهات فورًا':'إرسال البيانات كل ٥ ثوانٍ';
+    if(t>0.01)log(sat?'انقطعت شبكة الجوال — تحوّلت البوابة تلقائيًا إلى القمر الصناعي':'عادت التغطية — تحوّلت البوابة إلى شبكة 5G')}
+  const near=p.f<0.5?p.seg:p.seg+1;$('#loc').textContent=(p.f>0.15&&p.f<0.85)?`بين ${stops[p.seg][0]} و${stops[p.seg+1][0]}`:stops[near][0];
+  if(near!==lastStop&&(p.f<0.05||p.f>0.95)){lastStop=near}
+  $('#gps').textContent=p.lat.toFixed(2)+', '+p.lng.toFixed(2);
+  const ms=Date.now(),hot=(t>0.56&&t<0.66)||ms<spikeUntil;
+  let temp=24+Math.sin(ms/3000)*1.2+(sat?3:0);if(hot)temp=40+Math.sin(ms/700);
+  $('#temp').textContent=Math.round(temp)+'°';$('#temp').style.color=temp>35?'var(--red)':'';
+  $('#gas').textContent=(hot?14:2)+' ppm';$('#gas').style.color=hot?'var(--red)':'';
+  $('#spd').textContent=(paused?0:hot?0:78+Math.round(Math.sin(ms/2000)*6))+' كم/س';
+  if(hot!==lastAlert){lastAlert=hot;const a=$('#alert');a.classList.toggle('on',hot);
+    if(hot){a.innerHTML=`<b>⚠️ تنبيه خطر: حرارة الحمولة ${Math.round(temp)}° وتسرب أمونيا 14 ppm</b><p style="margin:8px 0">تحليل الذكاء الاصطناعي: ارتفاع الحرارة يرفع ضغط الأمونيا داخل الخزان، وقراءة الغاز تشير إلى تسرب بسيط من الصمام.</p><p style="margin:0"><b style="color:inherit">الإجراء:</b> إيقاف الشاحنة في منطقة مفتوحة بعيدًا عن التجمعات، والوقوف عكس اتجاه الريح، وإبلاغ فريق الاستجابة للطوارئ الأقرب.</p><p class="note" style="margin:8px 0 0">${sat?'وصل التنبيه فورًا عبر القمر الصناعي رغم انعدام التغطية.':'وصل التنبيه فورًا عبر شبكة 5G.'} تم إشعار الجهة الرقابية.</p>`;log('تنبيه: ارتفاع الحرارة وتسرب أمونيا — أُرسل فورًا'+(sat?' عبر القمر الصناعي':''))}
+    else log('عادت القراءات إلى الحدود الآمنة')}
+}
+setInterval(tick,100);tick();
+$('#spike').onclick=()=>{spikeUntil=Date.now()+9000};
+$('#pause').onclick=e=>{paused=!paused;e.target.textContent=paused?'متابعة':'إيقاف مؤقت'};
+
+/* ---------- dashboard ---------- */
+const top=[['حمض الكبريتيك',412],['هيدروكسيد الصوديوم',305],['الأمونيا',248],['هيبوكلوريت الصوديوم',176],['الأسيتون',121]];
+$('#bars').innerHTML=top.map(([n,v])=>`<div class="bar"><span>${n}</span><i style="width:${v/412*100}%"></i><b>${v}</b></div>`).join('');
+$('#dlog').innerHTML=[['09:12','ارتفاع حرارة شحنة أمونيا على طريق أدم–هيما','مفتوح'],['07:40','رطوبة مرتفعة في مخزن صحار الصناعي رقم 4','تم الحل'],['06:05','باب حاوية مفتوح أثناء النقل — مسقط','تم الحل']].map(a=>`<li><time>${a[0]}</time>${a[1]} — <b style="color:${a[2]==='مفتوح'?'var(--red)':'var(--ok)'}">${a[2]}</b></li>`).join('');
+
+/* ---------- advisor ---------- */
+const C={
+ nh3:{n:'الأمونيا',al:['امونيا','أمونيا','الأمونيا','الامونيا'],cls:'غاز سام وأكّال (2.3)',maxT:30,store:'مكان بارد جيد التهوية بعيدًا عن الحرارة وأشعة الشمس'},
+ cl2:{n:'الكلور',al:['كلور','الكلور'],cls:'غاز سام ومؤكسد (2.3)',maxT:40,store:'أسطوانات مثبتة في مكان جاف جيد التهوية'},
+ h2so4:{n:'حمض الكبريتيك',al:['كبريتيك','الكبريتيك'],cls:'مادة أكّالة (8)',maxT:40,store:'رفوف مقاومة للأحماض مع أحواض احتواء للتسرب'},
+ naoh:{n:'هيدروكسيد الصوديوم',al:['هيدروكسيد','صودا كاوية','الصودا الكاوية'],cls:'قاعدة أكّالة (8)',maxT:40,store:'مكان جاف بعيدًا عن الأحماض والألمنيوم'},
+ acetone:{n:'الأسيتون',al:['اسيتون','أسيتون','الأسيتون','الاسيتون'],cls:'سائل قابل للاشتعال (3)',maxT:30,store:'خزانة مقاومة للحريق بعيدًا عن أي مصدر اشتعال'},
+ h2o2:{n:'بيروكسيد الهيدروجين',al:['بيروكسيد','ماء الأكسجين'],cls:'مادة مؤكسدة (5.1)',maxT:30,store:'مكان بارد مظلم بعيدًا عن المواد العضوية والقابلة للاشتعال'},
+ hno3:{n:'حمض النيتريك',al:['نيتريك','النيتريك'],cls:'مؤكسد وأكّال (8)',maxT:40,store:'خزانة أحماض منفصلة عن الأحماض العضوية والمواد القابلة للاشتعال'},
+ naocl:{n:'هيبوكلوريت الصوديوم',al:['هيبوكلوريت','كلوركس','مبيض'],cls:'مادة أكّالة (8)',maxT:30,store:'مكان بارد مظلم بعيدًا عن الأحماض والأمونيا'}
+};
+const bad={'nh3|cl2':'اختلاطهما يكوّن غازات سامة (كلورامين) وقد يسبب انفجارًا.','nh3|naocl':'اختلاطهما يطلق غاز الكلورامين السام.','nh3|h2so4':'تفاعل عنيف يطلق حرارة شديدة.','nh3|hno3':'تفاعل عنيف يطلق حرارة شديدة.','cl2|acetone':'الكلور مؤكسد قوي، ومع مادة قابلة للاشتعال يرفع خطر الحريق والتفاعل الخطير.','h2so4|naoh':'تفاعل حمض مع قاعدة يطلق حرارة شديدة وقد يسبب تناثرًا.','hno3|naoh':'تفاعل حمض مع قاعدة يطلق حرارة شديدة وقد يسبب تناثرًا.','acetone|h2o2':'مؤكسد مع مادة قابلة للاشتعال: خطر اشتعال أو انفجار.','acetone|hno3':'حمض مؤكسد مع مادة قابلة للاشتعال: خطر تفاعل عنيف واشتعال.','h2so4|naocl':'يطلق غاز الكلور السام.','hno3|naocl':'يطلق غاز الكلور السام.','naoh|h2so4':'','acetone|cl2':''};
+const pair=(x,y)=>bad[x+'|'+y]||bad[y+'|'+x]||null;
+const opts=Object.entries(C).map(([k,v])=>`<option value="${k}">${v.n}</option>`).join('');
+$('#a').innerHTML=opts;$('#b').innerHTML=opts;$('#a').value='nh3';$('#b').value='cl2';
+const samples=['هل ينفع أخزّن الأمونيا جنب الكلور؟','الأسيتون مع بيروكسيد الهيدروجين؟','حمض الكبريتيك جنب هيدروكسيد الصوديوم؟','هيدروكسيد الصوديوم جنب الكلوركس؟'];
+$('#chips').innerHTML=samples.map((s,i)=>`<button data-i="${i}">${s}</button>`).join('');
+$('#chips').onclick=e=>{const b=e.target.closest('button');if(!b)return;$('#q').value=samples[b.dataset.i];parseQ();answer()};
+function parseQ(){const q=$('#q').value;const found=[];for(const[k,v]of Object.entries(C)){let at=-1;for(const a of v.al){const i=q.indexOf(a);if(i>-1&&(at<0||i<at))at=i}if(at>-1)found.push([at,k])}
+  found.sort((p,q)=>p[0]-q[0]);if(found[0])$('#a').value=found[0][1];if(found[1])$('#b').value=found[1][1];}
+function answer(){
+  const a=$('#a').value,b=$('#b').value,T=+$('#t').value||0,vent=$('#vent').value==='1',A=C[a],B=C[b];
+  let lvl='ok',why=[],todo=[];
+  const r=a!==b&&pair(a,b);
+  if(r){lvl='bad';why.push(r);todo.push(`خزّن ${A.n} و${B.n} في منطقتين منفصلتين، يفصل بينهما جدار أو مسافة آمنة.`)}
+  const hotOnes=[A,B].filter((x,i,s)=>s.indexOf(x)===i&&T>x.maxT);
+  if(hotOnes.length){if(lvl==='ok')lvl='warn';why.push(`حرارة المخزن ${T}° أعلى من الحد الموصى به لـ ${hotOnes.map(x=>x.n+' ('+x.maxT+'°)').join(' و')}.`);todo.push('خفّض الحرارة بالتكييف أو انقل المادة إلى منطقة مظللة أبرد.')}
+  if(!vent&&[a,b].some(k=>['nh3','cl2','acetone','hno3'].includes(k))){if(lvl==='ok')lvl='warn';why.push('التهوية ضعيفة، وأبخرة هذه المواد قد تتراكم.');todo.push('حسّن التهوية أو ركّب نظام شفط وحساس غاز.')}
+  if(lvl==='ok'){why.push(a===b?'المادة نفسها، ولا يوجد تعارض.':'لا يوجد تفاعل خطير معروف بين المادتين في الظروف الحالية.');todo.push('ضع ملصقات واضحة وافصل الرفوف لكل مادة.')}
+  const head={ok:'🟢 آمن',warn:'🟡 آمن بشروط',bad:'🔴 خطر — لا تخزّنهما معًا'}[lvl];
+  $('#answer').innerHTML=`<div class="verdict v-${lvl}"><h3>${head}</h3><p style="margin:0 0 10px"><b>${A.n}</b> و<b>${B.n}</b> · حرارة ${T}° · تهوية ${vent?'جيدة':'ضعيفة'}</p>
+  <p style="margin:0 0 6px;font-weight:700">السبب</p><ul style="margin:0 0 10px">${why.map(x=>`<li>${x}</li>`).join('')}</ul>
+  <p style="margin:0 0 6px;font-weight:700">الإجراء المقترح</p><ul style="margin:0">${todo.map(x=>`<li>${x}</li>`).join('')}</ul></div>
+  <div class="card" style="margin-top:14px"><dl class="kv">${[A,B].filter((x,i,s)=>s.indexOf(x)===i).map(x=>`<dt>${x.n}</dt><dd style="white-space:normal;text-align:start">${x.cls} — ${x.store}</dd>`).join('')}</dl></div>`;
+}
+$('#ask').onclick=()=>{if($('#q').value.trim())parseQ();answer()};
+['a','b','t','vent'].forEach(id=>$('#'+id).addEventListener('change',()=>{if(!$('#answer .empty'))answer()}));
+
+/* ---------- shipments ---------- */
+const ships=[['CT-2481','الأمونيا','صحار ← صلالة','في الطريق'],['CT-2476','حمض الكبريتيك','صحار ← مسقط','في الطريق'],['CT-2470','هيدروكسيد الصوديوم','الدقم ← صحار','مُسلّمة'],['CT-2465','الأسيتون','مسقط ← نزوى','مُسلّمة']];
+const drawShips=()=>{$('#ship tbody').innerHTML=ships.map(r=>`<tr>${r.map(c=>`<td>${esc(c)}</td>`).join('')}</tr>`).join('')};drawShips();
+function extract(name){
+  const st=['قراءة المستند','التعرّف على اسم المادة ورقم الأمم المتحدة','تحديد فئة الخطر وشروط التخزين','التحقق من المواد غير المتوافقة'];
+  $('#extract').innerHTML='';$('#steps').innerHTML=`<li style="color:var(--ink)">📄 ${esc(name)}</li>`+st.map(s=>`<li>${s}</li>`).join('');
+  st.forEach((s,i)=>setTimeout(()=>{$('#steps').children[i+1].classList.add('done');if(i===st.length-1)show()},500*(i+1)));
+  function show(){$('#extract').innerHTML=`<div class="card" style="background:var(--bg);margin-top:14px"><h2><span class="dia"></span>البيانات المستخرجة</h2><dl class="kv">
+  <dt>المادة</dt><dd>هيبوكلوريت الصوديوم (محلول)</dd><dt>رقم UN</dt><dd>UN1791</dd><dt>فئة الخطر</dt><dd>8 — مادة أكّالة</dd><dt>الكمية</dt><dd>12 طنًا</dd><dt>المسار</dt><dd>صحار ← صور</dd>
+  <dt>التخزين</dt><dd style="white-space:normal;text-align:start">بارد ومظلم، بعيدًا عن الأحماض والأمونيا</dd></dl>
+  <div class="row" style="margin-top:14px"><button id="reg">تسجيل الشحنة</button></div></div>`;
+  $('#reg').onclick=()=>{const id='CT-'+(2482+ships.length-4);ships.unshift([id,'هيبوكلوريت الصوديوم','صحار ← صور','بانتظار الانطلاق']);drawShips();$('#extract').innerHTML=`<p style="color:var(--ok);font-weight:700;margin-top:14px">✓ تم تسجيل الشحنة ${id} وإشعار الجهة الرقابية.</p>`;$('#steps').innerHTML='';}}
+}
+$('#sample').onclick=()=>extract('SDS_Sodium_Hypochlorite.pdf');
+$('#file').onchange=e=>{const f=e.target.files[0];if(f)extract(f.name)};
+
+/* ---------- reports ---------- */
+let repText='';
+$('#gen').onclick=()=>{
+  repText=`التقرير الأسبوعي — منصة ChemTrack AI
+الفترة: آخر 7 أيام (بيانات تجريبية)
+
+ملخص
+• إجمالي الشحنات: 132 شحنة (116 مكتملة، 16 جارية)
+• الكميات المنقولة: 1,262 طنًا من المواد الخطرة
+• المخازن المتصلة: 41 مخزنًا، جميعها ضمن الحدود الآمنة في نهاية الأسبوع
+• التنبيهات: 11 تنبيهًا، تم حل 10 منها، ومتوسط زمن الاستجابة 7 دقائق
+
+أبرز الملاحظات
+• 6 شحنات قطعت طرقًا خارج تغطية الجوال، وبقي تتبعها مستمرًا عبر القمر الصناعي.
+• تكرر ارتفاع الحرارة في شحنات الأمونيا على طريق أدم–هيما خلال ساعات الظهيرة.
+• المستشار الذكي أجاب عن 58 سؤال تخزين، منها 9 حالات "خطر" تم تصحيحها قبل التخزين.
+
+التوصيات
+• جدولة شحنات الأمونيا على طريق أدم–هيما في الصباح الباكر أو المساء.
+• مراجعة التهوية في مخزن صحار الصناعي رقم 4.`;
+  $('#rep').innerHTML='';const p=document.createElement('pre');p.textContent=repText;$('#rep').append(p);$('#copy').style.display='';};
+$('#copy').onclick=async e=>{try{await navigator.clipboard.writeText(repText);e.target.textContent='تم النسخ ✓'}catch{e.target.textContent='تعذّر النسخ'}};
+}
+</script>
+</body>
+</html>
