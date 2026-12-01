@@ -789,7 +789,7 @@ button.rs:hover{border-color:var(--line-2)}
 .ropt{padding:12px 14px;border-radius:12px;border:1px solid var(--line);background:var(--surface-2)}
 .ropt.on{border-color:var(--teal);box-shadow:inset 3px 0 0 var(--teal)}
 .ropt.bad{background:var(--red-soft);border-color:transparent;opacity:.85}
-.content>*{animation:fadein .18s ease-out}
+.content>*{animation:none}
 @keyframes fadein{from{opacity:.4}}
 @media print{
   body *{visibility:hidden!important}
@@ -828,7 +828,7 @@ html[lang="en"] .demo{right:max(16px,env(safe-area-inset-right,0px));left:calc(2
 }
 
 /* ===== comfort and smoothness pass ===== */
-html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+html{scroll-behavior:auto;-webkit-text-size-adjust:100%}
 body{text-rendering:optimizeLegibility;-webkit-font-smoothing:antialiased;line-height:1.7}
 :root{--shadow:0 1px 2px rgba(13,27,51,.04),0 4px 14px rgba(13,27,51,.05)}
 .card{border-color:color-mix(in srgb,var(--line) 70%,transparent)}
@@ -882,7 +882,7 @@ body{font-size:16px}
 /* top bar: just title and the few actions that matter */
 .top{border-bottom:0;box-shadow:0 1px 0 var(--line)}
 .top-in{min-height:68px}
-.bc,.sim-pill,.role-select,.gsearch,.top-in>.icon-btn:not(.only-m){display:none}
+.bc,.sim-pill,.gsearch,.top-in>.icon-btn:not(.only-m){display:none}
 .crumb h1{font-size:21px}
 .btn{min-height:42px;border-radius:12px;font-size:15px}
 .btn-sm{min-height:38px}
@@ -913,6 +913,13 @@ body{font-size:16px}
 .tbl th{background:transparent}
 .notice{border-radius:12px}
 @media (max-width:900px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.kpi .k-v{font-size:30px}.role-band{padding:18px}}
+/* ===== fixes: role switch visible, no flicker, demo clarity ===== */
+.role-lbl{font-size:13px;font-weight:700;color:var(--ink-3);white-space:nowrap}
+.role-select{border-color:var(--blue);color:var(--blue-ink);font-weight:700;min-height:40px;max-width:200px}
+@media (max-width:1100px){.role-lbl{display:none}}
+@media (max-width:700px){.role-select{max-width:130px;font-size:12.5px}}
+.demo{max-width:min(720px,calc(100vw - 32px))}
+@media (max-width:1100px){.role-select{display:inline-block}}
 </style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
@@ -1583,9 +1590,9 @@ function shell(inner) {
         <div class="search gsearch">${ic('search', 15)}<input class="inp" id="gq" data-q="gq" data-enter="gsearch" value="${esc(S.ui.gq || '')}" placeholder="ابحث برقم الشحنة…" autocomplete="off" aria-label="البحث عن شحنة"></div>
         ${langBtn('btn btn-sm')}
         <span class="sim-pill">${ic('info', 14)} بيانات محاكاة</span>
-        <select class="role-select" id="role-quick" data-ch="role" aria-label="تبديل سريع للدور">${ROLE_LIST.map(k => `<option value="${k}" ${k === S.role ? 'selected' : ''}>${ROLES[k].name}</option>`).join('')}${ROLES[S.role].hidden ? `<option value="${S.role}" selected>${ROLES[S.role].name}</option>` : ''}</select>
+        <span class="role-lbl">الدور</span><select class="role-select" id="role-quick" data-ch="role" aria-label="تبديل سريع للدور">${ROLE_LIST.map(k => `<option value="${k}" ${k === S.role ? 'selected' : ''}>${ROLES[k].name}</option>`).join('')}${ROLES[S.role].hidden ? `<option value="${S.role}" selected>${ROLES[S.role].name}</option>` : ''}</select>
         <div class="bell-wrap"><button class="icon-btn bell ${S.ui.notifOpen ? 'on' : ''}" data-a="notif-toggle" title="مركز التنبيهات" aria-label="مركز التنبيهات" aria-expanded="${S.ui.notifOpen}">${ic('bell')}${unreadCount() ? `<span class="dot">${unreadCount()}</span>` : ''}</button>${S.ui.notifOpen ? notifPanel() : ''}</div>
-        <button class="btn btn-demo" data-a="demo-start">${ic('play', 14)}<span>بدء العرض التجريبي</span></button>
+        ${S.demo.active ? "" : `<button class="btn btn-demo" data-a="demo-start">${ic('play', 14)}<span>بدء العرض التجريبي</span></button>`}
       </div></div></header>
     <main class="content" id="main">${inner}</main>
   </div></div>`;
@@ -2405,7 +2412,7 @@ function liveTick() {
     save();
   }
   const ae = document.activeElement;
-  if (['dashboard', 'tracking', 'route', 'lookup', 'track', 'agent', 'driver-app', 'alerts'].includes(S.ui.view) && !S.ui.modal && !(ae && /INPUT|SELECT|TEXTAREA/.test(ae.tagName))) render();
+  if (['dashboard', 'tracking', 'route', 'lookup', 'track', 'agent', 'driver-app', 'alerts'].includes(S.ui.view) && !S.ui.modal && !S.demo.active && !(ae && /INPUT|SELECT|TEXTAREA/.test(ae.tagName))) render();
 }
 function startLive() { clearInterval(liveT); liveT = setInterval(liveTick, 3000); }
 
@@ -3919,9 +3926,9 @@ function shell(inner) {
         <div class="search gsearch">${ic('search', 15)}<input class="inp" id="gq" data-q="gq" data-enter="gsearch" value="${esc(S.ui.gq || '')}" placeholder="Search by shipment number…" autocomplete="off" aria-label="Shipment Lookup"></div>
         ${langBtn('btn btn-sm')}
         <span class="sim-pill">${ic('info', 14)} Simulated data</span>
-        <select class="role-select" id="role-quick" data-ch="role" aria-label="Quick role switch">${ROLE_LIST.map(k => `<option value="${k}" ${k === S.role ? 'selected' : ''}>${ROLES[k].name}</option>`).join('')}${ROLES[S.role].hidden ? `<option value="${S.role}" selected>${ROLES[S.role].name}</option>` : ''}</select>
+        <span class="role-lbl">Role</span><select class="role-select" id="role-quick" data-ch="role" aria-label="Quick role switch">${ROLE_LIST.map(k => `<option value="${k}" ${k === S.role ? 'selected' : ''}>${ROLES[k].name}</option>`).join('')}${ROLES[S.role].hidden ? `<option value="${S.role}" selected>${ROLES[S.role].name}</option>` : ''}</select>
         <div class="bell-wrap"><button class="icon-btn bell ${S.ui.notifOpen ? 'on' : ''}" data-a="notif-toggle" title="Notification Center" aria-label="Notification Center" aria-expanded="${S.ui.notifOpen}">${ic('bell')}${unreadCount() ? `<span class="dot">${unreadCount()}</span>` : ''}</button>${S.ui.notifOpen ? notifPanel() : ''}</div>
-        <button class="btn btn-demo" data-a="demo-start">${ic('play', 14)}<span>Start guided demo</span></button>
+        ${S.demo.active ? "" : `<button class="btn btn-demo" data-a="demo-start">${ic('play', 14)}<span>Start guided demo</span></button>`}
       </div></div></header>
     <main class="content" id="main">${inner}</main>
   </div></div>`;
@@ -4741,7 +4748,7 @@ function liveTick() {
     save();
   }
   const ae = document.activeElement;
-  if (['dashboard', 'tracking', 'route', 'lookup', 'track', 'agent', 'driver-app', 'alerts'].includes(S.ui.view) && !S.ui.modal && !(ae && /INPUT|SELECT|TEXTAREA/.test(ae.tagName))) render();
+  if (['dashboard', 'tracking', 'route', 'lookup', 'track', 'agent', 'driver-app', 'alerts'].includes(S.ui.view) && !S.ui.modal && !S.demo.active && !(ae && /INPUT|SELECT|TEXTAREA/.test(ae.tagName))) render();
 }
 function startLive() { clearInterval(liveT); liveT = setInterval(liveTick, 3000); }
 
