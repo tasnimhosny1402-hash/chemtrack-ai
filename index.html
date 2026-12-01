@@ -967,6 +967,12 @@ body{font-size:16px}
 .nav-i[data-x="agent"]{background:rgba(15,163,146,.22);color:#fff;font-weight:700}
 .nav-i[data-x="agent"]::after{content:"AI";margin-inline-start:auto;font-size:10px;font-weight:800;padding:1px 7px;border-radius:999px;background:#0FA392;color:#fff}
 .nav-i.on[data-x="agent"]{background:#fff;color:#0B2A5B}
+.btn-ai{background:linear-gradient(135deg,#0FA392,#0B8578);color:#fff;border:0;box-shadow:0 6px 18px rgba(15,163,146,.35)}
+.btn-ai:hover{filter:brightness(1.07)}
+.l-nav .l-ai{background:rgba(15,163,146,.14);color:#0B8578;font-weight:800;border-radius:999px;padding:6px 14px}
+.ai-sec{background:linear-gradient(180deg,#F1FBF9,#fff)}
+.ai-q{display:flex;flex-wrap:wrap;gap:10px;margin:18px 0 22px}
+.ai-q span{background:#fff;border:1px solid #BFE6E0;color:#0B2A5B;padding:9px 16px;border-radius:999px;font-weight:600;font-size:14.5px}
 </style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
@@ -2311,7 +2317,7 @@ function viewHome() {
   return `<div class="landing">
   <header class="l-head"><div class="wrap l-head-in">
     <div class="brand-l">${LOGO}<span>ChemTrack AI</span></div>
-    <nav class="l-nav" aria-label="أقسام الصفحة"><button data-a="go" data-x="track">تتبع شحنة</button><button data-a="scroll" data-x="features">المزايا</button><button data-a="scroll" data-x="lifecycle">دورة حياة الشحنة</button><button data-a="scroll" data-x="benefits">الأثر المتوقع</button></nav>
+    <nav class="l-nav" aria-label="أقسام الصفحة"><button class="l-ai" data-a="go" data-x="agent">وكيل الذكاء الاصطناعي</button><button data-a="go" data-x="track">تتبع شحنة</button><button data-a="scroll" data-x="features">المزايا</button><button data-a="scroll" data-x="lifecycle">دورة حياة الشحنة</button><button data-a="scroll" data-x="benefits">الأثر المتوقع</button></nav>
     <div class="row">${langBtn()}<button class="btn btn-ghost" data-a="go" data-x="roles">اختيار الدور</button><button class="btn btn-primary" data-a="go" data-x="dashboard">دخول المنصة</button></div>
   </div></header>
   <section class="hero"><div class="wrap hero-in">
@@ -2319,11 +2325,15 @@ function viewHome() {
       <div class="row-wrap" style="gap:16px;margin-bottom:6px">${LOGO_BIG(84)}<span class="eyebrow" style="margin:0">${ic('shield', 14)} مقترح منصة وطنية — سلطنة عُمان</span></div>
       <h1>منصة ذكية لإدارة وتتبع المواد الكيميائية والخطرة</h1>
       <p class="lead">تربط ChemTrack AI صاحب الشحنة والجمارك وشركات النقل والسائقين والمخازن والمستلمين وهيئة البيئة وفرق الطوارئ في سجل رقمي موحّد: من التسجيل والتحقق عبر QR Code، إلى التتبع بـ GPS ونقاط التفتيش الإلكترونية، وحتى التسليم النهائي والتحليل البيئي.</p>
-      <div class="row-wrap"><button class="btn btn-primary btn-lg" data-a="go" data-x="dashboard">${ic('dashboard', 18)} استكشاف المنصة</button><button class="btn btn-outline btn-lg" data-a="demo-start">${ic('play', 16)} مشاهدة سيناريو تجريبي</button></div>
+      <div class="row-wrap"><button class="btn btn-primary btn-lg" data-a="go" data-x="dashboard">${ic('dashboard', 18)} استكشاف المنصة</button><button class="btn btn-outline btn-lg" data-a="demo-start">${ic('play', 16)} مشاهدة سيناريو تجريبي</button><button class="btn btn-ai btn-lg" data-a="go" data-x="agent">${ic('spark', 17)} جرّب وكيل الذكاء الاصطناعي</button></div>
       <div class="hero-track"><span class="small" style="font-weight:700">تتبّع شحنة الآن</span><div class="row" style="gap:8px"><div class="search" style="flex:1;min-width:0">${ic('search', 16)}<input class="inp" id="hero-q" data-q="lookQ" data-enter="look-go" value="${esc(S.ui.lookQ || '')}" placeholder="رقم الشحنة، مثل CT-2026-0425" dir="ltr" autocomplete="off"></div><button class="btn btn-primary" data-a="look-go">تتبع</button></div></div>
       <p class="fine">${ic('info', 14)}<span>نموذج أولي لمسابقة ريادة الأعمال. جميع البيانات والموافقات والمسارات ومخرجات الذكاء الاصطناعي محاكاة لأغراض العرض، والأسماء والشركات خيالية.</span></p>
     </div>
     <div>${heroPanel()}</div>
+  </div></section>
+  <section id="ai-agent" class="l-sec ai-sec"><div class="wrap"><span class="eyebrow">${ic('spark', 14)} وكيل الذكاء الاصطناعي</span><h2>اسأل الوكيل قبل أن تقرر</h2><p class="sec-lead">وكيل واحد يجيب فرق اللوجستيات عن حرارة كل مادة، ويقرأ حساسات الشاحنة، ويفرز الحوادث، ويوصي بالإجراء المناسب. والأشخاص يعتمدون كل قرار حرج.</p>
+    <div class="ai-q"><span>كم درجة حرارة يتحملها حمض الكبريتيك؟</span><span>هل تحتاج الأمونيا إلى تبريد؟</span><span>أي الشحنات تحتاج تبريدًا الآن؟</span></div>
+    <div class="row-wrap"><button class="btn btn-ai btn-lg" data-a="go" data-x="agent">${ic('spark', 17)} افتح الوكيل</button><button class="btn btn-outline btn-lg" data-a="demo-start">${ic('play', 16)} شاهد الوكيل في السيناريو</button></div>
   </div></section>
   <section id="features" class="l-sec"><div class="wrap"><h2>منظومة واحدة لكل مرحلة</h2><p class="sec-lead">بدل الوثائق الورقية والمراسلات المتفرقة، تحصل كل جهة على ما يخصها من بيانات الشحنة نفسها، في الوقت نفسه، مع سجل تدقيق لا يُعدَّل.</p>
     <div class="feat-grid">${FEATS.map(f => `<div class="feat"><span class="f-ic">${ic(f[0], 20)}</span><h3>${f[1]}</h3><p>${f[2]}</p></div>`).join('')}</div></div></section>
@@ -4836,7 +4846,7 @@ function viewHome() {
   return `<div class="landing">
   <header class="l-head"><div class="wrap l-head-in">
     <div class="brand-l">${LOGO}<span>ChemTrack AI</span></div>
-    <nav class="l-nav" aria-label="Page sections"><button data-a="go" data-x="track">Track Shipment</button><button data-a="scroll" data-x="features">Features</button><button data-a="scroll" data-x="lifecycle">Shipment lifecycle</button><button data-a="scroll" data-x="benefits">Expected Impact</button></nav>
+    <nav class="l-nav" aria-label="Page sections"><button class="l-ai" data-a="go" data-x="agent">AI Agent</button><button data-a="go" data-x="track">Track Shipment</button><button data-a="scroll" data-x="features">Features</button><button data-a="scroll" data-x="lifecycle">Shipment lifecycle</button><button data-a="scroll" data-x="benefits">Expected Impact</button></nav>
     <div class="row">${langBtn()}<button class="btn btn-ghost" data-a="go" data-x="roles">Choose role</button><button class="btn btn-primary" data-a="go" data-x="dashboard">Enter Platform</button></div>
   </div></header>
   <section class="hero"><div class="wrap hero-in">
@@ -4844,11 +4854,15 @@ function viewHome() {
       <div class="row-wrap" style="gap:16px;margin-bottom:6px">${LOGO_BIG(84)}<span class="eyebrow" style="margin:0">${ic('shield', 14)} Proposed national platform — Sultanate of Oman</span></div>
       <h1>A smart platform for managing and tracking chemicals and hazardous materials</h1>
       <p class="lead">ChemTrack AI connects shipment owners, customs, carriers, drivers, warehouses, recipients, the Environment Authority and emergency teams in one unified digital record: from registration and QR Code verification, to GPS tracking and electronic checkpoints, through final delivery and environmental analysis.</p>
-      <div class="row-wrap"><button class="btn btn-primary btn-lg" data-a="go" data-x="dashboard">${ic('dashboard', 18)} Explore the Platform</button><button class="btn btn-outline btn-lg" data-a="demo-start">${ic('play', 16)} Watch demo scenario</button></div>
+      <div class="row-wrap"><button class="btn btn-primary btn-lg" data-a="go" data-x="dashboard">${ic('dashboard', 18)} Explore the Platform</button><button class="btn btn-outline btn-lg" data-a="demo-start">${ic('play', 16)} Watch demo scenario</button><button class="btn btn-ai btn-lg" data-a="go" data-x="agent">${ic('spark', 17)} Try the AI Agent</button></div>
       <div class="hero-track"><span class="small" style="font-weight:700">Track a shipment now</span><div class="row" style="gap:8px"><div class="search" style="flex:1;min-width:0">${ic('search', 16)}<input class="inp" id="hero-q" data-q="lookQ" data-enter="look-go" value="${esc(S.ui.lookQ || '')}" placeholder="Shipment number, e.g. CT-2026-0425" dir="ltr" autocomplete="off"></div><button class="btn btn-primary" data-a="look-go">Track</button></div></div>
       <p class="fine">${ic('info', 14)}<span>Prototype for an entrepreneurship competition. All data, approvals, routes and AI outputs are simulated for demonstration purposes, and all names and companies are fictional.</span></p>
     </div>
     <div>${heroPanel()}</div>
+  </div></section>
+  <section id="ai-agent" class="l-sec ai-sec"><div class="wrap"><span class="eyebrow">${ic('spark', 14)} AI Agent</span><h2>Ask the agent before you decide</h2><p class="sec-lead">One agent tells logistics teams how hot each material can get, reads the truck sensors, triages incidents and recommends the right action. People approve every critical decision.</p>
+    <div class="ai-q"><span>What temperature can sulfuric acid tolerate?</span><span>Does ammonia need cooling?</span><span>Which shipments need cooling now?</span></div>
+    <div class="row-wrap"><button class="btn btn-ai btn-lg" data-a="go" data-x="agent">${ic('spark', 17)} Open the agent</button><button class="btn btn-outline btn-lg" data-a="demo-start">${ic('play', 16)} See the agent in the demo</button></div>
   </div></section>
   <section id="features" class="l-sec"><div class="wrap"><h2>One system for every stage</h2><p class="sec-lead">Instead of paper documents and scattered correspondence, every party gets what concerns it from the same shipment data, at the same time, with an audit log that cannot be altered.</p>
     <div class="feat-grid">${FEATS.map(f => `<div class="feat"><span class="f-ic">${ic(f[0], 20)}</span><h3>${f[1]}</h3><p>${f[2]}</p></div>`).join('')}</div></div></section>
