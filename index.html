@@ -944,6 +944,12 @@ body{font-size:16px}
 .conn-bar i{position:absolute;top:0;bottom:0;border-radius:99px;background:repeating-linear-gradient(90deg,var(--blue) 0 6px,transparent 6px 10px);opacity:.8}
 .conn-bar b{position:absolute;top:-4px;width:16px;height:16px;margin-inline-start:-8px;border-radius:50%;background:var(--teal);border:3px solid var(--surface);box-shadow:0 1px 4px rgba(0,0,0,.25)}
 .conn-l{display:flex;justify-content:space-between;font-size:11.5px;color:var(--ink-3);gap:6px}
+.pipe{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.pipe>i{font-style:normal;color:var(--ink-3);font-size:20px}
+.pl{display:flex;gap:10px;align-items:center;padding:10px 14px;border-radius:12px;background:var(--surface-2)}
+.pl b{display:grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--blue);color:var(--on-blue);font-size:13px;flex:none}
+.pl span{display:block;font-weight:700;line-height:1.35}
+.pl small{display:block;font-weight:500;color:var(--ink-3);font-size:12px}
 </style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
@@ -2408,7 +2414,7 @@ function spark(sh, key, tone = '--blue') {
   const last = P.split(' ').pop().split(',');
   return `<svg class="spark" viewBox="0 0 100 30" preserveAspectRatio="none" aria-hidden="true"><polyline points="${P}" fill="none" stroke="var(${tone})" stroke-width="1.8" vector-effect="non-scaling-stroke" stroke-linejoin="round"/><circle cx="${last[0]}" cy="${last[1]}" r="2.4" fill="var(${tone})"/></svg>`;
 }
-const TEMP_LIMIT = { '1830': 45, '1824': 45, '1789': 40, '1230': 30, '1942': 35, '2014': 30, '1791': 30, '1005': 30 };
+const TEMP_LIMIT = { '1830': 40, '1824': 40, '1789': 40, '1230': 30, '1942': 35, '2014': 30, '1791': 30, '1005': 30 };
 function limitNote(sh) {
   const c = R.chem(sh.chemId); const lim = TEMP_LIMIT[c.un] || 40; const cur = TELEM.temp(sh, Date.now() / 1000); const over = cur > lim;
   return `<div class="lim ${over ? 'bad' : ''}"><div><small>الحد الآمن لـ ${esc(c.name)}</small><b class="num">${lim} °C</b></div><div class="lim-bar"><i style="width:${Math.min(100, cur / (lim * 1.25) * 100)}%"></i><u style="left:${100 / 1.25}%"></u></div><span class="small">${over ? 'فوق الحد: أُطلق تنبيه' : 'ضمن الحد'}</span></div><p class="small muted lim-off">${ic('signal', 13)} إذا انقطعت شبكة الجوال، تحفظ البوابة القراءات وترسلها عند عودتها، وتصل التنبيهات الحرجة عبر القمر الصناعي.</p>`;
@@ -2618,7 +2624,7 @@ function viewAlerts() {
 
 /* ---------- AI Safety Agent page ---------- */
 let agentImg = null;
-function agentReply(q) {
+function agentReply0(q) {
   const s = String(q || '').trim(); const low = s.toLowerCase();
   const m = s.match(/CT-\d{4}-\d{4}/i) || s.match(/\b0\d{3}\b/); const sh = m ? findShip(m[0]) : null;
   const has = arr => arr.some(w => low.includes(String(w).toLowerCase()));
@@ -2646,9 +2652,76 @@ function agentReply(q) {
   if (has(['سلامة', 'تسرب', 'إجراء', 'safety', 'leak'])) return 'إجراءات أولية عامة: إبعاد الأشخاص عن المركبة، وعدم لمس المادة أو محاولة احتوائها إلا من فرق مدربة، والوقوف بعكس اتجاه الريح، والاتصال بالطوارئ 9999 مع ذكر رقم UN. هذه إرشادات عامة وليست إجراءات طوارئ رسمية.';
   return 'يمكنني الإجابة عن: حالة شحنة معينة (اكتب رقمها مثل CT-2026-0425)، الشحنات الأعلى خطورة، التنبيهات النشطة، المخزون المنخفض، البلاغات، أو إجراءات السلامة العامة.';
 }
+/* ---------- تسليط الضوء على وكيل الذكاء الاصطناعي ---------- */
+const AGT_MAT = [
+  { n: 'حمض الكبريتيك', al: ['كبريتيك', '1830'], lim: 40 },
+  { n: 'هيدروكسيد الصوديوم', al: ['هيدروكسيد', 'صودا كاوية', 'الصودا الكاوية', '1824'], lim: 40 },
+  { n: 'حمض الهيدروكلوريك', al: ['هيدروكلوريك', '1789'], lim: 40 },
+  { n: 'الميثانول', al: ['ميثانول', '1230'], lim: 30 },
+  { n: 'نترات الأمونيوم', al: ['نترات الأمونيوم', 'نترات الامونيوم', '1942'], lim: 35 },
+  { n: 'بيروكسيد الهيدروجين', al: ['بيروكسيد', 'ماء الأكسجين', '2014'], lim: 30 },
+  { n: 'هيبوكلوريت الصوديوم', al: ['هيبوكلوريت', 'كلوركس', 'مبيض', '1791'], lim: 30 },
+  { n: 'الأمونيا', al: ['امونيا', 'أمونيا', 'الأمونيا', 'الامونيا', '1005'], lim: 30 },
+  { n: 'الكلور', al: ['كلور', 'الكلور'], lim: 40 },
+  { n: 'الأسيتون', al: ['اسيتون', 'أسيتون', 'الأسيتون', 'الاسيتون'], lim: 30 },
+  { n: 'حمض النيتريك', al: ['نيتريك', 'النيتريك'], lim: 40 }
+];
+const AGT_AMBIENT = 45;
+function agtFind(low) {
+  let best = null, bl = 0;
+  AGT_MAT.forEach(m => m.al.forEach(a => { if (low.includes(a) && a.length > bl) { best = m; bl = a.length; } }));
+  return best;
+}
+function agtCool(m) {
+  return m.lim <= 30
+    ? `في صيف عُمان قد تصل حرارة الحمولة إلى ${AGT_AMBIENT}° أو أكثر، وهذا فوق الحد. يُنصح بخزان مبرّد أو معزول ومظلل، وسينبّه الوكيل إذا تجاوز الحساس ${m.lim}°.`
+    : `هذا الحد أقل قليلًا من ذروة حر الصيف، لذا استخدم خزانًا معزولًا ومظللًا وشغّل التبريد إذا اقترب الحساس من ${m.lim}°. وسينبّه الوكيل إذا تجاوزه.`;
+}
+function agtLive(sh) {
+  const c = R.chem(sh.chemId); const m = agtFind((c.en + ' ' + c.name + ' ' + c.un).toLowerCase()); const lim = m ? m.lim : 40;
+  const cur = TELEM.temp(sh, Date.now() / 1000); return { c, lim, cur, over: cur > lim, near: cur > lim - 4 };
+}
+function agentReply(q) {
+  const s = String(q || '').trim(); const low = s.toLowerCase();
+  const m = agtFind(low); const hasN = /CT-\d{4}-\d{4}/i.test(s);
+  const tempQ = /حرار|درج|تبريد|تبرد|برد|تتحمل|يتحمل|تحمل|°|حر\b/.test(low);
+  const sensorQ = /حساس|قراء|الآن|الان|حالي|لحظ/.test(low) && /حرار|درج|حساس|قراء/.test(low);
+  if (m && tempQ && !hasN) {
+    return `${m.n}: أقصى حرارة موصى بها للتخزين والنقل هي ${m.lim}°م. ${agtCool(m)} (قيمة تجريبية، ويؤكدها مهندس كيميائي من صحيفة بيانات السلامة.)`;
+  }
+  if (/تحتاج.*(تبريد|تبرد)|أي.*(تبريد|تبرد)|اي.*(تبريد|تبرد)|تبريد/.test(low) && !m) {
+    const live = S.shipments.filter(x => x.trip && MOVING.includes(x.status)).map(x => ({ x, ...agtLive(x) }));
+    if (!live.length) return 'لا توجد شحنات على الطريق الآن.';
+    const need = live.filter(r => r.lim < AGT_AMBIENT - 5 || r.near);
+    return need.length ? 'الشحنات التي تحتاج ضبط حرارة الآن: ' + need.map(r => `${r.x.id} (${r.c.name}، الحد ${r.lim}°، الآن ${r.cur.toFixed(1)}°${r.over ? '، فوق الحد' : ''})`).join('؛ ') + '.' : 'لا توجد شحنات على الطريق تحتاج تبريدًا إضافيًا الآن.';
+  }
+  if (sensorQ || (hasN && tempQ)) {
+    const one = hasN ? findShip((s.match(/CT-\d{4}-\d{4}/i) || [''])[0]) : null;
+    const list = (one && one.trip ? [one] : S.shipments.filter(x => x.trip && MOVING.includes(x.status))).map(x => ({ x, ...agtLive(x) }));
+    if (!list.length) return 'لا توجد شاحنة ترسل بيانات الحساسات الآن.';
+    return 'قراءات الحساسات الحالية: ' + list.map(r => `${r.x.id} (${r.c.name}) عند ${r.cur.toFixed(1)}° والحد ${r.lim}°. ${r.over ? 'فوق الحد: شغّل التبريد وأبلغ مسؤول السلامة.' : r.near ? 'قريبة من الحد: راقبها عن قرب.' : 'ضمن الحد.'}`).join(' ');
+  }
+  return agentReply0(q);
+}
+function sensorLinkCard() {
+  const rows = S.shipments.filter(x => x.trip && MOVING.includes(x.status)).map(x => ({ x, ...agtLive(x) }));
+  const step = (i, t, d) => `<div class="pl"><b>${i}</b><span>${t}<small>${d}</small></span></div>`;
+  return `<div class="card"><div class="card-h"><div><h3>${ic('signal', 17)} الوكيل متصل بحساسات الشاحنات</h3><span class="sub">يقارن الوكيل كل قراءة حرارة بحد المادة الموجودة على الشاحنة</span></div>${livePill()}</div><div class="card-b stack">
+    <div class="pipe">${step(1, 'الحساسات', 'حرارة وغاز وباب وGPS')}<i>‹</i>${step(2, 'البوابة', '5G أو قمر صناعي')}<i>‹</i>${step(3, 'وكيل الذكاء', 'يقارن بحد المادة')}<i>‹</i>${step(4, 'الإجراء', 'تنبيه ونصيحة')}</div>
+    ${rows.length ? `<div class="tbl-wrap"><table class="tbl"><thead><tr><th>الشحنة</th><th>المادة</th><th>الآن</th><th>الحد</th><th>قرار الوكيل</th></tr></thead><tbody>${rows.map(r => `<tr><td>${bid(r.x.id)}</td><td>${esc(r.c.name)}</td><td class="nowrap"><b class="num">${r.cur.toFixed(1)}°</b></td><td class="nowrap num">${r.lim}°</td><td>${r.over ? badge('فوق الحد: برّد وأبلغ', 'crit') : r.near ? badge('قريبة من الحد: مراقبة', 'warn') : badge('ضمن الحد', 'ok')}</td></tr>`).join('')}</tbody></table></div>` : '<div class="empty small">لا توجد شاحنات ترسل بيانات الآن.</div>'}
+    <p class="small muted">القراءات هنا محاكاة. فريق الميكاترونكس يربط الحساس الحقيقي، ويبقى منطق الوكيل كما هو.</p></div></div>`;
+}
+function agentCaps() {
+  const caps = [['مساعد الدردشة للوجستيات', 'يجيب عن أسئلة مثل «كم درجة حرارة تتحملها هذه المادة؟» ليقرر فريق اللوجستيات هل يحتاج تبريدًا.', 'agent', 'وكيل السلامة الذكي'], ['مراقب الحساسات', 'يقرأ حساسات الحرارة والغاز والباب في الشاحنة ويقارنها بحد كل مادة.', 'tracking', 'التتبع المباشر'], ['فرز الحوادث', 'يقرأ بلاغ السائق وصورته، ويقيّم الخطر ويحدد الجهة المسؤولة.', 'incident', 'الحوادث'], ['فحص التحميل والتخزين', 'يبيّن هل يمكن تخزين أو تحميل مادتين معًا، ولماذا.', 'advisor', 'مستشار التخزين'], ['تخطيط المسار الذكي', 'يختار المسار المعتمد الأكثر أمانًا بعد الجمارك ويعيد التخطيط عند الطوارئ.', 'route', 'تخطيط المسار'], ['قارئ المستندات', 'يستخرج المادة ورقم الأمم المتحدة وفئة الخطر من صحيفة بيانات السلامة.', 'sds', 'قارئ المستندات'], ['المستشار البيئي', 'يقارن عمليات استخدام مواد معالجة التسرب السابقة ويقترح خيارات أقل أثرًا.', 'environment', 'الأثر البيئي'], ['التقارير التلقائية', 'يكتب التقرير الأسبوعي للجهة الرقابية من البيانات الحية.', 'reports', 'التقارير']];
+  const crit = [['ملاءمة المشكلة (30%)', 'يجيب عن سؤال يومي لفرق اللوجستيات ويراقب حمولات قد تكون خطرة في حر عُمان.'], ['إمكانات السوق (25%)', 'وكيل واحد يخدم الناقلين والمخازن والمصانع والجهات الرقابية، مما يدعم اشتراكًا لكل شركة.'], ['الابتكار (20%)', 'الوكيل مربوط بحساسات حقيقية وبحد كل مادة، وليس روبوت دردشة عامًا.'], ['الجدوى التقنية (15%)', 'يعمل اليوم بالقواعد، وينتقل نفس المسار إلى نموذج ذكاء اصطناعي عبر سيرفر آمن، مع اعتماد شخص للقرارات الحرجة.'], ['قدرة الفريق (10%)', 'أدوار البرمجيات والكيمياء والميكاترونكس تملك كل منها جزءًا من الحلقة.']];
+  return `<div class="notice info">${ic('spark', 16)}<span><b>وكيل واحد على امتداد الرحلة كلها.</b> يراقب ويجيب ويشرح ويوصي، والأشخاص يعتمدون كل قرار حرج.</span></div>
+  <div class="grid g2">${caps.map(c => `<div class="card"><div class="card-b stack" style="gap:8px"><h3 style="margin:0">${c[0]}</h3><p style="margin:0;color:var(--ink-2)">${c[1]}</p><div><button class="btn btn-sm" data-a="go" data-x="${c[2]}">${ic('chevL', 14)} ${c[3]}</button></div></div></div>`).join('')}</div>
+  <div class="card"><div class="card-h"><h3>كيف يدعم الوكيل معايير التحكيم</h3></div><div class="tbl-wrap"><table class="tbl"><tbody>${crit.map(r => `<tr><td class="nowrap"><b>${r[0]}</b></td><td>${r[1]}</td></tr>`).join('')}</tbody></table></div></div>`;
+}
+
 function chatBox() {
   const msgs = (S.chat || []).slice(-14);
-  const sugg = ['ما الشحنات الأعلى خطورة الآن؟', 'ما التنبيهات النشطة؟', 'حالة الشحنة CT-2026-0425', 'هل يوجد مخزون منخفض؟', 'ما إجراءات السلامة عند التسرب؟'];
+  const sugg = ['كم درجة حرارة يتحملها حمض الكبريتيك؟', 'هل تحتاج الأمونيا إلى تبريد؟', 'أي الشحنات تحتاج تبريدًا الآن؟', 'قراءات الحساسات الحالية', 'ما الشحنات الأعلى خطورة الآن؟'];
   return `<div class="card chat"><div class="card-h"><div><h3>${ic('spark', 17)} محادثة مع AI Safety Agent</h3><span class="sub">مساعد قائم على قواعد يقرأ بيانات المنصة — ليس نموذجًا لغويًا متصلًا</span></div>${(S.chat || []).length ? `<button class="btn btn-sm btn-ghost" data-a="chat-clear">مسح المحادثة</button>` : ''}</div>
   <div class="chat-l" id="chat-l">${msgs.length ? msgs.map(m => `<div class="msg ${m.who}"><div class="bubble">${esc(m.text)}</div><small>${fmtT(m.ts)}</small></div>`).join('') : `<div class="empty small">${ic('spark', 22)}<p>اسأل عن حالة الشحنات أو المخاطر أو التنبيهات.</p></div>`}${S.ui.chatBusy ? '<div class="msg agent"><div class="bubble typing"><i></i><i></i><i></i></div></div>' : ''}</div>
   <div class="chat-s">${sugg.map(x => `<button class="chipbtn" data-a="chat-sugg" data-x="${esc(x)}">${esc(x)}</button>`).join('')}</div>
@@ -2672,6 +2745,7 @@ function viewAgent() {
   return `${phead('AI Safety Agent', 'وكيل ذكي يراقب بيانات الشحنات والحساسات والبلاغات، ويصنّف الخطورة إلى أربعة مستويات، ويشرح سبب كل تنبيه، ويقترح إجراءات أولية تخضع لمراجعة بشرية.', livePill())}
   <div class="notice warn">${ic('alert', 16)}<span><b>محاكاة للعرض:</b> الوكيل هنا قائم على قواعد بسيطة وبيانات تجريبية. لا يحلل الصور فعليًا، ولا يمثل إجراءات طوارئ رسمية. التشغيل الحقيقي يتطلب نموذج ذكاء اصطناعي عبر خادم (Backend) ومراجعة مختصين.</span></div>
   <div class="risk-strip">${['low', 'med', 'high', 'crit'].map(lv => `<div class="rs rs-${lv}"><small>خطورة ${RISK[lv][0]}</small><b>${cnt(lv)}</b><span>شحنات على الطريق</span></div>`).join('')}</div>
+  ${sensorLinkCard()}
   <div class="grid g2">
     <div class="stack">
       ${chatBox()}
@@ -2780,7 +2854,7 @@ function viewSystem() {
 /* ---------- خارطة الطريق والنطاق والسوق ---------- */
 function viewRoadmap() {
   const tab = S.ui.rmTab || 'phases';
-  const T = [['phases', 'مراحل التطوير', 'flag'], ['scope', 'نطاق النموذج الأولي', 'check'], ['market', 'السوق والمنافسون', 'chart'], ['qa', 'أسئلة اللجنة', 'spark']];
+  const T = [['phases', 'مراحل التطوير', 'flag'], ['scope', 'نطاق النموذج الأولي', 'check'], ['market', 'السوق والمنافسون', 'chart'], ['agent', 'وكيل الذكاء الاصطناعي', 'spark'], ['qa', 'أسئلة اللجنة', 'spark']];
   const PH = [
     { n: 1, t: 'النقل والتسليم', w: 'الأسابيع 1–6', st: ['ظاهر في هذا النموذج', 'ok'], pts: ['سجلات الشحنات والشركات والسائقين والمركبات مع هوية QR والتحقق من التراخيص (نموذج تجريبي)', 'إنشاء الرحلة وتخطيط المسار بعد الاعتماد، مع تتبع GPS لحظي ونقاط تفتيش وتنبيهات الانحراف', 'تطبيق للسائق لإرسال صور الأعطال والحوادث', 'أول وكيل ذكاء اصطناعي لتصنيف البلاغات، مع مراجعة بشرية للقرارات الحرجة', 'توثيق الاستلام والتسليم إلكترونيًا'] },
     { n: 2, t: 'إدارة المواد الكيميائية', w: 'الأسابيع 7–11', st: ['محاكاة جزئية', 'warn'], pts: ['قاعدة بيانات كاملة للمواد الخطرة وأرقام الأمم المتحدة والتراخيص وصلاحيات الجهات', 'مخزون المستودعات: الوارد والصادر والمتبقي مرتبطًا بالشحنات المعتمدة', 'اختبار حساسات الشاحنة (الباب والحرارة والغاز) مع تنبيهات خاصة بكل مادة', 'لوحات المتابعة وسجلات التدقيق، مع اختبار الصلاحيات وحماية البيانات'] },
@@ -2788,7 +2862,7 @@ function viewRoadmap() {
   ];
   const cost = [['خوادم سحابية واستضافة', '1,650 / سنة'], ['التتبع الذكي (GPS والخرائط)', '460 / سنة'], ['تطوير المنصة', '3,500 مرة واحدة'], ['وكيل الذكاء الاصطناعي', '2,000 مرة واحدة'], ['حساسات تجريبية', '1,200 مرة واحدة'], ['التشغيل والصيانة', '300 / شهر']];
   let body = '';
-  if (tab === 'phases') {
+  if (tab === 'agent') { body = agentCaps(); } else if (tab === 'phases') {
     body = `<div class="rm-line">${PH.map(p => `<article class="rm-ph"><div class="rm-dot">${p.n}</div><div class="card"><div class="card-h"><div><h3>${p.t}</h3><span class="sub">${p.w}</span></div>${badge(p.st[0], p.st[1])}</div><div class="card-b"><ul class="rm-ul">${p.pts.map(x => `<li>${x}</li>`).join('')}</ul></div></div></article>`).join('')}</div>
     <div class="grid g2">
       <div class="card"><div class="card-h"><div><h3>الميزانية التقديرية للسنة الأولى</h3><span class="sub">نحو 12,410 ر.ع. تقدير تخطيطي وليس عرض سعر معتمدًا.</span></div></div><div class="tbl-wrap"><table class="tbl"><tbody>${cost.map(c => `<tr><td>${c[0]}</td><td class="nowrap"><b>${c[1]} ر.ع</b></td></tr>`).join('')}</tbody></table></div></div>
@@ -4862,7 +4936,7 @@ function spark(sh, key, tone = '--blue') {
   const last = P.split(' ').pop().split(',');
   return `<svg class="spark" viewBox="0 0 100 30" preserveAspectRatio="none" aria-hidden="true"><polyline points="${P}" fill="none" stroke="var(${tone})" stroke-width="1.8" vector-effect="non-scaling-stroke" stroke-linejoin="round"/><circle cx="${last[0]}" cy="${last[1]}" r="2.4" fill="var(${tone})"/></svg>`;
 }
-const TEMP_LIMIT = { '1830': 45, '1824': 45, '1789': 40, '1230': 30, '1942': 35, '2014': 30, '1791': 30, '1005': 30 };
+const TEMP_LIMIT = { '1830': 40, '1824': 40, '1789': 40, '1230': 30, '1942': 35, '2014': 30, '1791': 30, '1005': 30 };
 function limitNote(sh) {
   const c = R.chem(sh.chemId); const lim = TEMP_LIMIT[c.un] || 40; const cur = TELEM.temp(sh, Date.now() / 1000); const over = cur > lim;
   return `<div class="lim ${over ? 'bad' : ''}"><div><small>Safe limit for ${esc(c.en || c.name)}</small><b class="num">${lim} °C</b></div><div class="lim-bar"><i style="width:${Math.min(100, cur / (lim * 1.25) * 100)}%"></i><u style="left:${100 / 1.25}%"></u></div><span class="small">${over ? 'Above limit: alert raised' : 'Within limit'}</span></div><p class="small muted lim-off">${ic('signal', 13)} If the mobile network drops, the gateway keeps readings and sends them when it returns; critical alerts go by satellite.</p>`;
@@ -5072,7 +5146,7 @@ function viewAlerts() {
 
 /* ---------- AI Safety Agent page ---------- */
 let agentImg = null;
-function agentReply(q) {
+function agentReply0(q) {
   const s = String(q || '').trim(); const low = s.toLowerCase();
   const m = s.match(/CT-\d{4}-\d{4}/i) || s.match(/\b0\d{3}\b/); const sh = m ? findShip(m[0]) : null;
   const has = arr => arr.some(w => low.includes(String(w).toLowerCase()));
@@ -5100,9 +5174,76 @@ function agentReply(q) {
   if (has(['safety', 'leak', 'procedure', 'safety', 'leak'])) return 'General initial steps: keep people away from the vehicle, do not touch the substance or try to contain it unless you are a trained team, stand upwind, and call emergency services on 9999 citing the UN number. These are general guidelines, not official emergency procedures.';
   return 'I can answer about: a specific shipment’s status (type its number, e.g. CT-2026-0425), the highest-risk shipments, active alerts, low stock, incident reports, or general safety steps.';
 }
+/* ---------- AI agent spotlight: temperature knowledge, sensor link, capability map ---------- */
+const AGT_MAT = [
+  { n: 'Sulfuric acid', al: ['sulfuric', 'sulphuric', '1830'], lim: 40 },
+  { n: 'Sodium hydroxide', al: ['sodium hydroxide', 'caustic', '1824'], lim: 40 },
+  { n: 'Hydrochloric acid', al: ['hydrochloric', '1789'], lim: 40 },
+  { n: 'Methanol', al: ['methanol', '1230'], lim: 30 },
+  { n: 'Ammonium nitrate', al: ['ammonium nitrate', '1942'], lim: 35 },
+  { n: 'Hydrogen peroxide', al: ['peroxide', '2014'], lim: 30 },
+  { n: 'Sodium hypochlorite', al: ['hypochlorite', 'bleach', '1791'], lim: 30 },
+  { n: 'Ammonia', al: ['ammonia', '1005'], lim: 30 },
+  { n: 'Chlorine', al: ['chlorine'], lim: 40 },
+  { n: 'Acetone', al: ['acetone'], lim: 30 },
+  { n: 'Nitric acid', al: ['nitric'], lim: 40 }
+];
+const AGT_AMBIENT = 45;
+function agtFind(low) {
+  let best = null, bl = 0;
+  AGT_MAT.forEach(m => m.al.forEach(a => { if (low.includes(a) && a.length > bl) { best = m; bl = a.length; } }));
+  return best;
+}
+function agtCool(m) {
+  return m.lim <= 30
+    ? `On an Omani summer day the cargo can reach ${AGT_AMBIENT}° or more, which is above this limit. A cooled or well-insulated, shaded tank is recommended, and the agent will alert if the sensor passes ${m.lim}°.`
+    : `This limit is only a little below peak summer heat, so use an insulated, shaded tank and switch on cooling if the sensor nears ${m.lim}°. The agent will alert above it.`;
+}
+function agtLive(sh) {
+  const c = R.chem(sh.chemId); const m = agtFind((c.en + ' ' + c.name + ' ' + c.un).toLowerCase()); const lim = m ? m.lim : 40;
+  const cur = TELEM.temp(sh, Date.now() / 1000); return { c, lim, cur, over: cur > lim, near: cur > lim - 4 };
+}
+function agentReply(q) {
+  const s = String(q || '').trim(); const low = s.toLowerCase();
+  const m = agtFind(low); const hasN = /\b\d{4}-\d{4}\b|CT-\d{4}-\d{4}/i.test(s);
+  const tempQ = /temperature|degree|°|hot|heat|cool|refrigerat|cold|tolerate|withstand|how hot/.test(low);
+  const sensorQ = /sensor|reading|live|now|current/.test(low) && /temperature|temp|sensor|reading|heat/.test(low);
+  if (m && tempQ && !hasN) {
+    return `${m.n}: recommended maximum storage and transport temperature is ${m.lim}°C. ${agtCool(m)} (Demo value, to be confirmed by a chemical engineer from the safety data sheet.)`;
+  }
+  if (/need.*(cool|refrigerat)|which.*(cool|refrigerat)|refrigerat.*which|cooling/.test(low) && !m) {
+    const live = S.shipments.filter(x => x.trip && MOVING.includes(x.status)).map(x => ({ x, ...agtLive(x) }));
+    if (!live.length) return 'There are no shipments on the road right now.';
+    const need = live.filter(r => r.lim < AGT_AMBIENT - 5 || r.near);
+    return need.length ? 'Shipments that need temperature control now: ' + need.map(r => `${r.x.id} (${r.c.en || r.c.name}, limit ${r.lim}°, now ${r.cur.toFixed(1)}°${r.over ? ', ABOVE LIMIT' : ''})`).join('; ') + '.' : 'None of the shipments on the road need extra cooling right now.';
+  }
+  if (sensorQ || (hasN && tempQ)) {
+    const one = hasN ? findShip((s.match(/CT-\d{4}-\d{4}/i) || s.match(/\b0\d{3}\b/) || [''])[0]) : null;
+    const list = (one && one.trip ? [one] : S.shipments.filter(x => x.trip && MOVING.includes(x.status))).map(x => ({ x, ...agtLive(x) }));
+    if (!list.length) return 'No truck is sending sensor data right now.';
+    return 'Live sensor readings: ' + list.map(r => `${r.x.id} (${r.c.en || r.c.name}) is at ${r.cur.toFixed(1)}° against a limit of ${r.lim}°. ${r.over ? 'Above limit: switch on cooling and notify the safety officer.' : r.near ? 'Close to the limit: watch closely.' : 'Within limit.'}`).join(' ');
+  }
+  return agentReply0(q);
+}
+function sensorLinkCard() {
+  const rows = S.shipments.filter(x => x.trip && MOVING.includes(x.status)).map(x => ({ x, ...agtLive(x) }));
+  const step = (i, t, d) => `<div class="pl"><b>${i}</b><span>${t}<small>${d}</small></span></div>`;
+  return `<div class="card"><div class="card-h"><div><h3>${ic('signal', 17)} Agent connected to the truck sensors</h3><span class="sub">The agent compares every temperature reading with the limit of the material on board</span></div>${livePill()}</div><div class="card-b stack">
+    <div class="pipe">${step(1, 'Sensors', 'Temperature, gas, door, GPS')}<i>›</i>${step(2, 'Gateway', '5G or satellite')}<i>›</i>${step(3, 'AI agent', 'Compares with material limit')}<i>›</i>${step(4, 'Action', 'Alert and advice')}</div>
+    ${rows.length ? `<div class="tbl-wrap"><table class="tbl"><thead><tr><th>Shipment</th><th>Material</th><th>Now</th><th>Limit</th><th>Agent decision</th></tr></thead><tbody>${rows.map(r => `<tr><td>${bid(r.x.id)}</td><td>${esc(r.c.en || r.c.name)}</td><td class="nowrap"><b class="num">${r.cur.toFixed(1)}°</b></td><td class="nowrap num">${r.lim}°</td><td>${r.over ? badge('Above limit: cool and alert', 'crit') : r.near ? badge('Close to limit: watching', 'warn') : badge('Within limit', 'ok')}</td></tr>`).join('')}</tbody></table></div>` : '<div class="empty small">No trucks are sending data right now.</div>'}
+    <p class="small muted">Readings are simulated here. The mechatronics team connects the real sensor, and the agent logic stays the same.</p></div></div>`;
+}
+function agentCaps() {
+  const caps = [['Logistics chat assistant', 'Answers questions such as “What temperature can this material tolerate?” so logistics teams can decide on cooling.', 'agent', 'AI Safety Agent'], ['Sensor watcher', 'Reads truck temperature, gas and door sensors and compares them with the limit of each material.', 'tracking', 'Live Tracking'], ['Incident triage', 'Reads a driver’s report and photo, rates the risk and names the responsible authority.', 'incident', 'Incidents'], ['Loading and storage check', 'Tells whether two substances can be stored or loaded together, and why.', 'advisor', 'Storage Advisor'], ['Smart routing', 'Picks the approved safest route after customs and re-plans in an emergency.', 'route', 'Route Planning'], ['Document reader', 'Extracts substance, UN number and hazard class from a safety data sheet.', 'sds', 'Document Reader'], ['Environmental advisor', 'Compares past oil-spill dispersant operations and suggests lower-impact options.', 'environment', 'Environmental Impact'], ['Automatic reports', 'Writes the weekly regulator report from live data.', 'reports', 'Reports']];
+  const crit = [['Problem relevance (30%)', 'Answers a daily question for logistics teams and watches cargo that can be dangerous in Oman’s heat.'], ['Market potential (25%)', 'One agent serves carriers, warehouses, factories and regulators, which supports a subscription per company.'], ['Innovation (20%)', 'The agent is tied to real sensors and to each material’s limit, not a generic chatbot.'], ['Technical feasibility (15%)', 'Works today on rules; the same flow moves to an AI model through a secure server, with a person approving critical decisions.'], ['Team capability (10%)', 'Software, chemistry and mechatronics roles each own a part of the loop.']];
+  return `<div class="notice info">${ic('spark', 16)}<span><b>One agent across the whole journey.</b> It watches, answers, explains and recommends. People approve every critical decision.</span></div>
+  <div class="grid g2">${caps.map(c => `<div class="card"><div class="card-b stack" style="gap:8px"><h3 style="margin:0">${c[0]}</h3><p style="margin:0;color:var(--ink-2)">${c[1]}</p><div><button class="btn btn-sm" data-a="go" data-x="${c[2]}">${ic('chevR', 14)} ${c[3]}</button></div></div></div>`).join('')}</div>
+  <div class="card"><div class="card-h"><h3>How the agent supports the judging criteria</h3></div><div class="tbl-wrap"><table class="tbl"><tbody>${crit.map(r => `<tr><td class="nowrap"><b>${r[0]}</b></td><td>${r[1]}</td></tr>`).join('')}</tbody></table></div></div>`;
+}
+
 function chatBox() {
   const msgs = (S.chat || []).slice(-14);
-  const sugg = ['Which shipments are highest risk now?', 'What are the active alerts?', 'Shipment status CT-2026-0425', 'Is any stock running low?', 'What are the safety steps for a leak?'];
+  const sugg = ['What temperature can sulfuric acid tolerate?', 'Does ammonia need refrigeration?', 'Which shipments need cooling now?', 'Current sensor readings', 'Which shipments are highest risk now?'];
   return `<div class="card chat"><div class="card-h"><div><h3>${ic('spark', 17)} Chat with AI Safety Agent</h3><span class="sub">A rule-based assistant reading platform data — not a connected language model</span></div>${(S.chat || []).length ? `<button class="btn btn-sm btn-ghost" data-a="chat-clear">Clear chat</button>` : ''}</div>
   <div class="chat-l" id="chat-l">${msgs.length ? msgs.map(m => `<div class="msg ${m.who}"><div class="bubble">${esc(m.text)}</div><small>${fmtT(m.ts)}</small></div>`).join('') : `<div class="empty small">${ic('spark', 22)}<p>Ask about shipment status, risks or alerts.</p></div>`}${S.ui.chatBusy ? '<div class="msg agent"><div class="bubble typing"><i></i><i></i><i></i></div></div>' : ''}</div>
   <div class="chat-s">${sugg.map(x => `<button class="chipbtn" data-a="chat-sugg" data-x="${esc(x)}">${esc(x)}</button>`).join('')}</div>
@@ -5126,6 +5267,7 @@ function viewAgent() {
   return `${phead('AI Safety Agent', 'An AI agent that monitors shipment, sensor and incident data, classifies risk into four levels, explains the reason for each alert, and suggests initial actions subject to human review.', livePill())}
   <div class="notice warn">${ic('alert', 16)}<span><b>Demo simulation:</b> The agent here is based on simple rules and demo data. It does not actually analyse photos and does not represent official emergency procedures. Real operation requires an AI model via a server (backend) and specialist review.</span></div>
   <div class="risk-strip">${['low', 'med', 'high', 'crit'].map(lv => `<div class="rs rs-${lv}"><small>${RISK[lv][0]} risk</small><b>${cnt(lv)}</b><span>Shipments on the road</span></div>`).join('')}</div>
+  ${sensorLinkCard()}
   <div class="grid g2">
     <div class="stack">
       ${chatBox()}
@@ -5234,7 +5376,7 @@ function viewSystem() {
 /* ---------- roadmap, scope and market ---------- */
 function viewRoadmap() {
   const tab = S.ui.rmTab || 'phases';
-  const T = [['phases', 'Development phases', 'flag'], ['scope', 'MVP scope', 'check'], ['market', 'Market & competitors', 'chart'], ['qa', 'Judges Q&A', 'spark']];
+  const T = [['phases', 'Development phases', 'flag'], ['scope', 'MVP scope', 'check'], ['market', 'Market & competitors', 'chart'], ['agent', 'AI Agent', 'spark'], ['qa', 'Judges Q&A', 'spark']];
   const PH = [
     { n: 1, t: 'Transport & Delivery', w: 'Weeks 1–6', st: ['Shown in this prototype', 'ok'], pts: ['Shipment, company, driver and vehicle records with QR identity and licence checks (pilot model)', 'Trip creation and route planning after approval, with live GPS tracking, checkpoints and deviation alerts', 'Driver app for fault and incident photos', 'First AI agent for report classification, with human review of critical decisions', 'Electronic receipt and delivery records'] },
     { n: 2, t: 'Chemical Materials Management', w: 'Weeks 7–11', st: ['Partly simulated', 'warn'], pts: ['Complete hazardous chemical and UN number database, licences and access rights', 'Warehouse inventory: incoming, outgoing and remaining stock linked to approved shipments', 'Truck sensor tests (door, temperature, gas) with alerts specific to each material', 'Dashboards and audit logs, with permission and data protection tests'] },
@@ -5242,7 +5384,7 @@ function viewRoadmap() {
   ];
   const cost = [['Cloud servers and hosting', '1,650 / year'], ['Smart tracking (GPS, maps)', '460 / year'], ['Platform development', '3,500 one-time'], ['AI agent', '2,000 one-time'], ['Pilot sensors', '1,200 one-time'], ['Operations and maintenance', '300 / month']];
   let body = '';
-  if (tab === 'phases') {
+  if (tab === 'agent') { body = agentCaps(); } else if (tab === 'phases') {
     body = `<div class="rm-line">${PH.map(p => `<article class="rm-ph"><div class="rm-dot">${p.n}</div><div class="card"><div class="card-h"><div><h3>${p.t}</h3><span class="sub">${p.w}</span></div>${badge(p.st[0], p.st[1])}</div><div class="card-b"><ul class="rm-ul">${p.pts.map(x => `<li>${x}</li>`).join('')}</ul></div></div></article>`).join('')}</div>
     <div class="grid g2">
       <div class="card"><div class="card-h"><div><h3>Estimated first-year budget</h3><span class="sub">About OMR 12,410. Planning estimate, not an approved quotation.</span></div></div><div class="tbl-wrap"><table class="tbl"><tbody>${cost.map(c => `<tr><td>${c[0]}</td><td class="nowrap"><b>OMR ${c[1]}</b></td></tr>`).join('')}</tbody></table></div></div>

@@ -11,6 +11,7 @@ A smart national platform for tracking and managing hazardous chemicals in Oman,
 - A Document Reader that extracts substance data from an SDS (simulated) and pre-fills a shipment
 - A 5G-to-satellite connectivity indicator on the tracking page
 - A weekly regulator report with a Copy button
+- AI agent spotlight: a logistics chat that answers temperature limits and cooling questions, a panel linking truck sensors to the agent, and an AI Agent tab on the Roadmap page
 - A regulator dashboard and automatic weekly reports
 - A Roadmap & Market page: 3 development phases (17 weeks), MVP scope, market size, competitors and judges Q&A
 - Per-material safe temperature limits and an offline store-and-forward note on the tracking page
