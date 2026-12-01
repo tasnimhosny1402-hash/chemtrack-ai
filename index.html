@@ -920,6 +920,7 @@ body{font-size:16px}
 @media (max-width:700px){.role-select{max-width:130px;font-size:12.5px}}
 .demo{max-width:min(720px,calc(100vw - 32px))}
 @media (max-width:1100px){.role-select{display:inline-block}}
+.demo-b>p{font-size:15.5px;line-height:1.6;margin:0 0 12px}
 </style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
@@ -2843,7 +2844,7 @@ function demoPanel() {
   if (!S.demo.active) return '';
   const k = S.demo.step, st = DEMO[k];
   return `<div class="demo ${S.ui.demoMin ? 'min' : ''}" role="region" aria-label="العرض التجريبي الموجّه"><div class="demo-h"><span class="dn">${k + 1} / ${DEMO.length}</span><b>${st.t}</b><span class="demo-role">${ic(ROLES[st.role].icon, 14)} الدور: ${ROLES[st.role].name}</span><button class="icon-btn" data-a="demo-min" aria-label="${S.ui.demoMin ? 'توسيع' : 'تصغير'}">${ic(S.ui.demoMin ? 'expand' : 'min', 16)}</button><button class="icon-btn" data-a="demo-end" aria-label="إغلاق العرض">${ic('x', 16)}</button></div>
-  <div class="demo-b"><p>${st.d}</p><div class="row"><button class="btn" data-a="demo-prev" ${k === 0 ? 'disabled' : ''}>${ic('chevR', 16)} السابق</button>${k < DEMO.length - 1 ? `<button class="btn btn-primary" data-a="demo-next">التالي ${ic('chevL', 16)}</button>` : `<button class="btn" data-a="demo-restart">${ic('refresh', 15)} إعادة تشغيل العرض</button><button class="btn btn-ok" data-a="demo-end">${ic('check', 16)} إنهاء العرض</button>`}</div></div>
+  <div class="demo-b"><p>${DEMO_SHORT[k] || st.d}</p><div class="row"><button class="btn" data-a="demo-prev" ${k === 0 ? 'disabled' : ''}>${ic('chevR', 16)} السابق</button>${k < DEMO.length - 1 ? `<button class="btn" data-a="demo-auto">${ic(S.ui.demoAuto ? 'pause' : 'play', 15)} ${S.ui.demoAuto ? 'إيقاف مؤقت' : 'تشغيل تلقائي'}</button>` : ''}${k < DEMO.length - 1 ? `<button class="btn btn-primary" data-a="demo-next">التالي ${ic('chevL', 16)}</button>` : `<button class="btn" data-a="demo-restart">${ic('refresh', 15)} إعادة تشغيل العرض</button><button class="btn btn-ok" data-a="demo-end">${ic('check', 16)} إنهاء العرض</button>`}</div></div>
   <div class="dots">${DEMO.map((d, i) => `<button class="${i < k ? 'done' : i === k ? 'cur' : ''}" data-a="demo-go" data-x="${i}" title="${i + 1}. ${d.t}" aria-label="الخطوة ${i + 1}: ${d.t}"></button>`).join('')}</div></div>`;
 }
 function render() {
@@ -2910,6 +2911,13 @@ const DEMO = [
   { t: 'تحقق QR المستلم والتوقيع الإلكتروني', role: 'recipient', view: 'delivery', d: 'يمسح ممثل المستلم رمز QR، ويؤكد مطابقة المادة والكمية، ويوقّع إلكترونيًا. تتحدث حالة التسليم ويُخصم الرصيد من المخزون.', apply(c) { S.ui.deliveryId = c.did; S.ui.auth = null; confirmDlv(c.did, R.rcp('RCP-301').rep, DEMO_SIG); } },
   { t: 'اللوحة والتقرير النهائي', role: 'owner', view: 'reports', d: 'يعرض التقرير دورة حياة الشحنة كاملة: التسجيل، الاعتماد، الرحلة، الانحراف، البلاغ، الاستلام، والتسليم النهائي، مع سجل تدقيق لكل إجراء.', apply(c) { S.ui.reportRef = c.sid; S.ui.repType = 'shipments'; S.ui.repStatus = 'all'; } }
 ];
+const DEMO_SHORT = ['صاحب الشحنة يدخل حمض الكبريتيك، 24 طنًا، من صحار إلى الرسيل. البيانات معبأة مسبقًا.', 'النظام يفحص الطلب ويصدر رقم الشحنة ورمز QR.', 'الجمارك تمسح QR السائق وتشاهد نتائج فحص التراخيص.', 'الجمارك توافق ويصدر تصريح النقل.', 'يُختار المسار المعتمد الأكثر أمانًا.', 'السائق يبدأ الرحلة وتظهر الشاحنة على الخريطة.', 'الشاحنة تخرج عن المسار وترتفع الحرارة. تنطلق التنبيهات ويبدأ الذكاء الاصطناعي بالتحليل.', 'التنبيه يصل لمركز التنبيهات مع مستوى الخطر والموقع.', 'السائق يمسح QR الشاحنة ليبلّغ عن تسرب. تتعبأ البيانات تلقائيًا.', 'الذكاء الاصطناعي يعطي تقييمًا أوليًا للخطر وإجراءات مقترحة.', 'مسؤول السلامة يعتمد التصعيد وتُبلَّغ الجهات المعنية.', 'تصل الشحنة ويُعتمد الاستلام ويُسجَّل الفرق في الكمية.', 'صاحب الشحنة ينشئ أمر تسليم 6 أطنان بعد فحص الترخيص والمخزون.', 'المستلم يمسح QR ويوقّع، ويُخصم المخزون.', 'التقرير النهائي يعرض الرحلة كاملة مع سجل التدقيق.'];
+let demoT = null;
+function demoSchedule() {
+  clearTimeout(demoT); if (!S.demo.active || !S.ui.demoAuto) return;
+  const k = S.demo.step; if (k >= DEMO.length - 1) { S.ui.demoAuto = false; commit(); return; }
+  demoT = setTimeout(() => { if (S.demo.active && S.ui.demoAuto && S.demo.step === k) goStep(k + 1); }, 5200 + (DEMO[k].anim ? 1800 : 0));
+}
 let animT = null;
 function startDemo() {
   setAuto(false); clearTimeout(animT);
@@ -2918,19 +2926,19 @@ function startDemo() {
   else { const b = clone(S); delete b.ui; b.demo = { active: false }; baseStr = JSON.stringify(b); }
   const b = JSON.parse(baseStr);
   S.demo = { active: true, step: 0, base: baseStr, ctx: { sid: `CT-2026-${pad4(b.seq.ship)}`, iid: `INC-2026-${pad4(b.seq.inc)}`, did: `DLV-2026-${pad4(b.seq.dlv)}` } };
-  goStep(0);
+  S.ui.demoAuto = true; goStep(0);
 }
 function goStep(k) {
   clearTimeout(animT); setAuto(false);
-  const { base, ctx } = S.demo; const min = S.ui.demoMin;
-  S = JSON.parse(base); S.ui = defaultUI(); S.ui.demoMin = min; S.demo = { active: true, step: k, base, ctx };
+  const { base, ctx } = S.demo; const min = S.ui.demoMin; const auto = S.ui.demoAuto;
+  S = JSON.parse(base); S.ui = defaultUI(); S.ui.demoMin = min; S.ui.demoAuto = auto; S.demo = { active: true, step: k, base, ctx };
   for (let i = 0; i <= k; i++) { S.role = DEMO[i].role; DEMO[i].apply(ctx); }
   const st = DEMO[k]; S.role = st.role; S.ui.view = st.view;
   try { history.replaceState(null, '', '#' + st.view); } catch (e) { /* ignore */ }
   if (st.anim === 'customs') { S.ui.scanned[ctx.sid] = false; S.ui.scanning = 'customs'; }
   if (st.anim === 'truck') { S.ui.incScanned = false; S.ui.scanning = 'truck'; }
   if (st.anim === 'analyze') { S.ui.analyzing = true; }
-  commit(); window.scrollTo(0, 0);
+  commit(); window.scrollTo(0, 0); demoSchedule();
   if (st.anim) animT = setTimeout(() => {
     S.ui.scanning = null; S.ui.analyzing = false;
     if (st.anim === 'customs') S.ui.scanned[ctx.sid] = true;
@@ -2938,7 +2946,7 @@ function goStep(k) {
     commit();
   }, st.anim === 'analyze' ? 1800 : 1400);
 }
-function endDemo() { clearTimeout(animT); S.ui.scanning = null; S.ui.analyzing = false; S.demo = { active: false }; toast('انتهى العرض التجريبي. يمكنك متابعة استكشاف المنصة بالبيانات الناتجة أو إعادة ضبطها.', 'info'); commit(); }
+function endDemo() { clearTimeout(animT); clearTimeout(demoT); S.ui.scanning = null; S.ui.analyzing = false; S.demo = { active: false }; toast('انتهى العرض التجريبي. يمكنك متابعة استكشاف المنصة بالبيانات الناتجة أو إعادة ضبطها.', 'info'); commit(); }
 
 /* ---------- actions ---------- */
 const reqErr = (form, keys) => { const f = S.ui.forms[form] || {}; const e = {}; keys.forEach(k => { if (f[k] === undefined || f[k] === '' || f[k] === null) e[k] = 'هذا الحقل إلزامي'; }); return e; };
@@ -2985,9 +2993,10 @@ const A = {
   'look-scan': () => { const c = S.shipments.filter(s => MOVING.includes(s.status)); const sh = c[Math.floor(Math.random() * c.length)] || S.shipments[0]; S.ui.lookId = null; scanThen('look', () => { S.ui.lookQ = sh.id; S.ui.lookId = sh.id; S.ui.lookMiss = null; toast(`تمت قراءة رمز الشحنة ${sh.id}`, 'ok'); }); },
   gsearch: () => { const q = (S.ui.gq || '').trim(); const sh = findShip(q); S.ui.lookQ = sh ? sh.id : q; S.ui.lookId = sh ? sh.id : null; S.ui.lookMiss = sh ? null : (q || null); S.ui.gq = ''; go('lookup'); },
   lang: () => { if (window.CT_SWITCH) window.CT_SWITCH(); },
-  'demo-next': () => goStep(Math.min(DEMO.length - 1, S.demo.step + 1)),
-  'demo-prev': () => goStep(Math.max(0, S.demo.step - 1)),
-  'demo-go': x => goStep(+x),
+  'demo-auto': () => { S.ui.demoAuto = !S.ui.demoAuto; commit(); demoSchedule(); },
+  'demo-next': () => { S.ui.demoAuto = false; goStep(Math.min(DEMO.length - 1, S.demo.step + 1)); },
+  'demo-prev': () => { S.ui.demoAuto = false; goStep(Math.max(0, S.demo.step - 1)); },
+  'demo-go': x => { S.ui.demoAuto = false; goStep(+x); },
   'demo-end': () => endDemo(),
   'demo-min': () => { S.ui.demoMin = !S.ui.demoMin; render(); },
   'modal-close': () => { S.ui.modal = null; render(); },
@@ -5179,7 +5188,7 @@ function demoPanel() {
   if (!S.demo.active) return '';
   const k = S.demo.step, st = DEMO[k];
   return `<div class="demo ${S.ui.demoMin ? 'min' : ''}" role="region" aria-label="Guided demo"><div class="demo-h"><span class="dn">${k + 1} / ${DEMO.length}</span><b>${st.t}</b><span class="demo-role">${ic(ROLES[st.role].icon, 14)} Role: ${ROLES[st.role].name}</span><button class="icon-btn" data-a="demo-min" aria-label="${S.ui.demoMin ? 'Expand' : 'Minimize'}">${ic(S.ui.demoMin ? 'expand' : 'min', 16)}</button><button class="icon-btn" data-a="demo-end" aria-label="Close demo">${ic('x', 16)}</button></div>
-  <div class="demo-b"><p>${st.d}</p><div class="row"><button class="btn" data-a="demo-prev" ${k === 0 ? 'disabled' : ''}>${ic('chevL', 16)} Previous</button>${k < DEMO.length - 1 ? `<button class="btn btn-primary" data-a="demo-next">Next ${ic('chevR', 16)}</button>` : `<button class="btn" data-a="demo-restart">${ic('refresh', 15)} Restart demo</button><button class="btn btn-ok" data-a="demo-end">${ic('check', 16)} End demo</button>`}</div></div>
+  <div class="demo-b"><p>${DEMO_SHORT[k] || st.d}</p><div class="row"><button class="btn" data-a="demo-prev" ${k === 0 ? 'disabled' : ''}>${ic('chevL', 16)} Previous</button>${k < DEMO.length - 1 ? `<button class="btn" data-a="demo-auto">${ic(S.ui.demoAuto ? 'pause' : 'play', 15)} ${S.ui.demoAuto ? 'Pause' : 'Auto-play'}</button>` : ''}${k < DEMO.length - 1 ? `<button class="btn btn-primary" data-a="demo-next">Next ${ic('chevR', 16)}</button>` : `<button class="btn" data-a="demo-restart">${ic('refresh', 15)} Restart demo</button><button class="btn btn-ok" data-a="demo-end">${ic('check', 16)} End demo</button>`}</div></div>
   <div class="dots">${DEMO.map((d, i) => `<button class="${i < k ? 'done' : i === k ? 'cur' : ''}" data-a="demo-go" data-x="${i}" title="${i + 1}. ${d.t}" aria-label="Step ${i + 1}: ${d.t}"></button>`).join('')}</div></div>`;
 }
 function render() {
@@ -5246,6 +5255,13 @@ const DEMO = [
   { t: 'Recipient QR verification and electronic signature', role: 'recipient', view: 'delivery', d: 'The recipient’s representative scans the QR code, confirms the substance and quantity match, and signs electronically. The delivery status updates and the stock is deducted from inventory.', apply(c) { S.ui.deliveryId = c.did; S.ui.auth = null; confirmDlv(c.did, R.rcp('RCP-301').rep, DEMO_SIG); } },
   { t: 'Final dashboard and report', role: 'owner', view: 'reports', d: 'The report shows the complete shipment lifecycle: registration, approval, trip, deviation, incident report, receipt and final delivery, with an audit log for every action.', apply(c) { S.ui.reportRef = c.sid; S.ui.repType = 'shipments'; S.ui.repStatus = 'all'; } }
 ];
+const DEMO_SHORT = ['The owner enters sulfuric acid, 24 t, Sohar to Al Rusayl. The data is pre-filled.', 'The system checks the request and issues a shipment number and QR code.', 'Customs scans the driver QR and sees the licence checks.', 'Customs approves and a transport permit is issued.', 'The safest approved route is chosen.', 'The driver starts the trip and the truck appears on the map.', 'The truck leaves the route and the temperature rises. Alerts fire and the AI starts analysing.', 'The alert reaches the Notification Center with its risk level and location.', 'The driver scans the truck QR to report a leak. The details fill in automatically.', 'The AI gives a preliminary risk rating and suggested actions.', 'The safety officer approves escalation and the authorities are notified.', 'The shipment arrives, receipt is approved and the variance is logged.', 'The owner creates a 6-tonne delivery order after the system checks licence and stock.', 'The recipient scans the QR and signs. Stock is deducted.', 'The final report shows the whole journey with an audit log.'];
+let demoT = null;
+function demoSchedule() {
+  clearTimeout(demoT); if (!S.demo.active || !S.ui.demoAuto) return;
+  const k = S.demo.step; if (k >= DEMO.length - 1) { S.ui.demoAuto = false; commit(); return; }
+  demoT = setTimeout(() => { if (S.demo.active && S.ui.demoAuto && S.demo.step === k) goStep(k + 1); }, 5200 + (DEMO[k].anim ? 1800 : 0));
+}
 let animT = null;
 function startDemo() {
   setAuto(false); clearTimeout(animT);
@@ -5254,19 +5270,19 @@ function startDemo() {
   else { const b = clone(S); delete b.ui; b.demo = { active: false }; baseStr = JSON.stringify(b); }
   const b = JSON.parse(baseStr);
   S.demo = { active: true, step: 0, base: baseStr, ctx: { sid: `CT-2026-${pad4(b.seq.ship)}`, iid: `INC-2026-${pad4(b.seq.inc)}`, did: `DLV-2026-${pad4(b.seq.dlv)}` } };
-  goStep(0);
+  S.ui.demoAuto = true; goStep(0);
 }
 function goStep(k) {
   clearTimeout(animT); setAuto(false);
-  const { base, ctx } = S.demo; const min = S.ui.demoMin;
-  S = JSON.parse(base); S.ui = defaultUI(); S.ui.demoMin = min; S.demo = { active: true, step: k, base, ctx };
+  const { base, ctx } = S.demo; const min = S.ui.demoMin; const auto = S.ui.demoAuto;
+  S = JSON.parse(base); S.ui = defaultUI(); S.ui.demoMin = min; S.ui.demoAuto = auto; S.demo = { active: true, step: k, base, ctx };
   for (let i = 0; i <= k; i++) { S.role = DEMO[i].role; DEMO[i].apply(ctx); }
   const st = DEMO[k]; S.role = st.role; S.ui.view = st.view;
   try { history.replaceState(null, '', '#' + st.view); } catch (e) { /* ignore */ }
   if (st.anim === 'customs') { S.ui.scanned[ctx.sid] = false; S.ui.scanning = 'customs'; }
   if (st.anim === 'truck') { S.ui.incScanned = false; S.ui.scanning = 'truck'; }
   if (st.anim === 'analyze') { S.ui.analyzing = true; }
-  commit(); window.scrollTo(0, 0);
+  commit(); window.scrollTo(0, 0); demoSchedule();
   if (st.anim) animT = setTimeout(() => {
     S.ui.scanning = null; S.ui.analyzing = false;
     if (st.anim === 'customs') S.ui.scanned[ctx.sid] = true;
@@ -5274,7 +5290,7 @@ function goStep(k) {
     commit();
   }, st.anim === 'analyze' ? 1800 : 1400);
 }
-function endDemo() { clearTimeout(animT); S.ui.scanning = null; S.ui.analyzing = false; S.demo = { active: false }; toast('The demo has ended. You can keep exploring the platform with the resulting data or reset it.', 'info'); commit(); }
+function endDemo() { clearTimeout(animT); clearTimeout(demoT); S.ui.scanning = null; S.ui.analyzing = false; S.demo = { active: false }; toast('The demo has ended. You can keep exploring the platform with the resulting data or reset it.', 'info'); commit(); }
 
 /* ---------- actions ---------- */
 const reqErr = (form, keys) => { const f = S.ui.forms[form] || {}; const e = {}; keys.forEach(k => { if (f[k] === undefined || f[k] === '' || f[k] === null) e[k] = 'This field is required'; }); return e; };
@@ -5321,9 +5337,10 @@ const A = {
   'look-scan': () => { const c = S.shipments.filter(s => MOVING.includes(s.status)); const sh = c[Math.floor(Math.random() * c.length)] || S.shipments[0]; S.ui.lookId = null; scanThen('look', () => { S.ui.lookQ = sh.id; S.ui.lookId = sh.id; S.ui.lookMiss = null; toast(`Shipment QR code read ${sh.id}`, 'ok'); }); },
   gsearch: () => { const q = (S.ui.gq || '').trim(); const sh = findShip(q); S.ui.lookQ = sh ? sh.id : q; S.ui.lookId = sh ? sh.id : null; S.ui.lookMiss = sh ? null : (q || null); S.ui.gq = ''; go('lookup'); },
   lang: () => { if (window.CT_SWITCH) window.CT_SWITCH(); },
-  'demo-next': () => goStep(Math.min(DEMO.length - 1, S.demo.step + 1)),
-  'demo-prev': () => goStep(Math.max(0, S.demo.step - 1)),
-  'demo-go': x => goStep(+x),
+  'demo-auto': () => { S.ui.demoAuto = !S.ui.demoAuto; commit(); demoSchedule(); },
+  'demo-next': () => { S.ui.demoAuto = false; goStep(Math.min(DEMO.length - 1, S.demo.step + 1)); },
+  'demo-prev': () => { S.ui.demoAuto = false; goStep(Math.max(0, S.demo.step - 1)); },
+  'demo-go': x => { S.ui.demoAuto = false; goStep(+x); },
   'demo-end': () => endDemo(),
   'demo-min': () => { S.ui.demoMin = !S.ui.demoMin; render(); },
   'modal-close': () => { S.ui.modal = null; render(); },
