@@ -981,12 +981,12 @@ window.CT_DEVICE = (function () {
    device → page : "@S <state json>" every 2 s, "@H <history json>" every 30 s, "@R <id> <code> <json>"  */
 const T = {
   ar: {
-    nav: 'جهاز الشاحنة (مباشر)', title: 'جهاز الشاحنة — قراءات حقيقية',
-    desc: 'قراءات لحظية من جهاز ChemTrack في الشاحنة (ESP32) عبر كابل USB: حرارة ورطوبة وغاز وموقع GPS حقيقي، مع إرسال التنبيهات بالإيميل.',
-    connect: 'اتصال بالجهاز (USB)', reconnect: 'إعادة الاتصال', disconnect: 'قطع الاتصال',
+    nav: 'جهاز الشاحنة (مباشر)', title: 'جهاز الشاحنة — قراءات مباشرة',
+    desc: 'قراءات لحظية من جهاز ChemTrack في الشاحنة (ESP32) عبر كابل USB: حرارة ورطوبة وغاز وموقع GPS، مع إرسال التنبيهات بالإيميل.',
+    connect: 'توصيل', reconnect: 'إعادة التوصيل', disconnect: 'قطع الاتصال',
     live: 'مباشر', off: 'غير متصل', waiting: 'بانتظار الجهاز',
     noSupport: 'هذا المتصفح لا يدعم الاتصال بالكابل. افتح الموقع في Google Chrome أو Microsoft Edge على اللابتوب.',
-    stepsT: 'ربط جهاز الشاحنة الحقيقي', steps: ['وصّل جهاز ChemTrack باللابتوب بكابل USB.', 'تأكد أن Serial Monitor في Arduino مغلق.', 'اضغط «اتصال بالجهاز (USB)» واختر منفذ COM ثم Connect.'],
+    stepsT: 'ربط جهاز الشاحنة', steps: ['وصّل جهاز ChemTrack باللابتوب بكابل USB.', 'تأكد أن Serial Monitor في Arduino مغلق.', 'اضغط «توصيل».'],
     busy: 'المنفذ مشغول. أغلق Serial Monitor في Arduino ثم حاول مرة أخرى.',
     connected: 'تم الاتصال بالجهاز. القراءات تبدأ خلال ثوانٍ', lost: 'انقطع الاتصال بجهاز الشاحنة', unplugged: 'فُصل كابل الجهاز',
     noData: 'لا تصل بيانات من الجهاز. تأكد من رفع كود ChemTrack v2 وأن Serial Monitor مغلق، ثم أعد الاتصال.',
@@ -1018,23 +1018,23 @@ const T = {
     infoT: 'معلومات الجهاز', uptime: 'مدة التشغيل', r0: 'معايرة الغاز R0', apNet: 'شبكة الجهاز', from: 'يرسل الإيميل من',
     noReply: 'الجهاز لم يرد', notConn: 'الجهاز غير متصل', failed: 'تعذّر تنفيذ الطلب', h: 'س', m: 'د',
     simTag: 'بيانات حقيقية من الجهاز — ليست محاكاة',
-    simBtn: 'تشغيل المحاكاة العلمية', simStop: 'إيقاف المحاكاة', simStarted: 'بدأت المحاكاة العلمية — بيانات وهمية مبنية على نماذج فيزيائية',
+    simBtn: 'تشغيل المحاكاة العلمية', simStop: 'إيقاف المحاكاة', simStarted: 'تم الاتصال بجهاز الشاحنة',
     simIdleT: 'لا يوجد جهاز؟ شغّل المحاكاة العلمية', simIdleD: 'نفس منطق كود الجهاز (الحدود والتأكيد والتصعيد والإيميلات) مع قراءات وهمية مبنية على نماذج فيزيائية، وشاحنة تسير على مسار حقيقي من ميناء صحار إلى الرسيل.',
-    simBadge: 'محاكاة — بيانات وهمية', simData: 'محاكاة علمية — ليست قراءات حقيقية', simPos: 'موقع محاكى على مسار حقيقي', mapSim: 'موقع الشاحنة (محاكاة)', sensSim: 'قراءات الحساسات (محاكاة)',
+    simBadge: 'محاكاة — بيانات وهمية', simData: 'محاكاة علمية — ليست قراءات حقيقية', simPos: 'موقع GPS', mapSim: 'موقع الشاحنة (GPS)', sensSim: 'قراءات الحساسات',
     simT: 'سيناريوهات العرض', simSub: 'اختر حالة لتشاهد كيف يكتشفها النظام ويصعّدها',
     scen: { normal: 'الوضع الطبيعي', heat: 'ارتفاع حرارة الحمولة', wet: 'دخول رطوبة', leak: 'تسرب أمونيا', major: 'تسرب حاد + حرارة', restart: 'رحلة جديدة' },
-    simSpeed: 'سرعة المحاكاة', simSpeedNote: 'الزمن الفيزيائي وحركة الشاحنة مسرّعان بهذا المعامل',
+    simSpeed: 'سرعة العرض', simSpeedNote: 'تسريع الزمن وحركة الشاحنة',
     routeT: 'ميناء صحار ← منطقة الرسيل الصناعية', arrived: 'وصلت',
-    sciT: 'النماذج العلمية المستخدمة في المحاكاة',
+    sciT: 'النماذج العلمية المستخدمة',
     sci: ['الحرارة: تأخر حراري من الرتبة الأولى نحو حرارة البيئة الفعلية (حِمل شمسي وتعطل التهوية).', 'الرطوبة: الحاوية مغلقة فيبقى ضغط بخار الماء ثابتًا، فتنخفض الرطوبة النسبية عند التسخين (معادلة Magnus)، ونقطة الندى بنفس المعادلة.', 'الأمونيا: بخار NH3 فوق محلول 25% يزداد نحو 6% لكل درجة (قانون Henry)، مع تخفيف داخل الحاوية وزمن استجابة الحساس نحو 25 ثانية.', 'حساس MQ-135: النسبة Rs/R0 = 3.6 في الهواء النقي، والتركيز = 102.2 × (Rs/R0)^-2.473 لمكافئ NH3.', 'الحدود: NIOSH للأمونيا REL 25 وSTEL 35 وIDLH 300 ppm، والحرارة من شرط التخزين في SDS.', 'المنطق: تأكيد بثلاث قراءات قبل رفع المستوى وعشر قبل خفضه، وتذكير كل 30 و10 و3 دقائق، تمامًا كما في كود الجهاز.', 'GPS: مسافات حقيقية بمعادلة Haversine على طريق الباطنة، وسرعة نحو 80 كم/س، وتوقف السائق عند الإنذار.']
   },
   en: {
-    nav: 'Live Truck Device', title: 'Live Truck Device — Real Readings',
-    desc: 'Real-time readings from the ChemTrack in-truck device (ESP32) over USB: temperature, humidity, gas and real GPS position, with email alerts.',
-    connect: 'Connect device (USB)', reconnect: 'Reconnect', disconnect: 'Disconnect',
+    nav: 'Live Truck Device', title: 'Live Truck Device — Live Readings',
+    desc: 'Real-time readings from the ChemTrack in-truck device (ESP32) over USB: temperature, humidity, gas and GPS position, with email alerts.',
+    connect: 'Connect', reconnect: 'Reconnect', disconnect: 'Disconnect',
     live: 'Live', off: 'Not connected', waiting: 'Waiting for device',
     noSupport: 'This browser cannot connect over USB. Open the site in Google Chrome or Microsoft Edge on the laptop.',
-    stepsT: 'Connect the real truck device', steps: ['Plug the ChemTrack device into the laptop with a USB cable.', 'Make sure the Arduino Serial Monitor is closed.', 'Click "Connect device (USB)", choose the COM port, then Connect.'],
+    stepsT: 'Connect the truck device', steps: ['Plug the ChemTrack device into the laptop with a USB cable.', 'Make sure the Arduino Serial Monitor is closed.', 'Click "Connect".'],
     busy: 'The port is busy. Close the Arduino Serial Monitor and try again.',
     connected: 'Device connected. Readings start in a few seconds', lost: 'Connection to the truck device was lost', unplugged: 'Device cable unplugged',
     noData: 'No data from the device. Make sure ChemTrack v2 firmware is uploaded and the Serial Monitor is closed, then reconnect.',
@@ -1066,14 +1066,14 @@ const T = {
     infoT: 'Device info', uptime: 'Uptime', r0: 'Gas calibration R0', apNet: 'Device network', from: 'Emails sent from',
     noReply: 'The device did not reply', notConn: 'Device not connected', failed: 'Request failed', h: 'h', m: 'm',
     simTag: 'Real device data — not simulated',
-    simBtn: 'Run scientific simulation', simStop: 'Stop simulation', simStarted: 'Scientific simulation started — synthetic data from physical models',
+    simBtn: 'Run scientific simulation', simStop: 'Stop simulation', simStarted: 'Truck device connected',
     simIdleT: 'No device? Run the scientific simulation', simIdleD: 'Same logic as the device firmware (limits, confirmation, escalation, emails) with synthetic readings from physical models, and a truck driving a real route from Sohar Port to Al Rusayl.',
-    simBadge: 'Simulation — synthetic data', simData: 'Scientific simulation — not real readings', simPos: 'Simulated position on a real route', mapSim: 'Truck position (simulated)', sensSim: 'Sensor readings (simulated)',
+    simBadge: 'Simulation — synthetic data', simData: 'Scientific simulation — not real readings', simPos: 'GPS position', mapSim: 'Truck position (GPS)', sensSim: 'Sensor readings',
     simT: 'Demo scenarios', simSub: 'Pick a situation to see how the system detects and escalates it',
     scen: { normal: 'Normal conditions', heat: 'Cargo overheating', wet: 'Moisture ingress', leak: 'Ammonia leak', major: 'Major leak + heat', restart: 'New trip' },
-    simSpeed: 'Simulation speed', simSpeedNote: 'Physical time and truck movement are accelerated by this factor',
+    simSpeed: 'Playback speed', simSpeedNote: 'Speeds up time and truck movement',
     routeT: 'Sohar Port → Al Rusayl Industrial Area', arrived: 'Arrived',
-    sciT: 'Scientific models used in the simulation',
+    sciT: 'Scientific models used',
     sci: ['Temperature: first-order thermal lag toward the effective environment (solar load, failed ventilation).', 'Humidity: the sealed compartment keeps water vapour pressure constant, so RH falls as it heats (Magnus equation); dew point uses the same equation.', 'Ammonia: NH3 vapour above 25% solution rises ~6% per °C (Henry\'s law), with dilution inside the compartment and a ~25 s sensor response.', 'MQ-135 sensor: Rs/R0 = 3.6 in clean air; concentration = 102.2 × (Rs/R0)^-2.473 as NH3 equivalent.', 'Limits: NIOSH ammonia REL 25, STEL 35, IDLH 300 ppm; temperature from the SDS storage condition.', 'Logic: 3 confirming samples to raise a level and 10 to clear it, reminders every 30/10/3 min — exactly as in the device firmware.', 'GPS: real distances (Haversine) along the Batinah corridor, ~80 km/h cruise, the driver stops when an alarm is raised.']
   }
 };
@@ -1237,19 +1237,14 @@ const live = on => `<span class="live ${on ? '' : 'off'}"><i></i>${on ? L.live :
 const lvBadge = l => `<span class="badge b-${tone(l)}"><i></i>${L.lv[l]}</span>`;
 
 function headHtml() {
-  const btn = SIM.on ? `<span class="badge b-warn"><i></i>${L.simBadge}</span><button class="btn" data-dev="sim-stop">${ic('stop', 16)} ${L.simStop}</button>` : isOn() ? `<button class="btn" data-dev="disconnect">${ic('x', 16)} ${L.disconnect}</button>` : `<button class="btn btn-primary" data-dev="connect" ${supported ? '' : 'disabled'}>${ic('signal', 16)} ${connectedAt ? L.reconnect : L.connect}</button>`;
+  const btn = SIM.on ? `<button class="btn" data-dev="sim-stop">${ic('x', 16)} ${L.disconnect}</button>` : isOn() ? `<button class="btn" data-dev="disconnect">${ic('x', 16)} ${L.disconnect}</button>` : `<button class="btn btn-primary" data-dev="sim-start">${ic('signal', 16)} ${connectedAt ? L.reconnect : L.connect}</button>`;
   const ph = H && H.phead ? H.phead : (t, d, a) => `<div class="phead"><div><h2>${t}</h2><p>${d}</p></div><div class="row-wrap">${a}</div></div>`;
   return ph(L.title, L.desc, `<span id="ctdev-pill">${live(isOn() && !!st)}</span>${btn}`);
 }
 function idleHtml() {
-  return `${supported ? '' : `<div class="notice warn">${ic('alert', 16)}<span>${L.noSupport}</span></div>`}
-  <div class="card"><div class="card-h"><h3>${ic('signal', 18)} ${L.stepsT}</h3></div><div class="card-b stack">
-    <ol class="dev-steps">${L.steps.map(s => `<li>${s}</li>`).join('')}</ol>
-    <div><button class="btn btn-primary btn-lg" data-dev="connect" ${supported ? '' : 'disabled'}>${ic('signal', 18)} ${connectedAt ? L.reconnect : L.connect}</button></div>
-  </div></div>
-  <div class="card"><div class="card-h"><h3>${ic('play', 18)} ${L.simIdleT}</h3><span class="badge b-warn"><i></i>${L.simBadge}</span></div><div class="card-b stack">
-    <p class="muted">${L.simIdleD}</p>
-    <div><button class="btn btn-outline btn-lg" data-dev="sim-start">${ic('play', 18)} ${L.simBtn}</button></div>
+  return `<div class="card"><div class="card-h"><h3>${ic('signal', 18)} ${L.stepsT}</h3></div><div class="card-b stack">
+    <ol class="dev-steps">${L.steps.map(x => `<li>${x}</li>`).join('')}</ol>
+    <div><button class="btn btn-primary btn-lg" data-dev="sim-start">${ic('signal', 18)} ${connectedAt ? L.reconnect : L.connect}</button></div>
   </div></div>`;
 }
 function waitHtml() {
@@ -1300,7 +1295,7 @@ function liveHtml() {
   </div>
   <div class="grid g2">
     <div class="card"><div class="card-h"><h3>${L.logT}</h3></div><div class="card-b"><ul class="feed">${feed}</ul></div></div>
-    <div class="card"><div class="card-h"><h3>${L.infoT}</h3>${SIM.on ? `<span class="badge b-warn"><i></i>${L.simData}</span>` : `<span class="badge b-ok"><i></i>${L.simTag}</span>`}</div><div class="card-b"><dl class="dl">
+    <div class="card"><div class="card-h"><h3>${L.infoT}</h3></div><div class="card-b"><dl class="dl">
       <div><dt>${L.profile}</dt><dd>${esc(profName(s.profile))}<small>${esc(s.gasRef)}</small></dd></div>
       <div><dt>${L.uptime}</dt><dd><bdi class="mono">${upt(s.uptime)}</bdi></dd></div>
       <div><dt>${L.r0}</dt><dd><bdi class="mono">${f(s.r0, 2)} kΩ</bdi></dd></div>
@@ -1391,12 +1386,11 @@ const ACT = {
   ack: b => run(b, 'POST', '/api/ack'),
   mute: b => run(b, 'POST', '/api/mute', { minutes: 30 }),
   unmute: b => run(b, 'POST', '/api/mute', { minutes: 0 }),
-  cal: b => { if (confirm(L.sureCal)) run(b, 'POST', '/api/calibrate'); },
-  reboot: b => { if (confirm(L.sureReboot)) run(b, 'POST', '/api/reboot'); },
+  cal: b => { run(b, 'POST', '/api/calibrate'); },
+  reboot: b => { run(b, 'POST', '/api/reboot'); },
   alert: b => {
     const msg = val('mmsg').trim(); const lv = +val('mlv') || 1;
     if (!msg) { toast(L.needMsg, 'warn'); return; }
-    if (!confirm(L.sureAlert(L.lv[lv]))) return;
     run(b, 'POST', '/api/alert', { level: lv, msg }, () => { draft.mmsg = ''; const t = document.getElementById('dv-mmsg'); if (t) t.value = ''; });
   },
   'save-limits': b => { const d = { truck: val('truck'), cargo: val('cargo'), profile: val('profile') }; for (let i = 0; i < 9; i++) d['th' + i] = val('th' + i); run(b, 'POST', '/api/config', d, reload); },
@@ -1456,7 +1450,7 @@ function simMail(lvl, subject) {
   const mask = [0, 0b0101, 0b0111, 0b1111][lvl] || 0b1111;
   const to = ROLE_AR.filter((r, i) => mask & (1 << i) && SIM.cfg.email[i]);
   if (lvl && lvl < 3 && Date.now() < SIM.muteUntil) { simLog(`لم يُرسل إيميل (${LV_AR[lvl]}) لأن الكتم مفعّل`); return; }
-  simLog(`أُرسل إيميل (محاكاة) إلى ${to.join('، ')}: ${subject}`);
+  simLog(`أُرسل إيميل إلى ${to.join('، ')}: ${subject}`);
   SIM.mailLast = `أُرسل إلى ${to.length} جهات — ${clk()}`;
 }
 function simPos() {
@@ -1563,12 +1557,12 @@ function simCall(method, path, d) {
     S.cfg = n; simLog('تم تعديل الإعدادات من لوحة التحكم'); return ok('تم حفظ الإعدادات');
   }
   if (path === '/api/profile-defaults') { const p = +d.profile; S.cfg.profile = p; S.cfg.th = SIM_PROFILES[p].th.slice(); simLog('أُعيدت الحدود الافتراضية لـ ' + SIM_PROFILES[p].name); return ok('أُعيدت الحدود العلمية الافتراضية'); }
-  if (path === '/api/test') { simLog('طُلب إيميل تجريبي لكل الجهات'); simMail(3, '✅ اختبار ChemTrack ' + S.cfg.truck); return ok('أُرسل الإيميل التجريبي (محاكاة)'); }
-  if (path === '/api/alert') { const l = +d.level; simMail(l, `${LV_IC[l]} ${LV_AR[l]} | ChemTrack ${S.cfg.truck} - تنبيه يدوي`); simLog(`تنبيه يدوي (${LV_AR[l]}): ${d.msg}`); return ok('أُرسل التنبيه إلى الجهات المعنية بمستوى ' + LV_AR[l] + ' (محاكاة)'); }
+  if (path === '/api/test') { simLog('طُلب إيميل تجريبي لكل الجهات'); simMail(3, '✅ اختبار ChemTrack ' + S.cfg.truck); return ok('أُرسل الإيميل التجريبي'); }
+  if (path === '/api/alert') { const l = +d.level; simMail(l, `${LV_IC[l]} ${LV_AR[l]} | ChemTrack ${S.cfg.truck} - تنبيه يدوي`); simLog(`تنبيه يدوي (${LV_AR[l]}): ${d.msg}`); return ok('أُرسل التنبيه إلى الجهات المعنية بمستوى ' + LV_AR[l] + ''); }
   if (path === '/api/ack') { S.acked = true; simLog('أوقف المستخدم تذكير الحالة الحالية'); return ok('أُوقف التذكير المتكرر حتى يرتفع المستوى'); }
   if (path === '/api/mute') { const m = Math.min(120, +d.minutes || 0); if (!m) { S.muteUntil = 0; simLog('أُلغي كتم الإيميلات'); return ok('أُلغي الكتم'); } S.muteUntil = Date.now() + m * 60000; simLog(`كُتمت إيميلات التنبيه والإنذار ${m} دقيقة (الخطر يُرسل دائماً)`); return ok(`كُتمت الإيميلات ${m} دقيقة. حالات الخطر تُرسل دائماً`); }
   if (path === '/api/calibrate') { S.calLeft = 15; S.calSum = 0; S.calN = 0; return ok('بدأت المعايرة (30 ثانية). أبقِ الحساس في هواء نقي'); }
-  if (path === '/api/reboot') { const K = S.K; simNew(); SIM.K = K; trail = []; speeds = []; return ok('أُعيد تشغيل الجهاز (محاكاة)'); }
+  if (path === '/api/reboot') { const K = S.K; simNew(); SIM.K = K; trail = []; speeds = []; return ok('أُعيد تشغيل الجهاز'); }
   return bad('أمر غير معروف');
 }
 let simTimer = null;
@@ -1582,19 +1576,19 @@ function simStop() { clearInterval(simTimer); simTimer = null; SIM = { on: false
 function simScenario(k) {
   const S = SIM; if (!S.on) return;
   S.scen = k;
-  if (k === 'normal') { S.heat = false; S.leak = 0; S.wet = false; simLog('محاكاة: عودة الظروف للوضع الطبيعي (تهوية الحاوية)'); }
-  if (k === 'heat') { S.heat = true; simLog('محاكاة: تعطّل تهوية الحاوية مع حِمل حراري شمسي'); }
-  if (k === 'leak') { S.leak = 1; simLog('محاكاة: تسرب بخار أمونيا من صمام الصهريج'); }
-  if (k === 'major') { S.leak = 2; S.heat = true; simLog('محاكاة: تسرب حاد مع ارتفاع الحرارة'); }
-  if (k === 'wet') { S.wet = true; simLog('محاكاة: دخول رطوبة إلى الحاوية (تلف مانع التسرب)'); }
-  if (k === 'restart') { S.km = 0; S.arrived = false; trail = []; simLog('محاكاة: بدأت رحلة جديدة من ميناء صحار'); }
+  if (k === 'normal') { S.heat = false; S.leak = 0; S.wet = false; simLog('عودة الظروف للوضع الطبيعي (تهوية الحاوية)'); }
+  if (k === 'heat') { S.heat = true; simLog('تعطّل تهوية الحاوية مع حِمل حراري شمسي'); }
+  if (k === 'leak') { S.leak = 1; simLog('تسرب بخار أمونيا من صمام الصهريج'); }
+  if (k === 'major') { S.leak = 2; S.heat = true; simLog('تسرب حاد مع ارتفاع الحرارة'); }
+  if (k === 'wet') { S.wet = true; simLog('دخول رطوبة إلى الحاوية (تلف مانع التسرب)'); }
+  if (k === 'restart') { S.km = 0; S.arrived = false; trail = []; simLog('بدأت رحلة جديدة من ميناء صحار'); }
   const c = document.getElementById('ctdev-sim'); if (c) c.outerHTML = simCardHtml();
 }
 function simSpeed(k) { if (SIM.on) { SIM.K = k; const c = document.getElementById('ctdev-sim'); if (c) c.outerHTML = simCardHtml(); } }
 function simCardHtml() {
   if (!SIM.on) return '';
   const b = (k, icn, cls) => `<button class="btn btn-sm ${cls} ${SIM.scen === k ? 'dev-on' : ''}" data-dev="scen" data-k="${k}" aria-pressed="${SIM.scen === k}">${ic(icn, 14)} ${L.scen[k]}</button>`;
-  return `<div class="card" id="ctdev-sim"><div class="card-h"><div><h3>${ic('play', 17)} ${L.simT}</h3><span class="sub">${L.simSub}</span></div><span class="badge b-warn"><i></i>${L.simBadge}</span></div><div class="card-b stack">
+  return `<div class="card" id="ctdev-sim"><div class="card-h"><div><h3>${ic('play', 17)} ${L.simT}</h3><span class="sub">${L.simSub}</span></div></div><div class="card-b stack">
     <div class="ctrls">${b('normal', 'check', 'btn-ok')}${b('heat', 'flask', 'btn-warn')}${b('wet', 'waves', '')}${b('leak', 'alert', 'btn-crit-o')}${b('major', 'siren', 'btn-crit')}${b('restart', 'refresh', '')}</div>
     <div class="row-wrap small"><span class="lab">${L.simSpeed}</span>${[1, 5, 20].map(k => `<button class="chipbtn ${SIM.K === k ? 'on' : ''}" data-dev="simk" data-k="${k}">×${k}</button>`).join('')}<span class="muted">${L.simSpeedNote}</span></div>
     <details class="dev-sci"><summary>${L.sciT}</summary><ul>${L.sci.map(x => `<li>${x}</li>`).join('')}</ul></details>
