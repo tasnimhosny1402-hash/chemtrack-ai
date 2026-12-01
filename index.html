@@ -864,6 +864,55 @@ body{text-rendering:optimizeLegibility;-webkit-font-smoothing:antialiased;line-h
 .lim-bar u{position:absolute;top:-3px;width:2px;height:14px;background:var(--ink-2);text-decoration:none}
 .lim-off{display:flex;gap:6px;align-items:flex-start;margin:8px 0 0}
 @media (max-width:560px){.lim{grid-template-columns:1fr}}
+/* ===== simpler, clearer, calmer layout ===== */
+:root{--r:16px;--r-sm:10px;--bg:#F3F6FA;--shadow:0 1px 2px rgba(13,27,51,.04),0 10px 28px rgba(13,27,51,.06)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0A1220;--shadow:0 1px 2px rgba(0,0,0,.3),0 10px 28px rgba(0,0,0,.25)}}
+:root[data-theme="dark"]{--bg:#0A1220;--shadow:0 1px 2px rgba(0,0,0,.3),0 10px 28px rgba(0,0,0,.25)}
+body{font-size:16px}
+/* sidebar: only what this role can use, one clear active pill */
+.shell{grid-template-columns:260px minmax(0,1fr)}
+.side{background:linear-gradient(180deg,#0B2A5B 0%,#0A2149 100%)}
+.nav-g>small{font-size:12px;opacity:.6;padding:16px 12px 6px;letter-spacing:.03em}
+.nav-i{padding:11px 12px;font-size:15px;border-radius:12px;gap:12px}
+.nav-i.on{background:#fff;color:#0B2A5B;box-shadow:none}
+.nav-i.on .ic{color:#0B8578}
+.nav-i.on .n{color:#fff}
+.side-foot p,.brand small{display:none}
+.role-chip{border-radius:14px}
+/* top bar: just title and the few actions that matter */
+.top{border-bottom:0;box-shadow:0 1px 0 var(--line)}
+.top-in{min-height:68px}
+.bc,.sim-pill,.role-select,.gsearch,.top-in>.icon-btn:not(.only-m){display:none}
+.crumb h1{font-size:21px}
+.btn{min-height:42px;border-radius:12px;font-size:15px}
+.btn-sm{min-height:38px}
+.btn-demo{background:linear-gradient(120deg,#0B8578,#1F5FBF);border-color:transparent;color:#fff}
+/* cards: soft shadow, no outline */
+.card{border:0}
+.content{gap:24px;padding-block:28px 56px}
+.card-h h3{font-size:17px}
+/* dashboard: four numbers, one banner */
+.risk-strip{display:none}
+.kpis .kpi:nth-child(1),.kpis .kpi:nth-child(3),.kpis .kpi:nth-child(6),.kpis .kpi:nth-child(7){display:none}
+.kpis{gap:18px}
+.kpi{border:0;padding:20px 22px;border-radius:var(--r)}
+.kpi .k-top{font-size:14px}
+.kpi .k-v{font-size:38px}
+.kpi .k-s{font-size:13px}
+.kpi.t-crit.hot{box-shadow:0 0 0 2px var(--red),var(--shadow)}
+.role-band{border:0;padding:22px 24px;border-radius:var(--r);background:linear-gradient(120deg,#0B2A5B 0%,#1F5FBF 100%);color:#fff;box-shadow:var(--shadow)}
+.role-band .rb-ic{background:rgba(255,255,255,.16);color:#fff;width:52px;height:52px;border-radius:14px}
+.role-band .rb-t b{font-size:18px;color:#fff}
+.role-band .rb-t span{font-size:14px;color:rgba(255,255,255,.82)}
+.role-band .task{background:rgba(255,255,255,.14);border:0;color:#fff;padding:10px 14px}
+.role-band .task:hover{background:rgba(255,255,255,.24)}
+.role-band .task .tn{color:#fff}
+.quick .btn .ic[class*="lock"]{display:none}
+.tab{padding:12px 16px;font-size:15px}
+.tbl{font-size:14.5px}
+.tbl th{background:transparent}
+.notice{border-radius:12px}
+@media (max-width:900px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.kpi .k-v{font-size:30px}.role-band{padding:18px}}
 </style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
@@ -1515,7 +1564,7 @@ const opts = (arr, lab) => arr.map(x => [x.id, lab ? lab(x) : `${x.name} — ${x
 function shell(inner) {
   const v = S.ui.view, r = ROLES[S.role]; const act = S.alerts.filter(a => a.active).length;
   const crit = S.alerts.filter(a => a.active && a.level === 'critical').length;
-  const nav = NAV.map(([g, items]) => `<div class="nav-g"><small>${g}</small>${items.map(it => { const ok = can(it); const n = it === 'incident' && crit ? `<span class="n">${crit}</span>` : it === 'customs' && ok ? (() => { const c = S.shipments.filter(s => s.status === 'pending_customs').length; return c ? `<span class="n" style="background:#2F6FD6">${c}</span>` : ''; })() : ''; return `<button class="nav-i ${v === it ? 'on' : ''} ${ok ? '' : 'nav-lock'}" data-a="go" data-x="${it}" ${v === it ? 'aria-current="page"' : ''}>${ic(VIEWS[it][2], 18)}<span>${NAV_LABEL[it]}</span>${ok ? n : `<span class="lk" title="غير متاح لهذا الدور">${ic('lock', 14)}</span>`}</button>`; }).join('')}</div>`).join('');
+  const nav = NAV.filter(([g, items]) => items.some(it => can(it))).map(([g, items]) => `<div class="nav-g"><small>${g}</small>${items.filter(it => can(it)).map(it => { const ok = can(it); const n = it === 'incident' && crit ? `<span class="n">${crit}</span>` : it === 'customs' && ok ? (() => { const c = S.shipments.filter(s => s.status === 'pending_customs').length; return c ? `<span class="n" style="background:#2F6FD6">${c}</span>` : ''; })() : ''; return `<button class="nav-i ${v === it ? 'on' : ''} ${ok ? '' : 'nav-lock'}" data-a="go" data-x="${it}" ${v === it ? 'aria-current="page"' : ''}>${ic(VIEWS[it][2], 18)}<span>${NAV_LABEL[it]}</span>${ok ? n : `<span class="lk" title="غير متاح لهذا الدور">${ic('lock', 14)}</span>`}</button>`; }).join('')}</div>`).join('');
   return `<div class="shell ${S.ui.navOpen ? 'nav-open' : ''} ${S.demo.active ? 'with-demo' : ''}">
   <aside class="side" aria-label="القائمة الرئيسية"><div class="side-in">
     <button class="brand" data-a="go" data-x="home">${LOGO}<span><b>ChemTrack AI</b><small>منصة إدارة وتتبع المواد الخطرة</small></span></button>
@@ -3851,7 +3900,7 @@ const opts = (arr, lab) => arr.map(x => [x.id, lab ? lab(x) : `${x.name} — ${x
 function shell(inner) {
   const v = S.ui.view, r = ROLES[S.role]; const act = S.alerts.filter(a => a.active).length;
   const crit = S.alerts.filter(a => a.active && a.level === 'critical').length;
-  const nav = NAV.map(([g, items]) => `<div class="nav-g"><small>${g}</small>${items.map(it => { const ok = can(it); const n = it === 'incident' && crit ? `<span class="n">${crit}</span>` : it === 'customs' && ok ? (() => { const c = S.shipments.filter(s => s.status === 'pending_customs').length; return c ? `<span class="n" style="background:#2F6FD6">${c}</span>` : ''; })() : ''; return `<button class="nav-i ${v === it ? 'on' : ''} ${ok ? '' : 'nav-lock'}" data-a="go" data-x="${it}" ${v === it ? 'aria-current="page"' : ''}>${ic(VIEWS[it][2], 18)}<span>${NAV_LABEL[it]}</span>${ok ? n : `<span class="lk" title="Not available for this role">${ic('lock', 14)}</span>`}</button>`; }).join('')}</div>`).join('');
+  const nav = NAV.filter(([g, items]) => items.some(it => can(it))).map(([g, items]) => `<div class="nav-g"><small>${g}</small>${items.filter(it => can(it)).map(it => { const ok = can(it); const n = it === 'incident' && crit ? `<span class="n">${crit}</span>` : it === 'customs' && ok ? (() => { const c = S.shipments.filter(s => s.status === 'pending_customs').length; return c ? `<span class="n" style="background:#2F6FD6">${c}</span>` : ''; })() : ''; return `<button class="nav-i ${v === it ? 'on' : ''} ${ok ? '' : 'nav-lock'}" data-a="go" data-x="${it}" ${v === it ? 'aria-current="page"' : ''}>${ic(VIEWS[it][2], 18)}<span>${NAV_LABEL[it]}</span>${ok ? n : `<span class="lk" title="Not available for this role">${ic('lock', 14)}</span>`}</button>`; }).join('')}</div>`).join('');
   return `<div class="shell ${S.ui.navOpen ? 'nav-open' : ''} ${S.demo.active ? 'with-demo' : ''}">
   <aside class="side" aria-label="Main menu"><div class="side-in">
     <button class="brand" data-a="go" data-x="home">${LOGO}<span><b>ChemTrack AI</b><small>Hazardous materials tracking</small></span></button>
