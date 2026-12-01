@@ -2240,7 +2240,7 @@ function envSummary() {
 }
 
 /* ================= views: shell, landing, roles, dashboard, registry, shipments, customs ================= */
-const can = v => v === 'roadmap' || v === 'advisor' || (v === 'sds' && can('new-shipment')) || ROLES[S.role].views.includes(v);
+const can = v => v === 'roadmap' || v === 'advisor' || v === 'agent' || (v === 'sds' && can('new-shipment')) || ROLES[S.role].views.includes(v);
 const phead = (title, desc, actions = '') => `<div class="phead"><div><h2>${title}</h2>${desc ? `<p>${desc}</p>` : ''}</div>${actions ? `<div class="row-wrap">${actions}</div>` : ''}</div>`;
 const simNote = t => `<div class="notice sim">${ic('info', 16)}<span>${t}</span></div>`;
 function initForm(name, defs) { const f = S.ui.forms[name] || (S.ui.forms[name] = {}); Object.entries(defs).forEach(([k, v]) => { if (f[k] === undefined) f[k] = v; }); return f; }
@@ -4765,7 +4765,7 @@ function envSummary() {
 }
 
 /* ================= views: shell, landing, roles, dashboard, registry, shipments, customs ================= */
-const can = v => v === 'roadmap' || v === 'advisor' || (v === 'sds' && can('new-shipment')) || ROLES[S.role].views.includes(v);
+const can = v => v === 'roadmap' || v === 'advisor' || v === 'agent' || (v === 'sds' && can('new-shipment')) || ROLES[S.role].views.includes(v);
 const phead = (title, desc, actions = '') => `<div class="phead"><div><h2>${title}</h2>${desc ? `<p>${desc}</p>` : ''}</div>${actions ? `<div class="row-wrap">${actions}</div>` : ''}</div>`;
 const simNote = t => `<div class="notice sim">${ic('info', 16)}<span>${t}</span></div>`;
 function initForm(name, defs) { const f = S.ui.forms[name] || (S.ui.forms[name] = {}); Object.entries(defs).forEach(([k, v]) => { if (f[k] === undefined) f[k] = v; }); return f; }
