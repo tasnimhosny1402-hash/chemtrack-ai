@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>ChemTrack AI English</title>
+<title>ChemTrack AI</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <meta name="description" content="ChemTrack AI — interactive bilingual (Arabic / English) prototype of a national hazardous chemicals tracking platform for Oman">
 <script>document.documentElement.setAttribute('dir','ltr');document.documentElement.setAttribute('lang','en');</script>
@@ -827,6 +827,43 @@ html[lang="en"] .demo{right:max(16px,env(safe-area-inset-right,0px));left:calc(2
   html[lang="en"] .demo{left:max(16px,env(safe-area-inset-left,0px))}
 }
 
+/* ===== comfort and smoothness pass ===== */
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{text-rendering:optimizeLegibility;-webkit-font-smoothing:antialiased;line-height:1.7}
+:root{--shadow:0 1px 2px rgba(13,27,51,.04),0 4px 14px rgba(13,27,51,.05)}
+.card{border-color:color-mix(in srgb,var(--line) 70%,transparent)}
+.btn,.tab,.chipbtn,.tbl tr.click td,.card,.nav a,.nav button{transition:background-color .18s ease,color .18s ease,border-color .18s ease,box-shadow .18s ease,transform .18s ease}
+.btn:active{transform:translateY(1px)}
+.tbl td,.tbl th{padding-block:12px}
+.tbl tr:hover td{background:color-mix(in srgb,var(--surface-2) 70%,transparent)}
+:focus-visible{outline:2px solid var(--blue);outline-offset:2px;border-radius:6px}
+::selection{background:var(--blue-soft);color:var(--ink)}
+.content{gap:20px}
+.card-h{padding-block:16px}
+/* roadmap page */
+.rm-line{display:flex;flex-direction:column;gap:14px;position:relative;padding-inline-start:30px}
+.rm-line::before{content:"";position:absolute;inset-block:16px;inset-inline-start:13px;width:2px;background:var(--line-2);border-radius:2px}
+.rm-ph{position:relative}
+.rm-dot{position:absolute;inset-inline-start:-30px;top:14px;width:28px;height:28px;border-radius:50%;background:var(--blue);color:var(--on-blue);display:grid;place-items:center;font-weight:800;font-size:13px;box-shadow:0 0 0 4px var(--bg)}
+.rm-ul{margin:0;padding-inline-start:20px;display:flex;flex-direction:column;gap:7px;color:var(--ink-2)}
+.rm-ul li::marker{color:var(--blue)}
+.rm-col .card-h{padding-block:14px}
+.rm-qa{padding:0}
+.rm-qa summary{cursor:pointer;padding:14px 18px;list-style:none;display:flex;justify-content:space-between;gap:12px;align-items:center}
+.rm-qa summary::-webkit-details-marker{display:none}
+.rm-qa summary::after{content:"+";font-size:20px;color:var(--ink-3);line-height:1}
+.rm-qa[open] summary::after{content:"\2212"}
+.rm-qa p{margin:0;padding:0 18px 16px;color:var(--ink-2);max-width:75ch}
+/* per-material limit */
+.lim{display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:center;margin-top:12px;padding:10px 12px;border-radius:10px;background:var(--surface-2)}
+.lim small{display:block;color:var(--ink-3)}
+.lim.bad{background:var(--red-soft)}
+.lim-bar{position:relative;height:8px;border-radius:99px;background:var(--surface-3);overflow:visible}
+.lim-bar i{display:block;height:100%;border-radius:99px;background:var(--teal);transition:width .6s ease}
+.lim.bad .lim-bar i{background:var(--red)}
+.lim-bar u{position:absolute;top:-3px;width:2px;height:14px;background:var(--ink-2);text-decoration:none}
+.lim-off{display:flex;gap:6px;align-items:flex-start;margin:8px 0 0}
+@media (max-width:560px){.lim{grid-template-columns:1fr}}
 </style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
@@ -957,7 +994,7 @@ function qrSvg(text, px = 120) {
 const qrBox = (payload, label, px = 112) => `<span class="qr-box">${qrSvg(payload, px)}<small>${esc(label)}</small></span>`;
 
 /* ---------- roles & views ---------- */
-const ALL_VIEWS = ['dashboard', 'lookup', 'alerts', 'new-shipment', 'customs', 'route', 'tracking', 'driver-app', 'agent', 'incident', 'environment', 'warehouse', 'delivery', 'registry', 'reports', 'system'];
+const ALL_VIEWS = ['dashboard', 'lookup', 'alerts', 'new-shipment', 'customs', 'route', 'tracking', 'driver-app', 'agent', 'incident', 'environment', 'warehouse', 'delivery', 'registry', 'reports', 'system', 'roadmap'];
 const ROLES = {
   admin: { name: 'مدير النظام', tag: 'System Admin', icon: 'dashboard', desc: 'صلاحيات كاملة لمتابعة جميع العمليات والسجلات والتقارير وحالة التكامل في المنصة.', perms: ['الوصول إلى جميع الأقسام', 'إدارة السجلات والبيانات التجريبية', 'متابعة حالة التكامل والتشغيل'], views: ALL_VIEWS },
   owner: { name: 'الشركة المستوردة', tag: 'Importer / Chemical Company', icon: 'building', desc: 'الجهة المستوردة أو المالكة للشحنة. تسجّل طلبات النقل وتتابعها حتى التسليم النهائي.', perms: ['تسجيل الشحنات وإنشاء طلبات النقل', 'متابعة الحالة والتتبع المباشر', 'إنشاء أوامر التسليم النهائي'], views: ['dashboard', 'lookup', 'alerts', 'new-shipment', 'route', 'tracking', 'warehouse', 'delivery', 'registry', 'reports', 'system'] },
@@ -987,16 +1024,18 @@ const VIEWS = {
   delivery: ['التسليم النهائي', 'المخزون والتسليم', 'pkgcheck'],
   registry: ['السجل الوطني للمواد والجهات', 'السجلات والإدارة', 'flask'],
   reports: ['التقارير وسجل التدقيق', 'السجلات والإدارة', 'report'],
-  system: ['حالة التكامل والتشغيل', 'السجلات والإدارة', 'layers']
+  system: ['حالة التكامل والتشغيل', 'السجلات والإدارة', 'layers'],
+  roadmap: ['خارطة الطريق والسوق', 'المشروع', 'flag'],
 };
 const NAV = [
   ['نظرة عامة', ['dashboard', 'lookup', 'alerts']],
   ['العمليات', ['new-shipment', 'customs', 'route', 'tracking', 'driver-app']],
   ['الذكاء والسلامة', ['agent', 'incident', 'environment']],
   ['المخزون والتسليم', ['warehouse', 'delivery']],
-  ['السجلات والإدارة', ['registry', 'reports', 'system']]
+  ['السجلات والإدارة', ['registry', 'reports', 'system']],
+  ['المشروع', ['roadmap']]
 ];
-const NAV_LABEL = { dashboard: 'لوحة التحكم', lookup: 'البحث عن شحنة', alerts: 'مركز التنبيهات', 'driver-app': 'تطبيق السائق', agent: 'AI Safety Agent', system: 'حالة التكامل', 'new-shipment': 'تسجيل شحنة', customs: 'التحقق الجمركي', route: 'تخطيط المسار', tracking: 'التتبع المباشر', incident: 'البلاغات والتصعيد', environment: 'الأثر البيئي', warehouse: 'إدارة المخزن', delivery: 'التسليم النهائي', registry: 'السجل الوطني', reports: 'التقارير والتدقيق' };
+const NAV_LABEL = { dashboard: 'لوحة التحكم', lookup: 'البحث عن شحنة', alerts: 'مركز التنبيهات', 'driver-app': 'تطبيق السائق', agent: 'AI Safety Agent', system: 'حالة التكامل', 'new-shipment': 'تسجيل شحنة', customs: 'التحقق الجمركي', route: 'تخطيط المسار', tracking: 'التتبع المباشر', incident: 'البلاغات والتصعيد', environment: 'الأثر البيئي', warehouse: 'إدارة المخزن', delivery: 'التسليم النهائي', registry: 'السجل الوطني', reports: 'التقارير والتدقيق', roadmap: 'خارطة الطريق' };
 
 /* ---------- shipment statuses ---------- */
 const ST = {
@@ -1457,7 +1496,7 @@ function envSummary() {
 }
 
 /* ================= views: shell, landing, roles, dashboard, registry, shipments, customs ================= */
-const can = v => ROLES[S.role].views.includes(v);
+const can = v => v === 'roadmap' || ROLES[S.role].views.includes(v);
 const phead = (title, desc, actions = '') => `<div class="phead"><div><h2>${title}</h2>${desc ? `<p>${desc}</p>` : ''}</div>${actions ? `<div class="row-wrap">${actions}</div>` : ''}</div>`;
 const simNote = t => `<div class="notice sim">${ic('info', 16)}<span>${t}</span></div>`;
 function initForm(name, defs) { const f = S.ui.forms[name] || (S.ui.forms[name] = {}); Object.entries(defs).forEach(([k, v]) => { if (f[k] === undefined) f[k] = v; }); return f; }
@@ -2287,6 +2326,11 @@ function spark(sh, key, tone = '--blue') {
   const last = P.split(' ').pop().split(',');
   return `<svg class="spark" viewBox="0 0 100 30" preserveAspectRatio="none" aria-hidden="true"><polyline points="${P}" fill="none" stroke="var(${tone})" stroke-width="1.8" vector-effect="non-scaling-stroke" stroke-linejoin="round"/><circle cx="${last[0]}" cy="${last[1]}" r="2.4" fill="var(${tone})"/></svg>`;
 }
+const TEMP_LIMIT = { '1830': 45, '1824': 45, '1789': 40, '1230': 30, '1942': 35, '2014': 30, '1791': 30, '1005': 30 };
+function limitNote(sh) {
+  const c = R.chem(sh.chemId); const lim = TEMP_LIMIT[c.un] || 40; const cur = TELEM.temp(sh, Date.now() / 1000); const over = cur > lim;
+  return `<div class="lim ${over ? 'bad' : ''}"><div><small>الحد الآمن لـ ${esc(c.name)}</small><b class="num">${lim} °C</b></div><div class="lim-bar"><i style="width:${Math.min(100, cur / (lim * 1.25) * 100)}%"></i><u style="left:${100 / 1.25}%"></u></div><span class="small">${over ? 'فوق الحد: أُطلق تنبيه' : 'ضمن الحد'}</span></div><p class="small muted lim-off">${ic('signal', 13)} إذا انقطعت شبكة الجوال، تحفظ البوابة القراءات وترسلها عند عودتها، وتصل التنبيهات الحرجة عبر القمر الصناعي.</p>`;
+}
 function telemetryCard(sh) {
   const t = Date.now() / 1000; const live = sh.trip && MOVING.includes(sh.status) && sh.trip.state !== 'stopped';
   const tile = (label, icn, val, unit, key, tone) => `<div class="tel ${(key === 'temp' && sh.trip && sh.trip.heat) || (key === 'gas' && sh.trip && sh.trip.gas) ? 'bad' : ''}"><small>${ic(icn, 13)} ${label}</small><b class="num">${val} <small>${unit}</small></b>${key ? spark(sh, key, tone) : ''}</div>`;
@@ -2295,7 +2339,7 @@ function telemetryCard(sh) {
     ${tile('حرارة الحمولة', 'flask', TELEM.temp(sh, t).toFixed(1), '°C', 'temp', '--amber')}
     ${tile('ضغط الصهريج', 'layers', TELEM.press(sh, t).toFixed(2), 'bar', 'press', '--teal')}
     ${tile('مؤشر الغاز', 'alert', TELEM.gas(sh, t).toFixed(1), 'ppm', 'gas', sh.trip && sh.trip.gas ? '--red' : '--navy')}
-  </div><div class="row-wrap small" style="margin-top:10px;gap:14px"><span>${ic('door', 14)} حساس الباب: <b style="color:${sh.trip && sh.trip.door ? 'var(--red-ink)' : 'var(--teal-ink)'}">${sh.trip && sh.trip.door ? 'مفتوح' : 'مغلق'}</b></span><span>${ic('signal', 14)} ${live ? TELEM.sats(sh, t) : 0} أقمار GPS</span><span>${ic('pin', 14)} <bdi class="mono">${latLon(sh)}</bdi></span></div></div></div>`;
+  </div>${limitNote(sh)}<div class="row-wrap small" style="margin-top:10px;gap:14px"><span>${ic('door', 14)} حساس الباب: <b style="color:${sh.trip && sh.trip.door ? 'var(--red-ink)' : 'var(--teal-ink)'}">${sh.trip && sh.trip.door ? 'مفتوح' : 'مغلق'}</b></span><span>${ic('signal', 14)} ${live ? TELEM.sats(sh, t) : 0} أقمار GPS</span><span>${ic('pin', 14)} <bdi class="mono">${latLon(sh)}</bdi></span></div></div></div>`;
 }
 
 /* ---------- live engine ---------- */
@@ -2651,7 +2695,54 @@ function viewSystem() {
 }
 
 /* ================= app: render, events, actions, charts, guided demo ================= */
-const VIEWFN = { dashboard: viewDashboard, lookup: viewLookup, alerts: viewAlerts, agent: viewAgent, 'driver-app': viewDriverApp, system: viewSystem, 'new-shipment': viewNewShipment, customs: viewCustoms, route: viewRoute, tracking: viewTracking, incident: viewIncident, environment: viewEnvironment, warehouse: viewWarehouse, delivery: viewDelivery, registry: viewRegistry, reports: viewReports };
+/* ---------- خارطة الطريق والنطاق والسوق ---------- */
+function viewRoadmap() {
+  const tab = S.ui.rmTab || 'phases';
+  const T = [['phases', 'مراحل التطوير', 'flag'], ['scope', 'نطاق النموذج الأولي', 'check'], ['market', 'السوق والمنافسون', 'chart'], ['qa', 'أسئلة اللجنة', 'spark']];
+  const PH = [
+    { n: 1, t: 'النقل والتسليم', w: 'الأسابيع 1–6', st: ['ظاهر في هذا النموذج', 'ok'], pts: ['سجلات الشحنات والشركات والسائقين والمركبات مع هوية QR والتحقق من التراخيص (نموذج تجريبي)', 'إنشاء الرحلة وتخطيط المسار بعد الاعتماد، مع تتبع GPS لحظي ونقاط تفتيش وتنبيهات الانحراف', 'تطبيق للسائق لإرسال صور الأعطال والحوادث', 'أول وكيل ذكاء اصطناعي لتصنيف البلاغات، مع مراجعة بشرية للقرارات الحرجة', 'توثيق الاستلام والتسليم إلكترونيًا'] },
+    { n: 2, t: 'إدارة المواد الكيميائية', w: 'الأسابيع 7–11', st: ['محاكاة جزئية', 'warn'], pts: ['قاعدة بيانات كاملة للمواد الخطرة وأرقام الأمم المتحدة والتراخيص وصلاحيات الجهات', 'مخزون المستودعات: الوارد والصادر والمتبقي مرتبطًا بالشحنات المعتمدة', 'اختبار حساسات الشاحنة (الباب والحرارة والغاز) مع تنبيهات خاصة بكل مادة', 'لوحات المتابعة وسجلات التدقيق، مع اختبار الصلاحيات وحماية البيانات'] },
+    { n: 3, t: 'التحليل البيئي الذكي', w: 'الأسابيع 12–17', st: ['محاكاة فقط', 'info'], pts: ['توثيق المواد المستخدمة في معالجة التسرب النفطي: النوع والتركيز والكمية والمكان والوقت والظروف', 'مقارنة الوكيل الذكي بالعمليات السابقة والبيانات العلمية، كمشورة أولية لمراجعة الخبراء', 'اختبار متكامل من التسجيل حتى التسليم والتحليل البيئي، مع التقارير ومؤشرات الأداء'] }
+  ];
+  const cost = [['خوادم سحابية واستضافة', '1,650 / سنة'], ['التتبع الذكي (GPS والخرائط)', '460 / سنة'], ['تطوير المنصة', '3,500 مرة واحدة'], ['وكيل الذكاء الاصطناعي', '2,000 مرة واحدة'], ['حساسات تجريبية', '1,200 مرة واحدة'], ['التشغيل والصيانة', '300 / شهر']];
+  let body = '';
+  if (tab === 'phases') {
+    body = `<div class="rm-line">${PH.map(p => `<article class="rm-ph"><div class="rm-dot">${p.n}</div><div class="card"><div class="card-h"><div><h3>${p.t}</h3><span class="sub">${p.w}</span></div>${badge(p.st[0], p.st[1])}</div><div class="card-b"><ul class="rm-ul">${p.pts.map(x => `<li>${x}</li>`).join('')}</ul></div></div></article>`).join('')}</div>
+    <div class="grid g2">
+      <div class="card"><div class="card-h"><div><h3>الميزانية التقديرية للسنة الأولى</h3><span class="sub">نحو 12,410 ر.ع. تقدير تخطيطي وليس عرض سعر معتمدًا.</span></div></div><div class="tbl-wrap"><table class="tbl"><tbody>${cost.map(c => `<tr><td>${c[0]}</td><td class="nowrap"><b>${c[1]} ر.ع</b></td></tr>`).join('')}</tbody></table></div></div>
+      <div class="card"><div class="card-h"><h3>مؤشرات الأداء المقترحة</h3></div><div class="card-b"><ul class="rm-ul"><li>زمن اكتشاف الحادث وتوجيه بلاغه</li><li>الالتزام بالمسار</li><li>دقة المخزون</li><li>زمن معالجة الموافقات</li><li>المسافة المقطوعة واستهلاك الوقود</li></ul></div></div>
+    </div>
+    ${simNote('هذه تقديرات لمشروع تجريبي. الربط مع الجمارك والجهات الرقابية يحتاج موافقات واتفاقيات واختبارات منفصلة. توصيات الذكاء الاصطناعي ليست شهادات سلامة.')}`;
+  } else if (tab === 'scope') {
+    const col = (h, tone, items) => `<div class="card rm-col"><div class="card-h"><h3>${h}</h3>${badge(items.length + ' بنود', tone)}</div><div class="card-b"><ul class="rm-ul">${items.map(x => `<li>${x}</li>`).join('')}</ul></div></div>`;
+    body = `<div class="notice info">${ic('info', 16)}<span><b>لحظة الإبهار:</b> ترتفع حرارة شاحنة على الخريطة، فيصل التنبيه للجهات المعنية خلال ثوانٍ، ويشرح الذكاء الاصطناعي الخطر والإجراء التالي.</span></div>
+    <div class="grid g2">
+      ${col('أساسي', 'crit', ['تسجيل الشحنة مع هوية QR', 'تتبع لحظي مع تنبيهات المسار والحساسات', 'مستشار التخزين: آمن، آمن بشروط، خطر', 'بلاغ الحادث مع تقييم أولي للخطر بالذكاء الاصطناعي', 'لوحة الجهة الرقابية'])}
+      ${col('مهم', 'warn', ['تخطيط المسار بعد اعتماد الجمارك', 'مخزون المستودعات والتسليم النهائي بتوقيع إلكتروني', 'تقارير أسبوعية تلقائية وسجل تدقيق'])}
+      ${col('إن توفر الوقت', 'info', ['التحليل البيئي لمواد معالجة التسرب النفطي', 'حساس حرارة حقيقي واحد لقراءة حية', 'حدود حرارة خاصة بكل مادة'])}
+      ${col('ليس الآن', 'muted', ['الربط الرسمي مع الأنظمة الحكومية', 'قاعدة بيانات كيميائية رسمية كاملة (نبدأ بـ 20 إلى 30 مادة)', 'تطبيق جوال على المتاجر (بدله موقع يعمل على الجوال)', 'آلاف الشاحنات والشهادات والامتثال القانوني'])}
+    </div>`;
+  } else if (tab === 'market') {
+    const rows = [['موقع الشحنة لحظيًا', 'نعم', 'لا', 'نعم'], ['المادة وخطورتها مربوطة بالشاحنة', 'لا', 'جزئيًا', 'نعم'], ['حساسات تسرب وحرارة حسب المادة', 'لا', 'لا', 'نعم'], ['تنبيه تلقائي للدفاع المدني', 'لا', 'لا', 'نعم'], ['دورة حياة المادة كاملة', 'النقل فقط', 'المخزن والتقارير', 'من الاستيراد حتى التخلص']];
+    const comp = [['FMS Tech (عُمان)', 'مراقبة مركبات معتمدة من OPAL لقطاع النفط والغاز', 'لا يعرف نوع المادة المنقولة'], ['Ooredoo عُمان', 'تتبع أساطيل IVMS', 'تتبع عام غير مخصص للمواد الخطرة'], ['MiX Telematics', 'إدارة الأساطيل وسلامة السائقين', 'تركّز على المركبة لا المادة'], ['نظام الدقم (SEZAD)', 'تقارير دورية عن النفايات الخطرة', 'الدقم فقط، دون تتبع لحظي'], ['منصة أبوظبي ADHM', 'مرجع مركزي لبيانات المواد الخطرة', 'الإمارات فقط، دون تتبع الشحنات'], ['Chemwatch / SAP EHS', 'بيانات السلامة والمخزون داخل الشركة', 'لا يغطي النقل على الطريق']];
+    body = `<div class="grid g2">
+      <div class="card"><div class="card-h"><div><h3>حجم السوق</h3><span class="sub">تقديرات من أبحاث خارجية، وتحتاج تحققًا في تجربة ميدانية</span></div></div><div class="card-b"><dl class="dl">
+        <div><dt>السوق الكلي (TAM)</dt><dd>نحو 8.4 مليار دولار<small>لوجستيات البضائع الخطرة في الخليج، 2026</small></dd></div>
+        <div><dt>السوق المتاح (SAM)</dt><dd>نحو 1.1 مليار دولار<small>خدمات إدارة المواد الكيميائية في عُمان، سنة الأساس 2024</small></dd></div>
+        <div><dt>السوق المستهدف (SOM)</dt><dd>240,000 ر.ع سنويًا<small>50 شركة خلال 3 سنوات باشتراك نحو 400 ر.ع شهريًا</small></dd></div></dl></div></div>
+      <div class="card"><div class="card-h"><h3>نموذج الإيرادات</h3></div><div class="card-b"><ul class="rm-ul"><li>اشتراك شهري: من 150 إلى 400 ر.ع للشركة، حسب الشاحنات والمخازن والمستخدمين</li><li>تأجير الحساسات والبوابة شهريًا</li><li>رسوم الإعداد والتدريب مرة واحدة</li><li>بعد التجربة: رسم لكل شحنة، وترخيص للوحة الرقابة الوطنية، وبيانات مخاطر مجمعة لشركات التأمين والموانئ</li></ul><p class="small muted" style="margin-top:10px">من يدفع: المستوردون والناقلون والمخازن والمصانع المرخّصة. الجهات الحكومية شريك استراتيجي ولا تدفع شيئًا في المرحلة الأولى.</p></div></div>
+    </div>
+    <div class="card"><div class="card-h"><h3>كيف تختلف ChemTrack AI</h3></div><div class="tbl-wrap"><table class="tbl"><thead><tr><th>القدرة</th><th>أنظمة تتبع المركبات</th><th>أنظمة إدارة المواد</th><th>ChemTrack AI</th></tr></thead><tbody>${rows.map(r => `<tr><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td><td><b>${r[3]}</b></td></tr>`).join('')}</tbody></table></div></div>
+    <div class="card"><div class="card-h"><h3>اللاعبون الحاليون</h3></div><div class="tbl-wrap"><table class="tbl"><thead><tr><th>الجهة</th><th>ما تقدمه</th><th>ما ينقصها</th></tr></thead><tbody>${comp.map(r => `<tr><td><b>${r[0]}</b></td><td>${r[1]}</td><td>${r[2]}</td></tr>`).join('')}</tbody></table></div></div>`;
+  } else {
+    const qa = [['ماذا لو أخطأ الذكاء الاصطناعي؟', 'الذكاء الاصطناعي أداة مساعدة ولا يقرر وحده. التنبيهات الحرجة تصدر مباشرة من الحساسات، ويتخذ المختص القرار النهائي. ونسجّل كل تنبيه لرفع الدقة مع الوقت.'], ['كيف تحمون البيانات؟', 'كل جهة ترى بياناتها فقط، والصلاحيات حسب الدور. البيانات مشفّرة وتُستضاف داخل السلطنة، ونلتزم بقانون حماية البيانات الشخصية العُماني.'], ['ما التكلفة عند التوسع؟', 'الاستضافة السحابية تتوسع حسب الاستخدام فلا نحتاج استثمارًا كبيرًا في البداية. أغلب التكلفة في الحساسات وتدخل ضمن اشتراك الشركات، وتنخفض تكلفة الوحدة مع زيادة المستخدمين.'], ['من أين تأتون بالبيانات؟', 'النموذج الأولي يستخدم بيانات محاكاة. وفي النسخة الفعلية تأتي من حساسات IoT مع GPS، وتسجيل الشركات لمخزونها، والربط مع الأنظمة الحكومية بعد الشراكة.'], ['ما الذي يعمل الآن؟', 'تسجيل الشحنة، والتتبع على الخريطة، والتنبيهات، ونصائح التخزين، والمخزون، والتسليم، والتقارير، كلها ببيانات محاكاة. والمرحلة القادمة: حساسات فعلية وربط حكومي واستضافة محلية.'], ['لماذا اخترتم هذه التقنيات؟', 'لبناء نموذج يعمل خلال الهاكاثون ويسهل تطويره. واخترنا سحابة محلية لتبقى البيانات الحساسة داخل السلطنة.']];
+    body = `<div class="stack">${qa.map(q => `<details class="card rm-qa"><summary><b>${q[0]}</b></summary><p>${q[1]}</p></details>`).join('')}</div>`;
+  }
+  return `${phead('خارطة الطريق والسوق', 'كيف ينمو المشروع من هذا النموذج الأولي إلى تجربة وطنية، وما الذي يدخل في نطاقه، وأين يقف في السوق.')}
+  <div class="tabs" role="tablist">${T.map(x => `<button class="tab ${tab === x[0] ? 'on' : ''}" role="tab" aria-selected="${tab === x[0]}" data-a="rm-tab" data-x="${x[0]}">${ic(x[2], 15)} ${x[1]}</button>`).join('')}</div>${body}`;
+}
+
+const VIEWFN = { dashboard: viewDashboard, lookup: viewLookup, alerts: viewAlerts, agent: viewAgent, 'driver-app': viewDriverApp, system: viewSystem, 'new-shipment': viewNewShipment, customs: viewCustoms, route: viewRoute, tracking: viewTracking, incident: viewIncident, environment: viewEnvironment, warehouse: viewWarehouse, delivery: viewDelivery, registry: viewRegistry, reports: viewReports, roadmap: viewRoadmap };
 const DEMO_SIG = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 150"><path d="M28 96 C 44 44, 64 42, 72 90 S 98 122, 114 72 S 140 34, 150 82 S 178 112, 198 64 C 208 42, 230 50, 224 86 S 258 102, 292 70 M 56 112 C 140 102, 220 106, 302 98" fill="none" stroke="#0B2A5B" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg>');
 
 function load() {
@@ -2963,6 +3054,7 @@ const A = {
   'sig-auto': () => { S.ui.sig = DEMO_SIG; render(); },
   'confirm-dlv': id => { const name = ((S.ui.forms.sign || {}).name || '').trim(); if (!name) { toast('أدخل اسم الموقّع', 'warn'); return; } confirmDlv(id, name, S.ui.sig); S.ui.sig = null; toast(`تم تأكيد استلام ${id} وتحديث المخزون`, 'ok'); commit(); },
   /* environment */
+  'rm-tab': x => { S.ui.rmTab = x; render(); },
   'env-tab': x => { S.ui.envTab = x; render(); },
   'env-analyze': () => { S.ui.envAnalysis = true; render(); setTimeout(() => { const el = document.getElementById('env-analysis'); if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 40); },
   'prefill-envb': () => { S.ui.forms.envb = { disp: 'مشتت B (تجريبي)', batch: 'B-1140', conc: '100% (مركّز)', planned: '850', platform: 'سفينة استجابة', operator: 'فريق استجابة بحرية (افتراضي)', loc: 'قبالة السويق — موقع تمرين افتراضي', date: isoDate(rel(2)) + 'T08:00', oil: 'نفط خام متوسط', weather: 'رياح 11 عقدة، صافٍ', sea: 'هادئ — موج 0.7 م', dor: '4' }; render(); },
@@ -3238,7 +3330,7 @@ function qrSvg(text, px = 120) {
 const qrBox = (payload, label, px = 112) => `<span class="qr-box">${qrSvg(payload, px)}<small>${esc(label)}</small></span>`;
 
 /* ---------- roles & views ---------- */
-const ALL_VIEWS = ['dashboard', 'lookup', 'alerts', 'new-shipment', 'customs', 'route', 'tracking', 'driver-app', 'agent', 'incident', 'environment', 'warehouse', 'delivery', 'registry', 'reports', 'system'];
+const ALL_VIEWS = ['dashboard', 'lookup', 'alerts', 'new-shipment', 'customs', 'route', 'tracking', 'driver-app', 'agent', 'incident', 'environment', 'warehouse', 'delivery', 'registry', 'reports', 'system', 'roadmap'];
 const ROLES = {
   admin: { name: 'System Admin', tag: 'System Admin', icon: 'dashboard', desc: 'Full permissions to follow all operations, records, reports and integration status in the platform.', perms: ['Access to all sections', 'Managing records and demo data', 'Monitoring integration and operations status'], views: ALL_VIEWS },
   owner: { name: 'Importing company', tag: 'Importer / Chemical Company', icon: 'building', desc: 'The importing or owning party of the shipment. Registers transport requests and follows them through final delivery.', perms: ['Registering shipments and creating transport requests', 'Status monitoring and live tracking', 'Creating final delivery orders'], views: ['dashboard', 'lookup', 'alerts', 'new-shipment', 'route', 'tracking', 'warehouse', 'delivery', 'registry', 'reports', 'system'] },
@@ -3268,16 +3360,18 @@ const VIEWS = {
   delivery: ['Final Delivery', 'Inventory & Delivery', 'pkgcheck'],
   registry: ['National Registry of Substances & Parties', 'Records & Admin', 'flask'],
   reports: ['Reports & Audit Log', 'Records & Admin', 'report'],
-  system: ['Integration & Operations Status', 'Records & Admin', 'layers']
+  system: ['Integration & Operations Status', 'Records & Admin', 'layers'],
+  roadmap: ['Roadmap & Market', 'Project', 'flag'],
 };
 const NAV = [
   ['Overview', ['dashboard', 'lookup', 'alerts']],
   ['Operations', ['new-shipment', 'customs', 'route', 'tracking', 'driver-app']],
   ['AI & Safety', ['agent', 'incident', 'environment']],
   ['Inventory & Delivery', ['warehouse', 'delivery']],
-  ['Records & Admin', ['registry', 'reports', 'system']]
+  ['Records & Admin', ['registry', 'reports', 'system']],
+  ['Project', ['roadmap']]
 ];
-const NAV_LABEL = { dashboard: 'Dashboard', lookup: 'Shipment Lookup', alerts: 'Notification Center', 'driver-app': 'Driver App', agent: 'AI Safety Agent', system: 'Integration status', 'new-shipment': 'Register Shipment', customs: 'Customs Verification', route: 'Route Planning', tracking: 'Live Tracking', incident: 'Incidents & Escalation', environment: 'Environmental Impact', warehouse: 'Warehouse Management', delivery: 'Final Delivery', registry: 'National Registry', reports: 'Reports & Audit' };
+const NAV_LABEL = { dashboard: 'Dashboard', lookup: 'Shipment Lookup', alerts: 'Notification Center', 'driver-app': 'Driver App', agent: 'AI Safety Agent', system: 'Integration status', 'new-shipment': 'Register Shipment', customs: 'Customs Verification', route: 'Route Planning', tracking: 'Live Tracking', incident: 'Incidents & Escalation', environment: 'Environmental Impact', warehouse: 'Warehouse Management', delivery: 'Final Delivery', registry: 'National Registry', reports: 'Reports & Audit', roadmap: 'Roadmap & Market' };
 
 /* ---------- shipment statuses ---------- */
 const ST = {
@@ -3738,7 +3832,7 @@ function envSummary() {
 }
 
 /* ================= views: shell, landing, roles, dashboard, registry, shipments, customs ================= */
-const can = v => ROLES[S.role].views.includes(v);
+const can = v => v === 'roadmap' || ROLES[S.role].views.includes(v);
 const phead = (title, desc, actions = '') => `<div class="phead"><div><h2>${title}</h2>${desc ? `<p>${desc}</p>` : ''}</div>${actions ? `<div class="row-wrap">${actions}</div>` : ''}</div>`;
 const simNote = t => `<div class="notice sim">${ic('info', 16)}<span>${t}</span></div>`;
 function initForm(name, defs) { const f = S.ui.forms[name] || (S.ui.forms[name] = {}); Object.entries(defs).forEach(([k, v]) => { if (f[k] === undefined) f[k] = v; }); return f; }
@@ -4568,6 +4662,11 @@ function spark(sh, key, tone = '--blue') {
   const last = P.split(' ').pop().split(',');
   return `<svg class="spark" viewBox="0 0 100 30" preserveAspectRatio="none" aria-hidden="true"><polyline points="${P}" fill="none" stroke="var(${tone})" stroke-width="1.8" vector-effect="non-scaling-stroke" stroke-linejoin="round"/><circle cx="${last[0]}" cy="${last[1]}" r="2.4" fill="var(${tone})"/></svg>`;
 }
+const TEMP_LIMIT = { '1830': 45, '1824': 45, '1789': 40, '1230': 30, '1942': 35, '2014': 30, '1791': 30, '1005': 30 };
+function limitNote(sh) {
+  const c = R.chem(sh.chemId); const lim = TEMP_LIMIT[c.un] || 40; const cur = TELEM.temp(sh, Date.now() / 1000); const over = cur > lim;
+  return `<div class="lim ${over ? 'bad' : ''}"><div><small>Safe limit for ${esc(c.en || c.name)}</small><b class="num">${lim} °C</b></div><div class="lim-bar"><i style="width:${Math.min(100, cur / (lim * 1.25) * 100)}%"></i><u style="left:${100 / 1.25}%"></u></div><span class="small">${over ? 'Above limit: alert raised' : 'Within limit'}</span></div><p class="small muted lim-off">${ic('signal', 13)} If the mobile network drops, the gateway keeps readings and sends them when it returns; critical alerts go by satellite.</p>`;
+}
 function telemetryCard(sh) {
   const t = Date.now() / 1000; const live = sh.trip && MOVING.includes(sh.status) && sh.trip.state !== 'stopped';
   const tile = (label, icn, val, unit, key, tone) => `<div class="tel ${(key === 'temp' && sh.trip && sh.trip.heat) || (key === 'gas' && sh.trip && sh.trip.gas) ? 'bad' : ''}"><small>${ic(icn, 13)} ${label}</small><b class="num">${val} <small>${unit}</small></b>${key ? spark(sh, key, tone) : ''}</div>`;
@@ -4576,7 +4675,7 @@ function telemetryCard(sh) {
     ${tile('Cargo temperature', 'flask', TELEM.temp(sh, t).toFixed(1), '°C', 'temp', '--amber')}
     ${tile('Tank pressure', 'layers', TELEM.press(sh, t).toFixed(2), 'bar', 'press', '--teal')}
     ${tile('Gas indicator', 'alert', TELEM.gas(sh, t).toFixed(1), 'ppm', 'gas', sh.trip && sh.trip.gas ? '--red' : '--navy')}
-  </div><div class="row-wrap small" style="margin-top:10px;gap:14px"><span>${ic('door', 14)} Door sensor: <b style="color:${sh.trip && sh.trip.door ? 'var(--red-ink)' : 'var(--teal-ink)'}">${sh.trip && sh.trip.door ? 'Open!' : 'Closed'}</b></span><span>${ic('signal', 14)} ${live ? TELEM.sats(sh, t) : 0} GPS satellites</span><span>${ic('pin', 14)} <bdi class="mono">${latLon(sh)}</bdi></span></div></div></div>`;
+  </div>${limitNote(sh)}<div class="row-wrap small" style="margin-top:10px;gap:14px"><span>${ic('door', 14)} Door sensor: <b style="color:${sh.trip && sh.trip.door ? 'var(--red-ink)' : 'var(--teal-ink)'}">${sh.trip && sh.trip.door ? 'Open!' : 'Closed'}</b></span><span>${ic('signal', 14)} ${live ? TELEM.sats(sh, t) : 0} GPS satellites</span><span>${ic('pin', 14)} <bdi class="mono">${latLon(sh)}</bdi></span></div></div></div>`;
 }
 
 /* ---------- live engine ---------- */
@@ -4932,7 +5031,54 @@ function viewSystem() {
 }
 
 /* ================= app: render, events, actions, charts, guided demo ================= */
-const VIEWFN = { dashboard: viewDashboard, lookup: viewLookup, alerts: viewAlerts, agent: viewAgent, 'driver-app': viewDriverApp, system: viewSystem, 'new-shipment': viewNewShipment, customs: viewCustoms, route: viewRoute, tracking: viewTracking, incident: viewIncident, environment: viewEnvironment, warehouse: viewWarehouse, delivery: viewDelivery, registry: viewRegistry, reports: viewReports };
+/* ---------- roadmap, scope and market ---------- */
+function viewRoadmap() {
+  const tab = S.ui.rmTab || 'phases';
+  const T = [['phases', 'Development phases', 'flag'], ['scope', 'MVP scope', 'check'], ['market', 'Market & competitors', 'chart'], ['qa', 'Judges Q&A', 'spark']];
+  const PH = [
+    { n: 1, t: 'Transport & Delivery', w: 'Weeks 1–6', st: ['Shown in this prototype', 'ok'], pts: ['Shipment, company, driver and vehicle records with QR identity and licence checks (pilot model)', 'Trip creation and route planning after approval, with live GPS tracking, checkpoints and deviation alerts', 'Driver app for fault and incident photos', 'First AI agent for report classification, with human review of critical decisions', 'Electronic receipt and delivery records'] },
+    { n: 2, t: 'Chemical Materials Management', w: 'Weeks 7–11', st: ['Partly simulated', 'warn'], pts: ['Complete hazardous chemical and UN number database, licences and access rights', 'Warehouse inventory: incoming, outgoing and remaining stock linked to approved shipments', 'Truck sensor tests (door, temperature, gas) with alerts specific to each material', 'Dashboards and audit logs, with permission and data protection tests'] },
+    { n: 3, t: 'Intelligent Environmental Analysis', w: 'Weeks 12–17', st: ['Simulated only', 'info'], pts: ['Records of chemicals used in oil-spill treatment: type, concentration, quantity, place, time and conditions', 'AI comparison with past operations and scientific data, as preliminary advice for expert review', 'End-to-end test from registration to delivery and environmental analysis, with reports and KPIs'] }
+  ];
+  const cost = [['Cloud servers and hosting', '1,650 / year'], ['Smart tracking (GPS, maps)', '460 / year'], ['Platform development', '3,500 one-time'], ['AI agent', '2,000 one-time'], ['Pilot sensors', '1,200 one-time'], ['Operations and maintenance', '300 / month']];
+  let body = '';
+  if (tab === 'phases') {
+    body = `<div class="rm-line">${PH.map(p => `<article class="rm-ph"><div class="rm-dot">${p.n}</div><div class="card"><div class="card-h"><div><h3>${p.t}</h3><span class="sub">${p.w}</span></div>${badge(p.st[0], p.st[1])}</div><div class="card-b"><ul class="rm-ul">${p.pts.map(x => `<li>${x}</li>`).join('')}</ul></div></div></article>`).join('')}</div>
+    <div class="grid g2">
+      <div class="card"><div class="card-h"><div><h3>Estimated first-year budget</h3><span class="sub">About OMR 12,410. Planning estimate, not an approved quotation.</span></div></div><div class="tbl-wrap"><table class="tbl"><tbody>${cost.map(c => `<tr><td>${c[0]}</td><td class="nowrap"><b>OMR ${c[1]}</b></td></tr>`).join('')}</tbody></table></div></div>
+      <div class="card"><div class="card-h"><h3>Proposed KPIs</h3></div><div class="card-b"><ul class="rm-ul"><li>Time to detect an incident and route its report</li><li>Route compliance</li><li>Inventory accuracy</li><li>Approval processing time</li><li>Distance travelled and fuel use</li></ul></div></div>
+    </div>
+    ${simNote('These are pilot estimates. Customs and regulator integrations need separate approvals, agreements and testing. AI recommendations are not safety certifications.')}`;
+  } else if (tab === 'scope') {
+    const col = (h, tone, items) => `<div class="card rm-col"><div class="card-h"><h3>${h}</h3>${badge(items.length + ' items', tone)}</div><div class="card-b"><ul class="rm-ul">${items.map(x => `<li>${x}</li>`).join('')}</ul></div></div>`;
+    body = `<div class="notice info">${ic('info', 16)}<span><b>Magic moment:</b> a truck's temperature rises on the map, the alert reaches the right people in seconds, and the AI explains the risk and the next action.</span></div>
+    <div class="grid g2">
+      ${col('Must have', 'crit', ['Shipment registration with QR identity', 'Live tracking with route and sensor alerts', 'AI storage advisor: safe, safe with conditions, danger', 'Incident report with AI preliminary risk assessment', 'Regulator dashboard'])}
+      ${col('Should have', 'warn', ['Route planning after customs approval', 'Warehouse inventory and final delivery with e-signature', 'Automatic weekly reports and audit trail'])}
+      ${col('Could have', 'info', ['Environmental analysis of oil-spill dispersants', 'One real temperature sensor for a live reading', 'Per-material temperature limits'])}
+      ${col('Not now', 'muted', ['Official integration with government systems', 'Full official chemical database (start with 20 to 30 substances)', 'Mobile app in the stores (a mobile-friendly site instead)', 'Thousands of trucks, certifications and legal compliance'])}
+    </div>`;
+  } else if (tab === 'market') {
+    const rows = [['Real-time shipment location', 'Yes', 'No', 'Yes'], ['Substance and hazard linked to the truck', 'No', 'Partly', 'Yes'], ['Leak and temperature sensors by substance', 'No', 'No', 'Yes'], ['Automatic alert to Civil Defence', 'No', 'No', 'Yes'], ['Whole material lifecycle', 'Transport only', 'Storage and reports', 'Import to disposal']];
+    const comp = [['FMS Tech (Oman)', 'OPAL-approved vehicle monitoring for oil and gas', 'Does not know what substance is carried'], ['Ooredoo Oman', 'IVMS fleet tracking', 'General tracking, not hazardous materials'], ['MiX Telematics', 'Fleet and driver safety', 'Focus on the vehicle, not the substance'], ['SEZAD (Duqm)', 'Periodic hazardous waste reports', 'Duqm only, no live tracking'], ['Abu Dhabi ADHM', 'Central hazardous materials data', 'UAE only, no shipment tracking'], ['Chemwatch / SAP EHS', 'Safety data and in-company inventory', 'Does not cover road transport']];
+    body = `<div class="grid g2">
+      <div class="card"><div class="card-h"><div><h3>Market size</h3><span class="sub">Third-party research estimates, to be validated in a pilot</span></div></div><div class="card-b"><dl class="dl">
+        <div><dt>TAM</dt><dd>About USD 8.4 billion<small>Dangerous goods logistics in the GCC, 2026</small></dd></div>
+        <div><dt>SAM</dt><dd>About USD 1.1 billion<small>Chemical management services in Oman, base year 2024</small></dd></div>
+        <div><dt>SOM</dt><dd>OMR 240,000 per year<small>50 companies in 3 years at about OMR 400 per month</small></dd></div></dl></div></div>
+      <div class="card"><div class="card-h"><h3>Revenue model</h3></div><div class="card-b"><ul class="rm-ul"><li>Monthly subscription: OMR 150 to 400 per company, by trucks, warehouses and users</li><li>Sensor and gateway rental, monthly</li><li>One-time setup and training fee</li><li>After the pilot: per-shipment fee, national dashboard licence, aggregated risk data for insurers and ports</li></ul><p class="small muted" style="margin-top:10px">Who pays: licensed importers, carriers, warehouses and factories. Government bodies are strategic partners and pay nothing in phase one.</p></div></div>
+    </div>
+    <div class="card"><div class="card-h"><h3>How ChemTrack AI compares</h3></div><div class="tbl-wrap"><table class="tbl"><thead><tr><th>Capability</th><th>Vehicle trackers</th><th>Material systems</th><th>ChemTrack AI</th></tr></thead><tbody>${rows.map(r => `<tr><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td><td><b>${r[3]}</b></td></tr>`).join('')}</tbody></table></div></div>
+    <div class="card"><div class="card-h"><h3>Existing players</h3></div><div class="tbl-wrap"><table class="tbl"><thead><tr><th>Player</th><th>What it offers</th><th>What it lacks</th></tr></thead><tbody>${comp.map(r => `<tr><td><b>${r[0]}</b></td><td>${r[1]}</td><td>${r[2]}</td></tr>`).join('')}</tbody></table></div></div>`;
+  } else {
+    const qa = [['What if the AI is wrong?', 'The AI assists and never decides alone. Critical alerts come straight from the sensors and a qualified person makes the final decision. Every alert is logged to improve accuracy over time.'], ['How do you protect the data?', 'Each party sees only its own data, with role-based permissions. Data is encrypted and meant to be hosted inside Oman, in line with Oman’s personal data protection law.'], ['What does it cost to scale?', 'Cloud hosting scales with use, so no large upfront investment. Most cost is sensors, which sit inside the company subscription and get cheaper per unit as users grow.'], ['Where does the data come from?', 'This prototype uses simulated data. In the real version it comes from IoT sensors with GPS, company inventory records, and government systems after partnership.'], ['What works today?', 'Shipment registration, live tracking on the map, alerts, storage advice, inventory, delivery and reports, all on simulated data. Next: real sensors, government links and local cloud hosting.'], ['Why these tools?', 'They let us build a working model within the hackathon that is easy to extend. A local cloud keeps sensitive data inside the Sultanate.']];
+    body = `<div class="stack">${qa.map(q => `<details class="card rm-qa"><summary><b>${q[0]}</b></summary><p>${q[1]}</p></details>`).join('')}</div>`;
+  }
+  return `${phead('Roadmap & Market', 'How the project grows from this prototype to a national pilot, what is in scope, and where it fits in the market.')}
+  <div class="tabs" role="tablist">${T.map(x => `<button class="tab ${tab === x[0] ? 'on' : ''}" role="tab" aria-selected="${tab === x[0]}" data-a="rm-tab" data-x="${x[0]}">${ic(x[2], 15)} ${x[1]}</button>`).join('')}</div>${body}`;
+}
+
+const VIEWFN = { dashboard: viewDashboard, lookup: viewLookup, alerts: viewAlerts, agent: viewAgent, 'driver-app': viewDriverApp, system: viewSystem, 'new-shipment': viewNewShipment, customs: viewCustoms, route: viewRoute, tracking: viewTracking, incident: viewIncident, environment: viewEnvironment, warehouse: viewWarehouse, delivery: viewDelivery, registry: viewRegistry, reports: viewReports, roadmap: viewRoadmap };
 const DEMO_SIG = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 150"><path d="M28 96 C 44 44, 64 42, 72 90 S 98 122, 114 72 S 140 34, 150 82 S 178 112, 198 64 C 208 42, 230 50, 224 86 S 258 102, 292 70 M 56 112 C 140 102, 220 106, 302 98" fill="none" stroke="#0B2A5B" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg>');
 
 function load() {
@@ -5244,6 +5390,7 @@ const A = {
   'sig-auto': () => { S.ui.sig = DEMO_SIG; render(); },
   'confirm-dlv': id => { const name = ((S.ui.forms.sign || {}).name || '').trim(); if (!name) { toast('Enter the signer’s name', 'warn'); return; } confirmDlv(id, name, S.ui.sig); S.ui.sig = null; toast(`Receipt confirmed for ${id} and inventory updated`, 'ok'); commit(); },
   /* environment */
+  'rm-tab': x => { S.ui.rmTab = x; render(); },
   'env-tab': x => { S.ui.envTab = x; render(); },
   'env-analyze': () => { S.ui.envAnalysis = true; render(); setTimeout(() => { const el = document.getElementById('env-analysis'); if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 40); },
   'prefill-envb': () => { S.ui.forms.envb = { disp: 'Dispersant B (fictional)', batch: 'B-1140', conc: '100% (concentrated)', planned: '850', platform: 'Response vessel', operator: 'Marine response team (hypothetical)', loc: 'Off Al Suwaiq — hypothetical exercise site', date: isoDate(rel(2)) + 'T08:00', oil: 'Medium crude oil', weather: 'Wind 11 knots, clear', sea: 'Calm — 0.7 m waves', dor: '4' }; render(); },

@@ -9,7 +9,9 @@ A smart national platform for tracking and managing hazardous chemicals in Oman,
 - Shipment registration, electronic permits and QR-based verification
 - A Smart Storage Advisor that rates chemical storage as safe, safe with conditions, or dangerous
 - A regulator dashboard and automatic weekly reports
-- Arabic and English interface
+- A Roadmap & Market page: 3 development phases (17 weeks), MVP scope, market size, competitors and judges Q&A
+- Per-material safe temperature limits and an offline store-and-forward note on the tracking page
+- Arabic and English interface, with a calmer, smoother look
 
 ## Run it
 
