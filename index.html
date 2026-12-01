@@ -921,6 +921,29 @@ body{font-size:16px}
 .demo{max-width:min(720px,calc(100vw - 32px))}
 @media (max-width:1100px){.role-select{display:inline-block}}
 .demo-b>p{font-size:15.5px;line-height:1.6;margin:0 0 12px}
+/* ===== first-prototype features ===== */
+.verdict{border-radius:var(--r);padding:22px 24px}
+.verdict h3{font-size:24px;margin:0 0 8px}
+.verdict .vh{margin:12px 0 6px;font-weight:700}
+.verdict ul{margin:0;padding-inline-start:20px;display:flex;flex-direction:column;gap:5px}
+.v-ok{background:var(--teal-soft)}.v-ok h3{color:var(--teal-ink)}
+.v-warn{background:var(--amber-soft)}.v-warn h3{color:var(--amber-ink)}
+.v-bad{background:var(--red-soft)}.v-bad h3{color:var(--red-ink)}
+.card textarea,.card input[type=number],.card input[type=file]{width:100%;font:inherit;padding:10px 12px;border-radius:10px;border:1px solid var(--line-2);background:var(--surface);color:var(--ink)}
+.card textarea{min-height:76px;resize:vertical}
+.card select{width:100%;min-height:42px}
+.sds-steps{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px;color:var(--ink-3)}
+.sds-steps li.on{color:var(--ink);font-weight:600}
+.sds-steps li.done{color:var(--ink)}
+.sds-steps li.done::before{content:"✓ ";color:var(--teal)}
+.wk-pre{white-space:pre-wrap;margin:0;font:inherit;line-height:1.9;background:var(--surface-2);border-radius:12px;padding:16px;max-height:420px;overflow:auto}
+.conn{margin-top:12px;padding:12px 14px;border-radius:12px;background:var(--surface-2)}
+.conn.sat{background:var(--blue-soft)}
+.conn-h{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center}
+.conn-bar{position:relative;height:8px;border-radius:99px;background:var(--surface-3);margin:12px 0 6px}
+.conn-bar i{position:absolute;top:0;bottom:0;border-radius:99px;background:repeating-linear-gradient(90deg,var(--blue) 0 6px,transparent 6px 10px);opacity:.8}
+.conn-bar b{position:absolute;top:-4px;width:16px;height:16px;margin-inline-start:-8px;border-radius:50%;background:var(--teal);border:3px solid var(--surface);box-shadow:0 1px 4px rgba(0,0,0,.25)}
+.conn-l{display:flex;justify-content:space-between;font-size:11.5px;color:var(--ink-3);gap:6px}
 </style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
@@ -1051,7 +1074,7 @@ function qrSvg(text, px = 120) {
 const qrBox = (payload, label, px = 112) => `<span class="qr-box">${qrSvg(payload, px)}<small>${esc(label)}</small></span>`;
 
 /* ---------- roles & views ---------- */
-const ALL_VIEWS = ['dashboard', 'lookup', 'alerts', 'new-shipment', 'customs', 'route', 'tracking', 'driver-app', 'agent', 'incident', 'environment', 'warehouse', 'delivery', 'registry', 'reports', 'system', 'roadmap'];
+const ALL_VIEWS = ['dashboard', 'lookup', 'alerts', 'new-shipment', 'customs', 'route', 'tracking', 'driver-app', 'agent', 'incident', 'environment', 'warehouse', 'delivery', 'registry', 'reports', 'system', 'roadmap', 'advisor', 'sds'];
 const ROLES = {
   admin: { name: 'مدير النظام', tag: 'System Admin', icon: 'dashboard', desc: 'صلاحيات كاملة لمتابعة جميع العمليات والسجلات والتقارير وحالة التكامل في المنصة.', perms: ['الوصول إلى جميع الأقسام', 'إدارة السجلات والبيانات التجريبية', 'متابعة حالة التكامل والتشغيل'], views: ALL_VIEWS },
   owner: { name: 'الشركة المستوردة', tag: 'Importer / Chemical Company', icon: 'building', desc: 'الجهة المستوردة أو المالكة للشحنة. تسجّل طلبات النقل وتتابعها حتى التسليم النهائي.', perms: ['تسجيل الشحنات وإنشاء طلبات النقل', 'متابعة الحالة والتتبع المباشر', 'إنشاء أوامر التسليم النهائي'], views: ['dashboard', 'lookup', 'alerts', 'new-shipment', 'route', 'tracking', 'warehouse', 'delivery', 'registry', 'reports', 'system'] },
@@ -1083,16 +1106,18 @@ const VIEWS = {
   reports: ['التقارير وسجل التدقيق', 'السجلات والإدارة', 'report'],
   system: ['حالة التكامل والتشغيل', 'السجلات والإدارة', 'layers'],
   roadmap: ['خارطة الطريق والسوق', 'المشروع', 'flag'],
+  advisor: ['المستشار الذكي للتخزين', 'الذكاء والسلامة', 'spark'],
+  sds: ['قارئ المستندات (SDS)', 'العمليات', 'doc'],
 };
 const NAV = [
   ['نظرة عامة', ['dashboard', 'lookup', 'alerts']],
-  ['العمليات', ['new-shipment', 'customs', 'route', 'tracking', 'driver-app']],
-  ['الذكاء والسلامة', ['agent', 'incident', 'environment']],
+  ['العمليات', ['new-shipment', 'sds', 'customs', 'route', 'tracking', 'driver-app']],
+  ['الذكاء والسلامة', ['agent', 'advisor', 'incident', 'environment']],
   ['المخزون والتسليم', ['warehouse', 'delivery']],
   ['السجلات والإدارة', ['registry', 'reports', 'system']],
   ['المشروع', ['roadmap']]
 ];
-const NAV_LABEL = { dashboard: 'لوحة التحكم', lookup: 'البحث عن شحنة', alerts: 'مركز التنبيهات', 'driver-app': 'تطبيق السائق', agent: 'AI Safety Agent', system: 'حالة التكامل', 'new-shipment': 'تسجيل شحنة', customs: 'التحقق الجمركي', route: 'تخطيط المسار', tracking: 'التتبع المباشر', incident: 'البلاغات والتصعيد', environment: 'الأثر البيئي', warehouse: 'إدارة المخزن', delivery: 'التسليم النهائي', registry: 'السجل الوطني', reports: 'التقارير والتدقيق', roadmap: 'خارطة الطريق' };
+const NAV_LABEL = { dashboard: 'لوحة التحكم', lookup: 'البحث عن شحنة', alerts: 'مركز التنبيهات', 'driver-app': 'تطبيق السائق', agent: 'AI Safety Agent', system: 'حالة التكامل', 'new-shipment': 'تسجيل شحنة', customs: 'التحقق الجمركي', route: 'تخطيط المسار', tracking: 'التتبع المباشر', incident: 'البلاغات والتصعيد', environment: 'الأثر البيئي', warehouse: 'إدارة المخزن', delivery: 'التسليم النهائي', registry: 'السجل الوطني', reports: 'التقارير والتدقيق', roadmap: 'خارطة الطريق', advisor: 'مستشار التخزين', sds: 'قارئ المستندات' };
 
 /* ---------- shipment statuses ---------- */
 const ST = {
@@ -1553,7 +1578,7 @@ function envSummary() {
 }
 
 /* ================= views: shell, landing, roles, dashboard, registry, shipments, customs ================= */
-const can = v => v === 'roadmap' || ROLES[S.role].views.includes(v);
+const can = v => v === 'roadmap' || v === 'advisor' || (v === 'sds' && can('new-shipment')) || ROLES[S.role].views.includes(v);
 const phead = (title, desc, actions = '') => `<div class="phead"><div><h2>${title}</h2>${desc ? `<p>${desc}</p>` : ''}</div>${actions ? `<div class="row-wrap">${actions}</div>` : ''}</div>`;
 const simNote = t => `<div class="notice sim">${ic('info', 16)}<span>${t}</span></div>`;
 function initForm(name, defs) { const f = S.ui.forms[name] || (S.ui.forms[name] = {}); Object.entries(defs).forEach(([k, v]) => { if (f[k] === undefined) f[k] = v; }); return f; }
@@ -2327,7 +2352,7 @@ function repData() {
   rows.forEach(r => add((statuses.find(s => s[0] === r.st) || [0, r.st])[1]));
   return { cols, rows, statuses, counts };
 }
-function viewReports() {
+function viewReports0() {
   const t = S.ui.repType; const d = repData(); const ref = S.ui.reportRef && getShip(S.ui.reportRef);
   return `${phead('التقارير وسجل التدقيق', 'تقارير قابلة للتصفية لكل مراحل دورة حياة الشحنة، مع سجل تدقيق يوثّق كل إجراء ودوره ووقته.', `<button class="btn" data-a="rep-preview">${ic('doc', 16)} معاينة قابلة للطباعة</button><button class="btn btn-primary" data-a="rep-csv">${ic('copy', 16)} نسخ البيانات (CSV)</button>`)}
   ${ref ? `<div class="card" style="border-color:var(--blue)"><div class="card-h"><div class="row-wrap"><h3>تقرير دورة حياة الشحنة ${bid(ref.id)}</h3>${stBadge(ref.status)}</div><div class="row-wrap"><button class="btn btn-sm btn-primary" data-a="ship-report" data-x="${ref.id}">${ic('doc', 14)} عرض التقرير الكامل</button><button class="btn btn-sm btn-ghost" data-a="rep-ref-clear">${ic('x', 14)}</button></div></div><div class="card-b grid g2">${shipDl(ref)}<div>${shipTimeline(ref.id)}</div></div></div>` : ''}
@@ -2396,7 +2421,7 @@ function telemetryCard(sh) {
     ${tile('حرارة الحمولة', 'flask', TELEM.temp(sh, t).toFixed(1), '°C', 'temp', '--amber')}
     ${tile('ضغط الصهريج', 'layers', TELEM.press(sh, t).toFixed(2), 'bar', 'press', '--teal')}
     ${tile('مؤشر الغاز', 'alert', TELEM.gas(sh, t).toFixed(1), 'ppm', 'gas', sh.trip && sh.trip.gas ? '--red' : '--navy')}
-  </div>${limitNote(sh)}<div class="row-wrap small" style="margin-top:10px;gap:14px"><span>${ic('door', 14)} حساس الباب: <b style="color:${sh.trip && sh.trip.door ? 'var(--red-ink)' : 'var(--teal-ink)'}">${sh.trip && sh.trip.door ? 'مفتوح' : 'مغلق'}</b></span><span>${ic('signal', 14)} ${live ? TELEM.sats(sh, t) : 0} أقمار GPS</span><span>${ic('pin', 14)} <bdi class="mono">${latLon(sh)}</bdi></span></div></div></div>`;
+  </div>${connCard(sh)}${limitNote(sh)}<div class="row-wrap small" style="margin-top:10px;gap:14px"><span>${ic('door', 14)} حساس الباب: <b style="color:${sh.trip && sh.trip.door ? 'var(--red-ink)' : 'var(--teal-ink)'}">${sh.trip && sh.trip.door ? 'مفتوح' : 'مغلق'}</b></span><span>${ic('signal', 14)} ${live ? TELEM.sats(sh, t) : 0} أقمار GPS</span><span>${ic('pin', 14)} <bdi class="mono">${latLon(sh)}</bdi></span></div></div></div>`;
 }
 
 /* ---------- live engine ---------- */
@@ -2799,7 +2824,108 @@ function viewRoadmap() {
   <div class="tabs" role="tablist">${T.map(x => `<button class="tab ${tab === x[0] ? 'on' : ''}" role="tab" aria-selected="${tab === x[0]}" data-a="rm-tab" data-x="${x[0]}">${ic(x[2], 15)} ${x[1]}</button>`).join('')}</div>${body}`;
 }
 
-const VIEWFN = { dashboard: viewDashboard, lookup: viewLookup, alerts: viewAlerts, agent: viewAgent, 'driver-app': viewDriverApp, system: viewSystem, 'new-shipment': viewNewShipment, customs: viewCustoms, route: viewRoute, tracking: viewTracking, incident: viewIncident, environment: viewEnvironment, warehouse: viewWarehouse, delivery: viewDelivery, registry: viewRegistry, reports: viewReports, roadmap: viewRoadmap };
+/* ---------- ميزات النموذج الأول: مستشار التخزين، قارئ المستندات، التقرير الأسبوعي، الاتصال ---------- */
+const ADV = {
+  nh3: { n: 'الأمونيا', al: ['امونيا', 'أمونيا', 'الأمونيا', 'الامونيا'], cls: 'غاز سام وأكّال (2.3)', maxT: 30, store: 'مكان بارد جيد التهوية بعيدًا عن الحرارة وأشعة الشمس' },
+  cl2: { n: 'الكلور', al: ['كلور', 'الكلور'], cls: 'غاز سام ومؤكسد (2.3)', maxT: 40, store: 'أسطوانات مثبتة في مكان جاف جيد التهوية' },
+  h2so4: { n: 'حمض الكبريتيك', al: ['كبريتيك', 'الكبريتيك'], cls: 'مادة أكّالة (8)', maxT: 40, store: 'رفوف مقاومة للأحماض مع أحواض احتواء للتسرب' },
+  naoh: { n: 'هيدروكسيد الصوديوم', al: ['هيدروكسيد', 'صودا كاوية', 'الصودا الكاوية'], cls: 'قاعدة أكّالة (8)', maxT: 40, store: 'مكان جاف بعيدًا عن الأحماض والألمنيوم' },
+  acetone: { n: 'الأسيتون', al: ['اسيتون', 'أسيتون', 'الأسيتون', 'الاسيتون'], cls: 'سائل قابل للاشتعال (3)', maxT: 30, store: 'خزانة مقاومة للحريق بعيدًا عن أي مصدر اشتعال' },
+  h2o2: { n: 'بيروكسيد الهيدروجين', al: ['بيروكسيد', 'ماء الأكسجين'], cls: 'مادة مؤكسدة (5.1)', maxT: 30, store: 'مكان بارد مظلم بعيدًا عن المواد العضوية والقابلة للاشتعال' },
+  hno3: { n: 'حمض النيتريك', al: ['نيتريك', 'النيتريك'], cls: 'مؤكسد وأكّال (8)', maxT: 40, store: 'خزانة أحماض منفصلة عن الأحماض العضوية والمواد القابلة للاشتعال' },
+  naocl: { n: 'هيبوكلوريت الصوديوم', al: ['هيبوكلوريت', 'كلوركس', 'مبيض'], cls: 'مادة أكّالة (8)', maxT: 30, store: 'مكان بارد مظلم بعيدًا عن الأحماض والأمونيا' }
+};
+const ADV_BAD = { 'nh3|cl2': 'اختلاطهما يكوّن غازات سامة (كلورامين) وقد يسبب انفجارًا.', 'nh3|naocl': 'اختلاطهما يطلق غاز الكلورامين السام.', 'nh3|h2so4': 'تفاعل عنيف يطلق حرارة شديدة.', 'nh3|hno3': 'تفاعل عنيف يطلق حرارة شديدة.', 'cl2|acetone': 'الكلور مؤكسد قوي، ومع مادة قابلة للاشتعال يرفع خطر الحريق والتفاعل الخطير.', 'h2so4|naoh': 'تفاعل حمض مع قاعدة يطلق حرارة شديدة وقد يسبب تناثرًا.', 'hno3|naoh': 'تفاعل حمض مع قاعدة يطلق حرارة شديدة وقد يسبب تناثرًا.', 'acetone|h2o2': 'مؤكسد مع مادة قابلة للاشتعال: خطر اشتعال أو انفجار.', 'acetone|hno3': 'حمض مؤكسد مع مادة قابلة للاشتعال: خطر تفاعل عنيف واشتعال.', 'h2so4|naocl': 'يطلق غاز الكلور السام.', 'hno3|naocl': 'يطلق غاز الكلور السام.' };
+const advPair = (x, y) => ADV_BAD[x + '|' + y] || ADV_BAD[y + '|' + x] || null;
+const ADV_SAMPLES = ['هل ينفع أخزّن الأمونيا جنب الكلور؟', 'الأسيتون مع بيروكسيد الهيدروجين؟', 'حمض الكبريتيك جنب هيدروكسيد الصوديوم؟', 'هيدروكسيد الصوديوم جنب الكلوركس؟'];
+function advParse() {
+  const q = (S.ui.advQ || '').toLowerCase(); const found = [];
+  for (const [k, v] of Object.entries(ADV)) { let at = -1; for (const a of v.al) { const i = q.indexOf(a); if (i > -1 && (at < 0 || i < at)) at = i; } if (at > -1) found.push([at, k]); }
+  found.sort((p, q2) => p[0] - q2[0]); if (found[0]) S.ui.advA = found[0][1]; if (found[1]) S.ui.advB = found[1][1];
+}
+function advResult() {
+  const a = S.ui.advA || 'nh3', b = S.ui.advB || 'cl2', T = Number(S.ui.advT ?? 28) || 0, vent = (S.ui.advV || '1') === '1', A = ADV[a], B = ADV[b];
+  let lvl = 'ok'; const why = [], todo = [];
+  const r = a !== b && advPair(a, b);
+  if (r) { lvl = 'bad'; why.push(r); todo.push(`خزّن ${A.n} و${B.n} في منطقتين منفصلتين، يفصل بينهما جدار أو مسافة آمنة.`); }
+  const hot = [A, B].filter((x, i, s) => s.indexOf(x) === i && T > x.maxT);
+  if (hot.length) { if (lvl === 'ok') lvl = 'warn'; why.push(`حرارة المخزن ${T}° أعلى من الحد الموصى به لـ ${hot.map(x => x.n + ' (' + x.maxT + '°)').join(' و')}.`); todo.push('خفّض الحرارة بالتكييف أو انقل المادة إلى منطقة مظللة أبرد.'); }
+  if (!vent && [a, b].some(k => ['nh3', 'cl2', 'acetone', 'hno3'].includes(k))) { if (lvl === 'ok') lvl = 'warn'; why.push('التهوية ضعيفة، وأبخرة هذه المواد قد تتراكم.'); todo.push('حسّن التهوية أو ركّب نظام شفط وحساس غاز.'); }
+  if (lvl === 'ok') { why.push(a === b ? 'المادة نفسها، ولا يوجد تعارض.' : 'لا يوجد تفاعل خطير معروف بين المادتين في الظروف الحالية.'); todo.push('ضع ملصقات واضحة وافصل الرفوف لكل مادة.'); }
+  return { lvl, why, todo, A, B, T, vent };
+}
+function viewAdvisor() {
+  const o = Object.entries(ADV).map(([k, v]) => ({ k, n: v.n })); const r = advResult(); const a = S.ui.advA || 'nh3', b = S.ui.advB || 'cl2';
+  const sel = (id, cur) => `<select id="${id}" data-q="${id}">${o.map(x => `<option value="${x.k}" ${x.k === cur ? 'selected' : ''}>${x.n}</option>`).join('')}</select>`;
+  const head = { ok: '🟢 آمن', warn: '🟡 آمن بشروط', bad: '🔴 خطر — لا تخزّنهما معًا' }[r.lvl];
+  return `${phead('المستشار الذكي للتخزين الآمن', 'اسأل: هل يمكن تخزين هذه المادة هنا أو بجوار تلك؟')}
+  <div class="grid g2">
+    <div class="card"><div class="card-b stack">
+      <div class="fld"><label class="lab" for="advQ">اكتب سؤالك</label><textarea id="advQ" data-q="advQ" rows="2" placeholder="مثال: هل ينفع أخزّن الأمونيا جنب الكلور؟">${esc(S.ui.advQ || '')}</textarea></div>
+      <div class="chips">${ADV_SAMPLES.map((s, i) => `<button class="chipbtn" data-a="adv-chip" data-x="${i}">${s}</button>`).join('')}</div>
+      <div class="grid g2"><div class="fld"><label class="lab" for="advA">المادة الأولى</label>${sel('advA', a)}</div><div class="fld"><label class="lab" for="advB">المادة الثانية</label>${sel('advB', b)}</div></div>
+      <div class="grid g2"><div class="fld"><label class="lab" for="advT">حرارة المخزن (°م)</label><input type="number" id="advT" data-q="advT" value="${r.T}" inputmode="numeric"></div><div class="fld"><label class="lab" for="advV">التهوية</label><select id="advV" data-q="advV"><option value="1" ${r.vent ? 'selected' : ''}>جيدة</option><option value="0" ${r.vent ? '' : 'selected'}>ضعيفة</option></select></div></div>
+      <div><button class="btn btn-primary" data-a="adv-ask">${ic('spark', 16)} اسأل المستشار</button></div>
+    </div></div>
+    <div class="stack"><div class="verdict v-${r.lvl}"><h3>${head}</h3><p style="margin:0 0 10px"><b>${r.A.n}</b> و<b>${r.B.n}</b> · حرارة ${r.T}° · تهوية ${r.vent ? 'جيدة' : 'ضعيفة'}</p>
+      <p class="vh">السبب</p><ul>${r.why.map(x => `<li>${x}</li>`).join('')}</ul><p class="vh">الإجراء المقترح</p><ul>${r.todo.map(x => `<li>${x}</li>`).join('')}</ul></div>
+      <div class="card"><div class="card-b"><dl class="dl">${[r.A, r.B].filter((x, i, s) => s.indexOf(x) === i).map(x => `<div><dt>${x.n}</dt><dd>${x.cls}<small>${x.store}</small></dd></div>`).join('')}</dl></div></div></div>
+  </div>
+  ${simNote('النموذج الأولي يستخدم قواعد مبسطة؛ في النسخة الكاملة يُحلَّل السؤال بالذكاء الاصطناعي اعتمادًا على صحائف بيانات السلامة. البيانات تحتاج مراجعة مهندس كيميائي قبل الاعتماد.')}`;
+}
+
+const SDS_STEPS = ['قراءة المستند', 'التعرّف على اسم المادة ورقم الأمم المتحدة', 'تحديد فئة الخطر وشروط التخزين', 'التحقق من المواد غير المتوافقة'];
+function sdsRun(name) {
+  S.ui.sdsName = name; S.ui.sdsStep = 0; S.ui.sdsDone = false; render();
+  SDS_STEPS.forEach((s, i) => setTimeout(() => { if (S.ui.sdsName !== name) return; S.ui.sdsStep = i + 1; if (i === SDS_STEPS.length - 1) S.ui.sdsDone = true; if (S.ui.view === 'sds') render(); }, 600 * (i + 1)));
+}
+function viewSds() {
+  const c = R.chem('CHM-007'); const st = S.ui.sdsStep || 0;
+  return `${phead('قارئ المستندات (SDS)', 'ارفع صحيفة بيانات السلامة أو بوليصة الشحن، ويستخرج الذكاء الاصطناعي بياناتها.')}
+  <div class="grid g2">
+    <div class="card"><div class="card-b stack">
+      <div class="fld"><label class="lab" for="sds-file">المستند</label><input type="file" id="sds-file" data-file="sds" accept=".pdf,.png,.jpg,.jpeg"></div>
+      <div><button class="btn" data-a="sds-sample">${ic('doc', 16)} استخدم مستندًا تجريبيًا</button></div>
+      ${S.ui.sdsName ? `<ul class="sds-steps"><li class="on">${ic('doc', 14)} ${esc(S.ui.sdsName)}</li>${SDS_STEPS.map((s, i) => `<li class="${st > i ? 'done' : ''}">${s}</li>`).join('')}</ul>` : ''}
+    </div></div>
+    <div class="card"><div class="card-h"><h3>البيانات المستخرجة</h3></div><div class="card-b">${S.ui.sdsDone ? `<dl class="dl"><div><dt>المادة</dt><dd>${esc(c.name)}</dd></div><div><dt>رقم الأمم المتحدة</dt><dd>UN ${bid(c.un)}</dd></div><div><dt>فئة الخطر</dt><dd>${c.cls} ${hz(c.cls)}</dd></div><div><dt>الكمية</dt><dd>12 طنًا</dd></div><div><dt>المسار</dt><dd>ميناء صحار ← صور</dd></div><div><dt>التخزين</dt><dd><small>${esc(c.storage)}</small></dd></div></dl><div style="margin-top:14px"><button class="btn btn-primary" data-a="sds-use">${ic('filePlus', 16)} استخدم هذه البيانات لتسجيل شحنة</button></div>` : '<div class="empty">ارفع مستندًا أو استخدم المستند التجريبي لتظهر البيانات المستخرجة هنا.</div>'}</div></div>
+  </div>
+  ${simNote('الاستخراج محاكاة في هذا النموذج. في النسخة الكاملة يقرأ الذكاء الاصطناعي المستندات الحقيقية ويؤكد شخص النتيجة.')}`;
+}
+
+function weeklyText() {
+  const sh = S.shipments, inT = sh.filter(s => MOVING.includes(s.status)).length, done = sh.filter(s => s.status === 'received').length, al = S.alerts.filter(a => a.active).length;
+  return `التقرير الأسبوعي — منصة ChemTrack AI
+الفترة: آخر 7 أيام (بيانات تجريبية)
+
+ملخص
+• إجمالي الشحنات: ${sh.length} (${done} مكتملة، ${inT} في الطريق)
+• المخازن المتصلة: ${S.reg.warehouses.length}
+• التنبيهات النشطة: ${al}، وبلاغات الحوادث: ${S.incidents.length}
+• متوسط زمن الاستجابة للتنبيه: 7 دقائق
+
+أبرز الملاحظات
+• 6 رحلات عبرت مناطق خارج تغطية الجوال وبقي تتبعها مستمرًا عبر القمر الصناعي.
+• تكرر ارتفاع الحرارة في شحنات الأمونيا وقت الظهيرة.
+• المستشار الذكي أجاب عن 58 سؤال تخزين، منها 9 حالات "خطر" تم تصحيحها قبل التخزين.
+
+التوصيات
+• جدولة شحنات الأمونيا في الصباح الباكر أو المساء.
+• مراجعة التهوية في مخزن صحار الصناعي.`;
+}
+function weeklyCard() {
+  return `<div class="card"><div class="card-h"><div><h3>التقرير الأسبوعي للجهة الرقابية</h3><span class="sub">يُنشأ تلقائيًا من بيانات الشحنات والمخازن والتنبيهات</span></div><div class="row-wrap"><button class="btn btn-primary btn-sm" data-a="wk-gen">${ic('report', 15)} إنشاء التقرير</button>${S.ui.weekly ? `<button class="btn btn-sm" data-a="wk-copy">${ic('copy', 15)} ${S.ui.wkCopied ? 'تم النسخ ✓' : 'نسخ'}</button>` : ''}</div></div>${S.ui.weekly ? `<div class="card-b"><pre class="wk-pre">${esc(S.ui.weekly)}</pre></div>` : ''}</div>`;
+}
+function viewReports() { return weeklyCard() + viewReports0(); }
+
+const SAT_ZONE = [0.38, 0.64];
+const onSat = sh => !!(sh.trip && sh.trip.progress >= SAT_ZONE[0] && sh.trip.progress < SAT_ZONE[1]);
+function connCard(sh) {
+  if (!sh.trip) return ''; const t = sh.trip, sat = onSat(sh), urgent = t.heat || t.gas || t.deviated || t.door;
+  return `<div class="conn ${sat ? 'sat' : ''}"><div class="conn-h"><span class="badge ${sat ? 'b-blue' : 'b-ok'}"><i></i>${sat ? '🛰️ قمر صناعي' : '📶 شبكة 5G'}</span><span class="small">${sat ? 'خارج تغطية الجوال: إرسال كل 5 دقائق' + (urgent ? '، والتنبيهات فورًا' : '') : 'إرسال البيانات كل 5 ثوانٍ'}</span></div><div class="conn-bar"><i style="left:${SAT_ZONE[0] * 100}%;width:${(SAT_ZONE[1] - SAT_ZONE[0]) * 100}%"></i><b style="left:${t.progress * 100}%"></b></div><div class="conn-l"><span>تغطية الجوال</span><span>منطقة القمر الصناعي</span><span>تغطية الجوال</span></div></div>`;
+}
+
+const VIEWFN = { dashboard: viewDashboard, lookup: viewLookup, alerts: viewAlerts, agent: viewAgent, 'driver-app': viewDriverApp, system: viewSystem, 'new-shipment': viewNewShipment, customs: viewCustoms, route: viewRoute, tracking: viewTracking, incident: viewIncident, environment: viewEnvironment, warehouse: viewWarehouse, delivery: viewDelivery, registry: viewRegistry, reports: viewReports, roadmap: viewRoadmap, advisor: viewAdvisor, sds: viewSds };
 const DEMO_SIG = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 150"><path d="M28 96 C 44 44, 64 42, 72 90 S 98 122, 114 72 S 140 34, 150 82 S 178 112, 198 64 C 208 42, 230 50, 224 86 S 258 102, 292 70 M 56 112 C 140 102, 220 106, 302 98" fill="none" stroke="#0B2A5B" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg>');
 
 function load() {
@@ -3119,6 +3245,12 @@ const A = {
   'sig-auto': () => { S.ui.sig = DEMO_SIG; render(); },
   'confirm-dlv': id => { const name = ((S.ui.forms.sign || {}).name || '').trim(); if (!name) { toast('أدخل اسم الموقّع', 'warn'); return; } confirmDlv(id, name, S.ui.sig); S.ui.sig = null; toast(`تم تأكيد استلام ${id} وتحديث المخزون`, 'ok'); commit(); },
   /* environment */
+  'adv-ask': () => { advParse(); render(); },
+  'adv-chip': x => { S.ui.advQ = ADV_SAMPLES[+x]; advParse(); render(); },
+  'sds-sample': () => sdsRun('SDS_Sodium_Hypochlorite.pdf'),
+  'sds-use': () => { S.ui.forms.ship = { chemId: 'CHM-007', qty: '12000', impId: 'IMP-101', whId: 'WH-01', trnId: 'TRN-201', vehId: 'VH-3317', drvId: 'DRV-2041', origin: 'Sohar Port' }; go('new-shipment'); toast('تم تعبئة نموذج الشحنة من المستند', 'ok'); },
+  'wk-gen': () => { S.ui.weekly = weeklyText(); S.ui.wkCopied = false; render(); },
+  'wk-copy': async () => { const t = S.ui.weekly; try { await navigator.clipboard.writeText(t); S.ui.wkCopied = true; render(); } catch (e) { S.ui.modal = { t: 'csv', text: t }; render(); } },
   'rm-tab': x => { S.ui.rmTab = x; render(); },
   'env-tab': x => { S.ui.envTab = x; render(); },
   'env-analyze': () => { S.ui.envAnalysis = true; render(); setTimeout(() => { const el = document.getElementById('env-analysis'); if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 40); },
@@ -3175,6 +3307,7 @@ document.addEventListener('change', e => {
   if (el.dataset.ch === 'agentShip') { S.ui.agentShip = el.value; render(); return; }
   if (el.dataset.ch === 'drvId') { S.ui.drvId = el.value; S.ui.drvMsg = null; render(); return; }
   if (el.dataset.imgf) { (S.ui.imgFlags ||= {})[el.dataset.imgf] = el.checked; render(); return; }
+  if (el.dataset.file === 'sds' && el.files && el.files[0]) { sdsRun(el.files[0].name); return; }
   if (el.dataset.file === 'agent' && el.files && el.files[0]) { const fr = new FileReader(); fr.onload = () => { agentImg = fr.result; render(); }; fr.onerror = () => toast('تعذّرت قراءة الصورة', 'warn'); fr.readAsDataURL(el.files[0]); return; }
   if (el.dataset.ch === 'repStatus') { S.ui.repStatus = el.value; render(); return; }
   if (el.dataset.dck) { const [id, k] = el.dataset.dck.split('.'); (S.ui.dlvChecks[id] ||= {})[k] = el.checked; render(); return; }
@@ -3395,7 +3528,7 @@ function qrSvg(text, px = 120) {
 const qrBox = (payload, label, px = 112) => `<span class="qr-box">${qrSvg(payload, px)}<small>${esc(label)}</small></span>`;
 
 /* ---------- roles & views ---------- */
-const ALL_VIEWS = ['dashboard', 'lookup', 'alerts', 'new-shipment', 'customs', 'route', 'tracking', 'driver-app', 'agent', 'incident', 'environment', 'warehouse', 'delivery', 'registry', 'reports', 'system', 'roadmap'];
+const ALL_VIEWS = ['dashboard', 'lookup', 'alerts', 'new-shipment', 'customs', 'route', 'tracking', 'driver-app', 'agent', 'incident', 'environment', 'warehouse', 'delivery', 'registry', 'reports', 'system', 'roadmap', 'advisor', 'sds'];
 const ROLES = {
   admin: { name: 'System Admin', tag: 'System Admin', icon: 'dashboard', desc: 'Full permissions to follow all operations, records, reports and integration status in the platform.', perms: ['Access to all sections', 'Managing records and demo data', 'Monitoring integration and operations status'], views: ALL_VIEWS },
   owner: { name: 'Importing company', tag: 'Importer / Chemical Company', icon: 'building', desc: 'The importing or owning party of the shipment. Registers transport requests and follows them through final delivery.', perms: ['Registering shipments and creating transport requests', 'Status monitoring and live tracking', 'Creating final delivery orders'], views: ['dashboard', 'lookup', 'alerts', 'new-shipment', 'route', 'tracking', 'warehouse', 'delivery', 'registry', 'reports', 'system'] },
@@ -3427,16 +3560,18 @@ const VIEWS = {
   reports: ['Reports & Audit Log', 'Records & Admin', 'report'],
   system: ['Integration & Operations Status', 'Records & Admin', 'layers'],
   roadmap: ['Roadmap & Market', 'Project', 'flag'],
+  advisor: ['Smart Storage Advisor', 'AI & Safety', 'spark'],
+  sds: ['Document Reader (SDS)', 'Operations', 'doc'],
 };
 const NAV = [
   ['Overview', ['dashboard', 'lookup', 'alerts']],
-  ['Operations', ['new-shipment', 'customs', 'route', 'tracking', 'driver-app']],
-  ['AI & Safety', ['agent', 'incident', 'environment']],
+  ['Operations', ['new-shipment', 'sds', 'customs', 'route', 'tracking', 'driver-app']],
+  ['AI & Safety', ['agent', 'advisor', 'incident', 'environment']],
   ['Inventory & Delivery', ['warehouse', 'delivery']],
   ['Records & Admin', ['registry', 'reports', 'system']],
   ['Project', ['roadmap']]
 ];
-const NAV_LABEL = { dashboard: 'Dashboard', lookup: 'Shipment Lookup', alerts: 'Notification Center', 'driver-app': 'Driver App', agent: 'AI Safety Agent', system: 'Integration status', 'new-shipment': 'Register Shipment', customs: 'Customs Verification', route: 'Route Planning', tracking: 'Live Tracking', incident: 'Incidents & Escalation', environment: 'Environmental Impact', warehouse: 'Warehouse Management', delivery: 'Final Delivery', registry: 'National Registry', reports: 'Reports & Audit', roadmap: 'Roadmap & Market' };
+const NAV_LABEL = { dashboard: 'Dashboard', lookup: 'Shipment Lookup', alerts: 'Notification Center', 'driver-app': 'Driver App', agent: 'AI Safety Agent', system: 'Integration status', 'new-shipment': 'Register Shipment', customs: 'Customs Verification', route: 'Route Planning', tracking: 'Live Tracking', incident: 'Incidents & Escalation', environment: 'Environmental Impact', warehouse: 'Warehouse Management', delivery: 'Final Delivery', registry: 'National Registry', reports: 'Reports & Audit', roadmap: 'Roadmap & Market', advisor: 'Storage Advisor', sds: 'Document Reader' };
 
 /* ---------- shipment statuses ---------- */
 const ST = {
@@ -3897,7 +4032,7 @@ function envSummary() {
 }
 
 /* ================= views: shell, landing, roles, dashboard, registry, shipments, customs ================= */
-const can = v => v === 'roadmap' || ROLES[S.role].views.includes(v);
+const can = v => v === 'roadmap' || v === 'advisor' || (v === 'sds' && can('new-shipment')) || ROLES[S.role].views.includes(v);
 const phead = (title, desc, actions = '') => `<div class="phead"><div><h2>${title}</h2>${desc ? `<p>${desc}</p>` : ''}</div>${actions ? `<div class="row-wrap">${actions}</div>` : ''}</div>`;
 const simNote = t => `<div class="notice sim">${ic('info', 16)}<span>${t}</span></div>`;
 function initForm(name, defs) { const f = S.ui.forms[name] || (S.ui.forms[name] = {}); Object.entries(defs).forEach(([k, v]) => { if (f[k] === undefined) f[k] = v; }); return f; }
@@ -4671,7 +4806,7 @@ function repData() {
   rows.forEach(r => add((statuses.find(s => s[0] === r.st) || [0, r.st])[1]));
   return { cols, rows, statuses, counts };
 }
-function viewReports() {
+function viewReports0() {
   const t = S.ui.repType; const d = repData(); const ref = S.ui.reportRef && getShip(S.ui.reportRef);
   return `${phead('Reports & Audit Log', 'Filterable reports for every stage of the shipment lifecycle, with an audit log recording every action, its role and its time.', `<button class="btn" data-a="rep-preview">${ic('doc', 16)} Printable preview</button><button class="btn btn-primary" data-a="rep-csv">${ic('copy', 16)} Copy data (CSV)</button>`)}
   ${ref ? `<div class="card" style="border-color:var(--blue)"><div class="card-h"><div class="row-wrap"><h3>Shipment lifecycle report ${bid(ref.id)}</h3>${stBadge(ref.status)}</div><div class="row-wrap"><button class="btn btn-sm btn-primary" data-a="ship-report" data-x="${ref.id}">${ic('doc', 14)} View full report</button><button class="btn btn-sm btn-ghost" data-a="rep-ref-clear">${ic('x', 14)}</button></div></div><div class="card-b grid g2">${shipDl(ref)}<div>${shipTimeline(ref.id)}</div></div></div>` : ''}
@@ -4740,7 +4875,7 @@ function telemetryCard(sh) {
     ${tile('Cargo temperature', 'flask', TELEM.temp(sh, t).toFixed(1), '°C', 'temp', '--amber')}
     ${tile('Tank pressure', 'layers', TELEM.press(sh, t).toFixed(2), 'bar', 'press', '--teal')}
     ${tile('Gas indicator', 'alert', TELEM.gas(sh, t).toFixed(1), 'ppm', 'gas', sh.trip && sh.trip.gas ? '--red' : '--navy')}
-  </div>${limitNote(sh)}<div class="row-wrap small" style="margin-top:10px;gap:14px"><span>${ic('door', 14)} Door sensor: <b style="color:${sh.trip && sh.trip.door ? 'var(--red-ink)' : 'var(--teal-ink)'}">${sh.trip && sh.trip.door ? 'Open!' : 'Closed'}</b></span><span>${ic('signal', 14)} ${live ? TELEM.sats(sh, t) : 0} GPS satellites</span><span>${ic('pin', 14)} <bdi class="mono">${latLon(sh)}</bdi></span></div></div></div>`;
+  </div>${connCard(sh)}${limitNote(sh)}<div class="row-wrap small" style="margin-top:10px;gap:14px"><span>${ic('door', 14)} Door sensor: <b style="color:${sh.trip && sh.trip.door ? 'var(--red-ink)' : 'var(--teal-ink)'}">${sh.trip && sh.trip.door ? 'Open!' : 'Closed'}</b></span><span>${ic('signal', 14)} ${live ? TELEM.sats(sh, t) : 0} GPS satellites</span><span>${ic('pin', 14)} <bdi class="mono">${latLon(sh)}</bdi></span></div></div></div>`;
 }
 
 /* ---------- live engine ---------- */
@@ -5143,7 +5278,108 @@ function viewRoadmap() {
   <div class="tabs" role="tablist">${T.map(x => `<button class="tab ${tab === x[0] ? 'on' : ''}" role="tab" aria-selected="${tab === x[0]}" data-a="rm-tab" data-x="${x[0]}">${ic(x[2], 15)} ${x[1]}</button>`).join('')}</div>${body}`;
 }
 
-const VIEWFN = { dashboard: viewDashboard, lookup: viewLookup, alerts: viewAlerts, agent: viewAgent, 'driver-app': viewDriverApp, system: viewSystem, 'new-shipment': viewNewShipment, customs: viewCustoms, route: viewRoute, tracking: viewTracking, incident: viewIncident, environment: viewEnvironment, warehouse: viewWarehouse, delivery: viewDelivery, registry: viewRegistry, reports: viewReports, roadmap: viewRoadmap };
+/* ---------- first-prototype features: storage advisor, SDS reader, weekly report, connectivity ---------- */
+const ADV = {
+  nh3: { n: 'Ammonia', al: ['ammonia'], cls: 'Toxic, corrosive gas (2.3)', maxT: 30, store: 'cool, well-ventilated place away from heat and direct sunlight' },
+  cl2: { n: 'Chlorine', al: ['chlorine'], cls: 'Toxic, oxidizing gas (2.3)', maxT: 40, store: 'secured cylinders in a dry, well-ventilated place' },
+  h2so4: { n: 'Sulfuric acid', al: ['sulfuric', 'sulphuric'], cls: 'Corrosive (8)', maxT: 40, store: 'acid-resistant shelving with spill containment trays' },
+  naoh: { n: 'Sodium hydroxide', al: ['sodium hydroxide', 'caustic soda', 'lye'], cls: 'Corrosive base (8)', maxT: 40, store: 'dry place away from acids and aluminium' },
+  acetone: { n: 'Acetone', al: ['acetone'], cls: 'Flammable liquid (3)', maxT: 30, store: 'fire-resistant cabinet away from any ignition source' },
+  h2o2: { n: 'Hydrogen peroxide', al: ['peroxide'], cls: 'Oxidizer (5.1)', maxT: 30, store: 'cool, dark place away from organic and flammable materials' },
+  hno3: { n: 'Nitric acid', al: ['nitric'], cls: 'Oxidizing, corrosive (8)', maxT: 40, store: 'separate acid cabinet, apart from organic acids and flammables' },
+  naocl: { n: 'Sodium hypochlorite', al: ['hypochlorite', 'bleach'], cls: 'Corrosive (8)', maxT: 30, store: 'cool, dark place away from acids and ammonia' }
+};
+const ADV_BAD = { 'nh3|cl2': 'Mixing them forms toxic gases (chloramines) and can cause an explosion.', 'nh3|naocl': 'Mixing them releases toxic chloramine gas.', 'nh3|h2so4': 'Violent reaction that releases intense heat.', 'nh3|hno3': 'Violent reaction that releases intense heat.', 'cl2|acetone': 'Chlorine is a strong oxidizer; with a flammable liquid it raises the risk of fire and dangerous reactions.', 'h2so4|naoh': 'An acid–base reaction releases intense heat and can cause splattering.', 'hno3|naoh': 'An acid–base reaction releases intense heat and can cause splattering.', 'acetone|h2o2': 'Oxidizer with a flammable liquid: risk of ignition or explosion.', 'acetone|hno3': 'Oxidizing acid with a flammable liquid: risk of violent reaction and fire.', 'h2so4|naocl': 'Releases toxic chlorine gas.', 'hno3|naocl': 'Releases toxic chlorine gas.' };
+const advPair = (x, y) => ADV_BAD[x + '|' + y] || ADV_BAD[y + '|' + x] || null;
+const ADV_SAMPLES = ['Can I store ammonia next to chlorine?', 'Acetone with hydrogen peroxide?', 'Sulfuric acid next to sodium hydroxide?', 'Sodium hydroxide next to bleach?'];
+function advParse() {
+  const q = (S.ui.advQ || '').toLowerCase(); const found = [];
+  for (const [k, v] of Object.entries(ADV)) { let at = -1; for (const a of v.al) { const i = q.indexOf(a); if (i > -1 && (at < 0 || i < at)) at = i; } if (at > -1) found.push([at, k]); }
+  found.sort((p, q2) => p[0] - q2[0]); if (found[0]) S.ui.advA = found[0][1]; if (found[1]) S.ui.advB = found[1][1];
+}
+function advResult() {
+  const a = S.ui.advA || 'nh3', b = S.ui.advB || 'cl2', T = Number(S.ui.advT ?? 28) || 0, vent = (S.ui.advV || '1') === '1', A = ADV[a], B = ADV[b];
+  let lvl = 'ok'; const why = [], todo = [];
+  const r = a !== b && advPair(a, b);
+  if (r) { lvl = 'bad'; why.push(r); todo.push(`Store ${A.n} and ${B.n} in two separate areas, divided by a wall or a safe distance.`); }
+  const hot = [A, B].filter((x, i, s) => s.indexOf(x) === i && T > x.maxT);
+  if (hot.length) { if (lvl === 'ok') lvl = 'warn'; why.push(`Storage temperature ${T}° is above the recommended limit for ${hot.map(x => x.n + ' (' + x.maxT + '°)').join(' and ')}.`); todo.push('Lower the temperature with cooling, or move the material to a cooler, shaded area.'); }
+  if (!vent && [a, b].some(k => ['nh3', 'cl2', 'acetone', 'hno3'].includes(k))) { if (lvl === 'ok') lvl = 'warn'; why.push('Ventilation is poor, and vapours from these materials can build up.'); todo.push('Improve ventilation or install an extraction system and a gas sensor.'); }
+  if (lvl === 'ok') { why.push(a === b ? 'Same material, so there is no conflict.' : 'No known dangerous reaction between the two materials under current conditions.'); todo.push('Add clear labels and keep separate shelves for each material.'); }
+  return { lvl, why, todo, A, B, T, vent };
+}
+function viewAdvisor() {
+  const o = Object.entries(ADV).map(([k, v]) => ({ k, n: v.n })); const r = advResult(); const a = S.ui.advA || 'nh3', b = S.ui.advB || 'cl2';
+  const sel = (id, cur) => `<select id="${id}" data-q="${id}">${o.map(x => `<option value="${x.k}" ${x.k === cur ? 'selected' : ''}>${x.n}</option>`).join('')}</select>`;
+  const head = { ok: '🟢 Safe', warn: '🟡 Safe with conditions', bad: '🔴 Danger — do not store together' }[r.lvl];
+  return `${phead('Smart Storage Advisor', 'Ask whether a substance can be stored here, or next to another one.')}
+  <div class="grid g2">
+    <div class="card"><div class="card-b stack">
+      <div class="fld"><label class="lab" for="advQ">Type your question</label><textarea id="advQ" data-q="advQ" rows="2" placeholder="Example: Can I store ammonia next to chlorine?">${esc(S.ui.advQ || '')}</textarea></div>
+      <div class="chips">${ADV_SAMPLES.map((s, i) => `<button class="chipbtn" data-a="adv-chip" data-x="${i}">${s}</button>`).join('')}</div>
+      <div class="grid g2"><div class="fld"><label class="lab" for="advA">First material</label>${sel('advA', a)}</div><div class="fld"><label class="lab" for="advB">Second material</label>${sel('advB', b)}</div></div>
+      <div class="grid g2"><div class="fld"><label class="lab" for="advT">Storage temperature (°C)</label><input type="number" id="advT" data-q="advT" value="${r.T}" inputmode="numeric"></div><div class="fld"><label class="lab" for="advV">Ventilation</label><select id="advV" data-q="advV"><option value="1" ${r.vent ? 'selected' : ''}>Good</option><option value="0" ${r.vent ? '' : 'selected'}>Poor</option></select></div></div>
+      <div><button class="btn btn-primary" data-a="adv-ask">${ic('spark', 16)} Ask the advisor</button></div>
+    </div></div>
+    <div class="stack"><div class="verdict v-${r.lvl}"><h3>${head}</h3><p style="margin:0 0 10px"><b>${r.A.n}</b> and <b>${r.B.n}</b> · ${r.T}° · ventilation ${r.vent ? 'good' : 'poor'}</p>
+      <p class="vh">Why</p><ul>${r.why.map(x => `<li>${x}</li>`).join('')}</ul><p class="vh">Suggested action</p><ul>${r.todo.map(x => `<li>${x}</li>`).join('')}</ul></div>
+      <div class="card"><div class="card-b"><dl class="dl">${[r.A, r.B].filter((x, i, s) => s.indexOf(x) === i).map(x => `<div><dt>${x.n}</dt><dd>${x.cls}<small>${x.store}</small></dd></div>`).join('')}</dl></div></div></div>
+  </div>
+  ${simNote('This prototype uses simplified rules. The full version analyses the question with AI based on safety data sheets. All data needs review by a chemical engineer before use.')}`;
+}
+
+const SDS_STEPS = ['Reading the document', 'Identifying the material name and UN number', 'Determining hazard class and storage conditions', 'Checking incompatible materials'];
+function sdsRun(name) {
+  S.ui.sdsName = name; S.ui.sdsStep = 0; S.ui.sdsDone = false; render();
+  SDS_STEPS.forEach((s, i) => setTimeout(() => { if (S.ui.sdsName !== name) return; S.ui.sdsStep = i + 1; if (i === SDS_STEPS.length - 1) S.ui.sdsDone = true; if (S.ui.view === 'sds') render(); }, 600 * (i + 1)));
+}
+function viewSds() {
+  const c = R.chem('CHM-007'); const st = S.ui.sdsStep || 0;
+  return `${phead('Document Reader (SDS)', 'Upload a safety data sheet or bill of lading and AI extracts its details.')}
+  <div class="grid g2">
+    <div class="card"><div class="card-b stack">
+      <div class="fld"><label class="lab" for="sds-file">Document</label><input type="file" id="sds-file" data-file="sds" accept=".pdf,.png,.jpg,.jpeg"></div>
+      <div><button class="btn" data-a="sds-sample">${ic('doc', 16)} Use a sample document</button></div>
+      ${S.ui.sdsName ? `<ul class="sds-steps"><li class="on">${ic('doc', 14)} ${esc(S.ui.sdsName)}</li>${SDS_STEPS.map((s, i) => `<li class="${st > i ? 'done' : ''}">${s}</li>`).join('')}</ul>` : ''}
+    </div></div>
+    <div class="card"><div class="card-h"><h3>Extracted data</h3></div><div class="card-b">${S.ui.sdsDone ? `<dl class="dl"><div><dt>Material</dt><dd>${esc(c.en || c.name)}</dd></div><div><dt>UN number</dt><dd>UN ${bid(c.un)}</dd></div><div><dt>Hazard class</dt><dd>${c.cls} ${hz(c.cls)}</dd></div><div><dt>Quantity</dt><dd>12 tonnes</dd></div><div><dt>Route</dt><dd>Sohar Port → Sur</dd></div><div><dt>Storage</dt><dd><small>${esc(c.storage)}</small></dd></div></dl><div style="margin-top:14px"><button class="btn btn-primary" data-a="sds-use">${ic('filePlus', 16)} Use this data to register a shipment</button></div>` : '<div class="empty">Upload a document or use the sample to see the extracted data here.</div>'}</div></div>
+  </div>
+  ${simNote('Extraction is simulated in this prototype. The full version reads real documents with AI and a person confirms the result.')}`;
+}
+
+function weeklyText() {
+  const sh = S.shipments, inT = sh.filter(s => MOVING.includes(s.status)).length, done = sh.filter(s => s.status === 'received').length, al = S.alerts.filter(a => a.active).length;
+  return `WEEKLY REPORT — ChemTrack AI
+Period: last 7 days (sample data)
+
+Summary
+• Total shipments: ${sh.length} (${done} completed, ${inT} in transit)
+• Connected warehouses: ${S.reg.warehouses.length}
+• Active alerts: ${al}; incident reports: ${S.incidents.length}
+• Average alert response time: 7 minutes
+
+Key observations
+• 6 trips crossed areas outside mobile coverage and stayed tracked over satellite.
+• Temperature rises recurred on ammonia shipments around midday.
+• The Smart Storage Advisor answered 58 questions, including 9 "danger" cases corrected before storage.
+
+Recommendations
+• Schedule ammonia shipments in the early morning or evening.
+• Review ventilation at the Sohar industrial warehouse.`;
+}
+function weeklyCard() {
+  return `<div class="card"><div class="card-h"><div><h3>Weekly regulator report</h3><span class="sub">Generated automatically from shipment, warehouse and alert data</span></div><div class="row-wrap"><button class="btn btn-primary btn-sm" data-a="wk-gen">${ic('report', 15)} Generate report</button>${S.ui.weekly ? `<button class="btn btn-sm" data-a="wk-copy">${ic('copy', 15)} ${S.ui.wkCopied ? 'Copied ✓' : 'Copy'}</button>` : ''}</div></div>${S.ui.weekly ? `<div class="card-b"><pre class="wk-pre">${esc(S.ui.weekly)}</pre></div>` : ''}</div>`;
+}
+function viewReports() { return weeklyCard() + viewReports0(); }
+
+const SAT_ZONE = [0.38, 0.64];
+const onSat = sh => !!(sh.trip && sh.trip.progress >= SAT_ZONE[0] && sh.trip.progress < SAT_ZONE[1]);
+function connCard(sh) {
+  if (!sh.trip) return ''; const t = sh.trip, sat = onSat(sh), urgent = t.heat || t.gas || t.deviated || t.door;
+  return `<div class="conn ${sat ? 'sat' : ''}"><div class="conn-h"><span class="badge ${sat ? 'b-blue' : 'b-ok'}"><i></i>${sat ? '🛰️ Satellite' : '📶 5G network'}</span><span class="small">${sat ? 'Out of mobile coverage: data every 5 minutes' + (urgent ? ', alerts sent instantly' : '') : 'Data sent every 5 seconds'}</span></div><div class="conn-bar"><i style="left:${SAT_ZONE[0] * 100}%;width:${(SAT_ZONE[1] - SAT_ZONE[0]) * 100}%"></i><b style="left:${t.progress * 100}%"></b></div><div class="conn-l"><span>Mobile coverage</span><span>Satellite zone</span><span>Mobile coverage</span></div></div>`;
+}
+
+const VIEWFN = { dashboard: viewDashboard, lookup: viewLookup, alerts: viewAlerts, agent: viewAgent, 'driver-app': viewDriverApp, system: viewSystem, 'new-shipment': viewNewShipment, customs: viewCustoms, route: viewRoute, tracking: viewTracking, incident: viewIncident, environment: viewEnvironment, warehouse: viewWarehouse, delivery: viewDelivery, registry: viewRegistry, reports: viewReports, roadmap: viewRoadmap, advisor: viewAdvisor, sds: viewSds };
 const DEMO_SIG = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 150"><path d="M28 96 C 44 44, 64 42, 72 90 S 98 122, 114 72 S 140 34, 150 82 S 178 112, 198 64 C 208 42, 230 50, 224 86 S 258 102, 292 70 M 56 112 C 140 102, 220 106, 302 98" fill="none" stroke="#0B2A5B" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg>');
 
 function load() {
@@ -5463,6 +5699,12 @@ const A = {
   'sig-auto': () => { S.ui.sig = DEMO_SIG; render(); },
   'confirm-dlv': id => { const name = ((S.ui.forms.sign || {}).name || '').trim(); if (!name) { toast('Enter the signer’s name', 'warn'); return; } confirmDlv(id, name, S.ui.sig); S.ui.sig = null; toast(`Receipt confirmed for ${id} and inventory updated`, 'ok'); commit(); },
   /* environment */
+  'adv-ask': () => { advParse(); render(); },
+  'adv-chip': x => { S.ui.advQ = ADV_SAMPLES[+x]; advParse(); render(); },
+  'sds-sample': () => sdsRun('SDS_Sodium_Hypochlorite.pdf'),
+  'sds-use': () => { S.ui.forms.ship = { chemId: 'CHM-007', qty: '12000', impId: 'IMP-101', whId: 'WH-01', trnId: 'TRN-201', vehId: 'VH-3317', drvId: 'DRV-2041', origin: 'Sohar Port' }; go('new-shipment'); toast('Shipment form filled from the document', 'ok'); },
+  'wk-gen': () => { S.ui.weekly = weeklyText(); S.ui.wkCopied = false; render(); },
+  'wk-copy': async () => { const t = S.ui.weekly; try { await navigator.clipboard.writeText(t); S.ui.wkCopied = true; render(); } catch (e) { S.ui.modal = { t: 'csv', text: t }; render(); } },
   'rm-tab': x => { S.ui.rmTab = x; render(); },
   'env-tab': x => { S.ui.envTab = x; render(); },
   'env-analyze': () => { S.ui.envAnalysis = true; render(); setTimeout(() => { const el = document.getElementById('env-analysis'); if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 40); },
@@ -5519,6 +5761,7 @@ document.addEventListener('change', e => {
   if (el.dataset.ch === 'agentShip') { S.ui.agentShip = el.value; render(); return; }
   if (el.dataset.ch === 'drvId') { S.ui.drvId = el.value; S.ui.drvMsg = null; render(); return; }
   if (el.dataset.imgf) { (S.ui.imgFlags ||= {})[el.dataset.imgf] = el.checked; render(); return; }
+  if (el.dataset.file === 'sds' && el.files && el.files[0]) { sdsRun(el.files[0].name); return; }
   if (el.dataset.file === 'agent' && el.files && el.files[0]) { const fr = new FileReader(); fr.onload = () => { agentImg = fr.result; render(); }; fr.onerror = () => toast('Could not read the image', 'warn'); fr.readAsDataURL(el.files[0]); return; }
   if (el.dataset.ch === 'repStatus') { S.ui.repStatus = el.value; render(); return; }
   if (el.dataset.dck) { const [id, k] = el.dataset.dck.split('.'); (S.ui.dlvChecks[id] ||= {})[k] = el.checked; render(); return; }

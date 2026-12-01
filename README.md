@@ -7,7 +7,10 @@ A smart national platform for tracking and managing hazardous chemicals in Oman,
 - Live shipment tracking on a map of Oman, with the connection switching from 5G to satellite outside mobile coverage
 - Temperature and gas alerts, with an AI-style explanation and recommended action
 - Shipment registration, electronic permits and QR-based verification
-- A Smart Storage Advisor that rates chemical storage as safe, safe with conditions, or dangerous
+- A Smart Storage Advisor (8 substances) that rates storage as safe, safe with conditions, or dangerous
+- A Document Reader that extracts substance data from an SDS (simulated) and pre-fills a shipment
+- A 5G-to-satellite connectivity indicator on the tracking page
+- A weekly regulator report with a Copy button
 - A regulator dashboard and automatic weekly reports
 - A Roadmap & Market page: 3 development phases (17 weeks), MVP scope, market size, competitors and judges Q&A
 - Per-material safe temperature limits and an offline store-and-forward note on the tracking page
