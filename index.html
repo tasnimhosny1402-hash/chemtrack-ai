@@ -964,6 +964,9 @@ body{font-size:16px}
 .dev-sci summary{cursor:pointer;font-weight:700;font-size:13px;color:var(--blue-ink)}
 .dev-sci ul{margin:8px 0 0;padding-inline-start:20px;display:flex;flex-direction:column;gap:4px;font-size:12.5px;color:var(--ink-2)}
 @media (max-width:760px){.dev-f3,.dev-f2{grid-template-columns:minmax(0,1fr)}}
+.nav-i[data-x="agent"]{background:rgba(15,163,146,.22);color:#fff;font-weight:700}
+.nav-i[data-x="agent"]::after{content:"AI";margin-inline-start:auto;font-size:10px;font-weight:800;padding:1px 7px;border-radius:999px;background:#0FA392;color:#fff}
+.nav-i.on[data-x="agent"]{background:#fff;color:#0B2A5B}
 </style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
@@ -1770,8 +1773,8 @@ const VIEWS = {
 };
 const NAV = [
   ['نظرة عامة', ['dashboard', 'lookup', 'alerts']],
-  ['العمليات', ['new-shipment', 'sds', 'customs', 'route', 'tracking', 'device', 'driver-app']],
   ['الذكاء والسلامة', ['agent', 'advisor', 'incident', 'environment']],
+  ['العمليات', ['new-shipment', 'sds', 'customs', 'route', 'tracking', 'device', 'driver-app']],
   ['المخزون والتسليم', ['warehouse', 'delivery']],
   ['السجلات والإدارة', ['registry', 'reports', 'system']],
   ['المشروع', ['roadmap']]
@@ -3712,7 +3715,9 @@ function render() {
     console.error(err);
     html = shell(`<div class="card locked">${ic('alert', 28)}<h2>تعذّر عرض هذه الصفحة</h2><p>${esc(err.message)}</p><button class="btn btn-primary" data-a="ask-reset">إعادة ضبط البيانات التجريبية</button></div>`) + modalHtml();
   }
+  const _sd = document.querySelector('.side'); const _st = _sd ? _sd.scrollTop : 0;
   app.innerHTML = html;
+  if (_st) { const _sd2 = document.querySelector('.side'); if (_sd2) _sd2.scrollTop = _st; }
   if (fid) { const n = document.getElementById(fid); if (n && n !== document.body) { n.focus({ preventScroll: true }); try { if (ss != null) n.setSelectionRange(ss, se); } catch (e) { /* ignore */ } } }
   mountCharts(); mountSig();
 }
@@ -4293,8 +4298,8 @@ const VIEWS = {
 };
 const NAV = [
   ['Overview', ['dashboard', 'lookup', 'alerts']],
-  ['Operations', ['new-shipment', 'sds', 'customs', 'route', 'tracking', 'device', 'driver-app']],
   ['AI & Safety', ['agent', 'advisor', 'incident', 'environment']],
+  ['Operations', ['new-shipment', 'sds', 'customs', 'route', 'tracking', 'device', 'driver-app']],
   ['Inventory & Delivery', ['warehouse', 'delivery']],
   ['Records & Admin', ['registry', 'reports', 'system']],
   ['Project', ['roadmap']]
@@ -6235,7 +6240,9 @@ function render() {
     console.error(err);
     html = shell(`<div class="card locked">${ic('alert', 28)}<h2>Could not display this page</h2><p>${esc(err.message)}</p><button class="btn btn-primary" data-a="ask-reset">Reset demo data</button></div>`) + modalHtml();
   }
+  const _sd = document.querySelector('.side'); const _st = _sd ? _sd.scrollTop : 0;
   app.innerHTML = html;
+  if (_st) { const _sd2 = document.querySelector('.side'); if (_sd2) _sd2.scrollTop = _st; }
   if (fid) { const n = document.getElementById(fid); if (n && n !== document.body) { n.focus({ preventScroll: true }); try { if (ss != null) n.setSelectionRange(ss, se); } catch (e) { /* ignore */ } } }
   mountCharts(); mountSig();
 }
