@@ -973,6 +973,10 @@ body{font-size:16px}
 .ai-sec{background:linear-gradient(180deg,#F1FBF9,#fff)}
 .ai-q{display:flex;flex-wrap:wrap;gap:10px;margin:18px 0 22px}
 .ai-q span{background:#fff;border:1px solid #BFE6E0;color:#0B2A5B;padding:9px 16px;border-radius:999px;font-weight:600;font-size:14.5px}
+td.flow-t,.flow-t td,.flow-t th{font-size:13px;white-space:normal}.bubble .tbl-wrap{max-width:100%;overflow-x:auto}.msg.agent .bubble:has(.tbl){max-width:100%}
+.msg.agent .bubble:has(.tbl){width:100%;max-width:100%}.flow-t{min-width:460px}.flow-t th,.flow-t td{padding:7px 9px;line-height:1.5}
+.msg:has(.tbl){max-width:100%;align-self:stretch}.msg .bubble:has(.tbl){white-space:normal}
+.chat .chat-l{height:400px}
 </style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
@@ -3342,6 +3346,7 @@ function agtLive(sh) {
   const cur = TELEM.temp(sh, Date.now() / 1000); return { c, lim, cur, over: cur > lim, near: cur > lim - 4 };
 }
 function agentReply(q) {
+  if (FLOW_Q.test(String(q || '').toLowerCase())) return '§flow';
   const s = String(q || '').trim(); const low = s.toLowerCase();
   const m = agtFind(low); const hasN = /CT-\d{4}-\d{4}/i.test(s);
   const tempQ = /حرار|درج|تبريد|تبرد|برد|تتحمل|يتحمل|تحمل|°|حر\b/.test(low);
@@ -3379,11 +3384,17 @@ function agentCaps() {
   <div class="card"><div class="card-h"><h3>كيف يدعم الوكيل معايير التحكيم</h3></div><div class="tbl-wrap"><table class="tbl"><tbody>${crit.map(r => `<tr><td class="nowrap"><b>${r[0]}</b></td><td>${r[1]}</td></tr>`).join('')}</tbody></table></div></div>`;
 }
 
+const FLOW_Q = /كيف.*(تنتقل|تصل|ينتقل|يصل|تُنقل).*(بيانات|حساس|قراءات)|مسار البيانات|تدفق البيانات|معمارية|بنية النظام|كيف يعمل النظام|من الحساس إلى المنصة|من الحساس الى المنصة/;
+const FLOW_ROWS = [['أقمار GNSS', 'لا شيء', 'تبث الإشارة للجميع', 'راديو من الفضاء'], ['محطات OmanCORSNet', 'أقمار GNSS', 'البوابة (التصحيحات)', 'إنترنت'], ['الحساسات (باب، حرارة، غاز)', 'قياس مباشر من الشاحنة', 'البوابة', 'كابل أو لاسلكي قصير'], ['البوابة (Gateway + GPS)', 'أقمار GNSS + الحساسات', 'المنصة', '4G'], ['شبكة Omantel 4G', 'البوابة', 'الإنترنت ← المنصة', 'شبكة المحمول'], ['المنصة (السحابة)', 'البوابة', 'الشاشات والتنبيهات', 'إنترنت'], ['الذكاء الاصطناعي', 'بيانات المنصة', 'تنبيهات للجهات', 'داخل المنصة'], ['الدفاع المدني / الشركة', 'المنصة', 'بلاغ أو إجراء', 'إشعار أو تطبيق']];
+function msgHtml(t) {
+  if (t === '§flow') return `<p style="margin:0 0 8px">هكذا تنتقل البيانات من الشاحنة إلى المنصة، خطوة بخطوة:</p><div class="tbl-wrap"><table class="tbl flow-t"><thead><tr><th>الجزء</th><th>يستقبل من</th><th>يرسل إلى</th><th>بأي وسيلة</th></tr></thead><tbody>${FLOW_ROWS.map(r => `<tr><td><b>${r[0]}</b></td><td>${r[1]}</td><td>${r[2]}</td><td>${r[3]}</td></tr>`).join('')}</tbody></table></div><p class="small muted" style="margin:8px 0 0">تصوّر مقترح للمعمارية. محطات OmanCORSNet وشبكة Omantel جهات مقترحة للربط وليست تكاملًا قائمًا.</p>`;
+  return esc(t);
+}
 function chatBox() {
   const msgs = (S.chat || []).slice(-14);
-  const sugg = ['كم درجة حرارة يتحملها حمض الكبريتيك؟', 'هل تحتاج الأمونيا إلى تبريد؟', 'أي الشحنات تحتاج تبريدًا الآن؟', 'قراءات الحساسات الحالية', 'ما الشحنات الأعلى خطورة الآن؟'];
+  const sugg = ['كم درجة حرارة يتحملها حمض الكبريتيك؟', 'هل تحتاج الأمونيا إلى تبريد؟', 'أي الشحنات تحتاج تبريدًا الآن؟', 'قراءات الحساسات الحالية', 'ما الشحنات الأعلى خطورة الآن؟', 'كيف تنتقل البيانات من الحساس إلى المنصة؟'];
   return `<div class="card chat"><div class="card-h"><div><h3>${ic('spark', 17)} محادثة مع AI Safety Agent</h3><span class="sub">مساعد قائم على قواعد يقرأ بيانات المنصة — ليس نموذجًا لغويًا متصلًا</span></div>${(S.chat || []).length ? `<button class="btn btn-sm btn-ghost" data-a="chat-clear">مسح المحادثة</button>` : ''}</div>
-  <div class="chat-l" id="chat-l">${msgs.length ? msgs.map(m => `<div class="msg ${m.who}"><div class="bubble">${esc(m.text)}</div><small>${fmtT(m.ts)}</small></div>`).join('') : `<div class="empty small">${ic('spark', 22)}<p>اسأل عن حالة الشحنات أو المخاطر أو التنبيهات.</p></div>`}${S.ui.chatBusy ? '<div class="msg agent"><div class="bubble typing"><i></i><i></i><i></i></div></div>' : ''}</div>
+  <div class="chat-l" id="chat-l">${msgs.length ? msgs.map(m => `<div class="msg ${m.who}"><div class="bubble">${msgHtml(m.text)}</div><small>${fmtT(m.ts)}</small></div>`).join('') : `<div class="empty small">${ic('spark', 22)}<p>اسأل عن حالة الشحنات أو المخاطر أو التنبيهات.</p></div>`}${S.ui.chatBusy ? '<div class="msg agent"><div class="bubble typing"><i></i><i></i><i></i></div></div>' : ''}</div>
   <div class="chat-s">${sugg.map(x => `<button class="chipbtn" data-a="chat-sugg" data-x="${esc(x)}">${esc(x)}</button>`).join('')}</div>
   <div class="chat-in"><input class="inp" id="chat-q" data-q="chatQ" data-enter="chat-send" value="${esc(S.ui.chatQ || '')}" placeholder="اكتب سؤالك…" autocomplete="off"><button class="btn btn-primary" data-a="chat-send" ${S.ui.chatBusy ? 'disabled' : ''}>${ic('send', 15)} إرسال</button></div></div>`;
 }
@@ -5871,6 +5882,7 @@ function agtLive(sh) {
   const cur = TELEM.temp(sh, Date.now() / 1000); return { c, lim, cur, over: cur > lim, near: cur > lim - 4 };
 }
 function agentReply(q) {
+  if (FLOW_Q.test(String(q || '').toLowerCase())) return '§flow';
   const s = String(q || '').trim(); const low = s.toLowerCase();
   const m = agtFind(low); const hasN = /\b\d{4}-\d{4}\b|CT-\d{4}-\d{4}/i.test(s);
   const tempQ = /temperature|degree|°|hot|heat|cool|refrigerat|cold|tolerate|withstand|how hot/.test(low);
@@ -5908,11 +5920,17 @@ function agentCaps() {
   <div class="card"><div class="card-h"><h3>How the agent supports the judging criteria</h3></div><div class="tbl-wrap"><table class="tbl"><tbody>${crit.map(r => `<tr><td class="nowrap"><b>${r[0]}</b></td><td>${r[1]}</td></tr>`).join('')}</tbody></table></div></div>`;
 }
 
+const FLOW_Q = /how.*(data|reading|sensor).*(travel|flow|get|reach|move)|data flow|architecture|how does the system work|sensor to (the )?platform/;
+const FLOW_ROWS = [['GNSS satellites', 'Nothing', 'Broadcast the signal to everyone', 'Radio from space'], ['OmanCORSNet stations', 'GNSS satellites', 'Gateway (corrections)', 'Internet'], ['Sensors (door, temperature, gas)', 'Direct measurement in the truck', 'Gateway', 'Cable or short-range wireless'], ['Gateway (+ GPS)', 'GNSS satellites + sensors', 'Platform', '4G'], ['Omantel 4G network', 'Gateway', 'Internet → platform', 'Mobile network'], ['Platform (cloud)', 'Gateway', 'Screens and alerts', 'Internet'], ['AI', 'Platform data', 'Alerts to authorities', 'Inside the platform'], ['Civil Defence / company', 'Platform', 'Report or action', 'Notification or app']];
+function msgHtml(t) {
+  if (t === '§flow') return `<p style="margin:0 0 8px">Here is how data travels from the truck to the platform, step by step:</p><div class="tbl-wrap"><table class="tbl flow-t"><thead><tr><th>Part</th><th>Receives from</th><th>Sends to</th><th>By what means</th></tr></thead><tbody>${FLOW_ROWS.map(r => `<tr><td><b>${r[0]}</b></td><td>${r[1]}</td><td>${r[2]}</td><td>${r[3]}</td></tr>`).join('')}</tbody></table></div><p class="small muted" style="margin:8px 0 0">Proposed architecture. OmanCORSNet and Omantel are proposed integration partners, not an existing integration.</p>`;
+  return esc(t);
+}
 function chatBox() {
   const msgs = (S.chat || []).slice(-14);
-  const sugg = ['What temperature can sulfuric acid tolerate?', 'Does ammonia need refrigeration?', 'Which shipments need cooling now?', 'Current sensor readings', 'Which shipments are highest risk now?'];
+  const sugg = ['What temperature can sulfuric acid tolerate?', 'Does ammonia need refrigeration?', 'Which shipments need cooling now?', 'Current sensor readings', 'Which shipments are highest risk now?', 'How does data travel from the sensor to the platform?'];
   return `<div class="card chat"><div class="card-h"><div><h3>${ic('spark', 17)} Chat with AI Safety Agent</h3><span class="sub">A rule-based assistant reading platform data — not a connected language model</span></div>${(S.chat || []).length ? `<button class="btn btn-sm btn-ghost" data-a="chat-clear">Clear chat</button>` : ''}</div>
-  <div class="chat-l" id="chat-l">${msgs.length ? msgs.map(m => `<div class="msg ${m.who}"><div class="bubble">${esc(m.text)}</div><small>${fmtT(m.ts)}</small></div>`).join('') : `<div class="empty small">${ic('spark', 22)}<p>Ask about shipment status, risks or alerts.</p></div>`}${S.ui.chatBusy ? '<div class="msg agent"><div class="bubble typing"><i></i><i></i><i></i></div></div>' : ''}</div>
+  <div class="chat-l" id="chat-l">${msgs.length ? msgs.map(m => `<div class="msg ${m.who}"><div class="bubble">${msgHtml(m.text)}</div><small>${fmtT(m.ts)}</small></div>`).join('') : `<div class="empty small">${ic('spark', 22)}<p>Ask about shipment status, risks or alerts.</p></div>`}${S.ui.chatBusy ? '<div class="msg agent"><div class="bubble typing"><i></i><i></i><i></i></div></div>' : ''}</div>
   <div class="chat-s">${sugg.map(x => `<button class="chipbtn" data-a="chat-sugg" data-x="${esc(x)}">${esc(x)}</button>`).join('')}</div>
   <div class="chat-in"><input class="inp" id="chat-q" data-q="chatQ" data-enter="chat-send" value="${esc(S.ui.chatQ || '')}" placeholder="Type your question…" autocomplete="off"><button class="btn btn-primary" data-a="chat-send" ${S.ui.chatBusy ? 'disabled' : ''}>${ic('send', 15)} Send</button></div></div>`;
 }
