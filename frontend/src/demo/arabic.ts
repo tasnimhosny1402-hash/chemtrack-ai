@@ -264,17 +264,6 @@ function viewLocked(v) {
 }
 
 /* ---------- landing ---------- */
-const FEATS = [
-  ['flask', 'السجل الوطني للمواد والجهات', 'تسجيل المواد بأرقام UN وفئات الخطر، مع الجهات والتراخيص وتواريخ انتهائها في مكان واحد.'],
-  ['qr', 'هوية رقمية بـ QR Code', 'لكل شحنة وسائق ومركبة ومخزن رمز تحقق فريد يُمسح عند كل نقطة تسليم وتفتيش.'],
-  ['shield', 'تحقق جمركي فوري', 'مراجعة التراخيص والتصاريح آليًا قبل اعتماد طلب النقل وإصدار التصريح الإلكتروني.'],
-  ['route', 'مسارات ونقاط تفتيش إلكترونية', 'مسار معتمد لكل رحلة مع نقاط تحقق على الطريق ووقت وصول متوقع.'],
-  ['truck', 'تتبع GPS وكشف الانحراف', 'متابعة موقع الشاحنة وسرعتها والتزامها بالمسار، مع تنبيهات فورية عند أي مخالفة.'],
-  ['spark', 'AI Agent لبلاغات الحوادث', 'تحليل أولي للبلاغ واقتراح مستوى التصعيد والجهات المعنية، مع مراجعة بشرية إلزامية.'],
-  ['warehouse', 'المخزون والتسليم النهائي', 'تحديث المخزون تلقائيًا عند الاستلام والصرف، وتوقيع إلكتروني عند التسليم للمستلم.'],
-  ['waves', 'تحليل الأثر البيئي', 'توثيق عمليات المشتتات النفطية ومقارنة نتائجها لدعم قرار المختصين لا لاستبداله.']
-];
-const FLOW = [['filePlus', 'التسجيل', 'صاحب الشحنة'], ['shield', 'التحقق الجمركي', 'الجمارك'], ['route', 'اعتماد المسار', 'شركة النقل'], ['truck', 'النقل والتتبع', 'السائق'], ['warehouse', 'الاستلام في المخزن', 'مسؤول المخزن'], ['pkgcheck', 'التسليم النهائي', 'المستلم النهائي'], ['report', 'التقارير والتدقيق', 'الجهات الرقابية']];
 function heroPanel() {
   const cps = [0, .27, .55, .8, 1];
   return `<div class="hp" aria-label="معاينة من المنصة"><div class="hp-h">${badge('قيد النقل', 'blue')}<bdi class="mono" style="font-weight:600">CT-2026-0427</bdi><span class="muted small" style="margin-inline-start:auto">تحديث محاكى كل 30 ثانية</span></div>
@@ -292,12 +281,6 @@ function viewHome() {
     langBtn: toText(langBtn()),
     playIcon: ({ name: 'play', size: 16 }),
     heroPanel: toText(heroPanel()),
-    sparkIcon2: ({ name: 'spark', size: 14 }),
-    sparkIcon3: ({ name: 'spark', size: 17 }),
-    playIcon2: ({ name: 'play', size: 16 }),
-    featsRows: FEATS.map(f => ({ icon: ({ name: f[0], size: 20 }), f1: toText(f[1]), f2: toText(f[2]) })),
-    flowRows: FLOW.map(f => ({ icon: ({ name: f[0], size: 22 }), f1: toText(f[1]), f2: toText(f[2]) })),
-    sirenIcon: ({ name: 'siren', size: 18 }),
     playIcon3: ({ name: 'play', size: 16 }),
     logoBig2: toText(LOGO_BIG(56))
   });
