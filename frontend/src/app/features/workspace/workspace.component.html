@@ -20,7 +20,8 @@
   <div class="workspace-layout">
     <aside>
       <div class="side-head">
-        <div>
+        <span class="identity-icon" aria-hidden="true"><ct-icon [icon]="{ name: 'id', size: 23 }" /></span>
+        <div class="identity-text">
           <strong>
             @for (r of u.roles; track r; let last = $last) {
               {{ roleName(r, ar()) }}{{ last ? '' : ' · ' }}
@@ -35,6 +36,7 @@
           [attr.aria-expanded]="menuOpen()"
           (click)="menuOpen.set(!menuOpen())"
         >
+          <ct-icon aria-hidden="true" [icon]="{ name: menuOpen() ? 'x' : 'menu', size: 17 }" />
           {{ t('Menu', 'القائمة') }}
         </button>
       </div>
@@ -43,15 +45,22 @@
         [class.expanded]="menuOpen()"
         [attr.aria-label]="t('Workspace navigation', 'تنقل مساحة العمل')"
       >
-        @for (link of links(); track link.path) {
-          <a
-            [routerLink]="'/workspace/' + link.path"
-            (click)="menuOpen.set(false)"
-            [class.current]="active() === link"
-            [class.personal]="link.path === 'profile'"
-            [attr.aria-current]="active() === link ? 'page' : null"
-            >{{ t(link.en, link.ar) }}</a
-          >
+        @for (group of groups(); track group.en) {
+          <div class="nav-group" role="group" [attr.aria-label]="t(group.en, group.ar)">
+            <span class="group-title" aria-hidden="true">{{ t(group.en, group.ar) }}</span>
+            @for (link of group.links; track link.path) {
+              <a
+                [routerLink]="'/workspace/' + link.path"
+                (click)="menuOpen.set(false)"
+                [attr.aria-current]="active() === link ? 'page' : null"
+              >
+                <span class="nav-icon" aria-hidden="true"
+                  ><ct-icon [icon]="{ name: link.icon, size: 19 }"
+                /></span>
+                <span>{{ t(link.en, link.ar) }}</span>
+              </a>
+            }
+          </div>
         }
       </nav>
     </aside>

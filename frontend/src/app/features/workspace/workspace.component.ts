@@ -1,6 +1,7 @@
 import { Component, computed, signal } from '@angular/core';
 import { RouterLink, RouterOutlet, NavigationEnd, NavigationStart } from '@angular/router';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { IconComponent } from '../../shared/presentation';
 import { SignInComponent } from './sign-in.component';
 import { WorkspacePage } from './workspace-page';
 import { navigationFor } from './workspace-navigation';
@@ -8,7 +9,7 @@ import { roleName } from './labels';
 
 @Component({
   selector: 'chemtrack-root',
-  imports: [RouterLink, RouterOutlet, SignInComponent],
+  imports: [RouterLink, RouterOutlet, SignInComponent, IconComponent],
   templateUrl: './workspace.component.html',
   styleUrl: './workspace.component.css',
 })
@@ -19,6 +20,13 @@ export class WorkspaceComponent extends WorkspacePage {
   readonly links = computed(() => {
     const user = this.session.user();
     return user ? navigationFor(user) : [];
+  });
+  readonly groups = computed(() => {
+    const links = this.links();
+    return [
+      { en: 'Workspace', ar: 'مساحة العمل', links: links.filter((link) => link.permission) },
+      { en: 'My account', ar: 'حسابي', links: links.filter((link) => !link.permission) },
+    ].filter((group) => group.links.length);
   });
   readonly active = computed(() => {
     const path = this.url().split(/[?#]/)[0];
