@@ -1,4 +1,9 @@
 export const arabicCopy: Record<string, string> = {
+  'Customs review queue': 'قائمة المراجعة الجمركية',
+  'Loading queue…': 'جارٍ تحميل القائمة…',
+  'Could not load the pending shipment count.': 'تعذّر تحميل عدد الشحنات بانتظار المراجعة.',
+  'Shipments awaiting review in your jurisdiction': 'الشحنات بانتظار المراجعة ضمن اختصاصك',
+  'Open review queue': 'فتح قائمة المراجعة',
   'Latest shipment': 'آخر شحنة',
   'Returned shipment': 'شحنة معادة للتعديل',
   'Shipment reference': 'مرجع الشحنة',

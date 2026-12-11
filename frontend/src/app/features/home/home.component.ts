@@ -5,12 +5,13 @@ import type { HomeModel } from '@chemtrack/demo';
 import { workspaceApi, ApiError, sessionChangeKey, type Identity } from '../workspace/workspace-api';
 import { CarrierTripCardComponent } from './carrier-trip-card.component';
 import { ImporterShipmentCardComponent } from './importer-shipment-card.component';
+import { CustomsQueueCardComponent } from './customs-queue-card.component';
 import { shipmentLookupKey } from '../verification/verification-link';
 import { verifyShipment, type VerificationResult } from '../verification/verification-api';
 
 @Component({
   selector: 'ct-home',
-  imports: [ThemePickerComponent, FragmentDirective, IconComponent, CarrierTripCardComponent, ImporterShipmentCardComponent],
+  imports: [ThemePickerComponent, FragmentDirective, IconComponent, CarrierTripCardComponent, ImporterShipmentCardComponent, CustomsQueueCardComponent],
   templateUrl: './home.component.html',
   styleUrl: './home.component.css',
 })
