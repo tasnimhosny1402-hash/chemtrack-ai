@@ -1,0 +1,26 @@
+<section class="card workspace-sheet">
+  <header class="sheet-heading">
+    <div>
+      <h1>{{ t('Inventory', 'المخزون') }}</h1>
+      @if (stock()?.warehouse; as w) { <p class="facility">{{ ar() ? w.name_ar : w.name_en }}</p> }
+    </div>
+    <button class="btn btn-outline" [disabled]="busy()" (click)="refresh()">{{ t('Refresh', 'تحديث') }}</button>
+  </header>
+  @if (busy()) { <p role="status">{{ t('Loading balances…', 'جارٍ تحميل الأرصدة…') }}</p> }
+  @if (stock(); as data) {
+    @if (data.materials.length) {
+      <div class="tbl-wrap"><table class="tbl" [attr.aria-label]="t('Material balances', 'أرصدة المواد')">
+        <thead><tr><th scope="col">{{ t('Material', 'المادة') }}</th><th scope="col" class="quantity-column">{{ t('Current balance', 'الرصيد الحالي') }}</th></tr></thead>
+        <tbody>@for (m of data.materials; track m.material_id) {
+          <tr>
+            <th scope="row"><a [routerLink]="['/workspace/inventory', m.material_id]">{{ ar() ? m.name_ar : m.name_en }}</a>
+              <span class="cellsub"><bdi>{{ m.material_id }}</bdi></span></th>
+            <td class="quantity-column weight">{{ m.balance_kg }} {{ t('kg', 'كغ') }}</td>
+          </tr>
+        }</tbody>
+      </table></div>
+    } @else if (data.warehouse) {
+      <p>{{ t('Material balances appear when a shipment is received.', 'تظهر أرصدة المواد عند استلام أول شحنة في المستودع.') }}</p>
+    } @else { <p>{{ t('Your account has no assigned warehouse.', 'لم يُعيَّن مستودع لحسابك بعد.') }}</p> }
+  }
+</section>

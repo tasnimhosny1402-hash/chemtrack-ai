@@ -32,6 +32,7 @@ TEAM_MANAGER_ROLES = {Role.OWNER, Role.CARRIER, Role.WAREHOUSE, Role.RECIPIENT,
 class Permission(StrEnum):
     MANAGE_TEAM = "team.create"
     MANAGE_FLEET = "fleet.dispatch"
+    READ_INVENTORY = "warehouse.inventory.read"
     RECEIVE_SHIPMENT = "warehouse.receive"
     DRIVE_TRIP = "trip.drive"
     MANAGE_ACCESS = "access.manage"

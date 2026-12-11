@@ -7,6 +7,16 @@ def verify_receiving(admin, public, clients, shipment, draft, password, sql):
     inbound = "warehouse/inbound"
     detail = inbound + "/" + shipment["id"]
     receive = detail + "/receive"
+    stock = "warehouse/inventory"
+    material_id = clients["owner"][0].call("GET", "shipments/" + shipment["id"])["material_id"]
+    history = stock + "/" + material_id
+    for endpoint in (stock, history):
+        public.call("GET", endpoint, 401)
+        for role, (client, _, _) in clients.items():
+            if role != "warehouse":
+                client.call("GET", endpoint, 403)
+        admin.call("GET", endpoint, 403)
+    assert staff.call("GET", stock) == {"warehouse": None, "materials": []}
     public.call("GET", inbound, 401)
     for client in [admin, clients["transport"][0], clients["owner"][0], clients["driver"][0]]:
         client.call("POST", receive, 403)
@@ -22,6 +32,8 @@ def verify_receiving(admin, public, clients, shipment, draft, password, sql):
     staff.call("POST", inbound + "/" + draft["id"] + "/receive", 404)
     assert [r["id"] for r in staff.call("GET", inbound)] == [shipment["id"]]
     assert staff.call("GET", detail)["received_at"] is None
+    assert staff.call("GET", stock)["materials"] == []
+    staff.call("GET", history, 404)
     peer = type(public)(public.base)
     peer.login("user-warehouse", password)
     with ThreadPoolExecutor(max_workers=2) as pool:
@@ -33,6 +45,17 @@ def verify_receiving(admin, public, clients, shipment, draft, password, sql):
         and first["received_at"]
         == clients["owner"][0].call("GET", "shipments/" + shipment["id"])["received_at"]
     )
+    inventory = staff.call("GET", stock)
+    assert inventory["warehouse"]["name_ar"] == first["warehouse_ar"]
+    balance, = inventory["materials"]
+    assert balance["material_id"] == material_id and balance["balance_kg"] == first["quantity_kg"]
+    ledger = staff.call("GET", history)
+    assert ledger["balance_kg"] == balance["balance_kg"]
+    movement, = ledger["movements"]
+    assert movement == {
+        "shipment_id": shipment["id"], "registration_number": first["registration_number"],
+        "quantity_kg": first["quantity_kg"], "moved_at": first["received_at"], "received_by": first["received_by"],
+    }
     fleet_path = "transport/fleet/" + shipment["id"]
     assert first["received_at"] == clients["transport"][0].call("GET", fleet_path)["received_at"]
     clients["second-owner"][0].call("GET", "shipments/" + shipment["id"], 404)
@@ -45,7 +68,10 @@ def verify_receiving(admin, public, clients, shipment, draft, password, sql):
     admin.call("PUT", scope, 204, {"previous": "WH-01", "warehouse_id": "WH-02"})
     staff.call("GET", detail, 404)
     staff.call("POST", receive, 404)
+    assert staff.call("GET", stock)["materials"] == []
+    staff.call("GET", history, 404)
     admin.call("PUT", scope, 204, {"previous": "WH-02", "warehouse_id": "WH-01"})
+    assert staff.call("GET", history) == ledger
     print(
         "Passed: warehouse assignment, destination isolation, concurrent receipt, scoped visibility and audit.",
         flush=True,

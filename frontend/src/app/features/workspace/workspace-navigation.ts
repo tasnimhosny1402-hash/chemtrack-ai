@@ -52,6 +52,7 @@ export const pages = {
   trips: { path: 'trips', icon: 'route', en: 'My trips', ar: 'رحلاتي', permission: 'trip.drive' },
   warehouseAssignments: { path: 'warehouse-assignments', icon: 'warehouse', en: 'Warehouse assignments', ar: 'تعيين المستودعات', permission: 'access.manage' },
   inbound: { path: 'inbound', icon: 'warehouse', en: 'Inbound shipments', ar: 'الشحنات الواردة', permission: 'warehouse.receive' },
+  inventory: { path: 'inventory', icon: 'pkg', en: 'Inventory', ar: 'المخزون', permission: 'warehouse.inventory.read' },
   team: { path: 'team', icon: 'users', en: 'My team', ar: 'فريقي', permission: 'team.create' },
   profile: { path: 'profile', icon: 'user', en: 'Profile', ar: 'الملف الشخصي', permission: '' },
   access: {

@@ -1,0 +1,37 @@
+<section class="card workspace-sheet">
+  <header class="sheet-heading">
+    <div>
+      <h1>{{ (ar() ? item()?.name_ar : item()?.name_en) ?? t('Material inventory', 'مخزون المادة') }}</h1>
+      @if (item(); as m) { <p class="facility">{{ ar() ? m.warehouse.name_ar : m.warehouse.name_en }} · <bdi>{{ m.material_id }}</bdi></p> }
+    </div>
+    <a class="btn btn-outline" routerLink="/workspace/inventory">{{ t('All materials', 'جميع المواد') }}</a>
+  </header>
+  @if (loading()) { <p role="status">{{ t('Loading movements…', 'جارٍ تحميل الحركات…') }}</p> }
+  @if (item(); as m) {
+    <dl class="stock-total"><dt>{{ t('Current balance', 'الرصيد الحالي') }}</dt>
+      <dd>{{ m.balance_kg }} <small>{{ t('kg', 'كغ') }}</small></dd></dl>
+    <section class="history" aria-labelledby="inventory-history">
+      <h2 id="inventory-history">{{ t('Movement history', 'سجل الحركات') }}</h2>
+      <div class="tbl-wrap"><table class="tbl" aria-labelledby="inventory-history">
+        <thead><tr>
+          <th scope="col">{{ t('Shipment', 'الشحنة') }}</th>
+          <th scope="col" class="quantity-column">{{ t('Quantity received', 'الكمية الواردة') }}</th>
+          <th scope="col" class="when">{{ t('Received (Oman time)', 'الاستلام (بتوقيت عُمان)') }}</th>
+        </tr></thead>
+        <tbody>@for (movement of m.movements; track movement.shipment_id) {
+          <tr>
+            <th scope="row"><a [routerLink]="['/workspace/inbound', movement.shipment_id]"><bdi>{{ movement.registration_number }}</bdi></a>
+              <span class="compact-time cellsub">
+                <time [attr.datetime]="movement.moved_at">{{ time(movement.moved_at, ar()) }}</time> {{ t('Oman time', 'بتوقيت عُمان') }}
+                · <bdi>{{ movement.received_by }}</bdi>
+              </span>
+            </th>
+            <td class="quantity-column weight qty-pos"><bdi dir="ltr">+{{ movement.quantity_kg }}</bdi> {{ t('kg', 'كغ') }}</td>
+            <td class="when"><time [attr.datetime]="movement.moved_at">{{ time(movement.moved_at, ar()) }}</time>
+              <span class="cellsub">{{ t('Received by', 'أكّد الاستلام') }} · <bdi>{{ movement.received_by }}</bdi></span></td>
+          </tr>
+        }</tbody>
+      </table></div>
+    </section>
+  }
+</section>

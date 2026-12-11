@@ -4,6 +4,7 @@ export interface InboundShipment {
   id: string;
   registration_number: string;
   permit_number: string;
+  material_id: string;
   material_ar: string;
   material_en: string;
   warehouse_ar: string;

@@ -21,7 +21,7 @@
             @if (carrier()) {
               @if (a.driver_id) {
                 <div>{{ ar() ? a.driver_name_ar : a.driver_name_en }}</div>
-                <bdi class="cellsub">{{ a.driver_id }}</bdi>
+                <span class="cellsub"><bdi>{{ a.driver_id }}</bdi></span>
               } @else { {{ t('Unlinked', 'غير مرتبط') }} }
             } @else {
               @for (role of a.roles; track role) { <span class="tag">{{ roleName(role, ar()) }}</span> }
