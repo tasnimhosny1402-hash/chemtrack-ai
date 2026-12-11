@@ -9,7 +9,8 @@
 <main>
   <section class="card">
     <h1>{{ t('Shipment verification', 'التحقق من الشحنة') }}</h1>
-    @switch (state()) {
+    @let response = result();
+    @switch (response.state) {
       @case ('loading') { <p role="status">{{ t('Checking the shipment…', 'جارٍ التحقق من الشحنة…') }}</p> }
       @case ('missing') { <p role="alert">{{ t('No registered shipment matches this verification link.', 'لا توجد شحنة مسجّلة مرتبطة برابط التحقق هذا.') }}</p> }
       @case ('error') {
@@ -17,14 +18,13 @@
         <button class="btn btn-outline" (click)="load()">{{ t('Try again', 'إعادة المحاولة') }}</button>
       }
       @case ('ready') {
-        @if (record(); as shipment) {
-          <dl>
-            <div><dt>{{ t('Registration number', 'رقم تسجيل الشحنة') }}</dt><dd class="reference"><bdi>{{ shipment.registration_number }}</bdi></dd></div>
-            <div><dt>{{ t('Verification status', 'حالة التحقق') }}</dt><dd>
-              <span class="badge b-ok">{{ shipment.status === 'delivered' ? t('Receipt confirmed by final recipient', 'أكّد المستلم النهائي الاستلام') : t('Registered in ChemTrack', 'مسجّلة في ChemTrack') }}</span>
-            </dd></div>
-          </dl>
-        }
+        @let shipment = response.shipment;
+        <dl>
+          <div><dt>{{ t('Registration number', 'رقم تسجيل الشحنة') }}</dt><dd class="reference"><bdi>{{ shipment.registration_number }}</bdi></dd></div>
+          <div><dt>{{ t('Verification status', 'حالة التحقق') }}</dt><dd>
+            <span class="badge b-ok">{{ shipment.status === 'delivered' ? t('Receipt confirmed by final recipient', 'أكّد المستلم النهائي الاستلام') : t('Registered in ChemTrack', 'مسجّلة في ChemTrack') }}</span>
+          </dd></div>
+        </dl>
       }
     }
   </section>

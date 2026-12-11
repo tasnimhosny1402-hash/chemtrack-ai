@@ -40,12 +40,27 @@
             <input #qrInput class="inp" id="verification-link" type="text" inputmode="url" dir="ltr"
                    autocomplete="off" spellcheck="false" [placeholder]="t('Paste the verification link')"
                    [attr.aria-invalid]="invalidLink()" [attr.aria-describedby]="invalidLink() ? 'qr-error' : null"
-                   (input)="invalidLink.set(false)" />
-            <button class="btn btn-primary" type="submit">{{ t('Verify') }}</button>
+                   (input)="resetVerification()" />
+            <button class="btn btn-primary" type="submit" [disabled]="verification()?.state === 'loading'">{{ t('Verify') }}</button>
           </div>
           @if (invalidLink()) {
             <p class="link-error" id="qr-error" role="alert">{{ t('Enter a shipment QR link issued by this platform.') }}</p>
           }
+          <div aria-live="polite" aria-atomic="true">
+            @if (verification(); as result) {
+              @switch (result.state) {
+                @case ('loading') { <p>{{ t('Checking the shipment…') }}</p> }
+                @case ('missing') { <p class="link-error">{{ t('No registered shipment matches this verification link.') }}</p> }
+                @case ('error') { <p class="link-error">{{ t('Unable to verify the shipment. Please try again.') }}</p> }
+                @case ('ready') {
+                  <dl class="verification-result">
+                    <div><dt>{{ t('Shipment number') }}</dt><dd><bdi class="mono">{{ result.shipment.registration_number }}</bdi></dd></div>
+                    <div><dt>{{ t('Shipment status') }}</dt><dd>{{ result.shipment.status === 'delivered' ? t('Receipt confirmed by final recipient') : t('Registered in ChemTrack') }}</dd></div>
+                  </dl>
+                }
+              }
+            }
+          </div>
         </form>
       </div>
       @if (carrier(); as user) {

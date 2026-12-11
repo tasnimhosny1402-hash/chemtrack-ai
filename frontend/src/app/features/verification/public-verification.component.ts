@@ -1,11 +1,7 @@
 import { Component, OnInit, signal } from '@angular/core';
 import { ThemePickerComponent } from '../../shared/theme-picker.component';
 import { verificationToken } from './verification-link';
-
-interface Verification {
-  registration_number: string;
-  status: 'registered' | 'delivered';
-}
+import { verifyShipment, type VerificationResult } from './verification-api';
 
 @Component({
   selector: 'chemtrack-root',
@@ -15,8 +11,7 @@ interface Verification {
 })
 export class PublicVerificationPage implements OnInit {
   readonly ar = signal(false);
-  readonly record = signal<Verification | null>(null);
-  readonly state = signal<'loading' | 'ready' | 'missing' | 'error'>('loading');
+  readonly result = signal<VerificationResult>({ state: 'loading' });
 
   ngOnInit() {
     let arabic = navigator.language.startsWith('ar');
@@ -40,15 +35,7 @@ export class PublicVerificationPage implements OnInit {
 
   async load() {
     const token = verificationToken(location.pathname);
-    if (!token) { this.state.set('missing'); return; }
-    this.state.set('loading');
-    try {
-      const response = await fetch('/api/public/verification/' + token, {
-        credentials: 'omit', cache: 'no-store', referrerPolicy: 'no-referrer',
-      });
-      if (!response.ok) { this.state.set(response.status === 404 ? 'missing' : 'error'); return; }
-      this.record.set(await response.json());
-      this.state.set('ready');
-    } catch { this.state.set('error'); }
+    this.result.set({ state: 'loading' });
+    this.result.set(token ? await verifyShipment(token) : { state: 'missing' });
   }
 }
