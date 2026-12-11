@@ -18,6 +18,10 @@ test('administration, role catalog and persistent importer sign-in work in both 
   await page.getByRole('button', { name: 'Sign in', exact: true }).click();
   await page.getByLabel('View permissions by role').selectOption('customs');
   await expect(page.getByRole('cell', { name: /Issue permit/ })).toBeVisible();
+  await page.getByRole('combobox', { name: 'Customs officer', exact: true }).selectOption({ label: 'user-customs · customs' });
+  await page.getByLabel('Sohar Port', { exact: true }).check();
+  await page.getByRole('button', { name: 'Save jurisdiction' }).click();
+  await expect(page.getByRole('button', { name: 'Save jurisdiction' })).toHaveCount(0);
   await page.getByLabel('Organization name').fill(org);
   await page.getByLabel('Organization type').selectOption('importer');
   await page.getByRole('button', { name: 'Create organization' }).click();
@@ -64,4 +68,17 @@ test('administration, role catalog and persistent importer sign-in work in both 
   await expect(page.getByRole('cell', { name: /إنشاء مسودة/ })).toBeVisible();
   await page.getByRole('button', { name: 'تسجيل الخروج' }).click();
   await expect(page.getByRole('button', { name: 'تسجيل الدخول' })).toBeVisible();
+  await page.getByLabel('اسم المستخدم', { exact: true }).fill('user-customs');
+  await page.getByLabel('كلمة المرور', { exact: true }).fill(password!);
+  await page.getByRole('button', { name: 'تسجيل الدخول', exact: true }).click();
+  await page.getByRole('button', { name: number, exact: true }).click();
+  await expect(page.getByRole('heading', { name: 'قائمة المراجعة الجمركية' })).toBeVisible();
+  await page.getByRole('button', { name: 'اعتماد الشحنة' }).click();
+  await expect(page.getByRole('status')).toContainText(number);
+  await expect(page.getByRole('button', { name: number, exact: true })).toHaveCount(0);
+  await page.getByRole('button', { name: 'تسجيل الخروج' }).click();
+  await page.getByLabel('اسم المستخدم', { exact: true }).fill(username);
+  await page.getByLabel('كلمة المرور', { exact: true }).fill(userPassword);
+  await page.getByRole('button', { name: 'تسجيل الدخول', exact: true }).click();
+  await expect(page.getByRole('cell', { name: 'معتمدة جمركيًا' })).toBeVisible();
 });

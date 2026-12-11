@@ -35,7 +35,9 @@
                 {{
                   row.status === 'draft'
                     ? t('Draft', 'مسودة')
-                    : t('Awaiting customs review', 'بانتظار المراجعة الجمركية')
+                    : row.status === 'customs_approved'
+                      ? t('Customs approved', 'معتمدة جمركيًا')
+                      : t('Awaiting customs review', 'بانتظار المراجعة الجمركية')
                 }}
               </td>
             </tr>

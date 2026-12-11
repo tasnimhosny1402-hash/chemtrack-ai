@@ -2,7 +2,7 @@
 
 The backend catalog defines this matrix. An empty cell denies access. Each grant applies only within the role scope listed below. The bilingual demo contains simulated data and can illustrate workflows for any role.
 
-**Available in the authenticated workspace** — platform account administration and organization-scoped importer registration, draft editing and submission for customs review. All other business actions below are planned. Sign-in, sign-out, password change and viewing one’s own access are available to every active account.
+**Available in the authenticated workspace** — platform account administration and organization-scoped importer registration, draft editing and submission, origin assignment for customs officers, review and approval of pending cases in assigned origins, and importer visibility of the decision. All other business actions below are planned. Sign-in, sign-out, password change and viewing one’s own access are available to every active account.
 
 | App feature | System admin | Importer | Carrier | Driver | Warehouse manager | Recipient | Customs officer | Environmental reviewer | Safety officer |
 |---|---|---|---|---|---|---|---|---|---|
