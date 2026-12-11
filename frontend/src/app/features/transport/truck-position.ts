@@ -6,50 +6,55 @@ import { transportApi, type GPSState, type TransportView } from './transport-api
 @Component({
   selector: 'ct-truck-position',
   template: `
-    @if (failed()) {
-      <p role="status">{{ ar() ? 'تعذّر تحديث موقع الشاحنة.' : 'Truck location update unavailable.' }}</p>
-    } @else if (state(); as gps) {
-      @if (gps.position; as p) {
-        <details>
-          <summary>
-            <span class="status">
-              <strong>{{ p.stale || !gps.latest?.fix ? (ar() ? 'آخر موقع معروف' : 'Last known location') : (ar() ? 'موقع الشاحنة' : 'Truck location') }}</strong>
-              @if (p.simulated) { <span class="source">{{ ar() ? 'تجريبي' : 'Simulated' }}</span> }
-              <time [attr.datetime]="p.captured_at">{{ time(p.captured_at, ar()) }}</time>
-            </span>
-            <span class="disclosure">{{ ar() ? 'تفاصيل الموقع' : 'Location details' }}<i aria-hidden="true"></i></span>
-          </summary>
+    <section>
+      <header>
+        <h3>{{ ar() ? 'تفاصيل الموقع' : 'Location details' }}</h3>
+        @if (state()?.position?.simulated) {
+          <span class="source">{{ ar() ? 'قراءة تجريبية' : 'Simulated GPS' }}</span>
+        }
+      </header>
+      @if (failed()) {
+        <p role="status">{{ ar() ? 'تعذّر تحديث موقع الشاحنة.' : 'Truck location update unavailable.' }}</p>
+      } @else if (state(); as gps) {
+        @if (gps.position; as p) {
           <dl>
-            <div><dt>{{ ar() ? 'الإحداثيات' : 'Coordinates' }}</dt><dd><bdi dir="ltr">{{ p.lat.toFixed(5) }}, {{ p.lng.toFixed(5) }}</bdi></dd></div>
-            @if (hasMovement()) {
-              <div><dt>{{ ar() ? 'الخط الأخضر' : 'Green line' }}</dt><dd>{{ ar() ? 'أثر الشاحنة بين قراءات GPS' : 'Truck track between GPS readings' }}</dd></div>
-            }
+            <div>
+              <dt>{{ ar() ? 'حالة الموقع' : 'Location status' }}</dt>
+              <dd>{{ p.stale || !gps.latest?.fix ? (ar() ? 'آخر موقع معروف' : 'Last known location') : (ar() ? 'موقع محدّث' : 'Up to date') }}</dd>
+            </div>
+            <div>
+              <dt>{{ ar() ? 'وقت الرصد بتوقيت عُمان' : 'Recorded at (Oman time)' }}</dt>
+              <dd><time [attr.datetime]="p.captured_at">{{ time(p.captured_at, ar()) }}</time></dd>
+            </div>
+            <div>
+              <dt>{{ ar() ? 'الإحداثيات' : 'Coordinates' }}</dt>
+              <dd><bdi dir="ltr">{{ p.lat.toFixed(5) }}, {{ p.lng.toFixed(5) }}</bdi></dd>
+            </div>
           </dl>
-        </details>
-      } @else if (!gps.latest) {
-        <p>{{ ar() ? 'بانتظار أول قراءة لموقع الشاحنة.' : 'Waiting for the first truck location.' }}</p>
+          @if (hasMovement()) {
+            <p class="legend">{{ ar() ? 'الخط الأخضر يصل بين مواقع الشاحنة المسجّلة.' : 'The green line connects recorded truck positions.' }}</p>
+          }
+        } @else if (!gps.latest) {
+          <p>{{ ar() ? 'بانتظار أول قراءة لموقع الشاحنة.' : 'Waiting for the first truck location.' }}</p>
+        }
+        @if (gps.latest && !gps.latest.fix) {
+          <p>{{ ar() ? 'آخر قراءة بدون إشارة GPS.' : 'Latest reading has no GPS fix.' }}</p>
+        }
+      } @else {
+        <p>{{ ar() ? 'جارٍ تحميل موقع الشاحنة…' : 'Loading truck location…' }}</p>
       }
-      @if (gps.latest && !gps.latest.fix) {
-        <p>{{ ar() ? 'آخر قراءة بدون إشارة GPS.' : 'Latest reading has no GPS fix.' }}</p>
-      }
-    }`,
+    </section>`,
   styles: [`
-    :host { display: block; }
-    details, p { margin-block-start: .85rem; }
-    p, time, dt { color: var(--ink-2); }
-    summary, .status, .disclosure { display: flex; align-items: center; }
-    summary { justify-content: space-between; flex-wrap: wrap; gap: .4rem 1rem; cursor: pointer; list-style: none; }
-    summary::-webkit-details-marker { display: none; }
-    .status { flex-wrap: wrap; gap: .25rem .7rem; }
-    .status strong { font-size: .9rem; }
-    .source { color: var(--ink-2); background: var(--surface-2); padding: .1rem .5rem; border-radius: var(--r-sm); }
-    .source, time, .disclosure, dl { font-size: .8125rem; }
-    time, bdi { font-variant-numeric: tabular-nums; }
-    .disclosure { gap: .5rem; color: var(--ink-2); }
-    i { width: .45rem; height: .45rem; border: solid currentColor; border-width: 0 1.5px 1.5px 0; transform: rotate(45deg); }
-    details[open] i { transform: rotate(225deg); }
-    dl { display: flex; flex-wrap: wrap; gap: .75rem 2rem; padding-block-start: .65rem; margin-block: .65rem 0; border-block-start: 1px solid var(--line); }
-    dd { margin: .15rem 0 0; }
+    :host { display: block; margin-block-start: 1rem; }
+    header { display: flex; align-items: center; gap: .65rem; flex-wrap: wrap; }
+    h3 { margin: 0; font-size: 1rem; }
+    .source { background: var(--surface-2); color: var(--ink-2); border-radius: var(--r-sm); padding: .1rem .5rem; font-size: .75rem; }
+    dl { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr)); gap: .75rem 1.25rem; margin: .75rem 0 0; }
+    dt, p { color: var(--ink-2); font-size: .8125rem; }
+    dd { margin: .15rem 0 0; font-size: .9375rem; font-weight: 600; font-variant-numeric: tabular-nums; }
+    p { margin: .65rem 0 0; }
+    .legend { display: flex; align-items: center; gap: .5rem; }
+    .legend::before { content: ''; width: 1.25rem; flex-shrink: 0; border-block-start: 3px solid #00786b; }
   `],
 })
 export class TruckPosition {
