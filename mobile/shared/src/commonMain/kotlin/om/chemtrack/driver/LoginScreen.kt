@@ -50,7 +50,7 @@ import org.jetbrains.compose.resources.painterResource
                 Spacer(Modifier.height(topSpace))
                 Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Image(painterResource(Res.drawable.chemtrack_mark), null, Modifier.size(60.dp, 78.dp))
-                    Text("ChemTrack AI", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
+                    Text(driverAppName, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
                 }
                 Spacer(Modifier.height(topSpace.coerceAtMost(46.dp)))
                 OutlinedTextField(user, { user = it }, Modifier.fillMaxWidth().focusRequester(userField),
