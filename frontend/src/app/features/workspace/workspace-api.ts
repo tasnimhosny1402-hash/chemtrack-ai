@@ -76,12 +76,22 @@ export async function request<T>(path: string, method = 'GET', body?: unknown): 
   return response.status === 204 ? (undefined as T) : response.json();
 }
 
+// Other tabs re-check the server session. The notification contains no account data.
+export const sessionChangeKey = 'ct_session_change';
+
+async function changeSession(path: string, body?: unknown): Promise<void> {
+  await request<void>(path, 'POST', body);
+  try {
+    localStorage.setItem(sessionChangeKey, crypto.randomUUID());
+  } catch { /* Storage may be disabled. The server session has already changed. */ }
+}
+
 export const workspaceApi = {
   me: () => request<Identity>('me'),
-  login: (username: string, password: string) => request<void>('auth/login', 'POST', { username, password }),
-  logout: () => request<void>('auth/logout', 'POST'),
+  login: (username: string, password: string) => changeSession('auth/login', { username, password }),
+  logout: () => changeSession('auth/logout'),
   password: (current_password: string, new_password: string) =>
-    request<void>('auth/password', 'POST', { current_password, new_password }),
+    changeSession('auth/password', { current_password, new_password }),
   directory: () => request<Directory>('admin/directory'),
   organization: (name: string, kind: string) =>
     request<Organization>('admin/organizations', 'POST', { name, kind }),

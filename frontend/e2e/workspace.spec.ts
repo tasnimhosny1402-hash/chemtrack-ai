@@ -609,3 +609,29 @@ test('password visibility and the home logo work in both languages', async ({ pa
     await expect(page.locator('.l-head')).toBeVisible();
   }
 });
+
+test('landing sign-out revokes access and updates open tabs', async ({ page, context }) => {
+  const admin = process.env.CHEMTRACK_TEST_ADMIN, password = process.env.CHEMTRACK_TEST_PASSWORD;
+  test.skip(!admin || !password, 'Requires the isolated admin fixture.');
+  await page.goto('/workspace');
+  await page.getByLabel('Username', { exact: true }).fill(admin!);
+  await page.getByLabel('Password', { exact: true }).fill(password!);
+  await page.getByRole('button', { name: 'Sign in', exact: true }).click();
+  await expect(page).toHaveURL(/workspace\/accounts$/);
+
+  const landing = await context.newPage();
+  await landing.goto('/#home');
+  await landing.setViewportSize({ width: 375, height: 800 });
+  await landing.locator('.l-head [data-a="lang"]').click();
+  const logout = landing.getByRole('button', { name: 'تسجيل الخروج', exact: true });
+  await expectSessionActionStyle(logout);
+  await logout.click();
+  await expect(landing.getByRole('heading', { name: 'تسجيل الدخول', exact: true })).toBeVisible();
+  await expect(page.locator('ct-sign-in')).toBeVisible();
+  expect((await context.request.get('/api/me')).status()).toBe(401);
+
+  await landing.getByRole('link', { name: 'الصفحة الرئيسية لـ ChemTrack AI' }).click();
+  await expect(landing.getByRole('link', { name: 'تسجيل الدخول', exact: true })).toBeVisible();
+  await expect(logout).toHaveCount(0);
+  await expect(landing.getByRole('link', { name: 'مساحة العمل', exact: true })).toHaveCount(0);
+});

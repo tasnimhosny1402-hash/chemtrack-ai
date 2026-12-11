@@ -1,11 +1,12 @@
 import { ThemePickerComponent } from '../../shared/theme-picker.component';
-import { Component, computed, signal } from '@angular/core';
+import { Component, HostListener, computed, signal } from '@angular/core';
 import { RouterLink, RouterOutlet, NavigationEnd, NavigationStart } from '@angular/router';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { IconComponent } from '../../shared/presentation';
 import { SignInComponent } from './sign-in.component';
 import { WorkspacePage } from './workspace-page';
 import { navigationFor } from './workspace-navigation';
+import { sessionChangeKey } from './workspace-api';
 import { roleName } from './labels';
 
 @Component({
@@ -37,6 +38,16 @@ export class WorkspaceComponent extends WorkspacePage {
       )
       .sort((a, b) => b.path.length - a.path.length)[0];
   });
+  @HostListener('window:storage', ['$event'])
+  sessionChanged(event: StorageEvent) {
+    if (event.key === sessionChangeKey) location.reload();
+  }
+
+  @HostListener('window:pageshow', ['$event'])
+  restored(event: PageTransitionEvent) {
+    if (event.persisted) location.reload();
+  }
+
   constructor() {
     super();
     this.session.router.events.pipe(takeUntilDestroyed()).subscribe((event) => {

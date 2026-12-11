@@ -2,7 +2,7 @@ import { ThemePickerComponent } from '../../shared/theme-picker.component';
 import { Component, HostListener, input, OnInit, signal } from '@angular/core';
 import { LocalizedPage, FragmentDirective, IconComponent } from '../../shared/presentation';
 import type { HomeModel } from '@chemtrack/demo';
-import { workspaceApi, ApiError } from '../workspace/workspace-api';
+import { workspaceApi, ApiError, sessionChangeKey } from '../workspace/workspace-api';
 import { localVerificationPath } from '../verification/verification-link';
 
 @Component({
@@ -28,6 +28,8 @@ export class HomeComponent extends LocalizedPage implements OnInit {
     { icon: 'pkgcheck', action: 'Confirm receipt', role: 'Final recipient' },
   ];
   readonly sessionLabel = signal('Open platform');
+  readonly signingOut = signal(false);
+  readonly logoutFailed = signal(false);
   readonly invalidLink = signal(false);
   private sessionCheck = 0;
 
@@ -35,10 +37,15 @@ export class HomeComponent extends LocalizedPage implements OnInit {
     void this.refreshSession();
   }
 
+  @HostListener('window:storage', ['$event'])
+  sessionChanged(event: StorageEvent) {
+    if (event.key === sessionChangeKey) void this.refreshSession();
+  }
+
   @HostListener('window:pageshow')
   @HostListener('document:visibilitychange')
   async refreshSession() {
-    if (document.hidden) return;
+    if (document.hidden || this.signingOut()) return;
     const check = ++this.sessionCheck;
     let label = 'Workspace';
     try {
@@ -47,6 +54,21 @@ export class HomeComponent extends LocalizedPage implements OnInit {
       label = error instanceof ApiError && error.status === 401 ? 'Sign in' : 'Open platform';
     }
     if (check === this.sessionCheck) this.sessionLabel.set(label);
+  }
+
+  async signOut() {
+    if (this.signingOut()) return;
+    this.signingOut.set(true);
+    this.logoutFailed.set(false);
+    ++this.sessionCheck;
+    try {
+      await workspaceApi.logout();
+      this.sessionLabel.set('Sign in');
+      location.replace('/workspace');
+    } catch {
+      this.logoutFailed.set(true);
+      this.signingOut.set(false);
+    }
   }
 
   verify(event: SubmitEvent, input: HTMLInputElement) {

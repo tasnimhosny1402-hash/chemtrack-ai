@@ -18,8 +18,16 @@
           <ct-icon [icon]="{ name: sessionLabel() === 'Workspace' ? 'dashboard' : 'signIn', size: 20 }" />
           <span>{{ t(sessionLabel()) }}</span>
         </a>
+        @if (sessionLabel() === 'Workspace') {
+          <button type="button" class="btn session-action sign-out" [disabled]="signingOut()" (click)="signOut()">
+            <ct-icon [icon]="{ name: 'signOut', size: 20 }" /> <span>{{ t('Sign out') }}</span>
+          </button>
+        }
       </div>
     </div>
+    @if (logoutFailed()) {
+      <p class="wrap notice crit" role="alert">{{ t('Could not sign out. Please try again.') }}</p>
+    }
   </header>
   <section class="hero" aria-labelledby="hero-title">
     <div class="wrap hero-in">
