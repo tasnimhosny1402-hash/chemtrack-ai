@@ -4,7 +4,7 @@ import { LocalizedPage, FragmentDirective, IconComponent } from '../../shared/pr
 import type { HomeModel } from '@chemtrack/demo';
 import { workspaceApi, ApiError, sessionChangeKey, type Identity } from '../workspace/workspace-api';
 import { CarrierTripCardComponent } from './carrier-trip-card.component';
-import { localVerificationToken } from '../verification/verification-link';
+import { shipmentLookupKey } from '../verification/verification-link';
 import { verifyShipment, type VerificationResult } from '../verification/verification-api';
 
 @Component({
@@ -89,15 +89,17 @@ export class HomeComponent extends LocalizedPage implements OnInit {
   async verify(event: SubmitEvent, input: HTMLInputElement) {
     event.preventDefault();
     this.resetVerification();
-    const token = localVerificationToken(input.value);
-    if (!token) {
+    const key = shipmentLookupKey(input.value);
+    if (!key) {
       this.invalidLink.set(true);
       input.focus();
       return;
     }
     const check = this.verificationCheck;
     this.verification.set({ state: 'loading' });
-    const result = await verifyShipment(token);
-    if (check === this.verificationCheck) this.verification.set(result);
+    const result = await verifyShipment(key);
+    if (check !== this.verificationCheck) return;
+    if (result.state === 'ready') input.value = result.shipment.registration_number;
+    this.verification.set(result);
   }
 }
