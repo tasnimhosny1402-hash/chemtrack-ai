@@ -48,7 +48,7 @@ export interface TrackReading {
 export interface GPSState {
   track: TrackReading[];
   latest: { captured_at: string; fix: boolean } | null;
-  position: { lat: number; lng: number; captured_at: string; simulated: boolean; stale: boolean } | null;
+  position: { lat: number; lng: number; captured_at: string; simulated: boolean; source?: 'phone' | 'device'; stale: boolean } | null;
 }
 export const transportApi = {
   links: () => request<FleetDirectory>('admin/fleet-links'),

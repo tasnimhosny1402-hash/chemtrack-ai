@@ -27,3 +27,10 @@ class GPSMessage(Input):
     message_id: UUID
     captured_at: AwareDatetime
     gps: Coordinates
+
+
+class PhoneLocation(Input):
+    message_id: UUID
+    captured_at: AwareDatetime
+    lat: Annotated[float, Field(strict=True, ge=-90, le=90)]
+    lng: Annotated[float, Field(strict=True, ge=-180, le=180)]

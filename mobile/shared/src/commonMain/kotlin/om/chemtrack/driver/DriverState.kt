@@ -4,7 +4,7 @@ import androidx.compose.runtime.*
 import kotlinx.coroutines.CancellationException
 import kotlin.uuid.Uuid
 
-internal enum class Notice { Credentials, DriverOnly, SessionEnded, Rejected, Conflict, Network, Sent, Saved, PasswordChanged }
+internal enum class Notice { Credentials, DriverOnly, SessionEnded, Rejected, Conflict, Network, LocationUnavailable, Saved, PasswordChanged }
 
 internal class DriverState(private val origin: String) {
     private var api = DriverApi(origin)
@@ -20,11 +20,27 @@ internal class DriverState(private val origin: String) {
     var profile by mutableStateOf<Profile?>(null)
         private set
     private var reportDraft: Pair<String, String>? = null
-    private var pending: GpsMessage? = null
+
+    var trackingTrip by mutableStateOf<String?>(null)
+        private set
+    var trackingNetworkError by mutableStateOf(false)
+    fun toggleTracking(trip: Trip) {
+        if (trackingTrip == trip.id) stopTracking()
+        else if (trip.status == "started" && selected?.id == trip.id) {
+            stopTracking()
+            trackingTrip = trip.id
+        }
+    }
+    fun stopTracking(reason: Notice? = null) {
+        trackingTrip = null
+        trackingNetworkError = false
+        notice = reason
+    }
+    suspend fun sendLocation(id: String, message: PhoneMessage) = api.sendLocation(id, message)
 
     fun select(trip: Trip?) {
+        if (trip != null && trip.id == trackingTrip && trip.status != "started") stopTracking()
         selected = trip
-        pending = null
         reportDraft = null
         notice = null
     }
@@ -41,12 +57,16 @@ internal class DriverState(private val origin: String) {
         }
     }
 
-    suspend fun refresh() = perform { trips = api.trips() }
+    suspend fun refresh() = perform {
+        trips = api.trips()
+        if (trackingTrip != null && trips.none { it.id == trackingTrip && it.status == "started" }) stopTracking()
+    }
 
     suspend fun open(id: String) = perform { select(api.detail(id)) }
 
     private suspend fun reloadTrip(id: String) {
         val updated = api.detail(id)
+        if (updated.id == trackingTrip && updated.status != "started") stopTracking()
         selected = updated
         trips = trips.map { if (it.id == id) updated else it }
     }
@@ -76,15 +96,6 @@ internal class DriverState(private val origin: String) {
 
     suspend fun gps(id: String) = api.gps(id)
 
-    suspend fun relay(token: String) = perform {
-        val trip = checkNotNull(selected)
-        val sample = pending ?: GpsMessage(device_id = "CT-IOT-DEMO", gps = Fix(true, 24.3435, 56.7465))
-        pending = sample
-        api.relaySample(trip, token, sample)
-        pending = null
-        notice = Notice.Sent
-    }
-
     suspend fun logout() = perform {
         try { api.logout() } finally { reset() }
     }
@@ -97,6 +108,7 @@ internal class DriverState(private val origin: String) {
     private fun reset() {
         api.close()
         api = DriverApi(origin)
+        stopTracking()
         authenticated = false
         profile = null
         trips = emptyList()

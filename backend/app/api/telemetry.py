@@ -4,7 +4,7 @@ from uuid import UUID
 from fastapi import APIRouter, Header
 
 from ..telemetry import service
-from ..telemetry.models import GPSMessage
+from ..telemetry.models import GPSMessage, PhoneLocation
 from .dependencies import Database
 from .transport import Carrier, Driver
 
@@ -26,3 +26,8 @@ def fleet_position(shipment_id: UUID, user: Carrier, db: Database):
 @router.get("/transport/trips/{shipment_id}/gps")
 def driver_position(shipment_id: UUID, user: Driver, db: Database):
     return service.position(db, user, shipment_id, fleet=False)
+
+
+@router.post("/transport/trips/{shipment_id}/phone-location", status_code=204)
+def record_phone_location(shipment_id: UUID, message: PhoneLocation, user: Driver, db: Database):
+    service.record_phone_location(db, user, shipment_id, message)

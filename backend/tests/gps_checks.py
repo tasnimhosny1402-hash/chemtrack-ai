@@ -53,3 +53,22 @@ def verify_gps(driver, fleet, peer, other, public, shipment, sql):
     assert observed["latest"]["fix"] is False
     assert observed["position"]["lat"] == 24.34 and observed["position"]["simulated"]
     print("Passed: GPS relay authentication, trip scope, retry, delayed fix and signal loss.", flush=True)
+
+    phone = "transport/trips/" + shipment["id"] + "/phone-location"
+    fix = {"message_id": str(uuid4()), "lat": 24.36, "lng": 56.75, "captured_at": datetime.now(timezone.utc).isoformat()}
+    public.call("POST", phone, 401, fix)
+    peer.call("POST", phone, 404, fix)
+    fleet.call("POST", phone, 403, fix)
+    driver.call("POST", phone, 422, {**fix, "lat": 95})
+    driver.call("POST", phone, 409, {**fix, "captured_at": (first_time - timedelta(days=1)).isoformat()})
+    driver.call("POST", phone, 409, {**fix, "captured_at": (first_time + timedelta(hours=1)).isoformat()})
+    driver.call("POST", phone, 204, fix)
+    driver.call("POST", phone, 204, fix)
+    driver.call("POST", phone, 409, {**fix, "lng": 56.76})
+    second_fix = {**fix, "message_id": str(uuid4()), "lat": 24.37, "captured_at": datetime.now(timezone.utc).isoformat()}
+    driver.call("POST", phone, 204, second_fix)
+    phone_view = fleet.call("GET", fleet_view)
+    assert phone_view == driver.call("GET", driver_view)
+    assert phone_view["position"]["source"] == "phone" and not phone_view["position"]["simulated"]
+    assert [p["lat"] for p in phone_view["track"]] == [24.36, 24.37]
+    print("Passed: foreground phone positions, retry, fleet scope and distinct track.", flush=True)

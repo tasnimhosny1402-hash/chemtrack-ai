@@ -61,6 +61,8 @@ def verify_transport(admin, public, clients, shipment, draft, password, sql):
     example = {"request_id": str(uuid4()), "description": "Example incident"}
     driver.call("POST", trip_path + "/incidents", 409, example)
     events = trip_path + "/events"
+    phone_fix = {"message_id": str(uuid4()), "captured_at": "2026-01-10T00:00:00Z", "lat": 24, "lng": 56}
+    driver.call("POST", trip_path + "/phone-location", 409, phone_fix)
     driver.call("POST", events, 409, {"version": 1, "kind": "completed"})
     driver.call("POST", events, 204, {"version": 1, "kind": "started"})
     driver.call("POST", events, 422, {"version": 2, "kind": "checkpoint"})
@@ -84,6 +86,7 @@ def verify_transport(admin, public, clients, shipment, draft, password, sql):
     staff.call("POST", "warehouse/inbound/" + shipment["id"] + "/receive", 404)
     admin.call("PUT", scope, 204, {"previous": "WH-01", "warehouse_id": None})
     driver.call("POST", events, 204, {"version": 3, "kind": "completed"})
+    driver.call("POST", trip_path + "/phone-location", 409, phone_fix)
     driver.call("POST", events, 409, {**point, "version": 4})
     driver.call("POST", trip_path + "/incidents", 409, example)
     detail = fleet.call("GET", fleet_path)

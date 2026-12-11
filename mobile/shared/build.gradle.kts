@@ -17,6 +17,7 @@ kotlin {
     }
     sourceSets {
         commonMain.dependencies {
+            implementation("org.jetbrains.androidx.lifecycle:lifecycle-runtime-compose:2.9.6")
             implementation("org.jetbrains.compose.components:components-resources:1.13.0")
             implementation("org.jetbrains.compose.material3:material3:1.13.0")
             implementation("io.ktor:ktor-client-core:3.6.2")
