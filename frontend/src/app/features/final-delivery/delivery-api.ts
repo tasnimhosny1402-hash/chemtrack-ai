@@ -4,6 +4,7 @@ export type DeliveryView = 'owner' | 'warehouse' | 'recipient';
 export interface Delivery {
   id: string;
   registration_number: string;
+  verification_token: string;
   material_id: string;
   material_ar: string;
   material_en: string;

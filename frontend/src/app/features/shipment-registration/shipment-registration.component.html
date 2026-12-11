@@ -185,6 +185,7 @@
             }
           </div>
         }
+        @if (row.verification_token; as token) { <ct-verification-qr [token]="token" [ar]="ar()" /> }
       </section>
     }
   }

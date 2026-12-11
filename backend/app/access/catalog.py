@@ -274,7 +274,7 @@ def markdown():
             "",
             "## Public and demo pages",
             "",
-            "The landing page, role tour, roadmap, simulated public tracking and guided demo are public. They use sample data. Live public tracking is planned as a dedicated read-only verification response for an opaque QR token. Its proposed fields are shipment reference and verification status. Driver identities, contacts, documents, live coordinates and internal case data stay private.",
+            "The landing page, role tour, roadmap, simulated public tracking and guided demo are public. They use sample data. Public shipment verification uses a separate read-only endpoint and a random per-shipment QR token. Only the registration number and verification status (registered or final receipt confirmed) are public. Drafts have no public verification result. Driver identities, contacts, documents, live coordinates and internal case data stay private.",
             "",
             "Customs, environment and safety have separate grants. The combined regulator selector exists in the demo. A platform administrator has no implicit customs approval, shipment-read or incident authority. AI must use the caller’s record scope. Commands sent to physical devices require a future explicit policy.",
             "",
