@@ -94,6 +94,12 @@ Drivers can select an optional checkpoint location using Google Places search in
 
 For local Compose, configure a website-restricted browser key for the Maps JavaScript, Places (New) and Routes APIs in `.secrets/maps-local.env` as `CHEMTRACK_MAPS_BROWSER_KEY=...`. The map is optional. Use the same browser key and runtime variable for the Hermes API service at deployment. The shared key allows the Maps JavaScript, Places (New) and Routes APIs from `http://127.0.0.1:8000/*`, `http://localhost:8000/*` and `https://chemtrack.optimistgm.xyz/*`. Confirm quotas and billing for production. DNS and HTTPS are part of the Hermes release.
 
+### Planned truck tracking and map symbols
+
+Use distinct shapes and accessible names for the origin, destination and recorded checkpoints, with a small map legend. Reserve a truck icon for the assigned vehicle. For live tracking, place it at the latest reported GPS fix and show its source and capture time. Indicate when a reading is stale or the device has stopped reporting. A manually selected checkpoint and a calculated driving route do not establish the current vehicle position.
+
+Choose the first location source before implementation. Limit location reporting to the active trip and enforce the existing driver assignment and fleet scope on the server. If a simulator is used for a demonstration, label its positions as simulated.
+
 ## Planned review of the public homepage
 
 Review the dynamic elements on the bilingual homepage (`/#home`) with the team. For each element, record what visitors see, what currently supplies it (including simulated data), and whether an existing FastAPI endpoint provides the data with suitable public access. Identify any gaps. Decide together which elements to keep as static content, label as demo data, connect to the API, move into an authorized workspace, or remove. Record those decisions before implementation.
