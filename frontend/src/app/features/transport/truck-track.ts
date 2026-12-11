@@ -25,7 +25,7 @@ function bearing(a: Point, b: Point): number {
 
 /** Owns the map overlays and animation for one visible vehicle. */
 export class TruckTrack {
-  private readonly image = new Image(32, 56);
+  private readonly image = new Image(28, 49);
   private readonly marker = new google.maps.marker.AdvancedMarkerElement({zIndex: 5, anchorTop: '-50%'});
   private readonly headingListener: google.maps.MapsEventListener;
   private readonly trails: google.maps.Polyline[] = [];
