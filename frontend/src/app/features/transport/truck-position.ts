@@ -1,5 +1,5 @@
 import { Component, effect, input, output, signal, computed } from '@angular/core';
-import { TruckTrack, hasRecordedMovement } from './truck-track';
+import { TruckTrack } from './truck-track';
 import { omanTime, omanTimestamp } from '../../shared/oman-time';
 import { transportApi, type GPSState, type TransportView } from './transport-api';
 
@@ -33,9 +33,6 @@ import { transportApi, type GPSState, type TransportView } from './transport-api
               <dd><bdi dir="ltr">{{ p.lat.toFixed(5) }}, {{ p.lng.toFixed(5) }}</bdi></dd>
             </div>
           </dl>
-          @if (hasMovement()) {
-            <p class="legend">{{ ar() ? 'مسار الشاحنة المسجّل' : 'Recorded track' }}</p>
-          }
           @if (view() === 'fleet' && p.source === 'phone' && gps.track.length) {
             <details>
               <summary>{{ ar() ? 'سجل نقاط الموقع' : 'Location history' }}</summary>
@@ -89,8 +86,6 @@ import { transportApi, type GPSState, type TransportView } from './transport-api
     table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
     th, td { padding: .45rem .6rem; text-align: start; border-bottom: 1px solid var(--line); }
     th { position: sticky; top: 0; background: var(--surface-2); }
-    .legend { display: flex; align-items: center; gap: .5rem; }
-    .legend::before { content: ''; width: 1.25rem; flex-shrink: 0; border-block-start: 3px solid #00786b; }
   `],
 })
 export class TruckPosition {
@@ -101,10 +96,8 @@ export class TruckPosition {
   readonly state = signal<GPSState | null>(null);
   readonly failed = signal(false);
   readonly supplied = input<GPSState>();
-  readonly hasPosition = output<boolean>();
-  private readonly located = computed(() => !!this.state()?.position);
+  readonly initialExtent = output<google.maps.LatLngBoundsLiteral>();
   private readonly overlay = signal<TruckTrack | null>(null);
-  readonly hasMovement = computed(() => hasRecordedMovement(this.state()?.track ?? []));
   readonly time = omanTime;
   readonly timestamp = omanTimestamp;
   readonly history = computed(() => [...(this.state()?.track ?? [])].reverse());
@@ -133,11 +126,10 @@ export class TruckPosition {
     });
 
     effect(onCleanup => {
-      const track = new TruckTrack(this.map());
+      const track = new TruckTrack(this.map(), bounds => this.initialExtent.emit(bounds));
       this.overlay.set(track);
       onCleanup(() => track.destroy());
     });
-    effect(() => this.hasPosition.emit(this.located()));
     effect(() => this.overlay()?.update(this.state(), this.ar() ? 'موقع الشاحنة' : 'Truck location'));
   }
 }
