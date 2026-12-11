@@ -67,6 +67,15 @@ internal val panelShape = RoundedCornerShape(16.dp)
     }
 }
 
+@Composable internal fun FactRow(label: String, value: String) {
+    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp),
+        verticalAlignment = Alignment.Top) {
+        Text(label, Modifier.weight(.34f), style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Text(value, Modifier.weight(.66f), style = MaterialTheme.typography.bodyMedium)
+    }
+}
+
 @Composable internal fun Status(value: String, t: Words) {
     val title = when (value) {
         "assigned" -> t("مسندة", "Assigned")

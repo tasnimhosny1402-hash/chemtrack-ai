@@ -5,11 +5,19 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.dp
 import kotlin.time.Duration.Companion.hours
 import kotlin.time.Instant
 import kotlinx.coroutines.launch
 import om.chemtrack.driver.resources.*
+
+private data class TripAction(
+    val label: String,
+    val icon: org.jetbrains.compose.resources.DrawableResource,
+    val colors: ButtonColors,
+    val onClick: () -> Unit
+)
 
 private fun originName(key: String, t: Words) = when (key) {
     "sohar_port" -> t("ميناء صحار", "Sohar Port")
@@ -39,30 +47,67 @@ private fun omanTime(time: String) = (Instant.parse(time) + 4.hours).toString().
     }
 }
 
-@Composable internal fun TripDetail(state: DriverState, trip: Trip, ar: Boolean, dark: Boolean, localPilot: Boolean, t: Words, go: (Page) -> Unit) {
+@Composable internal fun TripDetail(state: DriverState, trip: Trip, ar: Boolean, dark: Boolean, localPilot: Boolean,
+                                    t: Words, go: (Page) -> Unit, back: () -> Unit) {
     val scope = rememberCoroutineScope()
     var finish by remember { mutableStateOf(false) }
-    Panel {
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-            Text(trip.number, style = MaterialTheme.typography.titleLarge)
-            Status(trip.status, t)
+    Surface(shape = panelShape, modifier = Modifier.fillMaxWidth()) {
+        Column(Modifier.padding(horizontal = 14.dp, vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+                TextButton(back, enabled = !state.busy, contentPadding = PaddingValues(horizontal = 4.dp)) {
+                    Text(t("الرجوع إلى رحلاتي", "Back to my trips"))
+                }
+                IconButton({ scope.launch { state.open(trip.id) } }, enabled = !state.busy) {
+                    Glyph(Res.drawable.ic_refresh, t("تحديث تفاصيل الرحلة", "Refresh trip details"))
+                }
+            }
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text(trip.number, Modifier.weight(1f), style = MaterialTheme.typography.titleLarge)
+                Status(trip.status, t)
+            }
+            Text(originName(trip.origin, t) + t(" إلى ", " to ") + if (ar) trip.warehouseAr else trip.warehouseEn,
+                style = MaterialTheme.typography.bodyMedium)
+            HorizontalDivider(Modifier.padding(vertical = 4.dp))
+            FactRow(t("السائق", "Driver"), if (ar) trip.driver_ar else trip.driver_en)
+            FactRow(t("المركبة", "Vehicle"), if (ar) trip.vehicleAr else trip.vehicleEn)
+            FactRow(t("تصريح النقل", "Transport permit"), trip.permit_number)
         }
-        Fact(t("من", "Origin"), originName(trip.origin, t))
-        Fact(t("إلى", "Destination"), if (ar) trip.warehouseAr else trip.warehouseEn)
-        HorizontalDivider()
-        Fact(t("السائق", "Driver"), if (ar) trip.driver_ar else trip.driver_en)
-        Fact(t("المركبة", "Vehicle"), if (ar) trip.vehicleAr else trip.vehicleEn)
-        Fact(t("تصريح النقل", "Transport permit"), trip.permit_number)
-        TextButton({ scope.launch { state.open(trip.id) } }, enabled = !state.busy) { Text(t("تحديث تفاصيل الرحلة", "Refresh trip details")) }
     }
-    if (trip.status == "assigned") Button({ scope.launch { state.advance("started") } }, enabled = !state.busy) { ActionText(Res.drawable.ic_play, t("بدء الرحلة", "Start trip")) }
+    if (trip.status == "assigned") Button({ scope.launch { state.advance("started") } }, Modifier.fillMaxWidth(),
+        enabled = !state.busy) { ActionText(Res.drawable.ic_play, t("بدء الرحلة", "Start trip")) }
     if (trip.status == "started") {
-        Panel {
-            Button({ go(Page.Checkpoint) }, enabled = !state.busy, modifier = Modifier.fillMaxWidth()) { ActionText(Res.drawable.ic_pin, t("تسجيل نقطة مرور", "Record checkpoint")) }
-            if (state.profile?.permissions?.contains("incident.report") == true)
-                OutlinedButton({ go(Page.Incident) }, enabled = !state.busy, modifier = Modifier.fillMaxWidth()) { ActionText(Res.drawable.ic_alert, t("إبلاغ عن حادث", "Report an incident")) }
-            if (localPilot) TextButton({ go(Page.Sample) }, enabled = !state.busy) { ActionText(Res.drawable.ic_signal, t("تجربة جهاز GPS", "GPS relay test")) }
-            TextButton({ finish = true }, enabled = !state.busy) { ActionText(Res.drawable.ic_flag, t("إنهاء الرحلة", "End trip")) }
+        val mayReport = state.profile?.permissions?.contains("incident.report") == true
+        val palette = MaterialTheme.colorScheme
+        val actions = buildList {
+            add(TripAction(t("تسجيل نقطة مرور", "Record checkpoint"), Res.drawable.ic_pin,
+                ButtonDefaults.buttonColors()) { go(Page.Checkpoint) })
+            if (mayReport) add(TripAction(t("إبلاغ عن حادث", "Report an incident"), Res.drawable.ic_alert,
+                ButtonDefaults.buttonColors(palette.errorContainer, palette.onErrorContainer)) { go(Page.Incident) })
+            if (localPilot) add(TripAction(t("تجربة جهاز GPS", "GPS relay test"), Res.drawable.ic_signal,
+                ButtonDefaults.buttonColors(palette.outlineVariant, palette.onSurface)) { go(Page.Sample) })
+            add(TripAction(t("إنهاء الرحلة", "End trip"), Res.drawable.ic_flag,
+                ButtonDefaults.buttonColors(palette.secondaryContainer, palette.onSecondaryContainer)) { finish = true })
+        }
+        BoxWithConstraints(Modifier.fillMaxWidth()) {
+            val columns = if (maxWidth / LocalDensity.current.fontScale >= 300.dp) 2 else 1
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                for (row in actions.chunked(columns)) {
+                    Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        for (action in row) {
+                            Button(action.onClick, Modifier.weight(1f).fillMaxHeight().heightIn(min = 50.dp),
+                                enabled = !state.busy, shape = panelShape, colors = action.colors,
+                                contentPadding = PaddingValues(horizontal = 10.dp, vertical = 6.dp)) {
+                                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                    verticalAlignment = Alignment.CenterVertically) {
+                                    Glyph(action.icon)
+                                    Text(action.label)
+                                }
+                            }
+                        }
+                        if (row.size < columns) Spacer(Modifier.weight(1f))
+                    }
+                }
+            }
         }
     }
     if (trip.maps_browser_key.isNotBlank()) TripMapScreen(state, trip, localPilot, ar, dark, false, null) {}

@@ -57,6 +57,7 @@ class DriverPilotTest {
         }
         click("الملف الشخصي")
         if (disposable) {
+            click("تغيير كلمة المرور")
             val next = data.getString("password") + "2"
             field(0, data.getString("password"))
             field(1, next)
