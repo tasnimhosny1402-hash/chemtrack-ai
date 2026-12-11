@@ -5,6 +5,7 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.dp
 import kotlin.time.Duration.Companion.hours
@@ -38,7 +39,8 @@ private fun omanTime(time: String) = (Instant.parse(time) + 4.hours).toString().
             colors = CardDefaults.outlinedCardColors(containerColor = MaterialTheme.colorScheme.surface)) {
             Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
-                    Text(item.number, style = MaterialTheme.typography.titleMedium)
+                    Text(item.number, Modifier.weight(1f), style = MaterialTheme.typography.titleLarge,
+                        fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
                     Status(item.status, t)
                 }
                 Text(originName(item.origin, t) + t(" إلى ", " to ") + if (ar) item.warehouseAr else item.warehouseEn)
@@ -51,7 +53,8 @@ private fun omanTime(time: String) = (Instant.parse(time) + 4.hours).toString().
                                     t: Words, go: (Page) -> Unit, back: () -> Unit) {
     val scope = rememberCoroutineScope()
     var finish by remember { mutableStateOf(false) }
-    Surface(shape = panelShape, modifier = Modifier.fillMaxWidth()) {
+    Surface(shape = panelShape, modifier = Modifier.fillMaxWidth(), color = MaterialTheme.colorScheme.primaryContainer,
+        contentColor = MaterialTheme.colorScheme.onPrimaryContainer) {
         Column(Modifier.padding(horizontal = 14.dp, vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
                 TextButton(back, enabled = !state.busy, contentPadding = PaddingValues(horizontal = 4.dp)) {
@@ -62,7 +65,7 @@ private fun omanTime(time: String) = (Instant.parse(time) + 4.hours).toString().
                 }
             }
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text(trip.number, Modifier.weight(1f), style = MaterialTheme.typography.titleLarge)
+                Text(trip.number, Modifier.weight(1f), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
                 Status(trip.status, t)
             }
             Text(originName(trip.origin, t) + t(" إلى ", " to ") + if (ar) trip.warehouseAr else trip.warehouseEn,
@@ -112,23 +115,33 @@ private fun omanTime(time: String) = (Instant.parse(time) + 4.hours).toString().
     }
     if (trip.maps_browser_key.isNotBlank()) TripMapScreen(state, trip, localPilot, ar, dark, false, null) {}
     if (trip.events.isNotEmpty()) Panel {
-        Text(t("سجل الرحلة", "Trip history"), style = MaterialTheme.typography.titleMedium)
-        for (event in trip.events.asReversed()) {
+        Text(t("سجل الرحلة", "Trip history"), style = MaterialTheme.typography.titleMedium,
+            fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.secondary)
+        for ((index, event) in trip.events.asReversed().withIndex()) {
+            if (index > 0) HorizontalDivider()
             val label = when (event.kind) {
                 "assigned" -> t("إسناد الرحلة", "Trip assigned")
                 "started" -> t("بدء الرحلة", "Trip started")
                 "completed" -> t("إنهاء الرحلة", "Trip completed")
                 else -> t("نقطة مرور", "Checkpoint")
             }
-            Fact(label + (event.checkpoint?.let { " · $it" } ?: ""), omanTime(event.recorded_at) + t(" بتوقيت عُمان", " Oman time"))
-            if (event.latitude != null) Text("${event.latitude}, ${event.longitude}")
+            Column {
+                Text(label + (event.checkpoint?.let { " · $it" } ?: ""), style = MaterialTheme.typography.bodyLarge,
+                    fontWeight = FontWeight.SemiBold)
+                Text(omanTime(event.recorded_at) + t(" بتوقيت عُمان", " Oman time"), style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant)
+                if (event.latitude != null) Text("${event.latitude}, ${event.longitude}", style = MaterialTheme.typography.labelMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
         }
     }
     if (trip.incidents.isNotEmpty()) Panel {
-        Text(t("بلاغاتي عن الرحلة", "My trip incidents"), style = MaterialTheme.typography.titleMedium)
-        for (incident in trip.incidents) {
+        Text(t("بلاغاتي عن الرحلة", "My trip incidents"), style = MaterialTheme.typography.titleMedium,
+            color = MaterialTheme.colorScheme.onSurface, fontWeight = FontWeight.Bold)
+        for ((index, incident) in trip.incidents.withIndex()) {
+            if (index > 0) HorizontalDivider()
             Status(incident.status, t)
-            Text(incident.description)
+            Text(incident.description, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Medium)
             Text(omanTime(incident.reported_at) + t(" بتوقيت عُمان", " Oman time"), style = MaterialTheme.typography.labelMedium)
         }
     }

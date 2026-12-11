@@ -7,6 +7,7 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.input.*
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.launch
 import om.chemtrack.driver.resources.*
@@ -40,7 +41,8 @@ import om.chemtrack.driver.resources.*
                 Column {
                     Text(t("اسم المستخدم", "Username"), style = MaterialTheme.typography.labelMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    Text(profile.username, style = MaterialTheme.typography.titleLarge)
+                    Text(profile.username, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold,
+                        color = MaterialTheme.colorScheme.secondary)
                 }
             }
             HorizontalDivider()
@@ -53,7 +55,7 @@ import om.chemtrack.driver.resources.*
         var current by remember { mutableStateOf("") }
         var next by remember { mutableStateOf("") }
         Panel {
-            Text(t("تغيير كلمة المرور", "Change password"), style = MaterialTheme.typography.titleMedium)
+            Text(t("تغيير كلمة المرور", "Change password"), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
             SecretField(t("كلمة المرور الحالية", "Current password"), current, { current = it }, t, ime = ImeAction.Next)
             SecretField(t("كلمة المرور الجديدة", "New password"), next, { next = it }, t, ime = ImeAction.Done)
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
