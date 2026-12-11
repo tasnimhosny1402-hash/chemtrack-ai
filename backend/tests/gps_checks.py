@@ -31,7 +31,16 @@ def verify_gps(driver, fleet, peer, other, public, shipment, sql):
     send(driver, {**first, "gps": {"fix": False, "lng": 56}}, 422)
     second = {**first, "message_id": str(uuid4()), "captured_at": datetime.now(timezone.utc).isoformat(),
               "gps": {"fix": True, "lat": 24.34, "lng": 56.75}}
-    assert send(driver, second, 200)["duplicate"] is False
+    def sample(trip_id, status):
+        return driver.call("POST", gps, status, second, extra_headers={
+            "X-ChemTrack-Device-Token": token, "X-ChemTrack-Simulated-Trip": trip_id,
+        })
+
+    sample(str(uuid4()), 409)
+    sql("UPDATE gps_devices SET simulated=false WHERE id='test'")
+    sample(shipment["id"], 403)
+    sql("UPDATE gps_devices SET simulated=true WHERE id='test'")
+    assert sample(shipment["id"], 200)["duplicate"] is False
     assert send(driver, first, 200)["duplicate"] is False
     assert send(driver, second, 200)["duplicate"] is True
     send(driver, {**first, "gps": second["gps"]}, 409)

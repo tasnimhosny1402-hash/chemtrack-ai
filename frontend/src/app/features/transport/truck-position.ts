@@ -64,6 +64,7 @@ export class TruckPosition {
   readonly ar = input.required<boolean>();
   readonly state = signal<GPSState | null>(null);
   readonly failed = signal(false);
+  readonly supplied = input<GPSState>();
   readonly hasPosition = output<boolean>();
   private readonly located = computed(() => !!this.state()?.position);
   private readonly overlay = signal<TruckTrack | null>(null);
@@ -73,6 +74,8 @@ export class TruckPosition {
   constructor() {
     effect(onCleanup => {
       const id = this.tripId(), view = this.view();
+      const supplied = this.supplied();
+      if (supplied) { this.state.set(supplied); this.failed.set(false); return; }
       let active = true;
       let timer: ReturnType<typeof setTimeout>;
       this.state.set(null);

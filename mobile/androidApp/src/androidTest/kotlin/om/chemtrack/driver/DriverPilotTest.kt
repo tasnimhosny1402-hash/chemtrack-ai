@@ -1,0 +1,149 @@
+package om.chemtrack.driver
+
+import android.graphics.Bitmap
+import android.os.SystemClock
+import android.view.MotionEvent
+import android.view.View
+import android.view.ViewGroup
+import android.webkit.WebView
+import androidx.core.view.children
+import java.util.concurrent.CountDownLatch
+import java.util.concurrent.TimeUnit
+import androidx.compose.ui.graphics.asAndroidBitmap
+import androidx.compose.ui.test.*
+import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.test.platform.app.InstrumentationRegistry
+import org.json.JSONObject
+import org.junit.Assume.assumeTrue
+import org.junit.Rule
+import org.junit.Test
+import java.io.File
+
+class DriverPilotTest {
+    @get:Rule val screen = createAndroidComposeRule<DriverActivity>()
+    private val cache get() = InstrumentationRegistry.getInstrumentation().targetContext.cacheDir
+    private fun fixture(): JSONObject {
+        val fixture = File(cache, "gps-pilot-test.json")
+        assumeTrue("Provision a local pilot test fixture", fixture.isFile)
+        return try { JSONObject(fixture.readText()) } finally { fixture.delete() }
+    }
+
+    @Test fun driverWorkflow() {
+        val data = fixture()
+        val disposable = data.optBoolean("disposable")
+        capture("login")
+        signIn(data.getString("user"), data.getString("password"))
+        click(data.getString("trip"))
+        if (disposable) {
+            click("بدء الرحلة")
+            click("تسجيل نقطة مرور")
+            field(0, "Mobile QA")
+            click("حفظ نقطة المرور")
+            awaitText("تم الحفظ.")
+            click("إبلاغ عن حادث")
+            field(0, "Isolated mobile incident")
+            click("إرسال البلاغ")
+            awaitText("Isolated mobile incident")
+        }
+        click("تجربة جهاز GPS")
+        field(0, data.getString("token"))
+        click("إرسال قراءة تجريبية")
+        awaitText("تم تسجيل القراءة.")
+        click("تفاصيل الرحلة")
+        if (disposable) {
+            click("إنهاء الرحلة")
+            click("تأكيد الإنهاء")
+            awaitText("مكتملة")
+        }
+        click("الملف الشخصي")
+        if (disposable) {
+            val next = data.getString("password") + "2"
+            field(0, data.getString("password"))
+            field(1, next)
+            click("حفظ كلمة المرور")
+            awaitText("تسجيل الدخول")
+            signIn(data.getString("user"), next)
+            click("الملف الشخصي")
+        }
+        click("تسجيل الخروج")
+        awaitText("تسجيل الدخول")
+    }
+
+    @Test fun mapAndCheckpointPicker() {
+        val data = fixture()
+        capture("login")
+        signIn(data.getString("user"), data.getString("password"))
+        click(data.getString("trip"))
+        screen.waitUntil(30000) { web("Boolean(document.querySelector('.gm-style'))") == "true" }
+        click("تسجيل نقطة مرور")
+        click("اختيار الموقع")
+        screen.waitUntil(30000) {
+            web("Boolean(document.querySelector('gmp-place-autocomplete') && document.querySelector('.picker-map .gm-style'))") == "true"
+        }
+        // Tap the actual map, then confirm the coordinate through the page's normal control.
+        val xy = web("(() => { const r = document.querySelector('.picker-map').getBoundingClientRect(); return [(r.x+r.width/2)*devicePixelRatio,(r.y+r.height/2)*devicePixelRatio]; })()")
+        val point = org.json.JSONArray(xy)
+        val root = screen.activity.window.decorView
+        screen.runOnUiThread {
+            val view = requireNotNull(findWeb(root))
+            val now = SystemClock.uptimeMillis()
+            for (action in listOf(MotionEvent.ACTION_DOWN, MotionEvent.ACTION_UP)) {
+                MotionEvent.obtain(now, now, action, point.getDouble(0).toFloat(), point.getDouble(1).toFloat(), 0).also {
+                    view.dispatchTouchEvent(it); it.recycle()
+                }
+            }
+        }
+        screen.waitUntil(8000) { web("document.querySelector('.actions button')?.disabled === false") == "true" }
+        web("document.querySelector('.actions button').click()")
+        awaitText("إزالة الموقع")
+        click("الملف الشخصي")
+        click("تسجيل الخروج")
+    }
+
+    private fun findWeb(view: View): WebView? = when (view) {
+        is WebView -> view
+        is ViewGroup -> view.children.firstNotNullOfOrNull { findWeb(it) }
+        else -> null
+    }
+
+    private fun web(script: String): String {
+        val done = CountDownLatch(1)
+        var value = ""
+        val root = screen.activity.window.decorView
+        InstrumentationRegistry.getInstrumentation().runOnMainSync {
+            val view = findWeb(root)
+            if (view == null) done.countDown() else view.evaluateJavascript(script) { value = it; done.countDown() }
+        }
+        done.await(2, TimeUnit.SECONDS)
+        return value
+    }
+
+    private fun capture(name: String) {
+        File(cache, "pilot-$name.png").outputStream().use {
+            screen.onRoot().captureToImage().asAndroidBitmap().compress(Bitmap.CompressFormat.PNG, 100, it)
+        }
+    }
+
+    private fun signIn(user: String, password: String) {
+        field(0, user)
+        field(1, password)
+        click("تسجيل الدخول")
+        awaitText("تحديث")
+    }
+
+    private fun field(index: Int, value: String) {
+        screen.onAllNodes(hasSetTextAction())[index].performScrollTo().performTextReplacement(value)
+    }
+
+    private fun awaitText(text: String) {
+        screen.waitUntil(15000) { screen.onAllNodesWithText(text).fetchSemanticsNodes().isNotEmpty() }
+    }
+
+    private fun click(text: String) {
+        awaitText(text)
+        val match = hasText(text) and hasClickAction()
+        val node = screen.onAllNodes(match)[0]
+        if (hasAnyAncestor(hasScrollAction()).matches(node.fetchSemanticsNode())) node.performScrollTo()
+        node.performClick()
+    }
+}

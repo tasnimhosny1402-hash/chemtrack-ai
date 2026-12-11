@@ -3,8 +3,8 @@ from fastapi import HTTPException
 from ..access.identity import digest
 
 
-def ingest(db, user, message, token):
-    device = db.execute("SELECT vehicle_id FROM gps_devices WHERE id=%s AND token_hash=%s",
+def ingest(db, user, message, token, simulated_trip=None):
+    device = db.execute("SELECT vehicle_id,simulated FROM gps_devices WHERE id=%s AND token_hash=%s",
                         (message.device_id, digest(token))).fetchone()
     if not device:
         raise HTTPException(403, "Invalid device credential")
@@ -20,6 +20,11 @@ def ingest(db, user, message, token):
           "captured": message.captured_at}).fetchall()
     if len(trips) != 1:
         raise HTTPException(409, "No unique assigned trip at capture time")
+    if simulated_trip is not None:
+        if not device["simulated"]:
+            raise HTTPException(403, "A simulated device is required for this sample")
+        if trips[0]["shipment_id"] != simulated_trip:
+            raise HTTPException(409, "Device does not match the selected trip")
     values = {**message.gps.model_dump(), "shipment_id": trips[0]["shipment_id"],
               "device_id": message.device_id, "message_id": message.message_id, "captured_at": message.captured_at}
     inserted = db.execute("""

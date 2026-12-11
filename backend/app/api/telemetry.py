@@ -13,8 +13,9 @@ router = APIRouter(tags=["GPS telemetry"])
 
 @router.post("/telemetry/gps")
 def record(message: GPSMessage, user: Driver, db: Database,
-           x_chemtrack_device_token: Annotated[str, Header(min_length=1, max_length=256)]):
-    return service.ingest(db, user, message, x_chemtrack_device_token)
+           x_chemtrack_device_token: Annotated[str, Header(min_length=1, max_length=256)],
+           x_chemtrack_simulated_trip: Annotated[UUID | None, Header()] = None):
+    return service.ingest(db, user, message, x_chemtrack_device_token, x_chemtrack_simulated_trip)
 
 
 @router.get("/transport/fleet/{shipment_id}/gps")

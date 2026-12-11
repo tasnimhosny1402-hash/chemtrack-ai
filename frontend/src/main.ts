@@ -4,7 +4,10 @@ import { initializeTheme } from './app/shared/theme-preference';
 
 async function start() {
   initializeTheme();
-  if (/^\/workspace(?:\/|$)/.test(window.location.pathname)) {
+  if (window.location.pathname === '/mobile-map') {
+    const { MobileTripMap } = await import('./app/features/transport/mobile-trip-map');
+    await bootstrapApplication(MobileTripMap);
+  } else if (/^\/workspace(?:\/|$)/.test(window.location.pathname)) {
     const { WorkspaceComponent } = await import('./app/features/workspace/workspace.component');
     const { workspaceConfig } = await import('./app/features/workspace/workspace.routes');
     await bootstrapApplication(WorkspaceComponent, workspaceConfig);
