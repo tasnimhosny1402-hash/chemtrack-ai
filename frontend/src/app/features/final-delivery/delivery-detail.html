@@ -1,0 +1,45 @@
+<section class="card workspace-sheet sheet-form">
+  <header class="sheet-heading">
+    <div><h1>{{ t('Final delivery', 'التسليم النهائي') }}</h1>
+      @if (row(); as d) { <bdi>{{ d.registration_number }}</bdi> }</div>
+    <a class="btn btn-outline" [routerLink]="view === 'owner' ? ['/workspace/shipments', id] : [listPath]">
+      {{ view === 'owner' ? t('Shipment details', 'تفاصيل الشحنة') : listTitle() }}</a>
+  </header>
+  @if (row(); as d) {
+    <p role="status"><span class="badge" [class.b-ok]="d.status === 'delivered'" [class.b-warn]="d.status !== 'delivered'">
+      {{ states[d.status][ar() ? 1 : 0] }}</span></p>
+    <dl class="sheet-fields delivery-facts">
+      <div><dt>{{ t('Material', 'المادة') }}</dt><dd>{{ ar() ? d.material_ar : d.material_en }}</dd></div>
+      <div><dt>{{ t('Shipment quantity', 'كمية الشحنة') }}</dt><dd>{{ d.quantity_kg }} {{ t('kg', 'كغ') }}</dd></div>
+      <div><dt>{{ t('Warehouse', 'المستودع') }}</dt><dd>{{ ar() ? d.warehouse_ar : d.warehouse_en }}</dd></div>
+      @if (d.recipient) { <div><dt>{{ t('Recipient', 'الجهة المستلمة') }}</dt><dd>{{ d.recipient }}</dd></div> }
+    </dl>
+    @if (d.requested_at) {
+      <section class="handoff"><h2>{{ t('Delivery history', 'سجل التسليم') }}</h2>
+        <ol>
+          <li>{{ t('Delivery requested', 'طلب المستورد التسليم') }} <time [attr.datetime]="d.requested_at">{{ time(d.requested_at, ar()) }}</time></li>
+          @if (d.released_at) { <li>{{ t('Released by warehouse', 'صرف المستودع الشحنة') }} <time [attr.datetime]="d.released_at">{{ time(d.released_at, ar()) }}</time></li> }
+          @if (d.confirmed_at) { <li>{{ t('Receipt confirmed', 'أكّد المستلم الاستلام') }} <time [attr.datetime]="d.confirmed_at">{{ time(d.confirmed_at, ar()) }}</time></li> }
+        </ol><small>{{ t('Oman time', 'بتوقيت عُمان') }}</small>
+      </section>
+    }
+    @if (view === 'owner' && d.status === 'available') {
+      <label class="fld">{{ t('Final recipient', 'المستلم النهائي') }}
+        <select #org (change)="selected.set(org.value)"><option value="">{{ t('Choose an organization', 'اختر الجهة') }}</option>
+          @for (recipient of recipients(); track recipient.id) { <option [value]="recipient.id">{{ recipient.name }}</option> }
+        </select>
+      </label>
+      @if (!recipients().length) { <p>{{ t('No recipient organizations with active accounts.', 'لا توجد جهات مستلمة لديها حسابات نشطة.') }}</p> }
+      <footer class="sheet-actions"><button class="btn btn-primary" [disabled]="!selected() || busy()" (click)="act()">{{ t('Request delivery', 'طلب التسليم') }}</button></footer>
+    }
+    @if (view === 'warehouse') {
+      <footer class="sheet-actions">
+        @if (d.status === 'requested') { <button class="btn btn-primary" [disabled]="busy()" (click)="act()">{{ t('Release shipment', 'صرف الشحنة') }}</button> }
+        <a class="btn btn-outline" [routerLink]="['/workspace/inventory', d.material_id]">{{ t('View material balance', 'عرض رصيد المادة') }}</a>
+      </footer>
+    }
+    @if (view === 'recipient' && d.status === 'released') {
+      <footer class="sheet-actions"><button class="btn btn-ok" [disabled]="busy()" (click)="act()">{{ t('Confirm receipt', 'تأكيد الاستلام') }}</button></footer>
+    }
+  } @else if (busy()) { <p role="status">{{ t('Loading delivery…', 'جارٍ تحميل التسليم…') }}</p> }
+</section>

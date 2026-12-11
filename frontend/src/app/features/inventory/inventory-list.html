@@ -10,12 +10,13 @@
   @if (stock(); as data) {
     @if (data.materials.length) {
       <div class="tbl-wrap"><table class="tbl" [attr.aria-label]="t('Material balances', 'أرصدة المواد')">
-        <thead><tr><th scope="col">{{ t('Material', 'المادة') }}</th><th scope="col" class="quantity-column">{{ t('Current balance', 'الرصيد الحالي') }}</th></tr></thead>
+        <thead><tr><th scope="col">{{ t('Material', 'المادة') }}</th><th scope="col" class="quantity-column">{{ t('Current balance', 'الرصيد الحالي') }}</th><th scope="col" class="quantity-column">{{ t('Available', 'المتاح') }}</th></tr></thead>
         <tbody>@for (m of data.materials; track m.material_id) {
           <tr>
             <th scope="row"><a [routerLink]="['/workspace/inventory', m.material_id]">{{ ar() ? m.name_ar : m.name_en }}</a>
               <span class="cellsub"><bdi>{{ m.material_id }}</bdi></span></th>
             <td class="quantity-column weight">{{ m.balance_kg }} {{ t('kg', 'كغ') }}</td>
+            <td class="quantity-column weight">{{ m.available_kg }} {{ t('kg', 'كغ') }}</td>
           </tr>
         }</tbody>
       </table></div>

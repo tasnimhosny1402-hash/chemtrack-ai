@@ -53,6 +53,8 @@ export const pages = {
   warehouseAssignments: { path: 'warehouse-assignments', icon: 'warehouse', en: 'Warehouse assignments', ar: 'تعيين المستودعات', permission: 'access.manage' },
   inbound: { path: 'inbound', icon: 'warehouse', en: 'Inbound shipments', ar: 'الشحنات الواردة', permission: 'warehouse.receive' },
   inventory: { path: 'inventory', icon: 'pkg', en: 'Inventory', ar: 'المخزون', permission: 'warehouse.inventory.read' },
+  releases: { path: 'releases', icon: 'pkg', en: 'Stock releases', ar: 'صرف المخزون', permission: 'delivery.release' },
+  deliveries: { path: 'deliveries', icon: 'pkgcheck', en: 'My deliveries', ar: 'شحنات الاستلام', permission: 'delivery.confirm' },
   team: { path: 'team', icon: 'users', en: 'My team', ar: 'فريقي', permission: 'team.create' },
   profile: { path: 'profile', icon: 'user', en: 'Profile', ar: 'الملف الشخصي', permission: '' },
   access: {

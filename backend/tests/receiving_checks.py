@@ -54,6 +54,7 @@ def verify_receiving(admin, public, clients, shipment, draft, password, sql):
     movement, = ledger["movements"]
     assert movement == {
         "shipment_id": shipment["id"], "registration_number": first["registration_number"],
+        "kind": "receipt", "reserved_delta_kg": 0,
         "quantity_kg": first["quantity_kg"], "moved_at": first["received_at"], "received_by": first["received_by"],
     }
     fleet_path = "transport/fleet/" + shipment["id"]

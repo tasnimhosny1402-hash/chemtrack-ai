@@ -8,6 +8,8 @@ interface LocalizedName {
 export interface StockBalance extends LocalizedName {
   material_id: string;
   balance_kg: number;
+  reserved_kg: number;
+  available_kg: number;
 }
 
 export interface WarehouseInventory {
@@ -21,6 +23,8 @@ export interface MaterialInventory extends StockBalance {
     shipment_id: string;
     registration_number: string;
     quantity_kg: number;
+    kind: 'receipt' | 'release' | 'delivery';
+    reserved_delta_kg: number;
     moved_at: string;
     received_by: string;
   }[];

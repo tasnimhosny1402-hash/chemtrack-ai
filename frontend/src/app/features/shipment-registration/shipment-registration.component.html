@@ -11,7 +11,9 @@
             <bdi>{{ row.permit_number ?? t('Awaiting issuance', 'بانتظار الإصدار') }}</bdi>
           </p>
         }
-        @if (row.received_at) { <ct-warehouse-receipt [at]="row.received_at" [ar]="ar()" /> }
+        @if (row.received_at) { <ct-warehouse-receipt [at]="row.received_at" [ar]="ar()" />
+          <p><a class="btn btn-outline" [routerLink]="['/workspace/shipments', row.id, 'delivery']">{{ t('Final delivery', 'التسليم النهائي') }}</a></p>
+        }
         @if (row.return_reason) {
           <div class="return-note">
             <strong>{{ t('Reason for return', 'سبب الإرجاع') }}</strong>

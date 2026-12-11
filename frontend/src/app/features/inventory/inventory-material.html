@@ -8,27 +8,30 @@
   </header>
   @if (loading()) { <p role="status">{{ t('Loading movements…', 'جارٍ تحميل الحركات…') }}</p> }
   @if (item(); as m) {
-    <dl class="stock-total"><dt>{{ t('Current balance', 'الرصيد الحالي') }}</dt>
-      <dd>{{ m.balance_kg }} <small>{{ t('kg', 'كغ') }}</small></dd></dl>
+    <dl class="stock-total"><div><dt>{{ t('Current balance', 'الرصيد الحالي') }}</dt>
+      <dd>{{ m.balance_kg }} <small>{{ t('kg', 'كغ') }}</small></dd></div>
+      <div><dt>{{ t('Reserved', 'المحجوز') }}</dt><dd>{{ m.reserved_kg }} <small>{{ t('kg', 'كغ') }}</small></dd></div>
+      <div><dt>{{ t('Available', 'المتاح') }}</dt><dd>{{ m.available_kg }} <small>{{ t('kg', 'كغ') }}</small></dd></div></dl>
     <section class="history" aria-labelledby="inventory-history">
       <h2 id="inventory-history">{{ t('Movement history', 'سجل الحركات') }}</h2>
       <div class="tbl-wrap"><table class="tbl" aria-labelledby="inventory-history">
         <thead><tr>
           <th scope="col">{{ t('Shipment', 'الشحنة') }}</th>
-          <th scope="col" class="quantity-column">{{ t('Quantity received', 'الكمية الواردة') }}</th>
-          <th scope="col" class="when">{{ t('Received (Oman time)', 'الاستلام (بتوقيت عُمان)') }}</th>
+          <th scope="col" class="quantity-column">{{ t('Quantity', 'الكمية') }}</th>
+          <th scope="col" class="when">{{ t('Movement (Oman time)', 'الحركة (بتوقيت عُمان)') }}</th>
         </tr></thead>
-        <tbody>@for (movement of m.movements; track movement.shipment_id) {
+        <tbody>@for (movement of m.movements; track movement.shipment_id + movement.kind) {
           <tr>
-            <th scope="row"><a [routerLink]="['/workspace/inbound', movement.shipment_id]"><bdi>{{ movement.registration_number }}</bdi></a>
+            <th scope="row"><a [routerLink]="[movement.kind === 'receipt' ? '/workspace/inbound' : '/workspace/releases', movement.shipment_id]"><bdi>{{ movement.registration_number }}</bdi></a>
+              <span class="cellsub">{{ movement.kind === 'receipt' ? t('Inbound', 'وارد') : movement.kind === 'release' ? t('Reserved for delivery', 'حجز للتسليم') : t('Final issue', 'صرف نهائي') }}</span>
               <span class="compact-time cellsub">
                 <time [attr.datetime]="movement.moved_at">{{ time(movement.moved_at, ar()) }}</time> {{ t('Oman time', 'بتوقيت عُمان') }}
                 · <bdi>{{ movement.received_by }}</bdi>
               </span>
             </th>
-            <td class="quantity-column weight qty-pos"><bdi dir="ltr">+{{ movement.quantity_kg }}</bdi> {{ t('kg', 'كغ') }}</td>
+            <td class="quantity-column weight" [class.qty-pos]="movement.kind === 'receipt'" [class.qty-neg]="movement.kind === 'delivery'"><bdi dir="ltr">{{ movement.kind === 'receipt' ? '+' : '' }}{{ movement.kind === 'release' ? movement.reserved_delta_kg : movement.quantity_kg }}</bdi> {{ t('kg', 'كغ') }}</td>
             <td class="when"><time [attr.datetime]="movement.moved_at">{{ time(movement.moved_at, ar()) }}</time>
-              <span class="cellsub">{{ t('Received by', 'أكّد الاستلام') }} · <bdi>{{ movement.received_by }}</bdi></span></td>
+              <span class="cellsub">{{ t('Recorded by', 'سجّلها') }} · <bdi>{{ movement.received_by }}</bdi></span></td>
           </tr>
         }</tbody>
       </table></div>
