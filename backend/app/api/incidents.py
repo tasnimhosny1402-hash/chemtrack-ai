@@ -52,28 +52,33 @@ def review(incident_id: UUID, data: Decision, user: Officer, db: Database):
     service.review(db, user, incident_id, data)
 
 
-@router.get("/admin/safety-areas")
-def areas(user: Admin, db: Database):
-    return db.execute("SELECT origin,organization_id FROM safety_response_areas ORDER BY origin").fetchall()
+AreaKind = Literal["safety", "environment"]
 
 
-@router.put("/admin/safety-areas/{origin}", status_code=204)
-def assign_area(origin: Origin, data: AreaAssignment, user: Admin, db: Database):
-    # Include the first assignment in concurrency control when no row exists yet.
-    db.execute("SELECT pg_advisory_xact_lock(hashtext(%s))", ("safety-area:" + origin,))
-    row = db.execute("SELECT organization_id FROM safety_response_areas WHERE origin=%s FOR UPDATE", (origin,)).fetchone()
+@router.get("/admin/{kind}-areas")
+def areas(kind: AreaKind, user: Admin, db: Database):
+    return db.execute("SELECT origin,organization_id FROM response_areas WHERE kind=%s ORDER BY origin",
+                      (kind,)).fetchall()
+
+
+@router.put("/admin/{kind}-areas/{origin}", status_code=204)
+def assign_area(kind: AreaKind, origin: Origin, data: AreaAssignment, user: Admin, db: Database):
+    db.execute("SELECT pg_advisory_xact_lock(hashtext(%s))", (f"{kind}-area:{origin}",))
+    row = db.execute("SELECT organization_id FROM response_areas WHERE kind=%s AND origin=%s FOR UPDATE",
+                     (kind, origin)).fetchone()
     current = row["organization_id"] if row else None
     if current == data.organization_id:
         return
     if current != data.previous:
         raise HTTPException(409, "Response area changed. Refresh and try again.")
     if data.organization_id is None:
-        db.execute("DELETE FROM safety_response_areas WHERE origin=%s", (origin,))
+        db.execute("DELETE FROM response_areas WHERE kind=%s AND origin=%s", (kind, origin))
     else:
-        if not db.execute("SELECT 1 FROM organizations WHERE id=%s AND kind='safety'", (data.organization_id,)).fetchone():
-            raise HTTPException(422, "Choose a safety organization")
-        db.execute("""INSERT INTO safety_response_areas(origin,organization_id) VALUES(%s,%s)
-                      ON CONFLICT(origin) DO UPDATE SET organization_id=excluded.organization_id""",
-                   (origin, data.organization_id))
-    record_event(db, user.id, user.organization_id, "safety.area_changed", data.organization_id or current,
+        if not db.execute("SELECT 1 FROM organizations WHERE id=%s AND kind=%s",
+                          (data.organization_id, kind)).fetchone():
+            raise HTTPException(422, "Choose an organization of the required type")
+        db.execute("""INSERT INTO response_areas(kind,origin,organization_id) VALUES(%s,%s,%s)
+                      ON CONFLICT(kind,origin) DO UPDATE SET organization_id=excluded.organization_id""",
+                   (kind, origin, data.organization_id))
+    record_event(db, user.id, user.organization_id, kind + ".area_changed", data.organization_id or current,
                  {"origin": origin, **data.model_dump(mode="json")})

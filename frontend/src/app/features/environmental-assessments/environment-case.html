@@ -1,0 +1,36 @@
+<article class="review-page">
+  <a class="back-link" routerLink="/workspace/assessments"><ct-icon aria-hidden="true" [icon]="{name: ar() ? 'arrowR' : 'arrowL', size: 16}" />
+    {{ t('Environmental assessments', 'التقييمات البيئية') }}</a>
+  <header class="review-header"><h1>{{ t('Environmental assessment', 'التقييم البيئي') }}</h1>
+    @if (row(); as r) { <span class="review-state" [attr.data-state]="r.assessment ? 'closed' : 'open'">
+      {{ r.assessment ? t('Recorded', 'مسجّل') : t('Awaiting assessment', 'بانتظار التقييم') }}</span> }
+  </header>
+  @if (row(); as r) {
+    <div class="review-panels">
+      <section class="card review-panel" aria-labelledby="escalation-title">
+        <h2 id="escalation-title">{{ t('Escalated report', 'البلاغ المصعّد') }}</h2>
+        <div><h3>{{ t('Driver report', 'إفادة السائق') }}</h3><p class="decision-note" dir="auto">{{ r.description }}</p></div>
+        <div><h3>{{ t('Escalation reason', 'سبب التصعيد') }}</h3><p class="statement" dir="auto">{{ r.escalation_reason }}</p></div>
+        <dl class="review-facts">
+          <div><dt>{{ t('Shipment', 'الشحنة') }}</dt><dd><bdi>{{ r.registration_number }}</bdi></dd></div>
+          <div><dt>{{ t('Origin', 'المنفذ') }}</dt><dd>{{ origins[r.origin][ar() ? 1 : 0] }}</dd></div>
+          <div><dt>{{ t('Escalated at · Oman', 'وقت التصعيد بتوقيت عُمان') }}</dt><dd>{{ time(r.escalated_at, ar()) }}</dd></div>
+        </dl>
+      </section>
+      <section class="card review-panel" aria-labelledby="assessment-title">
+        <h2 id="assessment-title">{{ t('Environmental findings', 'تقييم الأثر البيئي') }}</h2>
+        @if (r.assessment; as assessment) { <ct-assessment-summary [assessment]="assessment" /> }
+        @else {
+          <form class="sheet-body" (submit)="$event.preventDefault(); record()">
+            <label class="fld">{{ t('Assessment result', 'نتيجة التقييم') }}
+              <select #result required (change)="outcome.set(choices[result.selectedIndex - 1] ?? '')"><option value="">{{ t('Choose a result', 'اختر النتيجة') }}</option>
+                @for (choice of choices; track choice) { <option [value]="choice">{{ outcomes[choice][ar() ? 1 : 0] }}</option> }
+              </select></label>
+            <label class="fld">{{ t('Findings', 'ملاحظات التقييم') }}<textarea #note required rows="4" maxlength="2000" dir="auto" (input)="findings.set(note.value)"></textarea></label>
+            <div class="decision-actions"><button class="btn btn-primary" [disabled]="busy() || !outcome() || !findings().trim()">{{ t('Record assessment', 'تسجيل التقييم') }}</button></div>
+          </form>
+        }
+      </section>
+    </div>
+  }
+</article>

@@ -1,0 +1,18 @@
+<section class="card workspace-sheet">
+  <header class="sheet-heading"><h1>{{ t('Environmental assessments', 'التقييمات البيئية') }}</h1>
+    <button class="btn btn-outline" [disabled]="busy()" (click)="refresh()">{{ t('Refresh', 'تحديث') }}</button></header>
+  @if (rows(); as cases) {
+    @if (cases.length) {
+      <div class="tbl-wrap"><table class="tbl"><thead><tr>
+        <th scope="col">{{ t('Shipment', 'الشحنة') }}</th><th scope="col">{{ t('Origin', 'المنفذ') }}</th>
+        <th scope="col">{{ t('Escalated at', 'وقت التصعيد') }}</th><th scope="col">{{ t('Assessment', 'التقييم') }}</th>
+      </tr></thead><tbody>
+        @for (r of cases; track r.id) {
+          <tr><th scope="row"><a [routerLink]="['/workspace/assessments', r.id]"><bdi>{{ r.registration_number }}</bdi></a></th>
+            <td>{{ origins[r.origin][ar() ? 1 : 0] }}</td><td>{{ time(r.escalated_at, ar()) }}</td>
+            <td><span class="badge" [class.b-ok]="r.assessed" [class.b-warn]="!r.assessed">{{ r.assessed ? t('Recorded', 'مسجّل') : t('Awaiting assessment', 'بانتظار التقييم') }}</span></td></tr>
+        }
+      </tbody></table></div>
+    } @else { <p>{{ t('No escalated reports in your jurisdiction.', 'لا توجد بلاغات مصعّدة ضمن نطاق اختصاصك.') }}</p> }
+  } @else if (busy()) { <p role="status">{{ t('Loading…', 'جارٍ التحميل…') }}</p> }
+</section>

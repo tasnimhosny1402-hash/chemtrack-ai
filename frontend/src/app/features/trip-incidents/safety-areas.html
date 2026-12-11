@@ -1,12 +1,12 @@
 <section class="card workspace-sheet sheet-form">
-  <header class="sheet-heading"><h1>{{ t('Safety response areas', 'نطاقات الاستجابة') }}</h1></header>
+  <header class="sheet-heading"><h1>{{ kind === 'safety' ? t('Safety response areas', 'نطاقات الاستجابة') : t('Environmental jurisdictions', 'الاختصاص البيئي') }}</h1></header>
   @if (areas()) {
     <label class="fld">{{ t('Shipment origin', 'منفذ انطلاق الشحنة') }}
       <select #port [disabled]="saving()" (change)="origin.set(keys[port.selectedIndex])">@for (key of keys; track key) {
         <option [value]="key">{{ origins[key][ar() ? 1 : 0] }}</option>
       }</select></label>
     @for (key of [origin()]; track key) {
-      <label class="fld">{{ t('Responsible safety organization', 'جهة السلامة المختصة') }}
+      <label class="fld">{{ kind === 'safety' ? t('Responsible safety organization', 'جهة السلامة المختصة') : t('Environmental organization', 'الجهة البيئية المختصة') }}
         <select #org [disabled]="saving()">
           <option value="" [selected]="!current()">{{ t('Unassigned', 'غير معيّن') }}</option>
           @for (o of organizations; track o.id) { <option [value]="o.id" [selected]="current() === o.id">{{ o.name }}</option> }

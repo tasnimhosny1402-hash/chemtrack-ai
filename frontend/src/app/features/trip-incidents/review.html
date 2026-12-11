@@ -42,6 +42,12 @@
           </dl>
         }
       </section>
+      @if (r.status === 'escalated') {
+        <section class="card review-panel"><h2>{{ t('Environmental assessment', 'التقييم البيئي') }}</h2>
+          @if (r.assessment; as assessment) { <ct-assessment-summary [assessment]="assessment" /> }
+          @else { <p>{{ t('Awaiting environmental assessment', 'بانتظار التقييم البيئي') }}</p> }
+        </section>
+      }
     </div>
   }
 </article>
