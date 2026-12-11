@@ -8,6 +8,9 @@
 .hero h1 { max-width: 21ch; text-wrap: balance; line-height: 1.35; }
 .hero .lead { max-width: 45ch; margin-block: .85rem 1.35rem; line-height: 1.7; }
 .brand-l { text-decoration: none; }
+.explore-entry { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem .85rem; }
+.explore-entry span { color: var(--ink-2); font-size: var(--text-caption); }
+.explore-link { color: var(--teal-ink); background: var(--teal-soft); border-color: var(--teal); text-decoration: none; }
 .hero-track {
   margin-block-start: 1.6rem; padding: 1.1rem 0 0; max-width: 28rem;
   border: 0; border-block-start: 1px solid var(--line-2); border-radius: 0;
@@ -29,6 +32,13 @@
 .feat-grid, .flow { margin-block-start: 1rem; }
 .flow { grid-template-columns: repeat(6, minmax(0, 1fr)); }
 .flow small { color: var(--ink-2); }
+.incident-path {
+  display: flex; align-items: flex-start; gap: .8rem; margin-block-start: 1rem;
+  padding: 1rem; border-inline-start: 3px solid var(--amber); background: var(--surface); border-radius: 8px;
+}
+.incident-icon { display: grid; place-items: center; color: var(--amber-ink); background: var(--amber-soft); border-radius: 8px; padding: .5rem; }
+.incident-path h3 { font-size: 1rem; }
+.incident-path p { margin: .25rem 0 0; color: var(--ink-2); line-height: 1.7; }
 @media (max-width: 65rem) {
   .flow { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }

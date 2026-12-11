@@ -34,6 +34,12 @@
       <div class="hero-copy">
         <h1 id="hero-title">{{ t('Track hazardous chemical shipments across Oman') }}</h1>
         <p class="lead">{{ t('Follow each shipment from registration and customs review through transport and delivery.') }}</p>
+        <div class="explore-entry">
+          <a class="btn explore-link" href="/#roles" aria-describedby="explore-hint">
+            <ct-icon [icon]="{ name: 'dashboard', size: 18 }" />{{ t('Explore the platform') }}
+          </a>
+          <span id="explore-hint">{{ t('Choose a role and explore with demo data.') }}</span>
+        </div>
         <form class="hero-track" (submit)="verify($event, qrInput)" novalidate>
           <label for="verification-link">{{ t('Verify a shipment') }}</label>
           <div class="tracking-controls">
@@ -53,7 +59,7 @@
         <figcaption>
           <span>{{ t('Demo shipment · All shipment data and approvals shown here are simulated.') }}</span>
           <button class="btn btn-outline" data-a="demo-start">
-            <ct-icon [icon]="page.playIcon" />{{ t('Watch demo scenario') }}
+            <ct-icon [icon]="page.playIcon" />{{ t('Watch the guided demo') }}
           </button>
         </figcaption>
       </figure>
@@ -85,6 +91,13 @@
           </li>
         }
       </ol>
+      <aside class="incident-path" aria-labelledby="incident-path-title">
+        <span class="incident-icon" aria-hidden="true"><ct-icon [icon]="{ name: 'siren', size: 21 }" /></span>
+        <div>
+          <h3 id="incident-path-title">{{ t('If an incident occurs') }}</h3>
+          <p>{{ t('The driver reports the incident. The safety officer reviews it. If escalated, the environmental reviewer records an assessment.') }}</p>
+        </div>
+      </aside>
     </div>
   </section>
   <section id="benefits" class="l-sec" aria-labelledby="impact-title">
