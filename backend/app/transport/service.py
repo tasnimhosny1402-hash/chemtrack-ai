@@ -33,17 +33,19 @@ def records(db, user, *, fleet, shipment_id=None):
                                          WHERE shipment_id=%s AND reporter_id=%s ORDER BY reported_at DESC,id""",
                                       (shipment_id, user.id)).fetchall()
     row["events"] = db.execute(
-        """SELECT kind,checkpoint,recorded_at FROM trip_events
+        """SELECT kind,checkpoint,latitude,longitude,recorded_at FROM trip_events
                                 WHERE shipment_id=%s ORDER BY version""",
         (shipment_id,),
     ).fetchall()
     return row
 
 
-def log(db, user, shipment_id, version, kind, checkpoint=None, details=None):
+def log(db, user, shipment_id, version, kind, checkpoint=None, details=None, location=None):
     db.execute(
-        """INSERT INTO trip_events(shipment_id,version,kind,checkpoint,actor_id) VALUES (%s,%s,%s,%s,%s)""",
-        (shipment_id, version, kind, checkpoint, user.id),
+        """INSERT INTO trip_events(shipment_id,version,kind,checkpoint,actor_id,latitude,longitude)
+           VALUES (%s,%s,%s,%s,%s,%s,%s)""",
+        (shipment_id, version, kind, checkpoint, user.id,
+         location.latitude if location else None, location.longitude if location else None),
     )
     record_event(
         db,
@@ -123,10 +125,13 @@ def progress(db, user, shipment_id, data):
         raise HTTPException(404, "Trip not found")
     if data.version != trip["version"]:
         previous = db.execute(
-            """SELECT kind,checkpoint FROM trip_events WHERE shipment_id=%s AND version=%s""",
+            """SELECT kind,checkpoint,latitude,longitude FROM trip_events WHERE shipment_id=%s AND version=%s""",
             (shipment_id, data.version + 1),
         ).fetchone()
-        if previous and previous["kind"] == data.kind and previous["checkpoint"] == data.checkpoint:
+        expected = {"kind": data.kind, "checkpoint": data.checkpoint, "latitude": None, "longitude": None}
+        if data.location:
+            expected.update(data.location.model_dump())
+        if previous == expected:
             return
         raise HTTPException(409, "Trip changed. Refresh the trip.")
     required = "assigned" if data.kind == "started" else "started"
@@ -135,4 +140,4 @@ def progress(db, user, shipment_id, data):
     status = "started" if data.kind == "checkpoint" else data.kind
     version = data.version + 1
     db.execute("UPDATE trips SET status=%s,version=%s WHERE shipment_id=%s", (status, version, shipment_id))
-    log(db, user, shipment_id, version, data.kind, data.checkpoint)
+    log(db, user, shipment_id, version, data.kind, data.checkpoint, location=data.location)

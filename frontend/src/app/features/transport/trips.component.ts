@@ -1,3 +1,4 @@
+import { TripMap } from './trip-map';
 import { RefreshButton } from '../../shared/refresh-button';
 import { Component, computed, inject, OnInit, signal } from '@angular/core';
 import { ActivatedRoute, RouterLink } from '@angular/router';
@@ -31,11 +32,13 @@ export class TransportListPage extends TransportPage implements OnInit {
     finally { this.busy.set(false); }
   }
 }
-@Component({ templateUrl: './trip-detail.html', imports: [RefreshButton, RouterLink, IconComponent, WarehouseReceiptComponent], styleUrl: './transport.css' })
+@Component({ templateUrl: './trip-detail.html', imports: [RefreshButton, RouterLink, IconComponent, WarehouseReceiptComponent, TripMap], styleUrl: './transport.css' })
 export class TripDetailPage extends TransportPage implements OnInit {
   readonly row = signal<Detail | null>(null);
   readonly incidentStates = incidentStates;
   readonly point = signal('');
+  readonly latitude = signal('');
+  readonly longitude = signal('');
   readonly latestEvents = computed(() => [...(this.row()?.events ?? [])].reverse());
   readonly events = {
     assigned: ['Trip assigned', 'إسناد الرحلة'],
@@ -61,9 +64,13 @@ export class TripDetailPage extends TransportPage implements OnInit {
     try {
       if (kind === 'assign') await transportApi.assign(row.id);
       else if (row.version !== null) {
-        await transportApi.advance(row.id, row.version, kind, kind === 'checkpoint' ? this.point().trim() : undefined);
+        const location = kind === 'checkpoint' && this.latitude() && this.longitude()
+          ? {latitude: Number(this.latitude()), longitude: Number(this.longitude())} : undefined;
+        await transportApi.advance(row.id, row.version, kind, kind === 'checkpoint' ? this.point().trim() : undefined, location);
       }
       this.point.set('');
+      this.latitude.set('');
+      this.longitude.set('');
       this.row.set(await transportApi.detail(this.view, row.id));
     } catch (error) { this.session.failure(error); }
     finally { this.busy.set(false); }

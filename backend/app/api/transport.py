@@ -1,7 +1,7 @@
 from typing import Annotated, Literal
 from uuid import UUID
 
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends, HTTPException, Request
 from pydantic import Field, StringConstraints
 
 from ..access.identity import Identity, Input
@@ -22,7 +22,13 @@ class Links(Input):
     drivers: dict[str, UUID]
 
 
+class CheckpointLocation(Input):
+    latitude: Annotated[float, Field(ge=-90, le=90, allow_inf_nan=False)]
+    longitude: Annotated[float, Field(ge=-180, le=180, allow_inf_nan=False)]
+
+
 class Progress(Revision):
+    location: CheckpointLocation | None = None
     kind: Literal["started", "checkpoint", "completed"]
     checkpoint: (
         Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=120)] | None
@@ -45,8 +51,9 @@ def carrier_shipments(user: Carrier, db: Database):
 
 
 @router.get("/transport/fleet/{shipment_id}")
-def carrier_trip(shipment_id: UUID, user: Carrier, db: Database):
-    return service.records(db, user, fleet=True, shipment_id=shipment_id)
+def carrier_trip(shipment_id: UUID, user: Carrier, db: Database, request: Request):
+    trip = service.records(db, user, fleet=True, shipment_id=shipment_id)
+    return {**trip, "maps_browser_key": request.app.state.settings.maps_browser_key}
 
 
 @router.post("/transport/fleet/{shipment_id}/assign", status_code=204)
@@ -60,12 +67,15 @@ def driver_trips(user: Driver, db: Database):
 
 
 @router.get("/transport/trips/{shipment_id}")
-def driver_trip(shipment_id: UUID, user: Driver, db: Database):
-    return service.records(db, user, fleet=False, shipment_id=shipment_id)
+def driver_trip(shipment_id: UUID, user: Driver, db: Database, request: Request):
+    trip = service.records(db, user, fleet=False, shipment_id=shipment_id)
+    return {**trip, "maps_browser_key": request.app.state.settings.maps_browser_key}
 
 
 @router.post("/transport/trips/{shipment_id}/events", status_code=204)
 def record_progress(shipment_id: UUID, data: Progress, user: Driver, db: Database):
     if (data.kind == "checkpoint") != (data.checkpoint is not None):
         raise HTTPException(422, "Specify a checkpoint name only when recording a checkpoint")
+    if data.location is not None and data.kind != "checkpoint":
+        raise HTTPException(422, "Only checkpoints can have a location")
     service.progress(db, user, shipment_id, data)

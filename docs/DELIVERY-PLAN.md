@@ -88,9 +88,11 @@ Report pages show totals by status and paginated records. Filters match shipment
 
 Safety officers open the current material sheet from an incident in their assigned response area. The link identifies a specific revision. Each document read rechecks the incident jurisdiction and the shipment material. Local Compose seeds eight bilingual training sheets at version 1.0 from the prototype material directory. Operational deployments require verified supplier documents for the actual products.
 
-### Future tracking integration
+### Checkpoint maps
 
-Plan Google Maps for trip and incident visualization when location capture and access rules are defined. Choose which coordinates may be shared, restrict API keys, and agree billing limits before enabling the integration.
+Drivers can attach an optional latitude and longitude when recording a named checkpoint. Fleet and assigned-driver trip details show the recorded positions. Opening the map loads Google Maps in the browser. Historical points without coordinates stay in the timeline. The map displays reported checkpoints without inferring a route between them.
+
+For local Compose, configure a website-restricted Maps JavaScript API key in `.secrets/maps-local.env` as `CHEMTRACK_MAPS_BROWSER_KEY=...`. The map is optional. Set the same runtime variable for the Hermes API service at deployment using a separate browser key restricted to `https://chemtrack.optimistgm.xyz/*` and Maps JavaScript API. Confirm quotas and billing for production. DNS and HTTPS are part of the Hermes release.
 
 ## Planned review of the public homepage
 

@@ -199,7 +199,7 @@ def verify():
             client.base = base
         wait_ready(owner)
         assert owner.call("GET", path) == draft
-        assert sql("SELECT version_num FROM alembic_version") == "0016_material_sds"
+        assert sql("SELECT version_num FROM alembic_version") == "0017_checkpoint_locations"
         assert owner.call("GET", "shipments/" + registered["id"]) == registered
         assert public.call("GET", public_path + token) == verified
         verify_customs(admin, public, clients, registered, draft, sql)

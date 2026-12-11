@@ -65,3 +65,9 @@
   .checkpoint-form { grid-template-columns: minmax(0, 1fr); }
   .trip-title { gap: .5rem; }
 }
+
+.checkpoint-form { grid-template-columns: minmax(0, 1fr); }
+.checkpoint-form button { justify-self: end; }
+.coordinates { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: .65rem; padding: 0; border: 0; min-width: 0; }
+.coordinates legend { color: var(--ink-2); margin-block-end: .4rem; }
+.coordinates input { width: 100%; min-width: 0; }

@@ -9,12 +9,14 @@ class Settings:
     frontend_directory: Path
     secure_cookies: bool = True
     sample_registration: bool = False
+    maps_browser_key: str = ""
 
     @classmethod
     def from_environment(cls) -> "Settings":
         frontend = Path(__file__).resolve().parents[3] / "frontend" / "dist" / "browser"
         return cls(
             database_password_file=Path(os.getenv("DB_PASSWORD_FILE", "/run/secrets/app_password")),
+            maps_browser_key=os.getenv("CHEMTRACK_MAPS_BROWSER_KEY", ""),
             sample_registration=os.getenv("CHEMTRACK_SAMPLE_REGISTER") == "1",
             secure_cookies=os.getenv("CHEMTRACK_SECURE_COOKIES", "true").lower() != "false",
             frontend_directory=Path(os.getenv("FRONTEND_DIRECTORY", str(frontend))),

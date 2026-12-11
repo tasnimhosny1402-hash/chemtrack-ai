@@ -63,10 +63,17 @@ def verify_transport(admin, public, clients, shipment, draft, password, sql):
     driver.call("POST", events, 409, {"version": 1, "kind": "completed"})
     driver.call("POST", events, 204, {"version": 1, "kind": "started"})
     driver.call("POST", events, 422, {"version": 2, "kind": "checkpoint"})
-    point = {"version": 2, "kind": "checkpoint", "checkpoint": "Sohar"}
+    point = {"version": 2, "kind": "checkpoint", "checkpoint": "Sohar",
+             "location": {"latitude": 24.35, "longitude": 56.74}}
+    for location in ({"latitude": 24}, {"latitude": 91, "longitude": 56}, {"latitude": 24, "longitude": -181}):
+        driver.call("POST", events, 422, {**point, "location": location})
+    driver.call("POST", events, 422, {"version": 2, "kind": "completed", "location": point["location"]})
     driver.call("POST", events, 204, point)
     driver.call("POST", events, 204, point)
     driver.call("POST", events, 409, {**point, "checkpoint": "Different checkpoint"})
+    driver.call("POST", events, 409, {**point, "location": None})
+    recorded = fleet.call("GET", fleet_path)["events"][-1]
+    assert (recorded["latitude"], recorded["longitude"]) == (24.35, 56.74)
     verify_incidents(admin, public, clients, driver, peer, shipment, sql)
     staff, staff_id, _ = clients["warehouse"]
     scope = "admin/accounts/" + staff_id + "/warehouse"
