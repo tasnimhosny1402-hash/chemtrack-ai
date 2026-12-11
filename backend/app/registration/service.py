@@ -42,7 +42,7 @@ class Registration(Revision):
 
 
 COLUMNS = """id, reference, status, created_at, version, material_id, quantity_kg, origin,
-             warehouse_id, carrier_id, vehicle_id, driver_id, submitted_at, registration_number"""
+             warehouse_id, carrier_id, vehicle_id, driver_id, submitted_at, registration_number, return_reason"""
 
 
 def lookup(db, organization_id: UUID, shipment_id: UUID, *, lock=False):
@@ -121,7 +121,7 @@ def check(db, fields, organization_id, *, submitting):
 
 
 def editable(row, expected_version):
-    if row["status"] != "draft" or row["version"] != expected_version:
+    if row["status"] not in ("draft", "returned") or row["version"] != expected_version:
         raise HTTPException(409, "Shipment changed. Reload the current record.")
 
 
@@ -141,7 +141,7 @@ def save(db, user: Identity, shipment_id: UUID, data: Registration):
         db,
         user.id,
         user.organization_id,
-        "shipment.draft_updated",
+        "shipment.correction_saved" if row["status"] == "returned" else "shipment.draft_updated",
         shipment_id,
         {"version": result["version"]},
     )
@@ -163,8 +163,8 @@ def submit(db, user: Identity, shipment_id: UUID, data: Revision):
     selected = check(db, row, user.organization_id, submitting=True)
     result = db.execute(
         f"""UPDATE shipments SET status='pending_customs', submitted_at=now(), version=version+1,
-                        registration_number='CT-' || to_char(now() AT TIME ZONE 'Asia/Muscat','YYYY') || '-' ||
-                                            nextval('shipment_registration_seq')::text
+                        return_reason=NULL, registration_number=COALESCE(registration_number, 'CT-' || to_char(now() AT TIME ZONE 'Asia/Muscat','YYYY') || '-' ||
+                                            nextval('shipment_registration_seq')::text)
                         WHERE id=%s RETURNING {COLUMNS}""",
         (shipment_id,),
     ).fetchone()
@@ -182,6 +182,8 @@ def submit(db, user: Identity, shipment_id: UUID, data: Revision):
         {
             "registration_number": result["registration_number"],
             "revision": data.version,
+            "origin": row["origin"],
+            "quantity_kg": str(row["quantity_kg"]),
             "registry": evidence,
         },
     )

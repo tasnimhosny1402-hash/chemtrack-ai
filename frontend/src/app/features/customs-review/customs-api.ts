@@ -30,6 +30,8 @@ export const customsApi = {
   queue: () => request<CustomsCase[]>('customs/queue'),
   approve: (item: CustomsCase) =>
     request<void>('customs/queue/' + encodeURIComponent(item.id) + '/approve', 'POST', { version: item.version }),
+  returnForCorrection: (item: CustomsCase, reason: string) =>
+    request<void>('customs/queue/' + encodeURIComponent(item.id) + '/return', 'POST', { version: item.version, reason }),
   assign: (accountId: string, assigned: string[]) =>
     request<void>('admin/accounts/' + encodeURIComponent(accountId) + '/customs-jurisdiction', 'PUT', { origins: assigned }),
 };

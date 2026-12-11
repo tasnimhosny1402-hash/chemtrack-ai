@@ -32,7 +32,8 @@ export interface Fields {
 export interface Shipment extends Fields {
   id: string;
   reference: string;
-  status: 'draft' | 'pending_customs' | 'customs_approved';
+  status: 'draft' | 'pending_customs' | 'customs_approved' | 'returned';
+  return_reason: string | null;
   version: number;
   registration_number: string | null;
   submitted_at: string | null;

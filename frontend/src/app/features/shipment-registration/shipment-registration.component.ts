@@ -32,7 +32,7 @@ const FIELD_ERRORS: Record<string, [string, string]> = {
   invalid: ['Enter a valid value.', 'أدخل قيمة صحيحة.'],
 };
 
-@Component({ selector: 'ct-shipment-registration', templateUrl: './shipment-registration.component.html' })
+@Component({ selector: 'ct-shipment-registration', templateUrl: './shipment-registration.component.html', styleUrl: './shipment-registration.component.css' })
 export class ShipmentRegistrationComponent implements OnInit {
   readonly user = input.required<Identity>();
   readonly ar = input(false);
@@ -59,6 +59,17 @@ export class ShipmentRegistrationComponent implements OnInit {
   );
   t(en: string, ar: string) {
     return this.ar() ? ar : en;
+  }
+  editable(row: Shipment) {
+    return row.status === 'draft' || row.status === 'returned';
+  }
+  statusLabel(status: Shipment['status']) {
+    switch (status) {
+      case 'draft': return this.t('Draft', 'مسودة');
+      case 'returned': return this.t('Returned for correction', 'معادة للتعديل');
+      case 'customs_approved': return this.t('Customs approved', 'معتمدة جمركيًا');
+      case 'pending_customs': return this.t('Awaiting customs review', 'بانتظار المراجعة الجمركية');
+    }
   }
   label(key: string) {
     const pair = FIELD_LABELS[key as keyof typeof FIELD_LABELS];

@@ -40,6 +40,23 @@ test('administration, role catalog and persistent importer sign-in work in both 
   await page.getByLabel('Username', { exact: true }).fill(username);
   await page.getByLabel('Password', { exact: true }).fill(userPassword);
   await page.getByRole('button', { name: 'Sign in', exact: true }).click();
+  async function checkReferenceLayout(reference: string, create: string) {
+    for (const width of [1280, 375]) {
+      await page.setViewportSize({ width, height: 800 });
+      const input = (await page.getByLabel(reference, { exact: true }).boundingBox())!;
+      const button = (await page.getByRole('button', { name: create, exact: true }).boundingBox())!;
+      if (width === 1280) {
+        expect(Math.abs(input.y - button.y)).toBeLessThanOrEqual(1);
+        expect(Math.abs(input.height - button.height)).toBeLessThanOrEqual(1);
+      } else {
+        expect(button.y).toBeGreaterThanOrEqual(input.y + input.height);
+        expect(Math.abs(button.x - input.x)).toBeLessThanOrEqual(1);
+        expect(Math.abs(button.width - input.width)).toBeLessThanOrEqual(1);
+      }
+    }
+    await page.setViewportSize({ width: 1280, height: 800 });
+  }
+  await checkReferenceLayout('Shipment reference', 'Create draft');
   await page.getByLabel('Shipment reference').fill('Browser draft');
   await page.getByRole('button', { name: 'Create draft' }).click();
   await expect(page.getByRole('heading', { name: 'Browser draft' })).toBeVisible();
@@ -60,6 +77,7 @@ test('administration, role catalog and persistent importer sign-in work in both 
   await page.reload();
   await expect(page.locator('html')).toHaveAttribute('dir', 'rtl');
   await expect(page.getByRole('heading', { name: 'تسجيل الشحنات' })).toBeVisible();
+  await checkReferenceLayout('مرجع الشحنة', 'إنشاء مسودة');
   await expect(page.getByRole('cell', { name: number })).toBeVisible();
   await expect(page.getByRole('cell', { name: 'بانتظار المراجعة الجمركية' })).toBeVisible();
   await page.getByRole('button', { name: 'Browser draft', exact: true }).click();
@@ -73,6 +91,29 @@ test('administration, role catalog and persistent importer sign-in work in both 
   await page.getByRole('button', { name: 'تسجيل الدخول', exact: true }).click();
   await page.getByRole('button', { name: number, exact: true }).click();
   await expect(page.getByRole('heading', { name: 'قائمة المراجعة الجمركية' })).toBeVisible();
+  const reason = 'يرجى تصحيح الكمية';
+  await page.getByRole('button', { name: 'إرجاع للتعديل' }).click();
+  await expect(page.getByRole('button', { name: 'إرجاع إلى المستورد' })).toBeDisabled();
+  await page.getByLabel('سبب الإرجاع').fill(reason);
+  await page.getByRole('button', { name: 'إرجاع إلى المستورد' }).click();
+  await expect(page.getByRole('status')).toContainText(number);
+  async function switchAccount(account: string, pass: string) {
+    await page.getByRole('button', { name: 'تسجيل الخروج' }).click();
+    await page.getByLabel('اسم المستخدم', { exact: true }).fill(account);
+    await page.getByLabel('كلمة المرور', { exact: true }).fill(pass);
+    await page.getByRole('button', { name: 'تسجيل الدخول', exact: true }).click();
+  }
+  await switchAccount(username, userPassword);
+  await expect(page.getByRole('cell', { name: 'معادة للتعديل' })).toBeVisible();
+  await page.getByRole('button', { name: 'Browser draft', exact: true }).click();
+  await expect(page.getByText(reason, { exact: true })).toBeVisible();
+  await page.getByLabel('الكمية (كغ)', { exact: true }).fill('10');
+  await page.getByRole('button', { name: 'حفظ التغييرات' }).click();
+  await page.getByRole('button', { name: 'إعادة الإرسال للمراجعة الجمركية' }).click();
+  await expect(page.getByRole('cell', { name: 'بانتظار المراجعة الجمركية' })).toBeVisible();
+  await switchAccount('user-customs', password!);
+  await page.getByRole('button', { name: number, exact: true }).click();
+  await expect(page.getByText(/· 10 كغ/)).toBeVisible();
   await page.getByRole('button', { name: 'اعتماد الشحنة' }).click();
   await expect(page.getByRole('status')).toContainText(number);
   await expect(page.getByRole('button', { name: number, exact: true })).toHaveCount(0);

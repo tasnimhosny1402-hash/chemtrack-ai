@@ -35,6 +35,43 @@ def verify_customs(admin, public, clients, shipment, draft, sql):
     assert officer.call("GET", queue) == []
     officer.call("POST", approve, 404, revision)
     admin.call("PUT", grant, 204, origin)
+    send_back = f"{queue}/{shipment['id']}/return"
+    reason = "Please correct the material and origin."
+    decision = {**revision, "reason": reason}
+    for client in (admin, owner, clients["driver"][0]):
+        client.call("POST", send_back, 403, decision)
+    peer.call("POST", send_back, 404, decision)
+    for invalid in ("   ", "a" * 1001):
+        officer.call("POST", send_back, 422, {**decision, "reason": invalid})
+    officer.call("POST", send_back, 204, decision)
+    officer.call("POST", approve, 409, revision)
+    assert officer.call("GET", queue) == []
+    path = f"shipments/{shipment['id']}"
+    returned = owner.call("GET", path)
+    assert returned["status"] == "returned" and returned["return_reason"] == reason
+    clients["second-owner"][0].call("PUT", path + "/registration", 404, {"version": returned["version"]})
+    keys = ("material_id", "quantity_kg", "origin", "warehouse_id", "carrier_id", "vehicle_id", "driver_id")
+    fields = {key: returned[key] for key in keys}
+    incomplete = owner.call("PUT", path + "/registration", 200,
+                            {**fields, "version": returned["version"], "material_id": None})
+    owner.call("POST", path + "/submit", 422, {"version": incomplete["version"]})
+    saved = owner.call("PUT", path + "/registration", 200,
+                       {**fields, "version": incomplete["version"], "material_id": "CHM-008",
+                        "origin": "sohar_free_zone", "quantity_kg": 10})
+    resubmit = {"version": saved["version"]}
+    pending = owner.call("POST", path + "/submit", 200, resubmit)
+    assert owner.call("POST", path + "/submit", 200, resubmit) == pending
+    assert pending["registration_number"] == shipment["registration_number"] and pending["return_reason"] is None
+    assert pending["status"] == "pending_customs" and officer.call("GET", queue) == []
+    new_queue = peer.call("GET", queue)
+    assert len(new_queue) == 1 and new_queue[0]["evidence"]["material_id"]["id"] == "CHM-008"
+    officer.call("POST", approve, 404, {"version": pending["version"]})
+    peer.call("POST", send_back, 409, decision)
+    assert sql(f"""SELECT details->>'reason' FROM access_events WHERE target_id='{shipment["id"]}'
+                   AND actor_id='{officer_id}' AND action='shipment.returned'""") == reason
+    revision = {"version": pending["version"]}
+    origin = {"origins": [pending["origin"]]}
+    admin.call("PUT", grant, 204, origin)
     admin.call("PUT", peer_grant, 204, origin)
     ready = Barrier(2)
 

@@ -189,11 +189,17 @@ FEATURES = {
 }
 
 LIVE = {
-    "customs": {"Review": Permission.REVIEW_CUSTOMS, "Approve": Permission.APPROVE_CUSTOMS, "View decision": Permission.READ_SHIPMENTS},
+    "customs": {
+        "Review": Permission.REVIEW_CUSTOMS,
+        "Approve": Permission.APPROVE_CUSTOMS,
+        "Return for correction": Permission.RETURN_CUSTOMS,
+        "View decision": Permission.READ_SHIPMENTS,
+    },
     "access": {"Manage access": Permission.MANAGE_ACCESS},
     "shipments": {
         "Create draft": Permission.CREATE_SHIPMENTS,
         "Edit draft": Permission.EDIT_SHIPMENTS,
+        "Edit returned request": Permission.EDIT_SHIPMENTS,
         "Submit for review": Permission.SUBMIT_SHIPMENTS,
         "List shipments": Permission.READ_SHIPMENTS,
         "Read shipment": Permission.READ_SHIPMENTS,
@@ -236,7 +242,7 @@ def markdown():
         "",
         "The backend catalog defines this matrix. An empty cell denies access. Each grant applies only within the role scope listed below. The bilingual demo contains simulated data and can illustrate workflows for any role.",
         "",
-        "**Available in the authenticated workspace** — platform account administration and organization-scoped importer registration, draft editing and submission, origin assignment for customs officers, review and approval of pending cases in assigned origins, and importer visibility of the decision. All other business actions below are planned. Sign-in, sign-out, password change and viewing one’s own access are available to every active account.",
+        "**Available in the authenticated workspace** — platform account administration and organization-scoped importer registration, draft editing and submission, origin assignment for customs officers, review, approval or return of pending cases in assigned origins, and importer correction and resubmission under the original registration number. All other business actions below are planned. Sign-in, sign-out, password change and viewing one’s own access are available to every active account.",
         "",
         "| App feature | " + " | ".join(ROLE_NAMES[role] for role in Role) + " |",
         "|---|" + "---|" * len(Role),
