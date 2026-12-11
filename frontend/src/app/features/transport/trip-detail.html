@@ -34,6 +34,15 @@
             <label class="fld">{{ t('Checkpoint name', 'اسم نقطة المرور') }}
               <input #cp required maxlength="120" [value]="point()" (input)="point.set(cp.value)" />
             </label>
+            <fieldset class="coordinates">
+              <legend>{{ t('Coordinates (optional)', 'الإحداثيات (اختياري)') }}</legend>
+              <label class="fld">{{ t('Latitude', 'خط العرض') }}
+                <input #lat type="number" dir="ltr" step="any" min="-90" max="90" [required]="!!longitude()" [value]="latitude()" (input)="latitude.set(lat.value)" />
+              </label>
+              <label class="fld">{{ t('Longitude', 'خط الطول') }}
+                <input #lng type="number" dir="ltr" step="any" min="-180" max="180" [required]="!!latitude()" [value]="longitude()" (input)="longitude.set(lng.value)" />
+              </label>
+            </fieldset>
             <button class="btn btn-primary" [disabled]="busy() || !point().trim()">{{ t('Record checkpoint', 'تسجيل نقطة مرور') }}</button>
           </form>
           <div class="finish-trip">
@@ -53,6 +62,7 @@
             @for (e of latestEvents(); track e) {
               <li><strong>{{ events[e.kind][ar() ? 1 : 0] }}</strong>
                 @if (e.checkpoint) { <span dir="auto">{{ e.checkpoint }}</span> }
+                @if (e.latitude !== null && e.longitude !== null) { <bdi dir="ltr">{{ e.latitude }}, {{ e.longitude }}</bdi> }
                 <time [attr.datetime]="e.recorded_at">{{ time(e.recorded_at) }}</time>
               </li>
             }
@@ -68,6 +78,7 @@
         </section>
       }
     </div>
+    @if (r.maps_browser_key) { <ct-trip-map [trip]="r" [ar]="ar()" /> }
   } @else if (busy()) {
     <p role="status">{{ t('Loading trip…', 'جارٍ تحميل الرحلة…') }}</p>
   }

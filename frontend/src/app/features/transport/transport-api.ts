@@ -29,10 +29,12 @@ export interface Trip {
   status: 'assigned' | 'started' | 'completed' | null;
   version: number | null;
 }
+export interface CheckpointLocation { latitude: number; longitude: number }
 export interface Detail extends Trip {
+  maps_browser_key: string;
   incidents?: import('../trip-incidents/incident-api').DriverReport[];
   received_at?: string | null;
-  events: { kind: ProgressKind | 'assigned'; checkpoint: string | null; recorded_at: string }[];
+  events: { kind: ProgressKind | 'assigned'; checkpoint: string | null; latitude: number | null; longitude: number | null; recorded_at: string }[];
 }
 export type TransportView = 'fleet' | 'trips';
 export const transportApi = {
@@ -42,6 +44,6 @@ export const transportApi = {
   list: (view: TransportView) => request<Trip[]>('transport/' + view),
   detail: (view: TransportView, id: string) => request<Detail>('transport/' + view + '/' + encodeURIComponent(id)),
   assign: (id: string) => request<void>('transport/fleet/' + encodeURIComponent(id) + '/assign', 'POST'),
-  advance: (id: string, version: number, kind: ProgressKind, checkpoint?: string) =>
-    request<void>('transport/trips/' + encodeURIComponent(id) + '/events', 'POST', { version, kind, checkpoint }),
+  advance: (id: string, version: number, kind: ProgressKind, checkpoint?: string, location?: CheckpointLocation) =>
+    request<void>('transport/trips/' + encodeURIComponent(id) + '/events', 'POST', { version, kind, checkpoint, location }),
 };
