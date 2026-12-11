@@ -1,0 +1,20 @@
+:host { display: block; min-width: 0; }
+.hp-h ct-icon { color: var(--blue-ink); }
+h2 { font-size: 1rem; }
+.badge { margin-inline-start: auto; }
+.shipment-icon { display: grid; place-items: center; padding: .7rem; border-radius: 12px; background: var(--blue-soft); color: var(--blue-ink); }
+small { display: block; font-size: var(--text-caption); color: var(--ink-2); }
+.hp-ship bdi { display: block; width: fit-content; font-size: 1.2rem; font-weight: 700; }
+.endpoints { padding: .5rem .25rem; }
+.route-line, .route-labels { display: flex; justify-content: space-between; }
+.route-line { position: relative; align-items: center; margin: 0 .2rem .5rem; }
+.route-line::before { content: ''; position: absolute; inset-inline: 0; border-block-start: 2px dashed var(--line-2); }
+.route-line i { position: relative; width: .75rem; height: .75rem; border-radius: 50%; background: var(--blue); }
+.route-line i:last-child { border-radius: 3px; background: var(--teal); }
+.route-labels { gap: 1rem; }
+.route-labels div:last-child { text-align: end; }
+.route-labels strong { font-size: .9375rem; }
+.reading { display: flex; align-items: center; gap: .75rem; padding: .65rem .85rem; border-radius: 10px; background: var(--surface-2); border: 1px solid var(--line); }
+.reading ct-icon { color: var(--teal-ink); }
+time { font-weight: 650; font-variant-numeric: tabular-nums; }
+.btn { align-self: flex-start; text-decoration: none; }

@@ -70,9 +70,11 @@ def verify_transport(admin, public, clients, shipment, draft, password, sql):
     driver.call("POST", events, 409, {"version": 1, "kind": "completed"})
     assert fleet.call("GET", summary) is None
     driver.call("POST", events, 204, {"version": 1, "kind": "started"})
+    detail = fleet.call("GET", fleet_path)
     assert fleet.call("GET", summary) == {
         "id": shipment["id"], "registration_number": shipment["registration_number"],
         "status": "started", "last_location_at": None,
+        **{key: detail[key] for key in ("origin", "warehouse_ar", "warehouse_en")},
     }
     assert other.call("GET", summary) is None
     driver.call("POST", events, 422, {"version": 2, "kind": "checkpoint"})
