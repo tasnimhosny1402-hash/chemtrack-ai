@@ -18,7 +18,22 @@ interface QueueRow extends Omit<DriverReport, 'description'> {
   origin: Origin;
 }
 export type AreaKind = 'safety' | 'environment';
+export interface SafetySheet {
+  registration_number: string;
+  material_id: string;
+  name_en: string;
+  name_ar: string;
+  un_number: string;
+  version: string;
+  publisher: string;
+  training: boolean;
+  sections: { title_en: string; title_ar: string; body_en: string; body_ar: string }[];
+}
 interface Incident extends QueueRow {
+  sheet_id: string | null;
+  sheet_version: string | null;
+  material_en: string;
+  material_ar: string;
   description: string;
   assessment: import('../environmental-assessments/environment-api').Assessment | null;
   reporter: string;
@@ -31,6 +46,7 @@ export const incidentApi = {
     request<{id: string}>(`transport/trips/${trip}/incidents`, 'POST', {request_id, description}),
   list: () => request<QueueRow[]>('safety/incidents'),
   detail: (id: string) => request<Incident>('safety/incidents/' + id),
+  sheet: (id: string, sheet: string) => request<SafetySheet>(`safety/incidents/${id}/sheets/${sheet}`),
   review: (id: string, status: Decision, note: string) =>
     request<void>(`safety/incidents/${id}/review`, 'POST', {status, note}),
   areas: (kind: AreaKind) => request<{ origin: Origin; organization_id: string }[]>(`admin/${kind}-areas`),
