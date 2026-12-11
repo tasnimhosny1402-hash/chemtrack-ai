@@ -66,9 +66,19 @@ git diff 3155b9f3afd74472e76cd951e101ce0018435ed2..origin/main -- index.html
 
 Port each accepted change into its Angular feature. Put shared behavior in the demo application layer while a workflow is simulated. When a workflow needs server-side persistence or authorization, add it to FastAPI and connect its Angular feature to that API. Compare the affected flows in English and Arabic, then update the recorded revision once all changes through it have been accounted for.
 
-## Deploy on Docker Swarm
+## Hermes demo deployment
 
-The planned deployment target is the Hermes server. ChemTrack runs as an independent stack with its own credentials and database volume. At deployment time, confirm the server's Docker mode, CPU architecture, available port, and HTTPS reverse proxy.
+Hermes runs the public demo at `https://chemtrack.optimistgm.xyz` as a Docker Compose project named `chemtrack`. Traefik connects to the API over its existing `traefik-public` network. PostgreSQL uses the project's private network and persistent database volume. Both services run without published host ports.
+
+On Hermes, release directories share `.secrets` from `/opt/chemtrack/shared/.secrets`. Run `./infra/init-secrets.sh` for a new installation. The optional `maps.env` holds the website-restricted browser key. In the release's `.env`, set `CHEMTRACK_API_IMAGE` to a revision-tagged image name. The demo sets `CHEMTRACK_SAMPLE_REGISTER=1` for the fictional registry and training sheets. To bring up the release, run
+
+```sh
+docker compose -p chemtrack -f stack.yaml -f compose.hermes.yaml up -d --build --wait
+```
+
+For the first installation, provision the accounts and their organization assignments before setting `CHEMTRACK_ENABLE_ROUTER=true` in the release's `.env`. Run the same Compose command to activate the HTTPS route. Check `/api/health/ready` and sign-in through the public hostname. Subsequent releases reuse the same project name, volume and database credentials.
+
+## Deploy on Docker Swarm
 
 For Swarm, use a manager and label one node for PostgreSQL so its local volume stays on the same host across service updates. Set `DATABASE_NODE` to that node's name and `CHEMTRACK_API_IMAGE` to a registry image with a release tag. Build the image for the target nodes' architecture. From the repository root, run
 
