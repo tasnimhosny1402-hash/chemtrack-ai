@@ -1,5 +1,6 @@
 import { Component, OnInit, signal } from '@angular/core';
 import { ThemePickerComponent } from '../../shared/theme-picker.component';
+import { verificationToken } from './verification-link';
 
 interface Verification {
   registration_number: string;
@@ -38,7 +39,7 @@ export class PublicVerificationPage implements OnInit {
   t(en: string, ar: string) { return this.ar() ? ar : en; }
 
   async load() {
-    const token = location.pathname.match(/^\/verify\/([0-9a-f-]{36})\/?$/i)?.[1];
+    const token = verificationToken(location.pathname);
     if (!token) { this.state.set('missing'); return; }
     this.state.set('loading');
     try {

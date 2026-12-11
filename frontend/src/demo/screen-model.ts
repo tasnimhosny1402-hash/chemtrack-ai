@@ -50,10 +50,7 @@ export interface PlatformShellModel {
 export interface HomeModel {
   kind: 'home';
   langBtn: string;
-  dashboardIcon: IconModel;
   playIcon: IconModel;
-  searchIcon: IconModel;
-  inputValue: string;
   heroPanel: string;
   sparkIcon2: IconModel;
   sparkIcon3: IconModel;

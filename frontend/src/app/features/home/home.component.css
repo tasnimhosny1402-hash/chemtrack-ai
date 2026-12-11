@@ -7,7 +7,7 @@
 .hero-copy, .shipment-preview { min-width: 0; }
 .hero h1 { max-width: 21ch; text-wrap: balance; line-height: 1.35; }
 .hero .lead { max-width: 45ch; margin-block: .85rem 1.35rem; line-height: 1.7; }
-.hero-actions { gap: .65rem; }
+.brand-l { text-decoration: none; }
 .hero-track {
   margin-block-start: 1.6rem; padding: 1.1rem 0 0; max-width: 28rem;
   border: 0; border-block-start: 1px solid var(--line-2); border-radius: 0;
@@ -15,9 +15,11 @@
 }
 .hero-track label { font-weight: 650; }
 .tracking-controls { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: .6rem; }
+.tracking-controls .inp { min-width: 0; }
+.link-error { margin: 0; color: var(--red-ink); }
 .tracking-controls .inp, .tracking-controls button { min-height: 2.75rem; }
 .shipment-preview { margin: 0; }
-.shipment-preview figcaption { margin-block-start: .8rem; font-size: var(--text-caption); color: var(--ink-2); }
+.shipment-preview figcaption { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: .6rem; margin-block-start: .8rem; font-size: var(--text-caption); color: var(--ink-2); }
 @media (max-width: 55rem) {
   .hero-in { grid-template-columns: minmax(0, 1fr); }
   .hero h1 { max-width: 25ch; }

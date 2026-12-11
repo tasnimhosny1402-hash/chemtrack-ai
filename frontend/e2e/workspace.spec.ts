@@ -47,7 +47,7 @@ test('administration, role catalog and persistent importer sign-in work in both 
   await expect(page).toHaveURL(/workspace\/accounts$/);
   await link('ChemTrack AI home').click();
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Track hazardous chemical shipments across Oman');
-  await page.goto('/workspace');
+  await link('Workspace').click();
   await expect(page).toHaveURL(/workspace\/accounts$/);
   await expect(link('My shipments')).toHaveCount(0);
   await link('Permissions').click();
@@ -369,9 +369,16 @@ test('administration, role catalog and persistent importer sign-in work in both 
   const visitor = await page.context().browser()!.newContext({ viewport: { width: 375, height: 800 }, locale: 'en-GB' });
   try {
     const tab = await visitor.newPage();
+    await tab.goto(new URL('/', verificationUrl!).href);
+    await expect(tab.getByRole('link', { name: 'Sign in', exact: true })).toBeVisible();
+    const input = tab.getByLabel('Verify a shipment', { exact: true });
+    await input.fill(number);
+    await input.press('Enter');
+    await expect(tab.getByRole('alert')).toBeVisible();
+    await input.fill(verificationUrl!);
     const apiPaths: string[] = [];
     tab.on('request', req => { if (new URL(req.url()).pathname.startsWith('/api/')) apiPaths.push(new URL(req.url()).pathname); });
-    await tab.goto(verificationUrl!);
+    await input.press('Enter');
     await expect(tab.getByText(number, { exact: true })).toBeVisible();
     await expect(tab.getByText('Receipt confirmed by final recipient')).toBeVisible();
     await tab.getByRole('button', { name: 'العربية', exact: true }).click();
@@ -458,7 +465,7 @@ test('the public hero leads to sign-in and choosing a role keeps the form focuse
   await page.setViewportSize({ width: 375, height: 800 });
   await page.goto('/#home');
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Track hazardous chemical shipments across Oman');
-  await expect(page.getByLabel('Track a shipment now')).toBeVisible();
+  await expect(page.getByLabel('Verify a shipment', { exact: true })).toBeVisible();
   await expect(page.getByRole('button', { name: 'Choose role' })).toHaveCount(0);
   expect(await page.locator('html').evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(true);
   await page.getByRole('link', { name: 'Sign in' }).click();
