@@ -281,8 +281,6 @@ function viewHome() {
     langBtn: toText(langBtn()),
     playIcon: ({ name: 'play', size: 16 }),
     heroPanel: toText(heroPanel()),
-    playIcon3: ({ name: 'play', size: 16 }),
-    logoBig2: toText(LOGO_BIG(56))
   });
 }
 
@@ -1798,6 +1796,7 @@ function goBack() {
   const t = backTarget(); if (t) go(t, { noStack: true });
 }
 function go(v, opts: { noStack?: boolean; fromHistory?: boolean; keepHl?: boolean; keepScroll?: boolean } = {}) {
+  if (v === 'home' && S.demo.active) endDemo();
   if (v !== 'tracking') setAuto(false);
   if (!opts.noStack && !opts.fromHistory && v !== S.ui.view) navStack.push(S.ui.view);
   S.ui.view = v; S.ui.navOpen = false; S.ui.modal = null; S.ui.hlAlert = opts.keepHl ? S.ui.hlAlert : null;
@@ -1852,7 +1851,7 @@ function startDemo() {
   else { const b = clone(S); delete b.ui; b.demo = { active: false }; baseStr = JSON.stringify(b); }
   const b = JSON.parse(baseStr);
   S.demo = { active: true, step: 0, base: baseStr, ctx: { sid: `CT-2026-${pad4(b.seq.ship)}`, iid: `INC-2026-${pad4(b.seq.inc)}`, did: `DLV-2026-${pad4(b.seq.dlv)}` } };
-  S.ui.demoAuto = true; goStep(0);
+  S.ui.demoMin = false; S.ui.demoAuto = true; goStep(0);
 }
 function goStep(k) {
   clearTimeout(animT); setAuto(false);
@@ -2185,7 +2184,7 @@ function boot() {
 }
 let booted = false;
 const CT_API: PrototypeRenderer = {
-  onClick, onInput, onChange, onKeydown, onHashchange,
+  onClick, onInput, onChange, onKeydown, onHashchange, startDemo,
   boot(ctx) {
     if (Chart) {
       Chart.defaults.font.family = getComputedStyle(document.body).fontFamily;

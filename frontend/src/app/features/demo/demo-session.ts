@@ -50,7 +50,10 @@ export class DemoSession {
       ar: createArabicRenderer(this.device, this.language, signal),
       en: createEnglishRenderer(this.device, this.language, signal),
     };
-    window.addEventListener('hashchange', () => this.active.onHashchange(), { signal });
+    window.addEventListener('hashchange', () => {
+      if (location.hash === '#demo') this.active.startDemo();
+      else this.active.onHashchange();
+    }, { signal });
     this.setLanguage(this.language.current);
     const requestedRole = new URLSearchParams(location.search).get('demoRole');
     const role = demoRoles.find((option) => option.key === requestedRole);
@@ -64,6 +67,7 @@ export class DemoSession {
     } else {
       if (!location.hash) history.replaceState(history.state, '', location.pathname + location.search + '#home');
       this.active.boot();
+      if (location.hash === '#demo') this.active.startDemo();
     }
   }
 
