@@ -76,6 +76,11 @@ class DriverPilotTest {
         signIn(data.getString("user"), data.getString("password"))
         click(data.getString("trip"))
         screen.waitUntil(30000) { web("Boolean(document.querySelector('.gm-style'))") == "true" }
+        screen.waitUntil(30000) {
+            web("""Boolean(document.querySelector('ct-truck-position') &&
+                Math.abs(document.querySelector('chemtrack-root').getBoundingClientRect().height - innerHeight) <= 2 &&
+                document.documentElement.scrollHeight <= innerHeight + 1)""") == "true"
+        }
         click("تسجيل نقطة مرور")
         click("اختيار الموقع")
         screen.waitUntil(30000) {

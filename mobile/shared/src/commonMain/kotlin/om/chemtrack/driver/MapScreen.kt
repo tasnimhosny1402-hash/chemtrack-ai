@@ -8,7 +8,11 @@ import kotlinx.coroutines.delay
 import kotlinx.serialization.json.*
 
 internal data class Pick(val point: Location, val label: String?)
-@Composable internal expect fun HostedMap(url: String, onChoice: (String) -> Unit)
+@Composable internal expect fun HostedMap(url: String, fit: Boolean, onChoice: (String) -> Unit)
+
+internal fun mapContentHeight(target: String): Int? =
+    target.takeIf { it.startsWith("chemtrack-layout://height/") }
+        ?.substringAfterLast('/')?.toIntOrNull()?.takeIf { it in 1..8192 }
 
 internal fun choice(url: String): Pick? {
     val params = Url(url).parameters
@@ -47,5 +51,6 @@ internal fun choice(url: String): Pick? {
         }
     }
     val host = if (localPilot) "http://127.0.0.1:8000" else serviceOrigin
-    HostedMap("$host/mobile-map#" + payload.toString().encodeURLParameter()) { onChoice(choice(it)) }
+    val path = if (picker) "/mobile-map" else "/mobile-map?fit=1"
+    HostedMap("$host$path#" + payload.toString().encodeURLParameter(), fit = !picker) { onChoice(choice(it)) }
 }
