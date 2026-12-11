@@ -40,6 +40,8 @@ export type MapTrip = Pick<Detail, 'id' | 'origin' | 'destination_ar' | 'destina
     </section>`,
   styles: [`
     :host { display: block; margin-block-start: 1rem; }
+    :host(.embedded) { margin: 0; }
+    :host(.embedded) .canvas { height: clamp(12rem, 64vw, 18rem); }
     section { padding: clamp(1rem, 2vw, 1.5rem); }
     h2 { font-size: 1.15rem; }
     .route-summary, .endpoints { display: flex; align-items: baseline; flex-wrap: wrap; gap: .25rem .55rem; }
@@ -55,6 +57,7 @@ export class TripMap {
   readonly trip = input.required<MapTrip>();
   readonly ar = input.required<boolean>();
   readonly view = input.required<TransportView>();
+  readonly embedded = input(false);
   readonly suppliedGps = input<GPSState>();
   readonly origins = origins;
   readonly route = signal<google.maps.routes.Route | null>(null);
@@ -117,6 +120,7 @@ export class TripMap {
       if (this.destroy.destroyed) return;
       this.map.set(new Map(this.canvas().nativeElement, {
         center: {lat: 21.5, lng: 56.5}, zoom: 6, mapId: 'DEMO_MAP_ID',
+        gestureHandling: this.embedded() ? 'cooperative' : 'auto',
         streetViewControl: false, mapTypeControl: false,
       }));
       await this.loadRoute();

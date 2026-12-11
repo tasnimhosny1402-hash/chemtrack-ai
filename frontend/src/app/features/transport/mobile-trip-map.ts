@@ -1,4 +1,4 @@
-import { Component, HostListener, signal } from '@angular/core';
+import { afterNextRender, Component, DestroyRef, ElementRef, HostListener, inject, signal } from '@angular/core';
 import { CheckpointPicker, type PickedPoint } from './checkpoint-picker';
 import { TripMap, type MapTrip } from './trip-map';
 import type { GPSState } from './transport-api';
@@ -14,6 +14,7 @@ interface MapInput {
 
 @Component({
   selector: 'chemtrack-root', imports: [TripMap, CheckpointPicker],
+  styles: [':host { display: flow-root; }'],
   template: `
     @if (data(); as d) {
       @if (d.picker) {
@@ -21,13 +22,30 @@ interface MapInput {
           [center]="d.gps.position ? {latitude: d.gps.position.lat, longitude: d.gps.position.lng} : undefined"
           (picked)="finish($event)" (cancelled)="finish()" />
       } @else {
-        <ct-trip-map [trip]="d.trip" view="trips" [ar]="d.ar" [suppliedGps]="d.gps" />
+        <ct-trip-map [class.embedded]="fit" [embedded]="fit" [trip]="d.trip" view="trips" [ar]="d.ar" [suppliedGps]="d.gps" />
       }
     }`,
 })
 export class MobileTripMap {
   readonly data = signal<MapInput | null>(null);
-  constructor() { this.read(); }
+  readonly fit = new URLSearchParams(location.search).has('fit');
+  constructor() {
+    this.read();
+    const host = inject(ElementRef<HTMLElement>).nativeElement;
+    const destroy = inject(DestroyRef);
+    if (this.fit) afterNextRender(() => {
+      // Native layout uses logical pixels, as does this viewport. Measure content, not the viewport.
+      let lastHeight = 0;
+      const observer = new ResizeObserver(() => {
+        const height = Math.ceil(host.getBoundingClientRect().height);
+        if (height <= 0 || height === lastHeight) return;
+        lastHeight = height;
+        location.href = 'chemtrack-layout://height/' + height;
+      });
+      observer.observe(host);
+      destroy.onDestroy(() => observer.disconnect());
+    });
+  }
 
   // The native app supplies map-only data in the URL fragment. No session enters the web view.
   @HostListener('window:hashchange')

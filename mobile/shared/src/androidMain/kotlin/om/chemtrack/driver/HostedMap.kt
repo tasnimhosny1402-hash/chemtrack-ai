@@ -9,16 +9,22 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 
-@Composable internal actual fun HostedMap(url: String, onChoice: (String) -> Unit) {
+@Composable internal actual fun HostedMap(url: String, fit: Boolean, onChoice: (String) -> Unit) {
     val callback by rememberUpdatedState(onChoice)
-    AndroidView(modifier = Modifier.fillMaxWidth().height(530.dp), factory = { context ->
+    var height by remember { mutableIntStateOf(530) }
+    AndroidView(modifier = Modifier.fillMaxWidth().height(height.dp), factory = { context ->
         WebView(context).apply {
+            if (fit) {
+                isVerticalScrollBarEnabled = false
+                overScrollMode = android.view.View.OVER_SCROLL_NEVER
+            }
             settings.javaScriptEnabled = true
             settings.allowFileAccess = false
             settings.allowContentAccess = false
             webViewClient = object : WebViewClient() {
                 override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest): Boolean {
                     if (!request.isForMainFrame) return false
+                    if (fit) mapContentHeight(request.url.toString())?.let { height = it; return true }
                     if (request.url.scheme == "chemtrack-choice" && request.url.host == "checkpoint") callback(request.url.toString())
                     return request.url.toString().substringBefore('#') != url.substringBefore('#')
                 }
