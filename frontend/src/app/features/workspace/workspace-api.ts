@@ -14,7 +14,6 @@ export interface Identity {
   organization: string;
   roles: string[];
   permissions: string[];
-  features: FeatureAccess[];
 }
 
 export interface Organization {

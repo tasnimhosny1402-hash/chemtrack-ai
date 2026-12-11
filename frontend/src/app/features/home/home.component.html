@@ -24,8 +24,8 @@
         ><button class="btn btn-ghost" data-a="go" data-x="roles">{{ t('Choose role') }}</button
         >
         @let signInLabel = language() === 'ar' ? 'تسجيل الدخول' : 'Sign in';
-        <a class="btn btn-primary session-action" href="/workspace" [attr.aria-label]="signInLabel" [attr.title]="signInLabel">
-          <ct-icon [icon]="{ name: 'signIn', size: 20 }" />
+        <a class="btn btn-primary session-action" href="/workspace" [attr.title]="signInLabel">
+          <ct-icon [icon]="{ name: 'signIn', size: 20 }" /> <span>{{ signInLabel }}</span>
         </a></div
       >
     </div></header

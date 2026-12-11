@@ -107,6 +107,7 @@ def verify():
         public.call("POST", "auth/login", 403, {"username": "test-admin", "password": password}, header=False)
         admin.login("test-admin", password)
         directory = admin.call("GET", "admin/directory")
+        public.call("GET", "admin/directory", 401)
         assert len({f["role"] for f in directory["features"]}) == 9
         assert len({f["key"] for f in directory["features"]}) == 20
         admin.call("GET", "shipments", 403)
@@ -135,7 +136,7 @@ def verify():
             client.login(login, password)
             identity = client.call("GET", "me")
             assert identity["organization_id"] == org["id"] and identity["roles"] == [role]
-            assert all(f["role"] == role for f in identity["features"])
+            assert "features" not in identity
             client.call("GET", "admin/directory", 403)
             if role != "owner":
                 client.call("GET", "shipments", 403)

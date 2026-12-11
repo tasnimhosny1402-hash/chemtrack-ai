@@ -46,9 +46,7 @@ import { WorkspacePage } from './workspace-page';
   styles: ['.tbl th { white-space:normal } .tbl td { min-width:8rem }'],
 })
 export class FeatureAccessComponent extends WorkspacePage {
-  readonly features = computed(
-    () => this.session.directory()?.features ?? this.session.user()?.features ?? [],
-  );
+  readonly features = computed(() => this.session.directory()?.features ?? []);
 
   readonly selected = signal('');
   readonly roles = computed(() => [...new Set(this.features().map((f) => f.role))]);

@@ -15,8 +15,8 @@
     @if (session.user()) {
       @let signOutLabel = t('Sign out', 'تسجيل الخروج');
       <button type="button" class="btn session-action" [disabled]="session.busy()" (click)="session.logout()"
-              [attr.aria-label]="signOutLabel" [attr.title]="signOutLabel">
-        <ct-icon [icon]="{ name: 'signOut', size: 20 }" />
+              [attr.title]="signOutLabel">
+        <ct-icon [icon]="{ name: 'signOut', size: 20 }" /> <span>{{ signOutLabel }}</span>
       </button>
     }
   </nav>

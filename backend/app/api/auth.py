@@ -4,7 +4,6 @@ from typing import Annotated
 from fastapi import APIRouter, HTTPException, Request, Response
 from pydantic import Field, SecretStr
 
-from ..access.catalog import features_for
 from ..access.identity import (
     Input,
     NewPassword,
@@ -74,7 +73,7 @@ def login(data: Login, request: Request, response: Response, db: Database):
 
 @router.get("/me")
 def me(user: User):
-    return {**user.model_dump(), "features": features_for(user.roles)}
+    return user
 
 
 @router.post("/auth/logout", status_code=204)

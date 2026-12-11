@@ -1,5 +1,16 @@
-import { expect, test } from '@playwright/test';
+import { expect, test, type Locator } from '@playwright/test';
 import { randomBytes, randomUUID } from 'node:crypto';
+
+async function expectSessionActionStyle(action: Locator) {
+  await expect(action).toHaveCSS('text-decoration-line', 'none');
+  await action.hover();
+  await expect(action).toHaveCSS('text-decoration-line', 'none');
+  const icon = await action.locator('svg').boundingBox();
+  const label = await action.locator('span').boundingBox();
+  expect(icon).not.toBeNull();
+  expect(label).not.toBeNull();
+  expect(icon!.x + icon!.width).toBeLessThan(label!.x);
+}
 
 test('administration, role catalog and persistent importer sign-in work in both languages', async ({
   page,
@@ -71,6 +82,9 @@ test('administration, role catalog and persistent importer sign-in work in both 
   }
   await expect(page).toHaveURL(/workspace\/shipments$/);
   await expect(link('Accounts')).toHaveCount(0);
+  await expect(link('Permissions')).toHaveCount(0);
+  await page.goto('/workspace/permissions');
+  await expect(page).toHaveURL(/workspace\/shipments$/);
   await page.goto('/workspace/accounts');
   await expect(page).toHaveURL(/workspace\/shipments$/);
   await link('New shipment').click();
@@ -93,6 +107,7 @@ test('administration, role catalog and persistent importer sign-in work in both 
   await link('My shipments').click();
   const number = await page.getByRole('cell', { name: /CT-\d{4}-\d+/ }).innerText();
   await page.getByRole('button', { name: 'العربية' }).click();
+  await expectSessionActionStyle(page.getByRole('button', { name: 'تسجيل الخروج', exact: true }));
   await page.reload();
   await expect(page.locator('html')).toHaveAttribute('dir', 'rtl');
   await expect(page.getByRole('heading', { name: 'شحناتي' })).toBeVisible();
@@ -116,6 +131,9 @@ test('administration, role catalog and persistent importer sign-in work in both 
   await page.getByLabel('كلمة المرور', { exact: true }).fill(password!);
   await page.getByRole('button', { name: 'تسجيل الدخول', exact: true }).click();
   await expect(page.getByRole('heading', { name: 'قائمة المراجعة الجمركية' })).toBeVisible();
+  await expect(link('الصلاحيات')).toHaveCount(0);
+  await page.goto('/workspace/permissions');
+  await expect(page).toHaveURL(/workspace\/customs$/);
   await link(number).click();
   await page.reload();
   const reason = 'يرجى تصحيح الكمية';
@@ -169,8 +187,8 @@ test('administration, role catalog and persistent importer sign-in work in both 
   await expect(page).toHaveURL(/workspace\/profile$/);
   await page.getByRole('button', { name: 'القائمة', exact: true }).click();
   const nav = page.getByRole('navigation', { name: 'تنقل مساحة العمل' });
-  await expect(nav.getByRole('link')).toHaveCount(2);
-  await expect(nav.getByRole('link', { name: 'الصلاحيات' })).toBeVisible();
+  await expect(nav.getByRole('link')).toHaveCount(1);
+  await expect(nav.getByRole('link', { name: 'الصلاحيات' })).toHaveCount(0);
   await page.goto('/workspace/customs');
   await expect(page).toHaveURL(/workspace\/profile$/);
 });
@@ -200,4 +218,15 @@ test('appearance overrides the system across the demo, sign-in and page reloads'
   await expect(root).toHaveCSS('color-scheme', 'dark');
   await page.reload();
   await expect(page.getByRole('combobox', { name: 'المظهر' })).toHaveValue('system');
+});
+
+test('sign-in icon stays left of the label on the bilingual landing page', async ({ page }) => {
+  await page.goto('/');
+  const toggleLanguage = page.locator('.l-head [data-a="lang"]');
+  await expectSessionActionStyle(page.getByRole('link', { name: 'Sign in', exact: true }));
+  await toggleLanguage.click();
+  const signIn = page.getByRole('link', { name: 'تسجيل الدخول', exact: true });
+  await expectSessionActionStyle(signIn);
+  await page.setViewportSize({ width: 375, height: 800 });
+  await expectSessionActionStyle(signIn);
 });
