@@ -1,0 +1,32 @@
+services:
+  api:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+    ports: !reset []
+    restart: unless-stopped
+    environment:
+      CHEMTRACK_SECURE_COOKIES: "true"
+      CHEMTRACK_SAMPLE_REGISTER: ${CHEMTRACK_SAMPLE_REGISTER:-0}
+    env_file:
+      - path: ./.secrets/maps.env
+        required: false
+    depends_on:
+      db:
+        condition: service_healthy
+    networks: [default, ingress]
+    labels:
+      traefik.enable: "${CHEMTRACK_ENABLE_ROUTER:-false}"
+      traefik.docker.network: traefik-public
+      traefik.http.routers.chemtrack.rule: "Host(`chemtrack.optimistgm.xyz`)"
+      traefik.http.routers.chemtrack.entrypoints: websecure
+      traefik.http.routers.chemtrack.tls.certresolver: letsencrypt
+      traefik.http.services.chemtrack.loadbalancer.server.port: "8000"
+  db:
+    restart: unless-stopped
+    deploy: !reset {}
+
+networks:
+  ingress:
+    external: true
+    name: traefik-public
