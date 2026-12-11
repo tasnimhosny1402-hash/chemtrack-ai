@@ -23,14 +23,14 @@ internal val panelShape = RoundedCornerShape(16.dp)
 
 @Composable internal fun BrandTheme(dark: Boolean, content: @Composable () -> Unit) {
     val colors = if (dark) darkColorScheme(
-        primary = Color(0xffa3c3f5), onPrimary = Color(0xff0a2752), secondary = Color(0xff6ad8c9),
+        primary = Color(0xffa3c3f5), onPrimary = Color(0xff0a2752), secondary = Color(0xff6ad8c9), onSecondary = Color(0xff0f2e2c),
         primaryContainer = Color(0xff15294a), onPrimaryContainer = Color(0xffc4dbff),
         tertiaryContainer = Color(0xff33260f), onTertiaryContainer = Color(0xfff2c36f),
         background = Color(0xff0a1220), surface = Color(0xff101a2d), onSurface = Color(0xffe5ecf7),
         onSurfaceVariant = Color(0xffa8b6ce), outlineVariant = Color(0xff2b3c5b), secondaryContainer = Color(0xff0f2e2c),
         onSecondaryContainer = Color(0xff6ad8c9)
     ) else lightColorScheme(
-        primary = Color(0xff1f5fbf), onPrimary = Color.White, secondary = Color(0xff087366),
+        primary = Color(0xff1f5fbf), onPrimary = Color.White, secondary = Color(0xff087366), onSecondary = Color.White,
         primaryContainer = Color(0xffe8effa), onPrimaryContainer = Color(0xff183b71),
         tertiaryContainer = Color(0xfffbefd9), onTertiaryContainer = Color(0xff81500b),
         background = Color(0xfff2f5f9), surface = Color.White, onSurface = Color(0xff0d1b33),
