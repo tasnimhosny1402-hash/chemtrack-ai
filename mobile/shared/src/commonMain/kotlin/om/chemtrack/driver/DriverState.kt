@@ -4,7 +4,7 @@ import androidx.compose.runtime.*
 import kotlinx.coroutines.CancellationException
 import kotlin.uuid.Uuid
 
-internal enum class Notice { Credentials, DriverOnly, SessionEnded, Rejected, Conflict, Network, LocationUnavailable, Saved, PasswordChanged }
+internal enum class Notice { Credentials, DriverOnly, SessionEnded, Rejected, Conflict, Network, LocationUnavailable, StorageUnavailable, Saved, PasswordChanged }
 
 internal class DriverState(private val origin: String) {
     private var api = DriverApi(origin)

@@ -7,8 +7,7 @@ import kotlinx.coroutines.channels.awaitClose
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.callbackFlow
 import platform.CoreLocation.*
-import platform.Foundation.NSError
-import platform.Foundation.timeIntervalSince1970
+import platform.Foundation.*
 import platform.darwin.NSObject
 
 @OptIn(ExperimentalForeignApi::class)
@@ -44,4 +43,14 @@ import platform.darwin.NSObject
             if (manager.delegate === delegate) manager.delegate = null
         }
     }
+}
+
+@OptIn(ExperimentalForeignApi::class)
+@Composable internal actual fun locationStorageDirectory(): String = remember {
+    val manager = NSFileManager.defaultManager
+    val support = manager.URLForDirectory(NSApplicationSupportDirectory, NSUserDomainMask, null, true, null)!!
+    val folder = support.URLByAppendingPathComponent("phone-locations", true)!!
+    check(manager.createDirectoryAtURL(folder, true, null, null))
+    check(folder.setResourceValue(true, NSURLIsExcludedFromBackupKey, null))
+    folder.path!!
 }

@@ -1,6 +1,6 @@
 import { Component, effect, input, output, signal, computed } from '@angular/core';
 import { TruckTrack, hasRecordedMovement } from './truck-track';
-import { omanTime } from '../../shared/oman-time';
+import { omanTime, omanTimestamp } from '../../shared/oman-time';
 import { transportApi, type GPSState, type TransportView } from './transport-api';
 
 @Component({
@@ -36,6 +36,27 @@ import { transportApi, type GPSState, type TransportView } from './transport-api
           @if (hasMovement()) {
             <p class="legend">{{ ar() ? 'مسار الشاحنة المسجّل' : 'Recorded track' }}</p>
           }
+          @if (view() === 'fleet' && p.source === 'phone' && gps.track.length) {
+            <details>
+              <summary>{{ ar() ? 'سجل نقاط الموقع' : 'Location history' }}</summary>
+              <div class="history"><table>
+                <thead><tr>
+                  <th scope="col">{{ ar() ? 'وقت الرصد' : 'Captured' }}</th>
+                  <th scope="col">{{ ar() ? 'وقت الوصول' : 'Received' }}</th>
+                  <th scope="col">{{ ar() ? 'الإحداثيات' : 'Coordinates' }}</th>
+                </tr></thead>
+                <tbody>
+                  @for (point of history(); track $index) {
+                    <tr>
+                      <td><time dir="ltr" [attr.datetime]="point.captured_at">{{ timestamp(point.captured_at) }}</time></td>
+                      <td>@if (point.received_at) { <time dir="ltr" [attr.datetime]="point.received_at">{{ timestamp(point.received_at) }}</time> }</td>
+                      <td><bdi dir="ltr">{{ point.lat?.toFixed(5) }}, {{ point.lng?.toFixed(5) }}</bdi></td>
+                    </tr>
+                  }
+                </tbody>
+              </table></div>
+            </details>
+          }
         } @else if (!gps.latest) {
           <p>{{ ar() ? 'بانتظار أول موقع' : 'Awaiting first location' }}</p>
         }
@@ -62,6 +83,12 @@ import { transportApi, type GPSState, type TransportView } from './transport-api
     dt, p { color: var(--ink-2); font-size: .8125rem; }
     dd { margin: .15rem 0 0; font-size: .9375rem; font-weight: 600; font-variant-numeric: tabular-nums; }
     p { margin: .65rem 0 0; }
+    details { margin-block-start: .75rem; }
+    summary { cursor: pointer; color: var(--blue-ink); font-weight: 600; }
+    .history { overflow: auto; max-height: 22rem; }
+    table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+    th, td { padding: .45rem .6rem; text-align: start; border-bottom: 1px solid var(--line); }
+    th { position: sticky; top: 0; background: var(--surface-2); }
     .legend { display: flex; align-items: center; gap: .5rem; }
     .legend::before { content: ''; width: 1.25rem; flex-shrink: 0; border-block-start: 3px solid #00786b; }
   `],
@@ -79,6 +106,8 @@ export class TruckPosition {
   private readonly overlay = signal<TruckTrack | null>(null);
   readonly hasMovement = computed(() => hasRecordedMovement(this.state()?.track ?? []));
   readonly time = omanTime;
+  readonly timestamp = omanTimestamp;
+  readonly history = computed(() => [...(this.state()?.track ?? [])].reverse());
 
   constructor() {
     effect(onCleanup => {

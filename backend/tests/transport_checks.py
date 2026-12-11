@@ -1,3 +1,4 @@
+from datetime import datetime
 from concurrent.futures import ThreadPoolExecutor
 from uuid import uuid4
 
@@ -91,6 +92,14 @@ def verify_transport(admin, public, clients, shipment, draft, password, sql):
     driver.call("POST", trip_path + "/incidents", 409, example)
     detail = fleet.call("GET", fleet_path)
     assert detail["status"] == "completed" and detail["version"] == 4
+    delayed = {**phone_fix, "captured_at": recorded["recorded_at"]}
+    driver.call("POST", trip_path + "/phone-location", 204, delayed)
+    driver.call("POST", trip_path + "/phone-location", 204, delayed)
+    phone_track = fleet.call("GET", fleet_path + "/gps")["track"]
+    captured = datetime.fromisoformat(delayed["captured_at"])
+    matching = [p for p in phone_track if datetime.fromisoformat(p["captured_at"]) == captured and p["lat"] == delayed["lat"]]
+    assert len(matching) == 1 and datetime.fromisoformat(matching[0]["received_at"]) > captured
+
     assert detail["events"] == driver.call("GET", trip_path)["events"]
     assert [e["kind"] for e in detail["events"]] == ["assigned", "started", "checkpoint", "completed"]
     assert (

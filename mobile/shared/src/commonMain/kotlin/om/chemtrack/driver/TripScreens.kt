@@ -116,7 +116,7 @@ private fun omanTime(time: String) = (Instant.parse(time) + 4.hours).toString().
             }
         }
     }
-    if (state.trackingTrip == trip.id && state.trackingNetworkError) Text(t("تعذّر إرسال الموقع. جارٍ إعادة المحاولة.", "Location upload failed. Retrying."))
+    if (state.trackingTrip == trip.id && state.trackingNetworkError) Text(t("النقاط محفوظة على الهاتف بانتظار الاتصال.", "Locations saved on phone, waiting for connection."))
     if (trip.maps_browser_key.isNotBlank()) TripMapScreen(state, trip, localPilot, ar, dark, false, null) {}
     if (trip.events.isNotEmpty()) Panel {
         Text(t("سجل الرحلة", "Trip history"), style = MaterialTheme.typography.titleMedium,
