@@ -1,0 +1,32 @@
+.workspace-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  flex-wrap: wrap;
+  padding: 0.8rem max(1rem, calc((100vw - 64rem) / 2));
+  background: var(--surface);
+  border-bottom: 1px solid var(--line);
+}
+.workspace-header > div {
+  display: flex;
+  gap: 0.65rem;
+  align-items: center;
+  white-space: nowrap;
+}
+.workspace {
+  max-width: 66rem;
+  margin: auto;
+  padding: 2rem 1rem;
+}
+.credentials {
+  width: 100%;
+  max-width: 28rem;
+}
+summary {
+  cursor: pointer;
+  font-weight: 700;
+}
+details form {
+  margin-block-start: 1rem;
+}

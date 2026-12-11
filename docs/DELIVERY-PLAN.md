@@ -1,0 +1,37 @@
+# ChemTrack delivery phases
+
+The team maintains the bilingual prototype in the root `index.html`. Angular and FastAPI implement accepted features incrementally. Use the [feature access matrix](ACCESS-MATRIX.md) when moving a screen or operation into the authenticated workspace. Blank grants deny access. Proposed authority and jurisdiction boundaries require confirmation from the relevant stakeholders before those workflows go live.
+
+| Phase | Deliverable | Gate to complete | Status |
+|---|---|---|---|
+| 0 · Foundation and demo | Docker Compose, Swarm manifest, PostgreSQL, FastAPI, bilingual Angular demo | Stack healthy and migrated UI workflows pass | Complete locally |
+| 1 · Identity and record access | Protected workspace, local accounts, organization membership, role grants, session revocation, administration, audit events, private importer drafts | Anonymous writes denied, importer A and B isolated in list and detail, other roles denied business writes, access changes invalidate sessions, records survive restart | Implemented for local Docker |
+| 2 · Shipment registration | Migrate the existing form to the draft API, add material, party and license references, server validation, status transitions, and submission | A valid draft submits exactly once for customs review. Invalid or stale submissions leave the draft intact. English and Arabic show the same record | Next |
+| 3 · Customs and transport | Jurisdiction assignments, customs review and permits, carrier and driver assignment, checkpoints and authorized tracking | Only assigned customs staff can approve. Carriers see their fleet and drivers see their own trips. All decisions have an audit trail | Planned |
+| 4 · Receipt and final delivery | Facility assignments, warehouse receipt, inventory movement, recipient confirmation and public QR verification | Cross-facility and cross-recipient tests pass. Public verification exposes only agreed fields | Planned |
+| 5 · Oversight and intelligence | Incident triage, environmental assessments, reporting, role-scoped AI and SDS processing | Scope enforced on queries, exports and assistant tools. Escalation and regulated decisions require authorized human action | Planned |
+| 6 · Hermes release | HTTPS reverse proxy, deployment secrets, production identity and recovery decision, database backup and restore, monitoring and operational acceptance | Restore rehearsal and deployment rollback verified. Secure sessions, approved permissions and access audit reviewed on the target | Planned |
+
+## GitHub handoff for every phase
+
+When a phase passes its acceptance gate, commit its changes on a phase branch, push the branch to GitHub and open a pull request. Include the scope, verification results and any dependencies in the PR description. Target `main` for independent phases. If a phase builds on an open PR, target the preceding phase branch and identify the review order. After the dependency merges, verify the base and diff before merging the dependent PR.
+
+## Phase 1 operating model
+
+One account belongs to one organization and may have several compatible roles. Carrier organizations can assign carrier and driver roles separately or together. Platform administrators provision organizations and accounts, change grants and disable accounts. A second administrator must change an administrator's own access. Customs, environment and safety are separate organization types.
+
+`GET /api/me` returns the server-derived identity, organization, active permissions and role-specific feature catalog. The operator can inspect every role in the workspace's **Feature access** table. A signed-in user sees their own roles. Only the **Available now** actions have operational APIs. Future grants are planning data.
+
+The importer can create a private draft with a reference. This establishes ownership, list and detail scoping, and the audit transaction. Phase 2 supplies the complete registration fields. The demo can still exercise the simulated end-to-end journey with sample data. It has no API credentials of its own.
+
+Local authentication uses Argon2id password hashes and eight-hour, opaque HttpOnly sessions. Session digests are stored in PostgreSQL. Password changes, access edits and disabling an account revoke its sessions. Audited changes include actor, organization, action, target and time. API mutations require the same-origin request header `X-ChemTrack-Request: 1`. Production defaults to Secure cookies. Compose enables HTTP cookies for loopback development.
+
+The first administrator is created through the trusted container console. Further accounts are created in the workspace. Account recovery, external identity, production audit retention and fine-grained driver, facility and jurisdiction assignments have gates above. No public registration is enabled.
+
+## Keeping the matrix current
+
+Change the role catalog in `backend/app/access/catalog.py`. Add server-side permission and record-scope checks, negative tests and Angular controls before marking an action available. Regenerate the matrix from the repository root:
+
+```sh
+(cd backend && python3 -m app.access.catalog) > docs/ACCESS-MATRIX.md
+```

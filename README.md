@@ -101,6 +101,18 @@ Swarm mounts passwords as Docker secrets and publishes the API on `CHEMTRACK_POR
 
 ## Notes
 
-- The public demo uses sample data. Government integrations are planned.
+- The public demo uses sample data. The authenticated workspace stores real account records and private shipment drafts locally. Government integrations are planned.
 - Storage rules and chemical information are simplified and must be reviewed by a chemical engineer before real use.
 - The AI features are simulated in this version. Never put API keys in this repository.
+
+## Authenticated workspace and delivery plan
+
+Open the [team workspace](http://localhost:8000/workspace). On a new installation, provision the first system administrator from the project directory. The prompt accepts a password of 14–128 characters.
+
+```sh
+docker compose exec api python -m app.access.bootstrap chemtrack-admin
+```
+
+Sign in to create an organization, provision its accounts and assign roles. The importer workspace saves drafts to PostgreSQL. The demo on the home page uses browser storage. See the [delivery phases and acceptance gates](docs/DELIVERY-PLAN.md) and the [role-by-feature access matrix](docs/ACCESS-MATRIX.md).
+
+To verify the access phase, run `python3 backend/tests/verify_access.py --browser` with the Compose stack built and running, the frontend dependencies installed and Playwright Chromium available. The verifier uses a disposable PostgreSQL database and a separate API container, checks all nine roles, then removes its test resources. Omit `--browser` for the API checks alone.

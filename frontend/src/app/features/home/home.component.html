@@ -21,7 +21,7 @@
       <div class="row"
         ><ng-template [ctFragment]="page.langBtn"></ng-template
         ><button class="btn btn-ghost" data-a="go" data-x="roles">{{ t('Choose role') }}</button
-        ><button class="btn btn-primary" data-a="go" data-x="dashboard">{{ t('Enter Platform') }}</button></div
+        ><a class="btn btn-primary" href="/workspace">{{language() === 'ar' ? 'تسجيل الدخول' : 'Sign in'}}</a></div
       >
     </div></header
   >

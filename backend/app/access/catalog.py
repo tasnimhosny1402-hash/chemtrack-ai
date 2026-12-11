@@ -1,0 +1,262 @@
+"""Feature and record-scope policy. Only operations in LIVE are enabled in the workspace."""
+
+from .policy import Permission, Role
+
+A, I, C, D = Role.ADMIN, Role.OWNER, Role.CARRIER, Role.DRIVER
+W, R, X, E, S = Role.WAREHOUSE, Role.RECIPIENT, Role.CUSTOMS, Role.ENVIRONMENT, Role.SAFETY
+
+ROLE_NAMES = {
+    A: "System admin",
+    I: "Importer",
+    C: "Carrier",
+    D: "Driver",
+    W: "Warehouse manager",
+    R: "Recipient",
+    X: "Customs officer",
+    E: "Environmental reviewer",
+    S: "Safety officer",
+}
+
+SCOPES = {
+    A: "Platform identities and configuration",
+    I: "Own importing organization",
+    C: "Shipments assigned to the carrier",
+    D: "Trips personally assigned to the driver",
+    W: "Assigned warehouse facilities",
+    R: "Deliveries addressed to the recipient organization",
+    X: "Customs cases assigned within jurisdiction",
+    E: "Environmental cases within jurisdiction",
+    S: "Assigned safety incidents and response area",
+}
+
+# A missing role has no grant. Each entry names an operation within that role's record scope.
+FEATURES = {
+    "access": ("Accounts and organizations", {A: ("Manage access",)}),
+    "dashboard": (
+        "Operations dashboard",
+        {
+            I: ("View",),
+            C: ("View",),
+            D: ("View trip summary",),
+            W: ("View",),
+            R: ("View deliveries",),
+            X: ("View cases",),
+            E: ("View oversight",),
+            S: ("View incidents",),
+        },
+    ),
+    "registry": (
+        "Material and party registry",
+        {
+            I: ("View linked entries",),
+            C: ("View linked fleet",),
+            W: ("View facility materials",),
+            X: ("Verify case records",),
+            E: ("Review regulated materials",),
+            S: ("View incident material data",),
+        },
+    ),
+    "shipments": (
+        "Shipment registration",
+        {I: ("Create draft", "List drafts", "Read draft", "Edit returned request", "Submit for review")},
+    ),
+    "lookup": (
+        "Internal shipment lookup",
+        {
+            I: ("Look up",),
+            C: ("Look up",),
+            D: ("Look up",),
+            W: ("Look up inbound",),
+            R: ("Look up delivery",),
+            X: ("Look up case",),
+            E: ("Look up case",),
+            S: ("Look up incident shipment",),
+        },
+    ),
+    "customs": (
+        "Customs and permits",
+        {I: ("View decision",), X: ("Review", "Approve", "Return for correction", "Issue permit")},
+    ),
+    "route": (
+        "Route planning",
+        {
+            I: ("View route",),
+            C: ("Plan approved trip", "Assign vehicle and driver"),
+            D: ("View assigned route",),
+            X: ("Review case route",),
+        },
+    ),
+    "tracking": (
+        "Live tracking",
+        {
+            I: ("View",),
+            C: ("Monitor",),
+            D: ("View own trip",),
+            X: ("View case",),
+            S: ("View incident location",),
+        },
+    ),
+    "device": (
+        "Device telemetry",
+        {
+            C: ("Read assigned fleet telemetry",),
+            D: ("Read assigned vehicle telemetry",),
+            S: ("Read incident telemetry",),
+        },
+    ),
+    "driver-app": (
+        "Driver app and checkpoints",
+        {D: ("Start trip", "Record checkpoint", "End trip", "Report incident")},
+    ),
+    "alerts": (
+        "Notification center",
+        {
+            I: ("View",),
+            C: ("Acknowledge",),
+            D: ("Acknowledge",),
+            W: ("Acknowledge",),
+            R: ("View delivery alerts",),
+            X: ("View case alerts",),
+            E: ("Review environmental alerts",),
+            S: ("Triage incident alerts",),
+        },
+    ),
+    "incident": (
+        "Incident response",
+        {
+            C: ("Report", "View"),
+            D: ("Report", "View own report"),
+            E: ("Record environmental assessment",),
+            S: ("Triage", "Approve escalation", "Close incident"),
+        },
+    ),
+    "environment": (
+        "Environmental oversight",
+        {E: ("Review", "Record assessment", "Publish findings"), S: ("View linked assessment",)},
+    ),
+    "warehouse": (
+        "Warehouse and inventory",
+        {I: ("View receipt",), C: ("View handoff",), W: ("Confirm receipt", "Record inventory movement")},
+    ),
+    "delivery": (
+        "Final delivery",
+        {
+            I: ("Request delivery", "View receipt"),
+            C: ("Coordinate transport",),
+            D: ("Record handoff",),
+            W: ("Release stock",),
+            R: ("Verify delivery", "Confirm receipt"),
+        },
+    ),
+    "reports": (
+        "Reports and export",
+        {
+            I: ("View own summary",),
+            C: ("View fleet summary",),
+            W: ("View facility summary",),
+            X: ("Export customs report",),
+            E: ("Export environmental report",),
+            S: ("Export incident report",),
+        },
+    ),
+    "agent": (
+        "AI assistant",
+        {
+            I: ("Query own shipments",),
+            C: ("Query fleet",),
+            D: ("Query trip",),
+            W: ("Query facility",),
+            X: ("Query case",),
+            E: ("Query oversight data",),
+            S: ("Query incident",),
+        },
+    ),
+    "advisor": ("Storage advisor", {I: ("Request advice",), W: ("Request advice",), E: ("Review advice",)}),
+    "sds": (
+        "Safety data sheets",
+        {
+            I: ("Upload", "View"),
+            C: ("View",),
+            D: ("View",),
+            W: ("View",),
+            R: ("View delivered material sheet",),
+            X: ("Review",),
+            E: ("Review",),
+            S: ("View incident sheet",),
+        },
+    ),
+    "system": ("System integrations", {A: ("View health", "Manage configuration")}),
+}
+
+LIVE = {
+    "access": {"Manage access": Permission.MANAGE_ACCESS},
+    "shipments": {
+        "Create draft": Permission.CREATE_SHIPMENTS,
+        "List drafts": Permission.READ_SHIPMENTS,
+        "Read draft": Permission.READ_SHIPMENTS,
+    },
+}
+
+
+def permissions(roles):
+    granted = set()
+    for key, enabled in LIVE.items():
+        _, rules = FEATURES[key]
+        for role in roles:
+            granted.update(enabled[action] for action in rules.get(role, ()) if action in enabled)
+    return granted
+
+
+def features_for(roles):
+    result = []
+    for key, (name, grants) in FEATURES.items():
+        for role in roles:
+            if role in grants:
+                actions = grants[role]
+                live = LIVE.get(key, {})
+                result.append(
+                    {
+                        "key": key,
+                        "name": name,
+                        "role": role,
+                        "scope": SCOPES[role],
+                        "available": [a for a in actions if a in live],
+                        "planned": [a for a in actions if a not in live],
+                    }
+                )
+    return result
+
+
+def markdown():
+    lines = [
+        "# ChemTrack feature access matrix",
+        "",
+        "The backend catalog defines this matrix. An empty cell denies access. Each grant applies only within the role scope listed below. The bilingual demo contains simulated data and can illustrate workflows for any role.",
+        "",
+        "**Available in the authenticated workspace** — platform account administration and importer shipment draft creation, listing and detail. All other business actions below are planned. Sign-in, sign-out, password change and viewing one’s own access are available to every active account.",
+        "",
+        "| App feature | " + " | ".join(ROLE_NAMES[role] for role in Role) + " |",
+        "|---|" + "---|" * len(Role),
+    ]
+    for name, grants in FEATURES.values():
+        lines.append(
+            "| " + name + " | " + " | ".join(", ".join(grants.get(role, ("—",))) for role in Role) + " |"
+        )
+    lines.extend(["", "## Record scope", ""])
+    lines.extend(f"- **{ROLE_NAMES[role]}** (`{role.value}`) — {scope}." for role, scope in SCOPES.items())
+    lines.extend(
+        [
+            "",
+            "## Public and demo pages",
+            "",
+            "The landing page, role tour, roadmap, simulated public tracking and guided demo are public. They use sample data. Live public tracking is planned as a dedicated read-only verification response for an opaque QR token. Its proposed fields are shipment reference and verification status. Driver identities, contacts, documents, live coordinates and internal case data stay private.",
+            "",
+            "Customs, environment and safety have separate grants. The combined regulator selector exists in the demo. A platform administrator has no implicit customs approval, shipment-read or incident authority. AI must use the caller’s record scope. Commands sent to physical devices require a future explicit policy.",
+            "",
+        ]
+    )
+    return "\n".join(lines)
+
+
+if __name__ == "__main__":
+    print(markdown(), end="")
