@@ -1,0 +1,34 @@
+@let current = shipment.hasValue() ? shipment.value() : null;
+<section class="hp" aria-labelledby="importer-shipment-title">
+  <header class="hp-h">
+    <ct-icon aria-hidden="true" [icon]="{ name: 'pkg', size: 20 }" />
+    <h2 id="importer-shipment-title">{{ t(current?.status === 'returned' ? 'Returned shipment' : 'Latest shipment') }}</h2>
+    @if (current) {
+      <ct-shipment-status [status]="current.status" [ar]="language() === 'ar'" />
+    }
+  </header>
+  <div class="hp-b">
+    @if (shipment.isLoading()) {
+      <p role="status">{{ t('Loading shipment…') }}</p>
+    } @else if (shipment.error()) {
+      <p role="alert">{{ t('Could not load the shipment.') }}</p>
+      <button type="button" class="btn" (click)="shipment.reload()">{{ t('Try again') }}</button>
+    } @else if (current) {
+      <div class="hp-ship">
+        <span class="shipment-icon"><ct-icon aria-hidden="true" [icon]="{ name: 'doc', size: 24 }" /></span>
+        <div>
+          <small>{{ t(current.registration_number ? 'Shipment number' : 'Shipment reference') }}</small>
+          <bdi [class.mono]="current.registration_number">{{ current.registration_number ?? current.reference }}</bdi>
+        </div>
+      </div>
+      @if (current.status === 'returned' && current.return_reason) {
+        <div class="return-reason"><strong>{{ t('Reason for return') }}</strong><p dir="auto">{{ current.return_reason }}</p></div>
+      }
+      <a class="btn btn-primary" [href]="'/workspace/shipments/' + current.id">
+        {{ t(current.status === 'returned' && identity().permissions.includes('shipment.edit') ? 'Edit shipment' : 'Open shipment') }}
+      </a>
+    } @else {
+      <p>{{ t('Your organization has no shipments yet.') }}</p>
+    }
+  </div>
+</section>

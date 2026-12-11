@@ -189,12 +189,22 @@ test('administration, role catalog and persistent importer sign-in work in both 
   }
   await switchAccount(username, userPassword);
   await expect(page.getByRole('cell', { name: 'معادة للتعديل' })).toBeVisible();
-  await link('Browser draft').click();
+  await page.goto('/#home');
+  const returnedCard = page.getByRole('region', { name: 'شحنة معادة للتعديل' });
+  await expect(returnedCard).toContainText(number);
+  await expect(returnedCard).toContainText(reason);
+  await returnedCard.getByRole('link', { name: 'تعديل الشحنة' }).click();
   await expect(page.getByText(reason, { exact: true })).toBeVisible();
   await page.getByLabel('الكمية (كغ)', { exact: true }).fill('10');
   await page.getByRole('button', { name: 'حفظ التغييرات' }).click();
   await page.getByRole('button', { name: 'إعادة الإرسال للمراجعة الجمركية' }).click();
   await expect(page.getByText(/بانتظار المراجعة الجمركية/)).toBeVisible();
+  await page.goto('/#home');
+  const latestCard = page.getByRole('region', { name: 'آخر شحنة' });
+  await expect(latestCard).toContainText(number);
+  await expect(latestCard).toContainText('بانتظار المراجعة الجمركية');
+  await expect(latestCard).not.toContainText(reason);
+  await latestCard.getByRole('link', { name: 'فتح الشحنة' }).click();
   await switchAccount('user-customs', password!);
   await link(number).click();
   await expect(page.getByText(/· 10 كغ/)).toBeVisible();
