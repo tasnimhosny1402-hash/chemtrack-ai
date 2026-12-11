@@ -9,7 +9,9 @@ import { transportApi, type GPSState, type TransportView } from './transport-api
     <section>
       <header>
         <h3>{{ ar() ? 'تفاصيل الموقع' : 'Location details' }}</h3>
-        @if (state()?.position?.simulated) {
+        @if (state()?.position?.source === 'phone') {
+          <span class="phone-source">{{ ar() ? 'هاتف السائق' : 'Driver phone' }}</span>
+        } @else if (state()?.position?.simulated) {
           <span class="source">{{ ar() ? 'قراءة تجريبية' : 'Simulated GPS' }}</span>
         }
       </header>
@@ -48,6 +50,7 @@ import { transportApi, type GPSState, type TransportView } from './transport-api
     :host { display: block; margin-block-start: 1rem; }
     header { display: flex; align-items: center; gap: .65rem; flex-wrap: wrap; }
     h3 { margin: 0; font-size: 1rem; }
+    .phone-source { color: var(--teal-ink); font-size: .8125rem; }
     .source { background: var(--surface-2); color: var(--ink-2); border-radius: var(--r-sm); padding: .1rem .5rem; font-size: .75rem; }
     dl { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr)); gap: .75rem 1.25rem; margin: .75rem 0 0; }
     :host-context(.embedded) section { background: var(--surface-2); border-radius: var(--r-sm); padding: .65rem .8rem; }

@@ -45,11 +45,7 @@ class DriverPilotTest {
             click("إرسال البلاغ")
             awaitText("Isolated mobile incident")
         }
-        click("تجربة جهاز GPS")
-        field(0, data.getString("token"))
-        click("إرسال قراءة تجريبية")
-        awaitText("تم تسجيل القراءة.")
-        click("تفاصيل الرحلة")
+        awaitText("مشاركة موقعي")
         if (disposable) {
             click("إنهاء الرحلة")
             click("تأكيد الإنهاء")

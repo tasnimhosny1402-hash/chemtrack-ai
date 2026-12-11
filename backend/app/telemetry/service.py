@@ -48,18 +48,18 @@ def position(db, user, shipment_id, *, fleet):
     row = db.execute(f"""
         SELECT to_jsonb(latest) AS latest, to_jsonb(position) AS position,
                ARRAY(SELECT to_jsonb(r) - 'received_at' FROM (
-                   SELECT lat,lng,captured_at,course_deg,received_at FROM gps_messages
+                   SELECT lat,lng,captured_at,course_deg,received_at FROM trip_gps_observations
                    WHERE shipment_id=t.shipment_id ORDER BY captured_at DESC,received_at DESC LIMIT 60
                ) r ORDER BY r.captured_at,r.received_at) AS track
         FROM trips t
         LEFT JOIN LATERAL (
-            SELECT m.captured_at,m.fix FROM gps_messages m WHERE m.shipment_id=t.shipment_id
+            SELECT m.captured_at,m.fix FROM trip_gps_observations m WHERE m.shipment_id=t.shipment_id
             ORDER BY m.captured_at DESC,m.received_at DESC LIMIT 1
         ) latest ON true
         LEFT JOIN LATERAL (
-            SELECT m.lat,m.lng,m.captured_at,d.simulated,
+            SELECT m.lat,m.lng,m.captured_at,m.simulated,m.source,
                    m.captured_at < now() - interval '2 minutes' AS stale
-            FROM gps_messages m JOIN gps_devices d ON d.id=m.device_id WHERE m.shipment_id=t.shipment_id AND m.fix
+            FROM trip_gps_observations m WHERE m.shipment_id=t.shipment_id AND m.fix
             ORDER BY m.captured_at DESC,m.received_at DESC LIMIT 1
         ) position ON true
         WHERE t.shipment_id=%s AND t.{scope}=%s
@@ -67,3 +67,27 @@ def position(db, user, shipment_id, *, fleet):
     if not row:
         raise HTTPException(404, "Trip not found")
     return row
+
+
+def record_phone_location(db, user, shipment_id, message):
+    trip = db.execute("""
+        SELECT t.status, start.recorded_at <= %s AND %s <= clock_timestamp() + interval '5 seconds' AS in_window
+        FROM trips t LEFT JOIN trip_events start ON start.shipment_id=t.shipment_id AND start.kind='started'
+        WHERE t.shipment_id=%s AND t.driver_account_id=%s AND t.organization_id=%s FOR SHARE OF t
+    """, (message.captured_at, message.captured_at, shipment_id, user.id, user.organization_id)).fetchone()
+    if not trip:
+        raise HTTPException(404, "Trip not found")
+    if trip["status"] != "started" or not trip["in_window"]:
+        raise HTTPException(409, "Location outside the active trip")
+    values = message.model_dump()
+    inserted = db.execute("""
+        INSERT INTO phone_locations(shipment_id,message_id,captured_at,lat,lng)
+        VALUES (%(shipment_id)s,%(message_id)s,%(captured_at)s,%(lat)s,%(lng)s)
+        ON CONFLICT DO NOTHING RETURNING message_id
+    """, {**values, "shipment_id": shipment_id}).fetchone()
+    if not inserted:
+        previous = db.execute("""
+            SELECT message_id,captured_at,lat,lng FROM phone_locations WHERE shipment_id=%s AND message_id=%s
+        """, (shipment_id, message.message_id)).fetchone()
+        if previous != values:
+            raise HTTPException(409, "Message ID already used for different data")

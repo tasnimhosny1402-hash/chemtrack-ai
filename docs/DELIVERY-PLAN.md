@@ -66,7 +66,7 @@ Under **My trips**, the assigned driver can start the trip, record named checkpo
 
 The [Kotlin Multiplatform driver client](../mobile/README.md) shares Compose screens and a session-scoped FastAPI client across Android and iOS. Drivers can view assigned trips, start and end a trip, register a named checkpoint with an optional pin or Places result, report an incident, view trip history and their incident decisions, inspect the route and GPS track, and manage their profile and password. The server enforces the same record scope and version checks as the dashboard.
 
-The development build can send a simulated fix over HTTPS for the selected active trip using a provisioned test device. The operational phone-to-IoT transport, secure durable provisioning, offline queue and background transmission are the next hardware integration slice. The current session and device token are held in memory. Release packaging targets the Hermes hostname and requires the matching server release before deployment.
+The current tracking source is the driver’s phone. The driver opts in on an active assigned trip and grants foreground location access. Updates pause when the app loses foreground activity and resume on return during the same session. Android and iOS use native location services. Authorized carrier and driver views render the phone track on Google Maps. Hardware integration is deferred. The Hermes release requires the matching server and database migration.
 
 ## Phase 4 · Warehouse receiving
 
@@ -96,9 +96,11 @@ Drivers can select an optional checkpoint location using Google Places search in
 
 For local Compose, configure a website-restricted browser key for the Maps JavaScript, Places (New) and Routes APIs in `.secrets/maps-local.env` as `CHEMTRACK_MAPS_BROWSER_KEY=...`. The map is optional. Use the same browser key and runtime variable for the Hermes API service at deployment. The shared key allows the Maps JavaScript, Places (New) and Routes APIs from `http://127.0.0.1:8000/*`, `http://localhost:8000/*` and `https://chemtrack.optimistgm.xyz/*`. Confirm quotas and billing for production. DNS and HTTPS are part of the Hermes release.
 
-### Vehicle GPS via the driver app
+### Trip location and Google Maps
 
-The vehicle device supplies GPS. The signed-in driver app relays JSON to FastAPI over HTTPS. The server resolves the trip using the device’s registered vehicle, driver assignment and capture time. Carrier and driver trip maps refresh the truck marker every 5 seconds while open. A top-down tanker follows the GPS track and turns with the reported course or direction between fixes. The map connects the most recent 60 observations and breaks the line across missing fixes or gaps over 2 minutes. The map initially frames the latest truck location and its most recent connected GPS segment. With no position it frames the available route and checkpoints. The marker shows the last valid fix and labels simulated or older readings (over 2 minutes). A lost fix retains the previous position. Distinct checkpoint symbols and a full map legend are planned separately.
+The signed-in app sends phone observations to `POST /api/transport/trips/{shipment_id}/phone-location` over HTTPS. Each observation includes a message UUID, capture time, latitude and longitude. FastAPI checks the assignment and active trip interval. Once a trip receives a phone observation, its map uses phone history. Carrier and driver trip maps refresh the truck marker every 5 seconds while open. A top-down tanker follows the GPS track and turns with the reported course or direction between fixes. The map connects the most recent 60 observations and breaks the line across missing fixes or gaps over 2 minutes. The map initially frames the latest truck location and its most recent connected GPS segment. With no position it frames the available route and checkpoints. The marker shows the last valid fix and labels simulated or older readings (over 2 minutes). A lost fix retains the previous position. Distinct checkpoint symbols and a full map legend are planned separately.
+
+### Earlier vehicle-device pilot
 
 Provision each device once from the trusted server console. Provide the resulting random token to the authorized relay through secure provisioning. Use a separate device registration with `--simulated` for development. Capture the token in a protected file, for example:
 

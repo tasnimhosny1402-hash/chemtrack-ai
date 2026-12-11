@@ -7,8 +7,6 @@ import io.ktor.http.*
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
-import kotlin.time.Clock
-import kotlin.uuid.Uuid
 
 const val serviceOrigin = "https://chemtrack.optimistgm.xyz"
 internal expect fun sessionClient(): HttpClient
@@ -40,19 +38,6 @@ internal data class Trip(
 @Serializable internal data class Profile(val username: String, val organization: String, val roles: List<String>, val permissions: List<String>)
 @Serializable internal data class Location(val latitude: Double, val longitude: Double)
 @Serializable internal data class Progress(val version: Int, val kind: String, val checkpoint: String? = null, val location: Location? = null)
-
-@Serializable
-internal data class Fix(val fix: Boolean, val lat: Double, val lng: Double)
-
-@Serializable
-internal data class GpsMessage(
-    val device_id: String,
-    val gps: Fix,
-    val message_id: String = Uuid.random().toString(),
-    val captured_at: String = Clock.System.now().toString(),
-    val schema_version: Int = 1,
-    val type: String = "gps.fix",
-)
 
 internal class ApiFailure(val status: Int) : Exception()
 
@@ -100,15 +85,8 @@ internal class DriverApi(private val origin: String) {
     suspend fun password(current: String, new: String) =
         post("auth/password", json.encodeToString(mapOf("current_password" to current, "new_password" to new)))
 
-    suspend fun relaySample(trip: Trip, token: String, message: GpsMessage) {
-        checked(client.post("$origin/api/telemetry/gps") {
-            header("X-ChemTrack-Request", "1")
-            header("X-ChemTrack-Device-Token", token)
-            header("X-ChemTrack-Simulated-Trip", trip.id)
-            contentType(ContentType.Application.Json)
-            setBody(json.encodeToString(message))
-        })
-    }
+    suspend fun sendLocation(id: String, message: PhoneMessage) =
+        post("transport/trips/$id/phone-location", json.encodeToString(message))
 
     suspend fun logout() {
         checked(client.post("$origin/api/auth/logout") { header("X-ChemTrack-Request", "1") })

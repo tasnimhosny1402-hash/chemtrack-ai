@@ -14,7 +14,7 @@ import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.launch
 import om.chemtrack.driver.resources.*
 
-internal enum class Page { Trips, Profile, Detail, Checkpoint, Incident, Sample }
+internal enum class Page { Trips, Profile, Detail, Checkpoint, Incident }
 
 @Composable
 fun DriverApp(origin: String, localPilot: Boolean) {
@@ -41,16 +41,22 @@ fun DriverApp(origin: String, localPilot: Boolean) {
                 LoginScreen(state, t, dark, { ar = !ar }, { dark = !dark })
                 return@BrandTheme
             }
+            state.trackingTrip?.let { id -> key(id) { PhoneTracking(state, id) } }
             Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background, contentColor = MaterialTheme.colorScheme.onSurface) {
                 Column(Modifier.fillMaxSize().imePadding()) {
                     BrandHeader(t, { ar = !ar }, dark) { dark = !dark }
                     HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                    if (state.trackingTrip != null && (page != Page.Detail || state.selected?.id != state.trackingTrip)) {
+                        TextButton({ state.stopTracking() }, Modifier.fillMaxWidth()) {
+                            ActionText(Res.drawable.ic_signal, t("إيقاف مشاركة الموقع", "Stop sharing location"))
+                        }
+                    }
                     key(page, state.authenticated) {
                         Column(Modifier.weight(1f).fillMaxWidth()
                             .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal))
                             .verticalScroll(rememberScrollState()).padding(horizontal = 18.dp, vertical = 16.dp),
                             verticalArrangement = Arrangement.spacedBy(14.dp)) {
-                            if (page == Page.Checkpoint || page == Page.Incident || page == Page.Sample) {
+                            if (page == Page.Checkpoint || page == Page.Incident) {
                                 TextButton(back, enabled = !state.busy) { Text(t("تفاصيل الرحلة", "Trip details")) }
                             }
                             when (page) {
@@ -63,7 +69,6 @@ fun DriverApp(origin: String, localPilot: Boolean) {
                                         Page.Detail -> TripDetail(state, trip, ar, dark, localPilot, t, go, back)
                                         Page.Checkpoint -> CheckpointScreen(state, trip, ar, dark, localPilot, t) { page = Page.Detail }
                                         Page.Incident -> IncidentScreen(state, t) { page = Page.Detail }
-                                        Page.Sample -> SampleScreen(state, t)
                                         else -> Unit
                                     }
                                 }
@@ -88,9 +93,9 @@ fun DriverApp(origin: String, localPilot: Boolean) {
 
 @Composable internal fun Feedback(notice: Notice, t: Words) {
     val message = when (notice) {
-        Notice.Sent -> t("تم تسجيل القراءة.", "GPS fix recorded.")
         Notice.Saved -> t("تم الحفظ.", "Saved.")
         Notice.PasswordChanged -> t("تم تغيير كلمة المرور. سجّل دخولك مجددًا.", "Password updated. Sign in again.")
+        Notice.LocationUnavailable -> t("الموقع غير متاح. تحقق من إذن الموقع وإعدادات الهاتف.", "Location unavailable. Check phone settings and permission.")
         Notice.Network -> t("تعذّر الاتصال بالخادم. أعد المحاولة.", "Server unavailable. Please retry.")
         Notice.Credentials -> t("تحقق من بيانات الدخول.", "Check your sign-in details.")
         Notice.DriverOnly -> t("يتطلب التطبيق حساب سائق.", "A driver account is required.")
@@ -98,7 +103,7 @@ fun DriverApp(origin: String, localPilot: Boolean) {
         Notice.Conflict -> t("حدّث الرحلة وتحقق من حالتها.", "Refresh and check the trip status.")
         Notice.Rejected -> t("تعذّر تنفيذ الطلب. تحقق من بياناتك.", "Request rejected. Check the supplied details.")
     }
-    Text(message, color = if (notice in setOf(Notice.Sent, Notice.Saved, Notice.PasswordChanged))
+    Text(message, color = if (notice in setOf(Notice.Saved, Notice.PasswordChanged))
         MaterialTheme.colorScheme.secondary else MaterialTheme.colorScheme.error)
 }
 

@@ -8,5 +8,6 @@
 <key>CFBundleVersion</key><string>1</string>
 <key>CFBundleShortVersionString</key><string>0.1</string>
 <key>CADisableMinimumFrameDurationOnPhone</key><true/>
+<key>NSLocationWhenInUseUsageDescription</key><string>Share your location with your carrier during your active trip while ChemTrack is open.</string>
 <key>UILaunchScreen</key><dict/>
 </dict></plist>

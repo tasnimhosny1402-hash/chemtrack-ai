@@ -86,8 +86,9 @@ private fun omanTime(time: String) = (Instant.parse(time) + 4.hours).toString().
                 ButtonDefaults.buttonColors()) { go(Page.Checkpoint) })
             if (mayReport) add(TripAction(t("إبلاغ عن حادث", "Report an incident"), Res.drawable.ic_alert,
                 ButtonDefaults.buttonColors(palette.errorContainer, palette.onErrorContainer)) { go(Page.Incident) })
-            if (localPilot) add(TripAction(t("تجربة جهاز GPS", "GPS relay test"), Res.drawable.ic_signal,
-                ButtonDefaults.buttonColors(palette.outlineVariant, palette.onSurface)) { go(Page.Sample) })
+            val sharing = state.trackingTrip == trip.id
+            add(TripAction(if (sharing) t("إيقاف مشاركة الموقع", "Stop sharing location") else t("مشاركة موقعي", "Share my location"),
+                Res.drawable.ic_signal, ButtonDefaults.buttonColors(palette.outlineVariant, palette.onSurface)) { state.toggleTracking(trip) })
             add(TripAction(t("إنهاء الرحلة", "End trip"), Res.drawable.ic_flag,
                 ButtonDefaults.buttonColors(palette.secondaryContainer, palette.onSecondaryContainer)) { finish = true })
         }
@@ -113,6 +114,7 @@ private fun omanTime(time: String) = (Instant.parse(time) + 4.hours).toString().
             }
         }
     }
+    if (state.trackingTrip == trip.id && state.trackingNetworkError) Text(t("تعذّر إرسال الموقع. جارٍ إعادة المحاولة.", "Location upload failed. Retrying."))
     if (trip.maps_browser_key.isNotBlank()) TripMapScreen(state, trip, localPilot, ar, dark, false, null) {}
     if (trip.events.isNotEmpty()) Panel {
         Text(t("سجل الرحلة", "Trip history"), style = MaterialTheme.typography.titleMedium,
@@ -182,16 +184,5 @@ private fun omanTime(time: String) = (Instant.parse(time) + 4.hours).toString().
         Text(t("إبلاغ عن حادث", "Report an incident"), style = MaterialTheme.typography.titleLarge)
         OutlinedTextField(text, { if (it.length <= 1000) text = it }, Modifier.fillMaxWidth(), minLines = 3, label = { Text(t("وصف الحادث", "Incident description")) })
         Button({ scope.launch { state.report(text.trim()); if (state.notice == Notice.Saved) done() } }, enabled = !state.busy && text.isNotBlank()) { Text(t("إرسال البلاغ", "Send report")) }
-    }
-}
-
-@Composable internal fun SampleScreen(state: DriverState, t: Words) {
-    val scope = rememberCoroutineScope()
-    var token by remember { mutableStateOf("") }
-    Panel {
-        Text(t("تجربة جهاز GPS", "GPS relay test"), style = MaterialTheme.typography.titleLarge)
-        Text(t("إرسال موقع تجريبي في صحار من جهاز CT-IOT-DEMO.", "Send a simulated fix in Sohar from CT-IOT-DEMO."))
-        SecretField(t("رمز الجهاز", "Device token"), token, { token = it }, t)
-        Button({ scope.launch { state.relay(token.trim()) } }, enabled = !state.busy && token.isNotBlank()) { Text(t("إرسال قراءة تجريبية", "Send simulated fix")) }
     }
 }
