@@ -1,3 +1,4 @@
+import { RefreshButton } from '../../shared/refresh-button';
 import { VerificationQrComponent } from '../verification/verification-qr.component';
 import { Component, inject, OnInit, signal } from '@angular/core';
 import { ActivatedRoute, RouterLink } from '@angular/router';
@@ -17,7 +18,7 @@ abstract class DeliveryPage extends WorkspacePage {
   }
 }
 
-@Component({ templateUrl: './delivery-list.html', imports: [RouterLink] })
+@Component({ templateUrl: './delivery-list.html', imports: [RefreshButton, RouterLink] })
 export class DeliveryListPage extends DeliveryPage implements OnInit {
   readonly rows = signal<Delivery[] | null>(null);
   ngOnInit() { void this.refresh(); }

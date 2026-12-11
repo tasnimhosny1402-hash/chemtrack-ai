@@ -1,3 +1,5 @@
+import { reportPages } from '../workspace-reports/report-config';
+import { WorkspaceReportPage } from '../workspace-reports/workspace-report';
 import { inject, provideAppInitializer, Injectable, type ApplicationConfig } from '@angular/core';
 import {
   provideRouter,
@@ -127,6 +129,9 @@ const routes: Routes = [
       page(pages.assessments, EnvironmentalCasePage, 'assessments/:id'),
       page(pages.incidents, SafetyQueuePage),
       page(pages.incidents, IncidentDetailPage, 'incidents/:id'),
+      ...Object.entries(reportPages).map(([reportKind, config]) => ({
+        ...page(config, WorkspaceReportPage), data: { permission: config.permission, reportKind },
+      })),
       page(pages.team, TeamListPage),
       page(pages.team, NewTeamMemberPage, 'team/new'),
       page(pages.profile, ProfilePage),

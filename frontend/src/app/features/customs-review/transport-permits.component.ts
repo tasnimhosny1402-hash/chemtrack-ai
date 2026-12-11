@@ -1,8 +1,9 @@
+import { RefreshButton } from '../../shared/refresh-button';
 import { Component, OnInit, signal } from '@angular/core';
 import { WorkspacePage } from '../workspace/workspace-page';
 import { customsApi, origins, type PermitCase } from './customs-api';
 
-@Component({ templateUrl: './transport-permits.component.html' })
+@Component({ imports: [RefreshButton], templateUrl: './transport-permits.component.html' })
 export class TransportPermitsPage extends WorkspacePage implements OnInit {
   readonly rows = signal<PermitCase[] | null>(null);
   readonly busy = signal(false);

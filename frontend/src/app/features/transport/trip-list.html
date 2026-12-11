@@ -1,9 +1,7 @@
 <section class="workspace-sheet card">
   <header class="sheet-heading">
     <h1>{{ title() }}</h1>
-    <button class="btn btn-outline" [disabled]="busy()" (click)="refresh()">
-      <ct-icon aria-hidden="true" [icon]="{ name: 'refresh', size: 16 }" />{{ t('Refresh', 'تحديث') }}
-    </button>
+    <button ctRefresh [ar]="ar()" [busy]="busy()" (click)="refresh()"></button>
   </header>
   @if (loaded() && rows().length) {
     <div class="tbl-wrap">

@@ -1,0 +1,46 @@
+<section class="card workspace-sheet">
+  <header class="sheet-heading"><h1>{{ t(config.en, config.ar) }}</h1>
+    <div class="report-actions">
+      <button ctRefresh [ar]="ar()" [busy]="busy()" (click)="load()"></button>
+      @if (canExport && result() && !busy()) {
+        <a class="btn btn-outline" download [href]="'/api/reports/' + kind + '/export?' + filters()">{{ t('Export CSV','تصدير CSV') }}</a>
+      }
+    </div>
+  </header>
+  <form class="report-filter" (submit)="$event.preventDefault(); apply(ref.value, start.value, end.value)">
+    <label class="fld">{{ t('Shipment number','رقم الشحنة') }}<input #ref type="search" maxlength="80" dir="auto" /></label>
+    <label class="fld">{{ t('From date','من تاريخ') }}<input #start type="date" lang="en-GB" dir="ltr" [max]="endDate()" (input)="startDate.set(start.value)" /></label>
+    <label class="fld">{{ t('To date','إلى تاريخ') }}<input #end type="date" lang="en-GB" dir="ltr" [min]="startDate()" (input)="endDate.set(end.value)" /></label>
+    <button class="btn btn-primary" [disabled]="busy()">{{ t('Apply filters','تطبيق التصفية') }}</button>
+  </form>
+  @if (result(); as report) {
+    <div class="report-counts"><strong>{{ t('Total','الإجمالي') }} <bdi>{{ total() }}</bdi></strong>
+      @for (entry of entries(); track entry[0]) { <span>{{ status(entry[0]) }} <bdi>{{ entry[1] }}</bdi></span> }
+    </div>
+    @if (report.rows.length) {
+      <div class="tbl-wrap"><table class="tbl" [attr.aria-label]="t(config.en,config.ar)">
+        <thead><tr><th scope="col">{{ t('Shipment','الشحنة') }}</th>
+          <th scope="col">{{ kind === 'environment' ? t('Assessment result','نتيجة التقييم') : t('Status','الحالة') }}</th>
+          <th scope="col">@if (cases) { {{ kind === 'safety' ? t('Incident','البلاغ') : t('Findings','ملاحظات التقييم') }} }
+            @else if (kind === 'importer' || kind === 'warehouse') { {{ t('Quantity (kg)','الكمية (كغ)') }} }
+            @else { {{ t('Permit','التصريح') }} }</th>
+          <th scope="col">{{ t(dateLabel[0], dateLabel[1]) }}</th></tr></thead>
+        <tbody>@for (r of report.rows; track r.id) {
+          <tr><th scope="row">
+            @if (cases) { <a [routerLink]="[kind === 'safety' ? '/workspace/incidents' : '/workspace/assessments',r.id]"><bdi>{{ r.shipment }}</bdi></a> }
+            @else { <bdi>{{ r.shipment }}</bdi> }
+            @if (r.origin) { <span class="cellsub">{{ origins[r.origin][ar() ? 1 : 0] }}</span> }
+          </th><td>{{ status(r.status) }}</td>
+            <td class="report-note">@if (kind === 'safety') { <bdi>{{ r.description }}</bdi> }
+              @else if (kind === 'environment') { <bdi>{{ r.findings ?? '—' }}</bdi> }
+              @else { <bdi>{{ r.quantity_kg ?? r.permit_number ?? '—' }}</bdi> }</td>
+            <td><time [attr.datetime]="r.event_at">{{ time(r.event_at, ar()) }}</time></td></tr>
+        }</tbody></table></div>
+    } @else { <p>{{ t('No matching records in your scope.','لا توجد سجلات مطابقة ضمن نطاق صلاحيتك.') }}</p> }
+    @if (pages() > 1 || page() > 1) {
+      <footer class="report-actions"><button class="btn btn-outline" [disabled]="busy() || page() <= 1" (click)="load(page()-1)">{{ t('Previous','السابق') }}</button>
+        <span>{{ page() }} / {{ pages() }}</span>
+        <button class="btn btn-outline" [disabled]="busy() || page() >= pages()" (click)="load(page()+1)">{{ t('Next','التالي') }}</button></footer>
+    }
+  } @else if (busy()) { <p role="status">{{ t('Loading report…','جارٍ تحميل التقرير…') }}</p> }
+</section>

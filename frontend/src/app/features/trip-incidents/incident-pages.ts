@@ -1,3 +1,4 @@
+import { RefreshButton } from '../../shared/refresh-button';
 import { Component, inject, OnInit, signal } from '@angular/core';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { outcomes } from '../environmental-assessments/environment-api';
@@ -32,7 +33,7 @@ export class DriverReportPage extends WorkspacePage implements OnInit {
   }
 }
 
-@Component({templateUrl: './queue.html', imports: [RouterLink]})
+@Component({templateUrl: './queue.html', imports: [RefreshButton, RouterLink]})
 export class SafetyQueuePage extends WorkspacePage implements OnInit {
   readonly states = incidentStates;
   readonly origins = origins;

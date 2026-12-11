@@ -3,9 +3,7 @@
     <a class="back-link" [routerLink]="['/workspace', view]">
       <ct-icon aria-hidden="true" [icon]="{ name: ar() ? 'arrowR' : 'arrowL', size: 17 }" />{{ title() }}
     </a>
-    <button class="btn btn-outline" [disabled]="busy()" (click)="refresh()">
-      <ct-icon aria-hidden="true" [icon]="{ name: 'refresh', size: 16 }" />{{ t('Refresh', 'تحديث') }}
-    </button>
+    <button ctRefresh [ar]="ar()" [busy]="busy()" (click)="refresh()"></button>
   </div>
   @if (row(); as r) {
     <header class="trip-title">

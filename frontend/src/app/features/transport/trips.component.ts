@@ -1,3 +1,4 @@
+import { RefreshButton } from '../../shared/refresh-button';
 import { Component, computed, inject, OnInit, signal } from '@angular/core';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { IconComponent } from '../../shared/presentation';
@@ -16,7 +17,7 @@ abstract class TransportPage extends WorkspacePage {
   readonly busy = signal(false);
   title() { return this.view === 'fleet' ? this.t('Fleet shipments', 'شحنات الأسطول') : this.t('My trips', 'رحلاتي'); }
 }
-@Component({ templateUrl: './trip-list.html', imports: [RouterLink, IconComponent], styleUrl: './transport.css' })
+@Component({ templateUrl: './trip-list.html', imports: [RefreshButton, RouterLink], styleUrl: './transport.css' })
 export class TransportListPage extends TransportPage implements OnInit {
   readonly rows = signal<Trip[]>([]);
   readonly loaded = signal(false);
@@ -30,7 +31,7 @@ export class TransportListPage extends TransportPage implements OnInit {
     finally { this.busy.set(false); }
   }
 }
-@Component({ templateUrl: './trip-detail.html', imports: [RouterLink, IconComponent, WarehouseReceiptComponent], styleUrl: './transport.css' })
+@Component({ templateUrl: './trip-detail.html', imports: [RefreshButton, RouterLink, IconComponent, WarehouseReceiptComponent], styleUrl: './transport.css' })
 export class TripDetailPage extends TransportPage implements OnInit {
   readonly row = signal<Detail | null>(null);
   readonly incidentStates = incidentStates;

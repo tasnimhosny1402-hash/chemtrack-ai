@@ -1,8 +1,9 @@
+import { RefreshButton } from '../../shared/refresh-button';
 import { Component, computed, OnInit, signal } from '@angular/core';
 import { WorkspacePage } from '../workspace/workspace-page';
 import { transportApi, type FleetDirectory } from './transport-api';
 
-@Component({ templateUrl: './fleet-links.component.html' })
+@Component({ imports: [RefreshButton], templateUrl: './fleet-links.component.html' })
 export class FleetLinksPage extends WorkspacePage implements OnInit {
   readonly registry = signal<FleetDirectory | null>(null);
   readonly carrierId = signal('');

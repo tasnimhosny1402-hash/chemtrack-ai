@@ -1,3 +1,4 @@
+import { reportPages } from '../workspace-reports/report-config';
 import type { Identity } from './workspace-api';
 
 export const pages = {
@@ -73,7 +74,7 @@ export const pages = {
 const driversPage = { ...pages.team, en: 'Drivers', ar: 'السائقون' } as const;
 
 export function navigationFor(user: Identity) {
-  return Object.values(pages).filter(
+  return [...Object.values(pages), ...Object.values(reportPages)].filter(
     (page) => !page.permission || user.permissions.includes(page.permission),
   ).map(page => page === pages.team && user.roles.includes('transport') ? driversPage : page);
 }

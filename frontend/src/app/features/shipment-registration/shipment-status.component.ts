@@ -1,7 +1,7 @@
 import { Component, computed, input } from '@angular/core';
 import type { Shipment } from './registration-api';
 
-const states = {
+export const shipmentStates = {
   draft: { tone: 'b-muted', en: 'Draft', ar: 'مسودة' },
   returned: { tone: 'b-warn', en: 'Returned for correction', ar: 'معادة للتعديل' },
   customs_approved: { tone: 'b-ok', en: 'Customs approved', ar: 'معتمدة جمركيًا' },
@@ -15,5 +15,5 @@ const states = {
 export class ShipmentStatusComponent {
   readonly status = input.required<Shipment['status']>();
   readonly ar = input.required<boolean>();
-  protected readonly state = computed(() => states[this.status()]);
+  protected readonly state = computed(() => shipmentStates[this.status()]);
 }

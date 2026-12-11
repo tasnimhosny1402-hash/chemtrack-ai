@@ -1,10 +1,11 @@
+import { RefreshButton } from '../../shared/refresh-button';
 import { Component, inject, OnInit, signal } from '@angular/core';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { WorkspacePage } from '../workspace/workspace-page';
 import { receivingApi, type InboundShipment } from './receiving-api';
 import { WarehouseReceiptComponent } from './receipt.component';
 
-@Component({ templateUrl: './inbound-list.html', imports: [RouterLink] })
+@Component({ templateUrl: './inbound-list.html', imports: [RefreshButton, RouterLink] })
 export class InboundListPage extends WorkspacePage implements OnInit {
   readonly rows = signal<InboundShipment[]>([]);
   readonly loading = signal(false);

@@ -121,6 +121,8 @@ def verify_customs(admin, public, clients, shipment, draft, sql):
     with ThreadPoolExecutor(max_workers=2) as pool:
         first, second = pool.map(issue, [officer, peer])
     assert first == second == officer.call("POST", permit_path, 200, issue_revision)
+    report = officer.call("GET", "reports/customs?shipment=" + shipment["registration_number"])
+    assert report["rows"][0]["permit_number"] == first["permit_number"]
     issued = owner.call("GET", path)
     assert issued["permit_number"] == first["permit_number"] and issued["permit_issued_at"]
     assert issued["status"] == "customs_approved"

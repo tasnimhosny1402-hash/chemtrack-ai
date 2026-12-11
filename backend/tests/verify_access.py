@@ -11,6 +11,7 @@ from pathlib import Path
 from urllib import error, request
 from uuid import uuid4
 
+from report_checks import verify_reports
 from receiving_checks import verify_receiving
 from delivery_checks import verify_delivery
 from team_checks import verify_team
@@ -206,6 +207,7 @@ def verify():
         verify_receiving(admin, public, clients, registered, draft, password, sql)
         verify_delivery(admin, public, clients, registered, draft, password, sql)
         assert public.call("GET", public_path + token) == {**verified, "status": "delivered"}
+        verify_reports(admin, public, clients, registered)
         verify_team(admin, public, clients, password, sql)
         admin.call("PATCH", "admin/accounts/" + uid, 204, {"roles": ["owner"], "active": False})
         owner.call("GET", path, 401)

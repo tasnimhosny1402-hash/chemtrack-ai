@@ -4,7 +4,7 @@
       <h1>{{ t('Inventory', 'المخزون') }}</h1>
       @if (stock()?.warehouse; as w) { <p class="facility">{{ ar() ? w.name_ar : w.name_en }}</p> }
     </div>
-    <button class="btn btn-outline" [disabled]="busy()" (click)="refresh()">{{ t('Refresh', 'تحديث') }}</button>
+    <button ctRefresh [ar]="ar()" [busy]="busy()" (click)="refresh()"></button>
   </header>
   @if (busy()) { <p role="status">{{ t('Loading balances…', 'جارٍ تحميل الأرصدة…') }}</p> }
   @if (stock(); as data) {
