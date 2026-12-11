@@ -216,20 +216,25 @@ def permissions(roles):
     return granted
 
 
-def features_for(roles):
+def features_for(policies):
     result = []
     for key, (name, grants) in FEATURES.items():
-        for role in roles:
+        for role, policy in policies.items():
             if role in grants:
                 actions = grants[role]
                 live = LIVE.get(key, {})
+                controls = {}
+                for action in actions:
+                    if action in live:
+                        controls.setdefault(live[action], []).append(action)
                 result.append(
                     {
                         "key": key,
                         "name": name,
                         "role": role,
                         "scope": SCOPES[role],
-                        "available": [a for a in actions if a in live],
+                        "controls": controls,
+                        "available": [a for a in actions if live.get(a) in policy["enabled"]],
                         "planned": [a for a in actions if a not in live],
                     }
                 )
@@ -242,7 +247,7 @@ def markdown():
         "",
         "The backend catalog defines this matrix. An empty cell denies access. Each grant applies only within the role scope listed below. The bilingual demo contains simulated data and can illustrate workflows for any role.",
         "",
-        "**Available in the authenticated workspace** — platform account administration and organization-scoped importer registration, draft editing and submission, origin assignment for customs officers, review, approval or return of pending cases in assigned origins, and importer correction and resubmission under the original registration number. All other business actions below are planned. Sign-in, sign-out, password change and viewing one’s own access are available to every active account.",
+        "**Available in the authenticated workspace** — platform account administration and organization-scoped importer registration, draft editing and submission, origin assignment for customs officers, review, approval or return of pending cases in assigned origins, and importer correction and resubmission under the original registration number. All other business actions below are planned. Every active account can sign in, sign out and change its password. Only platform administrators can view the matrix and configure the implemented permissions of operational roles within these scopes.",
         "",
         "| App feature | " + " | ".join(ROLE_NAMES[role] for role in Role) + " |",
         "|---|" + "---|" * len(Role),

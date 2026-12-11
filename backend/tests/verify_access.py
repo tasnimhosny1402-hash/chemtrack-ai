@@ -135,7 +135,7 @@ def verify():
             client.login(login, password)
             identity = client.call("GET", "me")
             assert identity["organization_id"] == org["id"] and identity["roles"] == [role]
-            assert all(f["role"] == role for f in identity["features"])
+            assert "features" not in identity
             client.call("GET", "admin/directory", 403)
             if role != "owner":
                 client.call("GET", "shipments", 403)
@@ -174,6 +174,23 @@ def verify():
         ) == "/".join([uid, org_id, draft["id"]])
         peer = Client(base)
         peer.login("user-owner", password)
+        matrix = "admin/roles/customs/permissions"
+        officer = clients["customs"][0]
+        old = directory["role_policies"]["customs"]["enabled"]
+        change = {"enabled": ["customs.review"], "version": 0}
+        officer.call("PUT", matrix, 403, change)
+        public.call("PUT", matrix, 401, change)
+        admin.call("PUT", matrix, 422, {**change, "enabled": ["access.manage"]})
+        admin.call("PUT", matrix, 422, {**change, "enabled": ["customs.approve"]})
+        admin.call("PUT", "admin/roles/admin/permissions", 422, {**change, "enabled": []})
+        admin.call("PUT", matrix, 204, change)
+        admin.call("PUT", matrix, 409, {**change, "enabled": old})
+        assert officer.call("GET", "me")["permissions"] == ["customs.review"]
+        role_features = admin.call("GET", "admin/directory")["features"]
+        assert next(f for f in role_features if f["role"] == "customs" and f["key"] == "customs")["available"] == ["Review"]
+        officer.call("GET", "customs/queue")
+        officer.call("POST", "customs/queue/" + draft["id"] + "/approve", 403, {"version": 0})
+        assert sql("SELECT count(*) FROM access_events WHERE action='role.permissions_changed'") == "1"
         registered = verify_registration(
             admin, owner, peer, second, public, clients["driver"][0], org_id, sql
         )
@@ -185,8 +202,11 @@ def verify():
             client.base = base
         wait_ready(owner)
         assert owner.call("GET", path) == draft
-        assert sql("SELECT version_num FROM alembic_version") == "0005_customs_returns"
+        assert sql("SELECT version_num FROM alembic_version") == "0006_role_permissions"
         assert owner.call("GET", "shipments/" + registered["id"]) == registered
+        assert officer.call("GET", "me")["permissions"] == ["customs.review"]
+        admin.call("PUT", matrix, 204, {"enabled": old, "version": 1})
+        assert officer.call("GET", "me")["permissions"] == old
         verify_customs(admin, public, clients, registered, draft, sql)
         admin.call("PATCH", "admin/accounts/" + uid, 204, {"roles": ["owner"], "active": False})
         owner.call("GET", path, 401)

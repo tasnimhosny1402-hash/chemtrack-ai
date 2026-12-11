@@ -22,6 +22,16 @@ test('administration, role catalog and persistent importer sign-in work in both 
   await link('Permissions').click();
   await page.getByLabel('View permissions by role').selectOption('customs');
   await expect(page.getByRole('cell', { name: /Issue permit/ })).toBeVisible();
+  const approve = page.getByRole('checkbox', { name: 'Approve', exact: true });
+  await approve.uncheck();
+  await page.getByRole('button', { name: 'Save role permissions' }).click();
+  await expect(page.getByRole('status')).toHaveText('Role permissions saved.');
+  await page.reload();
+  await page.getByLabel('View permissions by role').selectOption('customs');
+  await expect(approve).not.toBeChecked();
+  await approve.check();
+  await page.getByRole('button', { name: 'Save role permissions' }).click();
+  await expect(page.getByRole('status')).toHaveText('Role permissions saved.');
   await link('Customs jurisdictions').click();
   await page
     .getByRole('combobox', { name: 'Customs officer', exact: true })
@@ -116,6 +126,9 @@ test('administration, role catalog and persistent importer sign-in work in both 
   await page.getByLabel('كلمة المرور', { exact: true }).fill(password!);
   await page.getByRole('button', { name: 'تسجيل الدخول', exact: true }).click();
   await expect(page.getByRole('heading', { name: 'قائمة المراجعة الجمركية' })).toBeVisible();
+  await expect(link('الصلاحيات')).toHaveCount(0);
+  await page.goto('/workspace/permissions');
+  await expect(page).toHaveURL(/workspace\/customs$/);
   await link(number).click();
   await page.reload();
   const reason = 'يرجى تصحيح الكمية';
@@ -169,8 +182,8 @@ test('administration, role catalog and persistent importer sign-in work in both 
   await expect(page).toHaveURL(/workspace\/profile$/);
   await page.getByRole('button', { name: 'القائمة', exact: true }).click();
   const nav = page.getByRole('navigation', { name: 'تنقل مساحة العمل' });
-  await expect(nav.getByRole('link')).toHaveCount(2);
-  await expect(nav.getByRole('link', { name: 'الصلاحيات' })).toBeVisible();
+  await expect(nav.getByRole('link')).toHaveCount(1);
+  await expect(nav.getByRole('link', { name: 'الصلاحيات' })).toHaveCount(0);
   await page.goto('/workspace/customs');
   await expect(page).toHaveURL(/workspace\/profile$/);
 });

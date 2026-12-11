@@ -45,7 +45,13 @@ export const pages = {
     permission: 'customs.review',
   },
   profile: { path: 'profile', icon: 'user', en: 'Profile', ar: 'الملف الشخصي', permission: '' },
-  access: { path: 'permissions', icon: 'shield', en: 'Permissions', ar: 'الصلاحيات', permission: '' },
+  access: {
+    path: 'permissions',
+    icon: 'shield',
+    en: 'Permissions',
+    ar: 'الصلاحيات',
+    permission: 'access.manage',
+  },
 } as const;
 
 export function navigationFor(user: Identity) {

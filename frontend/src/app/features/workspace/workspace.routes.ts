@@ -37,11 +37,7 @@ const authorize: CanActivateFn = async (route, state) => {
   if (permission && !user.permissions.includes(permission)) {
     return router.parseUrl('/workspace/' + navigationFor(user)[0].path);
   }
-  if (
-    (permission === 'access.manage' || route.routeConfig?.path === pages.access.path) &&
-    user.permissions.includes('access.manage') &&
-    !session.directory()
-  ) {
+  if (permission === 'access.manage' && !session.directory()) {
     try {
       await session.loadDirectory();
     } catch (error) {

@@ -8,7 +8,7 @@ from argon2.exceptions import VerifyMismatchError
 from psycopg.types.json import Jsonb
 from pydantic import BaseModel, ConfigDict, Field, StringConstraints
 
-from .catalog import permissions
+from .role_permissions import settings_for
 from .policy import Permission, Role
 
 hasher = PasswordHasher()
@@ -72,7 +72,11 @@ def get_identity(db, token: str) -> Identity | None:
     """,
         (digest(token),),
     ).fetchone()
-    return Identity(**row, permissions=sorted(permissions(row["roles"]))) if row else None
+    if not row:
+        return None
+    policies = settings_for(db, row["roles"])
+    granted = {permission for policy in policies.values() for permission in policy["enabled"]}
+    return Identity(**row, permissions=sorted(granted))
 
 
 def record_event(

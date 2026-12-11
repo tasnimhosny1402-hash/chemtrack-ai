@@ -7,8 +7,9 @@ from psycopg.errors import UniqueViolation
 from pydantic import Field, StringConstraints
 
 from ..access.accounts import create_account, set_roles, validate_roles
-from ..access.catalog import features_for
+from ..access.catalog import features_for, permissions
 from ..access.identity import Identity, Input, NewPassword, Username, record_event
+from ..access.role_permissions import READ_REQUIRED, settings_for
 from ..access.policy import ORGANIZATION_ROLES, Permission, Role
 from ..registration.service import Origin
 from .dependencies import Database, require
@@ -37,8 +38,10 @@ class AccessChange(Input):
 
 @router.get("/directory")
 def directory(user: Administrator, db: Database):
+    policies = settings_for(db, list(Role))
     return {
-        "features": features_for(list(Role)),
+        "features": features_for(policies),
+        "role_policies": policies,
         "allowed_roles": {k: sorted(v) for k, v in ORGANIZATION_ROLES.items()},
         "organizations": db.execute("""SELECT o.id, o.name, o.kind, l.number AS license_number, l.expires_on
             FROM organizations o LEFT JOIN importer_licenses l ON l.organization_id=o.id ORDER BY o.name""").fetchall(),
@@ -166,3 +169,37 @@ def set_jurisdiction(account_id: UUID, data: Jurisdiction, user: Administrator, 
         db.execute("INSERT INTO customs_jurisdictions(account_id, origin) VALUES (%s,%s)", (account_id, origin))
     record_event(db, user.id, user.organization_id, "account.customs_jurisdiction", account_id,
                  {"previous": sorted(r["origin"] for r in previous), "current": sorted(data.origins)})
+
+
+class RolePermissions(Input):
+    enabled: set[Permission]
+    version: Annotated[int, Field(ge=0)]
+
+
+@router.put("/roles/{role}/permissions", status_code=204)
+def update_role_permissions(role: Role, data: RolePermissions, user: Administrator, db: Database):
+    eligible = permissions([role])
+    if role == Role.ADMIN or not eligible:
+        raise HTTPException(422, "This role has no editable operational permissions")
+    if not data.enabled <= eligible:
+        raise HTTPException(422, "Permission is outside this role's scope")
+    prerequisite = READ_REQUIRED.get(role)
+    if data.enabled and prerequisite and prerequisite not in data.enabled:
+        raise HTTPException(422, "Operational permissions require read access")
+
+    db.execute("INSERT INTO role_permission_settings(role) VALUES (%s) ON CONFLICT (role) DO NOTHING", (role,))
+    row = db.execute(
+        "SELECT id, version, disabled FROM role_permission_settings WHERE role=%s FOR UPDATE", (role,)
+    ).fetchone()
+    if data.version != row["version"]:
+        raise HTTPException(409, "Role permissions have changed")
+    previous = eligible.difference(row["disabled"])
+    if previous == data.enabled:
+        return
+    db.execute(
+        "UPDATE role_permission_settings SET disabled=%s, version=version+1 WHERE id=%s",
+        (sorted(eligible - data.enabled), row["id"]),
+    )
+    record_event(db, user.id, user.organization_id, "role.permissions_changed", row["id"], {
+        "role": role, "previous": sorted(previous), "current": sorted(data.enabled),
+    })
