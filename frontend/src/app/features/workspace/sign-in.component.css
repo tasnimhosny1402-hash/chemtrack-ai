@@ -105,7 +105,3 @@
     background-image: linear-gradient(to top, rgba(6, 43, 57, .98), rgba(6, 43, 57, .5)), url('/images/workspace-port.webp');
   }
 }
-
-.demo-open {
-  align-self: flex-start;
-}

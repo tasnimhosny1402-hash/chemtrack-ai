@@ -15,7 +15,6 @@ export class SignInComponent {
   readonly error = input.required<string>();
   readonly message = input.required<string>();
   readonly demoRoles = demoRoles;
-  readonly demoRole = signal('');
   readonly credentials = output<{ username: string; password: string }>();
   readonly passwordVisible = signal(false);
 
