@@ -1,0 +1,14 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "rootDir": "src/demo",
+    "outDir": ".generated/demo",
+    "declaration": true,
+    "types": ["w3c-web-serial"],
+    "noEmitOnError": true,
+    "noImplicitAny": false,
+    "strictNullChecks": false,
+    "useUnknownInCatchVariables": true
+  },
+  "files": ["src/demo/index.ts"]
+}

@@ -1,0 +1,85 @@
+@let page = model();
+<ct-page-heading [heading]="page.heading" />
+<div class="chips">
+  @for (row of page.sRegWarehousesRows; track $index) {
+    <button [attr.class]="row.buttonWhSelClass" data-a="wh-sel" [attr.data-x]="row.buttonWhSelDataX"
+      ><ct-icon [icon]="row.warehouseIcon" /> {{ row.xName }}</button
+    >
+  }
+</div>
+<div class="kpis">
+  <div class="kpi t-warn"
+    ><span class="k-top"
+      ><span>{{ t('Incoming shipments') }}</span
+      ><span class="k-ic"><ct-icon [icon]="page.truckIcon" /></span></span
+    ><span class="k-v">{{ page.incLength }}</span
+    ><span class="k-s">{{ page.incFilterSSStatusArrived }} {{ t('Awaiting receipt approval') }}</span></div
+  >
+  <div class="kpi t-ok"
+    ><span class="k-top"
+      ><span>{{ t('Received (30 days)') }}</span
+      ><span class="k-ic"><ct-icon [icon]="page.arrowLIcon" /></span></span
+    ><span class="k-v"
+      ><ng-template [ctFragment]="page.toFixed"></ng-template><small>{{ t('t') }}</small></span
+    ><span class="k-s">{{ t('From approved shipments') }}</span></div
+  >
+  <div class="kpi t-blue"
+    ><span class="k-top"
+      ><span>{{ t('Outgoing quantities (30 days)') }}</span
+      ><span class="k-ic"><ct-icon [icon]="page.arrowRIcon" /></span></span
+    ><span class="k-v"
+      ><ng-template [ctFragment]="page.toFixed2"></ng-template><small>{{ t('t') }}</small></span
+    ><span class="k-s">{{ t('Confirmed deliveries') }}</span></div
+  >
+  <div class="kpi t-blue"
+    ><span class="k-top"
+      ><span>{{ t('Remaining inventory') }}</span
+      ><span class="k-ic"><ct-icon [icon]="page.layersIcon" /></span></span
+    ><span class="k-v"
+      ><ng-template [ctFragment]="page.toFixed3"></ng-template><small>{{ t('t') }}</small></span
+    ><span class="k-s"
+      ><ng-template [ctFragment]="page.res"></ng-template>{{ t('Capacity') }}
+      <ng-template [ctFragment]="page.wCapacity"></ng-template> {{ t('t (')
+      }}<ng-template [ctFragment]="page.round"></ng-template>%)</span
+    ></div
+  >
+</div>
+<div class="grid g-main">
+  <div class="card"
+    ><div class="tabs" style="padding-inline: 10px">
+      @for (row of page.tRows; track $index) {
+        <button [attr.class]="row.buttonWhTabClass" data-a="wh-tab" [attr.data-x]="row.buttonWhTabDataX"
+          ><ng-template [ctFragment]="row.l"></ng-template>
+          <span class="cnt"><ng-template [ctFragment]="row.n"></ng-template></span
+        ></button>
+      }</div
+    ><ng-template [ctFragment]="page.body"></ng-template
+  ></div>
+  <div class="stack"
+    ><div class="card"
+      ><div class="card-h"
+        ><h3>{{ t('Inventory by substance') }}</h3
+        ><span class="sub">{{ t('in tonnes') }}</span></div
+      ><div class="card-b"
+        ><div class="chart-box sm"
+          ><canvas data-chart="whStock" [attr.aria-label]="t('Inventory by substance')"></canvas></div></div
+    ></div>
+    <div class="card"
+      ><div class="card-h"
+        ><h3>{{ t('Warehouse details') }}</h3
+        ><ng-template [ctFragment]="page.licBadge"></ng-template></div
+      ><div class="card-b"
+        ><dl class="dl one"
+          ><div
+            ><dt>{{ t('Location') }}</dt
+            ><dd>{{ page.wLoc }}</dd></div
+          ><div
+            ><dt>{{ t('Approved classes') }}</dt
+            ><dd
+              ><span class="row" style="gap: 4px"
+                ><ng-template [ctFragment]="page.wClassesList"></ng-template></span></dd></div
+          ><div
+            ><dt>{{ t('License') }}</dt
+            ><dd><ng-template [ctFragment]="page.bid"></ng-template></dd></div></dl></div></div
+  ></div>
+</div>

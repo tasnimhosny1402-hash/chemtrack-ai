@@ -1,0 +1,86 @@
+@let page = model();
+<ct-page-heading [heading]="page.heading" />
+<div class="grid g2">
+  <div class="card"
+    ><div class="card-b stack">
+      <div class="fld"
+        ><label class="lab" for="advQ">{{ t('Type your question') }}</label
+        ><textarea
+          id="advQ"
+          data-q="advQ"
+          rows="2"
+          [attr.placeholder]="t('Example: Can I store ammonia next to chlorine?')"
+          >{{ page.sUiAdvQ }}</textarea>
+      </div>
+      <div class="chips">
+        @for (row of page.advSamplesRows; track $index) {
+          <button class="chipbtn" data-a="adv-chip" [attr.data-x]="row.buttonAdvChipDataX"
+            ><ng-template [ctFragment]="row.s"></ng-template
+          ></button>
+        }
+      </div>
+      <div class="grid g2"
+        ><div class="fld"
+          ><label class="lab" for="advA">{{ t('First material') }}</label
+          ><ng-template [ctFragment]="page.sel"></ng-template></div
+        ><div class="fld"
+          ><label class="lab" for="advB">{{ t('Second material') }}</label
+          ><ng-template [ctFragment]="page.sel2"></ng-template></div
+      ></div>
+      <div class="grid g2"
+        ><div class="fld"
+          ><label class="lab" for="advT">{{ t('Storage temperature (°C)') }}</label
+          ><input
+            type="number"
+            id="advT"
+            data-q="advT"
+            [attr.value]="page.inputValue"
+            inputmode="numeric" /></div
+        ><div class="fld"
+          ><label class="lab" for="advV">{{ t('Ventilation') }}</label
+          ><select id="advV" data-q="advV"
+            ><option value="1" [attr.selected]="page.selected || null">{{ t('Good') }}</option
+            ><option value="0" [attr.selected]="page.selected2 || null">{{ t('Poor') }}</option></select
+          ></div
+        ></div
+      >
+      <div
+        ><button class="btn btn-primary" data-a="adv-ask"
+          ><ct-icon [icon]="page.sparkIcon" /> {{ t('Ask the advisor') }}</button
+        ></div
+      >
+    </div></div
+  >
+  <div class="stack"
+    ><div [attr.class]="page.divClass"
+      ><h3><ng-template [ctFragment]="page.head"></ng-template></h3
+      ><p style="margin: 0 0 10px"
+        ><b><ng-template [ctFragment]="page.rAN"></ng-template></b> {{ t('and') }}
+        <b><ng-template [ctFragment]="page.rBN"></ng-template></b> {{ t('·') }}
+        <ng-template [ctFragment]="page.rT"></ng-template>{{ t('° · ventilation') }}
+        <ng-template [ctFragment]="page.rVent"></ng-template
+      ></p>
+      <p class="vh">{{ t('Why') }}</p><ul>
+        @for (row of page.rWhyRows; track $index) {
+          <li><ng-template [ctFragment]="row.x"></ng-template></li>
+        }</ul
+      ><p class="vh">{{ t('Suggested action') }}</p
+      ><ul>
+        @for (row of page.rTodoRows; track $index) {
+          <li><ng-template [ctFragment]="row.x"></ng-template></li>
+        }</ul
+    ></div>
+    <div class="card"
+      ><div class="card-b"
+        ><dl class="dl">
+          @for (row of page.rARBFilterX; track $index) {
+            <div
+              ><dt><ng-template [ctFragment]="row.xN"></ng-template></dt
+              ><dd
+                ><ng-template [ctFragment]="row.xCls"></ng-template
+                ><small><ng-template [ctFragment]="row.xStore"></ng-template></small></dd
+            ></div>
+          }</dl></div></div
+  ></div>
+</div>
+<ng-template [ctFragment]="page.simNote"></ng-template>

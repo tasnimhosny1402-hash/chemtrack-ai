@@ -1,0 +1,38 @@
+@let page = model();
+<div class="roles-page"
+  ><header class="l-head"
+    ><div class="wrap l-head-in"
+      ><button class="brand-l" style="background: none; border: 0" data-a="go" data-x="home"
+        ><img
+          class="logo-img"
+          src="images/chemtrack-mark.png"
+          [alt]="t('ChemTrack logo')"
+          width="26"
+          height="34"
+        /><span>ChemTrack AI</span></button
+      ><div class="row" style="margin-inline-start: auto"
+        ><ng-template [ctFragment]="page.langBtn"></ng-template
+        ><button class="btn btn-sm back-btn" data-a="back"
+          ><ct-icon [icon]="page.arrowLIcon" /><span>{{ t('Back') }}</span></button
+        ><button class="btn btn-primary btn-sm" data-a="go" data-x="dashboard">{{
+          t('Enter Platform')
+        }}</button></div
+      ></div
+    ></header
+  >
+  <section class="pub-hero"
+    ><div class="wrap"
+      ><span class="eyebrow"><ct-icon [icon]="page.truckIcon" /> {{ t('Public shipment tracking') }}</span
+      ><h1>{{ t('Track any hazardous shipment in real time') }}</h1
+      ><p class="lead" style="margin: 10px 0 18px">{{
+        t(
+          'A public page with no sign-in required. Enter the shipment number or scan the QR code on the truck to see its contents and current location. Drivers’ personal data is not shown.'
+        )
+      }}</p
+      ><ng-template [ctFragment]="page.lookupSearch"></ng-template></div
+  ></section>
+  <div class="wrap" style="padding-block: 24px 60px"
+    ><div class="stack"
+      ><ng-template [ctFragment]="page.lookupResult"></ng-template
+      ><ng-template [ctFragment]="page.simNote"></ng-template></div></div
+></div>

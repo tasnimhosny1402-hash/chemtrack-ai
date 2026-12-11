@@ -1,0 +1,16 @@
+@let page = model();
+<div class="card"
+  ><div class="card-h"
+    ><h3><ct-icon [icon]="page.signalIcon" /> {{ page.lStepsT }}</h3></div
+  ><div class="card-b stack">
+    <ol class="dev-steps">
+      @for (row of page.lStepsRows; track $index) {
+        <li><ng-template [ctFragment]="row.x"></ng-template></li>
+      }
+    </ol>
+    <div
+      ><button class="btn btn-primary btn-lg" data-dev="sim-start"
+        ><ct-icon [icon]="page.signalIcon2" />
+        <ng-template [ctFragment]="page.connectedAt"></ng-template></button
+    ></div> </div
+></div>

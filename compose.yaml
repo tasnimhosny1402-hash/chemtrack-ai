@@ -1,0 +1,30 @@
+services:
+  api:
+    extends:
+      file: stack.yaml
+      service: api
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+    ports: !override
+      - "127.0.0.1:${CHEMTRACK_PORT:-8000}:8000"
+    depends_on:
+      db:
+        condition: service_healthy
+
+  db:
+    extends:
+      file: stack.yaml
+      service: db
+    deploy: !reset {}
+
+volumes:
+  pgdata:
+secrets:
+  app_password:
+    file: ./.secrets/app_password
+  db_admin_password:
+    file: ./.secrets/db_admin_password
+configs:
+  init_app:
+    file: ./infra/postgres/init-app.sh

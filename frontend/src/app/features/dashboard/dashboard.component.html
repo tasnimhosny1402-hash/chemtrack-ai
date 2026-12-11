@@ -1,0 +1,141 @@
+@let page = model();
+
+<div class="role-band"
+  ><span class="rb-ic"><ct-icon [icon]="page.icon" /></span
+  ><div class="rb-t"
+    ><b>{{ t('Welcome, you are working as') }} {{ page.rName }}</b
+    ><span>{{ page.rDesc }}</span></div
+  >
+  <div class="row-wrap">
+    @for (row of page.tasksRows; track $index) {
+      <button [attr.class]="row.buttonGoClass" data-a="go" [attr.data-x]="row.buttonGoDataX"
+        ><span class="tn"><ng-template [ctFragment]="row.t1"></ng-template></span
+        ><span><ng-template [ctFragment]="row.t0"></ng-template></span><ct-icon [icon]="row.chevRIcon"
+      /></button>
+    }</div
+></div>
+<div class="kpis">
+  @for (row of page.kpiDataRows; track $index) {
+    <button [attr.class]="row.buttonGoClass" data-a="go" [attr.data-x]="row.buttonGoDataX"
+      ><span class="k-top"
+        ><span>{{ row.k0 }}</span
+        ><span class="k-ic"><ct-icon [icon]="row.icon" /></span></span
+      ><span class="k-v"
+        >{{ row.k1 }}
+        @if (row.k2Section; as section1) {
+          <small>{{ section1.k2 }}</small>
+        }</span
+      ><span class="k-s">{{ row.k6 }}</span></button
+    >
+  }
+</div>
+<div class="risk-strip">
+  @for (row of page.lowMedHighCritRows; track $index) {
+    <button [attr.class]="row.buttonGoClass" data-a="go" data-x="agent"
+      ><small>{{ t('') }}<ng-template [ctFragment]="row.riskLv0"></ng-template> {{ t('risk') }}</small
+      ><b><ng-template [ctFragment]="row.n"></ng-template></b
+      ><span>{{ t('Shipments on the road') }}</span></button
+    >
+  }
+</div>
+<div class="grid g-main">
+  <div class="card"
+    ><div class="card-h"
+      ><div
+        ><h3>{{ t('Live Fleet Map') }}</h3
+        ><span class="sub"
+          >{{ page.sShipmentsFilterSSTrip }}
+          {{ t('trucks on the road — click a truck to open its tracking') }}</span
+        ></div
+      ><ng-template [ctFragment]="page.livePill"></ng-template></div
+    ><div class="card-b"
+      ><div class="map-wrap"
+        ><ng-template [ctFragment]="page.fleetMap"></ng-template
+        ><span class="map-tag">{{ t('Simulated positions') }}</span></div
+      ></div
+    ></div
+  >
+  <div class="card"
+    ><div class="card-h"
+      ><div
+        ><h3>{{ t('Live Activity') }}</h3
+        ><span class="sub">{{ t('Latest events from all parties') }}</span></div
+      ><ng-template [ctFragment]="page.livePill2"></ng-template></div
+    ><div class="card-b"><ng-template [ctFragment]="page.liveFeed"></ng-template></div
+  ></div>
+</div>
+<div class="row-wrap between"
+  ><div class="quick">
+    @for (row of page.quickRows; track $index) {
+      <button class="btn btn-sm" data-a="go" [attr.data-x]="row.buttonGoDataX"
+        ><ct-icon [icon]="row.icon" /> <ng-template [ctFragment]="row.q1"></ng-template
+        ><ng-template [ctFragment]="row.canQ0"></ng-template
+      ></button>
+    }</div
+  ><span class="badge b-sim">{{ t('All figures are simulated') }}</span></div
+>
+<div class="grid g-main">
+  <div class="card"
+    ><div class="card-h"
+      ><div
+        ><h3>{{ t('Monthly shipment activity') }}</h3
+        ><span class="sub">{{
+          t('Previous months from a simulated archive; current month from prototype data')
+        }}</span></div
+      ></div
+    ><div class="card-b"
+      ><div class="chart-box"
+        ><canvas
+          data-chart="monthly"
+          [attr.aria-label]="t('Monthly shipment activity chart')"
+        ></canvas></div></div
+  ></div>
+  <div class="card"
+    ><div class="card-h"
+      ><div
+        ><h3>{{ t('Shipment status distribution') }}</h3
+        ><span class="sub">{{ t('Click a status to filter the table') }}</span></div
+      ></div
+    ><div class="card-b"
+      ><div class="chart-box sm"
+        ><canvas data-chart="status" [attr.aria-label]="t('Shipment status distribution')"></canvas
+      ></div>
+      <div class="chips" style="margin-top: 12px"
+        ><button [attr.class]="page.buttonDashFClass" data-a="dash-f" data-x="all"
+          >{{ t('All') }} <span class="badge b-muted">{{ page.sShipmentsLength }}</span></button
+        >
+        @for (row of page.objectEntriesCountsRows; track $index) {
+          <button [attr.class]="row.buttonDashFClass" data-a="dash-f" [attr.data-x]="row.buttonDashFDataX"
+            ><ng-template [ctFragment]="row.stK0"></ng-template>
+            <span [attr.class]="row.spanClass"><ng-template [ctFragment]="row.n"></ng-template></span
+          ></button>
+        }</div></div
+  ></div>
+</div>
+<div class="grid g-main">
+  <div class="card"
+    ><div class="card-h"
+      ><div
+        ><h3>{{ t('Latest shipments') }}</h3
+        ><span class="sub"
+          ><ng-template [ctFragment]="page.fAll"></ng-template> {{ t('— Click a row to view details') }}</span
+        ></div
+      ><button class="btn btn-sm" data-a="go" data-x="reports"
+        >{{ t('View all') }} <ct-icon [icon]="page.chevRIcon" /></button
+    ></div>
+    <div class="tbl-wrap"
+      ><table class="tbl"
+        ><ng-template [ctFragment]="page.shipTh"></ng-template
+        ><tbody><ng-template [ctFragment]="page.list"></ng-template></tbody></table></div
+  ></div>
+  <div class="card"
+    ><div class="card-h"
+      ><div
+        ><h3>{{ t('Alerts') }}</h3
+        ><span class="sub"
+          >{{ page.sAlertsFilterAAActive }} {{ t('active — click to open the incident or shipment') }}</span
+        ></div
+      ></div
+    ><div class="alist"><ng-template [ctFragment]="page.alList"></ng-template></div
+  ></div>
+</div>

@@ -1,0 +1,14 @@
+@let page = model();
+<ct-page-heading [heading]="page.heading" />
+<div class="chips">
+  @for (row of page.kindsRows; track $index) {
+    <button [attr.class]="row.buttonNotifFClass" data-a="notif-f" [attr.data-x]="row.buttonNotifFDataX"
+      ><ng-template [ctFragment]="row.kAll"></ng-template>
+      <span class="badge b-muted"><ng-template [ctFragment]="row.cnt"></ng-template></span
+    ></button>
+  }
+</div>
+<div class="card"
+  ><div class="np-l full"><ng-template [ctFragment]="page.list"></ng-template></div
+></div>
+<ng-template [ctFragment]="page.simNote"></ng-template>

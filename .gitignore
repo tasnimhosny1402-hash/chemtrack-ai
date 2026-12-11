@@ -1,0 +1,9 @@
+.secrets/
+.venv/
+__pycache__/
+frontend/node_modules/
+frontend/dist/
+frontend/.angular/
+compose.override.yaml
+frontend/.generated/
+frontend/test-results/

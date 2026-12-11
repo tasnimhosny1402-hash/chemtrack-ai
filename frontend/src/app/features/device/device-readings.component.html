@@ -1,0 +1,132 @@
+@let page = model();
+<ng-template [ctFragment]="page.banner"></ng-template>
+<div class="grid g-map">
+  <div class="card"
+    ><div class="card-h"
+      ><div
+        ><h3><ct-icon [icon]="page.pinIcon" /> <ng-template [ctFragment]="page.simOn"></ng-template></h3
+        ><span class="sub">{{ page.sTruck }} · {{ page.cargoTxtSCargo }}</span></div
+      ><ng-template [ctFragment]="page.lvBadge"></ng-template></div
+    ><div class="card-b stack">
+      <div class="map-wrap"
+        ><ng-template [ctFragment]="page.mapSvg"></ng-template
+        ><span class="map-tag"><ng-template [ctFragment]="page.simOn2"></ng-template></span
+      ></div>
+      @if (page.sSimSection; as section) {
+        <div
+          ><div class="row between small" style="margin-bottom: 6px"
+            ><span><ct-icon [icon]="section.routeIcon" /> {{ section.lRouteT }}</span
+            ><b class="num"><ng-template [ctFragment]="section.sSimArrived"></ng-template></b></div
+          ><div [attr.class]="section.divClass"><i [attr.style]="section.iStyle"></i></div
+        ></div>
+      }
+      <div class="row-wrap between small"><ng-template [ctFragment]="page.gValid"></ng-template></div> </div
+  ></div>
+  <div class="stack">
+    <div class="card"
+      ><div class="card-b"
+        ><div class="stats">
+          <div [attr.class]="page.divClass"
+            ><small><ct-icon [icon]="page.alertIcon" /> {{ page.lLevel }}</small
+            ><b><ng-template [ctFragment]="page.lLvLvl"></ng-template></b
+          ></div>
+          <div [attr.class]="page.divClass2"
+            ><small><ct-icon [icon]="page.signalIcon" /> {{ page.lGps }}</small
+            ><b class="row" style="gap: 8px"
+              ><span [attr.class]="page.spanClass"><i></i><i></i><i></i><i></i></span
+              ><ng-template [ctFragment]="page.gFix"></ng-template></b
+          ></div>
+          <div class="stat"
+            ><small><ct-icon [icon]="page.gaugeIcon" /> {{ page.lSpeed }}</small
+            ><b
+              ><ng-template [ctFragment]="page.gFix2"></ng-template> <small>{{ page.lKmh }}</small></b
+            ></div
+          >
+          <div class="stat"
+            ><small><ct-icon [icon]="page.pinIcon2" /> {{ page.lSats }}</small
+            ><b class="num"
+              ><ng-template [ctFragment]="page.gSats"></ng-template>
+              <small>· HDOP <ng-template [ctFragment]="page.f"></ng-template></small></b
+          ></div>
+          <div [attr.class]="page.divClass3"
+            ><small><ct-icon [icon]="page.globeIcon" /> {{ page.lNet }}</small
+            ><b><ng-template [ctFragment]="page.sWifiSta"></ng-template></b
+          ></div>
+          <div [attr.class]="page.divClass4"
+            ><small><ct-icon [icon]="page.sendIcon" /> {{ page.lMail }}</small
+            ><b><ng-template [ctFragment]="page.queue"></ng-template></b
+          ></div> </div></div
+    ></div>
+    <div class="card"
+      ><div class="card-h"
+        ><div
+          ><h3><ng-template [ctFragment]="page.simOn3"></ng-template></h3
+          ><span class="sub">{{ page.lSensSub }}</span></div
+        ><ng-template [ctFragment]="page.live"></ng-template></div
+      ><div class="card-b"
+        ><div class="tels">
+          <ng-template [ctFragment]="page.tile"></ng-template>
+          <ng-template [ctFragment]="page.tile2"></ng-template>
+          <ng-template [ctFragment]="page.tile3"></ng-template>
+          <ng-template [ctFragment]="page.tile4"></ng-template>
+        </div>
+        <div [attr.class]="page.divClass5"
+          ><div
+            ><small>{{ page.lLimT }}</small
+            ><b class="num"><ng-template [ctFragment]="page.lim"></ng-template> °C</b></div
+          ><div class="lim-bar"><i [attr.style]="page.iStyle"></i><u [attr.style]="page.uStyle"></u></div
+          ><span class="small"><ng-template [ctFragment]="page.over"></ng-template></span
+        ></div> </div
+    ></div>
+  </div>
+</div>
+<div class="grid g2">
+  <div class="card"
+    ><div class="card-h"
+      ><h3>{{ page.lLogT }}</h3></div
+    ><div class="card-b"
+      ><ul class="feed"
+        ><ng-template [ctFragment]="page.feed"></ng-template></ul></div
+  ></div>
+  <div class="card"
+    ><div class="card-h"
+      ><h3>{{ page.lInfoT }}</h3></div
+    ><div class="card-b"
+      ><dl class="dl">
+        <div
+          ><dt>{{ page.lProfile }}</dt
+          ><dd
+            >{{ page.profNameSProfile }}<small>{{ page.sGasRef }}</small></dd
+          ></div
+        >
+        <div
+          ><dt>{{ page.lUptime }}</dt
+          ><dd
+            ><bdi class="mono"><ng-template [ctFragment]="page.upt"></ng-template></bdi></dd
+        ></div>
+        <div
+          ><dt><ng-template [ctFragment]="page.lR0"></ng-template></dt
+          ><dd
+            ><bdi class="mono"><ng-template [ctFragment]="page.f2"></ng-template> kΩ</bdi></dd
+          ></div
+        >
+        <div
+          ><dt>{{ page.lFrom }}</dt
+          ><dd
+            ><bdi class="mono">{{ page.sMailFrom }}</bdi></dd
+          ></div
+        >
+        <div
+          ><dt>{{ page.lNet2 }}</dt
+          ><dd><ng-template [ctFragment]="page.sWifiSta2"></ng-template></dd
+        ></div>
+        <div
+          ><dt>{{ page.lApNet }}</dt
+          ><dd
+            ><bdi class="mono">{{ page.sWifiApName }} → {{ page.sWifiAp }}</bdi></dd
+          ></div
+        >
+      </dl></div
+    ></div
+  >
+</div>

@@ -1,0 +1,34 @@
+@let page = model();
+<ct-page-heading [heading]="page.heading" />
+<div class="risk-strip three"
+  ><div class="rs rs-low"
+    ><small>{{ t('Works for real') }}</small
+    ><b><ng-template [ctFragment]="page.n"></ng-template></b></div
+  ><div class="rs rs-high"
+    ><small>{{ t('simulated') }}</small
+    ><b><ng-template [ctFragment]="page.n2"></ng-template></b></div
+  ><div class="rs rs-crit"
+    ><small>{{ t('Needs backend or integration') }}</small
+    ><b><ng-template [ctFragment]="page.n3"></ng-template></b></div
+></div>
+<div class="card"
+  ><div class="tbl-wrap"
+    ><table class="tbl"
+      ><thead
+        ><tr
+          ><th>{{ t('Feature') }}</th
+          ><th>{{ t('Status') }}</th
+          ><th>{{ t('In the prototype') }}</th
+          ><th>{{ t('Needed for real operation') }}</th></tr
+        ></thead
+      ><tbody>
+        @for (row of page.rowsRows; track $index) {
+          <tr
+            ><td class="cellmain"><ng-template [ctFragment]="row.r0"></ng-template></td
+            ><td><ng-template [ctFragment]="row.badge"></ng-template></td
+            ><td class="small"><ng-template [ctFragment]="row.r2"></ng-template></td
+            ><td class="small muted"><ng-template [ctFragment]="row.r3"></ng-template></td
+          ></tr>
+        }</tbody></table></div
+></div>
+<ng-template [ctFragment]="page.simNote"></ng-template>

@@ -1,0 +1,60 @@
+@let page = model();
+<div class="grid g2" id="ctdev-ctl">
+  <div class="card"
+    ><div class="card-h"
+      ><div
+        ><h3><ct-icon [icon]="page.bellIcon" /> {{ page.lCtlT }}</h3
+        ><span class="sub">{{ page.lCtlSub }}</span></div
+      ></div
+    ><div class="card-b stack">
+      <div class="ctrls">
+        <button class="btn btn-sm btn-primary" data-dev="test"
+          ><ct-icon [icon]="page.sendIcon" /> {{ page.lTest }}</button
+        >
+        <button class="btn btn-sm" data-dev="ack"><ct-icon [icon]="page.checkIcon" /> {{ page.lAck }}</button>
+        <button class="btn btn-sm btn-warn" data-dev="mute"
+          ><ct-icon [icon]="page.pauseIcon" /> {{ page.lMute }}</button
+        >
+        <button class="btn btn-sm" data-dev="unmute"
+          ><ct-icon [icon]="page.playIcon" /> {{ page.lUnmute }}</button
+        >
+        <button class="btn btn-sm" data-dev="cal"
+          ><ct-icon [icon]="page.refreshIcon" /> {{ page.lCalib }}</button
+        >
+        <button class="btn btn-sm btn-crit-o" data-dev="reboot"
+          ><ct-icon [icon]="page.stopIcon" /> {{ page.lReboot }}</button
+        >
+      </div>
+      <div
+        ><div class="sec-title"><ct-icon [icon]="page.sirenIcon" /> {{ page.lManT }}</div
+        ><div class="stack-s">
+          <div class="fld"
+            ><label class="lab" for="dv-mlv">{{ page.lManLv }}</label
+            ><select id="dv-mlv" data-devf="mlv">
+              @for (row of page.ows; track $index) {
+                <option [attr.value]="row.optionValue" [attr.selected]="row.selected || null"
+                  ><ng-template [ctFragment]="row.lManLvsI"></ng-template
+                ></option>
+              }</select
+          ></div>
+          <div class="fld"
+            ><label class="lab" for="dv-mmsg">{{ page.lManMsg }}</label
+            ><textarea id="dv-mmsg" rows="2" data-devf="mmsg" [attr.placeholder]="page.textareaPlaceholder">{{
+              page.dMmsg
+            }}</textarea>
+          </div>
+          <div
+            ><button class="btn btn-crit" data-dev="alert"
+              ><ct-icon [icon]="page.sirenIcon2" /> {{ page.lSend }}</button
+            ></div
+          >
+        </div></div
+      >
+    </div></div
+  >
+  <div class="card"
+    ><div class="card-h"
+      ><h3><ct-icon [icon]="page.flaskIcon" /> {{ page.lSetT }}</h3></div
+    ><div class="card-b stack"><ng-template [ctFragment]="page.c"></ng-template> </div
+  ></div>
+</div>

@@ -1,0 +1,50 @@
+@let page = model();
+<div class="roles-page"
+  ><header class="l-head"
+    ><div class="wrap l-head-in"
+      ><button class="brand-l" style="background: none; border: 0" data-a="go" data-x="home"
+        ><img
+          class="logo-img"
+          src="images/chemtrack-mark.png"
+          [alt]="t('ChemTrack logo')"
+          width="26"
+          height="34"
+        /><span>ChemTrack AI</span></button
+      ><div class="row" style="margin-inline-start: auto"
+        ><ng-template [ctFragment]="page.langBtn"></ng-template
+        ><button class="btn btn-sm back-btn" data-a="back"
+          ><ct-icon [icon]="page.arrowLIcon" /><span>{{ t('Back') }}</span></button
+        ><button class="btn btn-ghost" data-a="go" data-x="home"
+          ><ct-icon [icon]="page.arrowLIcon2" /> {{ t('Home page') }}</button
+        ></div
+      ></div
+    ></header
+  >
+  <div class="wrap" style="padding-block: 34px 60px"
+    ><div class="stack">
+      <ct-page-heading [heading]="page.heading" />
+      <div class="roles-grid">
+        @for (row of page.roles; track $index) {
+          <button
+            [attr.class]="row.buttonPickRoleClass"
+            data-a="pick-role"
+            [attr.data-x]="row.buttonPickRoleDataX"
+            ><span class="row between"
+              ><span class="r-ic"><ct-icon [icon]="row.icon" /></span
+              ><span class="r-en">{{ row.i1 }} · {{ row.rTag }}</span></span
+            ><h3>{{ row.rName }}</h3
+            ><p>{{ row.rDesc }}</p
+            ><ul>
+              @for (row1 of row.rPermsRows; track $index) {
+                <li
+                  ><ct-icon [icon]="row1.checkIcon" /><span>{{ row1.p }}</span></li
+                >
+              }</ul
+            ><span class="r-go"
+              ><span>{{ t('Enter with this role') }}</span
+              ><ct-icon [icon]="row.arrowRIcon" /></span
+          ></button>
+        }
+      </div>
+      <ng-template [ctFragment]="page.simNote"></ng-template> </div></div
+></div>

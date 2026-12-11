@@ -1,0 +1,14 @@
+@let page = model();
+<ct-page-heading [heading]="page.heading" />
+<div class="tabs" role="tablist">
+  @for (row of page.tRows; track $index) {
+    <button
+      [attr.class]="row.buttonRmTabClass"
+      role="tab"
+      [attr.aria-selected]="row.buttonRmTabAriaSelected"
+      data-a="rm-tab"
+      [attr.data-x]="row.buttonRmTabDataX"
+      ><ct-icon [icon]="row.icon" /> <ng-template [ctFragment]="row.x1"></ng-template
+    ></button>
+  }</div
+><ng-template [ctFragment]="page.body"></ng-template>

@@ -1,0 +1,5 @@
+@let page = model();
+<ct-page-heading [heading]="page.heading" />
+<div class="card"
+  ><div class="card-b"><ng-template [ctFragment]="page.lookupSearch"></ng-template></div></div
+><ng-template [ctFragment]="page.lookupResult"></ng-template>

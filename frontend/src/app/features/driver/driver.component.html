@@ -1,0 +1,41 @@
+@let page = model();
+<ct-page-heading [heading]="page.heading" />
+<div class="phone"
+  ><div class="ph-top"
+    ><span><ct-icon [icon]="page.idIcon" /> {{ page.drvName }}</span
+    ><ng-template [ctFragment]="page.licBadge"></ng-template
+  ></div>
+  @if (page.sUiDrvMsgSection; as section) {
+    <div class="notice ok"
+      ><ct-icon [icon]="section.checkIcon" /><span>{{ section.sUiDrvMsg }}</span></div
+    >
+  }
+  @if (page.sUiSosSection; as section) {
+    <div class="sos-confirm"
+      ><b><ct-icon [icon]="section.sirenIcon" /> {{ t('Confirm emergency report') }}</b
+      ><p
+        >{{
+          t(
+            'A critical alert will be created instantly for the safety officer and the carrier within the platform. For immediate danger, call emergency services on'
+          )
+        }}
+        <bdi class="mono">9999</bdi>.</p
+      ><div class="row-wrap"
+        ><button class="btn btn-crit" data-a="sos-go">{{ t('Confirm report') }}</button
+        ><button class="btn" data-a="sos-cancel">{{ t('Cancel') }}</button></div
+      ></div
+    >
+  }
+  <ng-template [ctFragment]="page.cur"></ng-template>
+  @if (page.mineLength1Section; as section) {
+    <div class="ph-card"
+      ><b>{{ t('My shipments (') }}{{ section.mineLength }})</b>
+      @for (row1 of section.mineRows; track $index) {
+        <div class="row between small" style="margin-top: 6px"
+          ><span><ng-template [ctFragment]="row1.bid"></ng-template> · {{ row1.rChemSChemIdName }}</span
+          ><ng-template [ctFragment]="row1.stBadge"></ng-template
+        ></div>
+      }
+    </div>
+  }
+</div>

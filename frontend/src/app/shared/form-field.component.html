@@ -1,0 +1,55 @@
+@let f = field();
+<div [class]="'fld ' + (f.options.cls ?? '')" [class.has-err]="!!f.error">
+  <label class="lab" [for]="f.id"
+    >{{ f.label }}
+    @if (f.options.req) {
+      <i class="req">*</i>
+    }
+  </label>
+  @switch (f.type) {
+    @case ('select') {
+      <select [id]="f.id" [attr.data-f]="f.path" [attr.data-r]="f.options.r ? '1' : null">
+        <option value="" [selected]="!f.value">{{ f.placeholder }}</option>
+        @for (item of f.options.options; track $index) {
+          <option [value]="item[0]" [selected]="item[0] === f.value">{{ item[1] }}</option>
+        }
+      </select>
+    }
+    @case ('textarea') {
+      <textarea
+        [id]="f.id"
+        [attr.data-f]="f.path"
+        [rows]="f.options.rows || 3"
+        [placeholder]="f.placeholder"
+        [value]="f.value"
+      ></textarea>
+    }
+    @case ('ro') {
+      <div class="ro" [id]="f.id">
+        @if (f.options.html != null) {
+          <ng-template [ctFragment]="f.options.html"></ng-template>
+        } @else {
+          {{ f.value || '—' }}
+        }
+      </div>
+    }
+    @default {
+      <input
+        [id]="f.id"
+        [type]="f.type"
+        [attr.data-f]="f.path"
+        [value]="f.value"
+        [placeholder]="f.placeholder"
+        [attr.min]="f.options.min ?? null"
+        [attr.dir]="f.options.dir ?? null"
+        [attr.data-r]="f.options.r ? '1' : null"
+      />
+    }
+  }
+  @if (f.options.hint) {
+    <small class="hint">{{ f.options.hint }}</small>
+  }
+  @if (f.error) {
+    <small class="err">{{ f.error }}</small>
+  }
+</div>
