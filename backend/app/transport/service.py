@@ -28,6 +28,10 @@ def records(db, user, *, fleet, shipment_id=None):
         raise HTTPException(404, "Trip not found")
     if fleet:
         row["received_at"] = db.execute("SELECT received_at FROM shipments WHERE id=%s", (shipment_id,)).fetchone()["received_at"]
+    else:
+        row["incidents"] = db.execute("""SELECT id,description,status,reported_at FROM trip_incidents
+                                         WHERE shipment_id=%s AND reporter_id=%s ORDER BY reported_at DESC,id""",
+                                      (shipment_id, user.id)).fetchall()
     row["events"] = db.execute(
         """SELECT kind,checkpoint,recorded_at FROM trip_events
                                 WHERE shipment_id=%s ORDER BY version""",

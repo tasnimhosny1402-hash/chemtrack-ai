@@ -5,6 +5,7 @@ import { omanTime } from '../../shared/oman-time';
 import { WarehouseReceiptComponent } from '../receiving/receipt.component';
 import { WorkspacePage } from '../workspace/workspace-page';
 import { origins } from '../customs-review/customs-api';
+import { incidentStates } from '../trip-incidents/incident-api';
 import { states, transportApi, type Detail, type ProgressKind, type Trip, type TransportView } from './transport-api';
 
 abstract class TransportPage extends WorkspacePage {
@@ -32,6 +33,7 @@ export class TransportListPage extends TransportPage implements OnInit {
 @Component({ templateUrl: './trip-detail.html', imports: [RouterLink, IconComponent, WarehouseReceiptComponent], styleUrl: './transport.css' })
 export class TripDetailPage extends TransportPage implements OnInit {
   readonly row = signal<Detail | null>(null);
+  readonly incidentStates = incidentStates;
   readonly point = signal('');
   readonly latestEvents = computed(() => [...(this.row()?.events ?? [])].reverse());
   readonly events = {

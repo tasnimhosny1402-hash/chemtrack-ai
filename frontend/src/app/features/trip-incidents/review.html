@@ -1,0 +1,47 @@
+<article class="review-page">
+  <a class="back-link" routerLink="/workspace/incidents">
+    <ct-icon aria-hidden="true" [icon]="{name: ar() ? 'arrowR' : 'arrowL', size: 16}" />
+    {{ t('Incident reports', 'بلاغات الحوادث') }}
+  </a>
+  <header class="review-header">
+    <h1>{{ t('Incident review', 'مراجعة البلاغ') }}</h1>
+    @if (row(); as r) {
+      <span class="review-state" [attr.data-state]="r.status">
+        <ct-icon aria-hidden="true" [icon]="{name: r.status === 'open' ? 'clock' : r.status === 'closed' ? 'check' : 'flag', size: 15}" />
+        {{ states[r.status][ar() ? 1 : 0] }}
+      </span>
+    }
+  </header>
+  @if (row(); as r) {
+    <div class="review-panels">
+      <section class="card review-panel" aria-labelledby="statement-title">
+        <h2 id="statement-title"><ct-icon aria-hidden="true" [icon]="{name: 'report', size: 19}" />{{ t('Driver report', 'إفادة السائق') }}</h2>
+        <p class="statement" dir="auto">{{ r.description }}</p>
+        <dl class="review-facts">
+          <div><dt>{{ t('Shipment', 'الشحنة') }}</dt><dd><bdi>{{ r.registration_number }}</bdi></dd></div>
+          <div><dt>{{ t('Origin', 'المنفذ') }}</dt><dd>{{ origins[r.origin][ar() ? 1 : 0] }}</dd></div>
+          <div><dt>{{ t('Reported by', 'مقدّم البلاغ') }}</dt><dd><bdi>{{ r.reporter }}</bdi></dd></div>
+          <div><dt>{{ t('Reported at · Oman', 'وقت البلاغ بتوقيت عُمان') }}</dt><dd><time [attr.datetime]="r.reported_at">{{ time(r.reported_at, ar()) }}</time></dd></div>
+        </dl>
+      </section>
+      <section class="card review-panel" aria-labelledby="decision-title">
+        <h2 id="decision-title"><ct-icon aria-hidden="true" [icon]="{name: 'shield', size: 19}" />{{ t('Safety decision', 'قرار مسؤول السلامة') }}</h2>
+        @if (r.status === 'open') {
+          <label class="fld">{{ t('Decision reason', 'سبب القرار') }}
+            <textarea #field rows="3" maxlength="1000" required dir="auto" (input)="note.set(field.value)"></textarea>
+          </label>
+          <div class="decision-actions">
+            <button class="btn btn-ok" [disabled]="busy() || !note().trim()" (click)="decide('closed')">{{ t('Close report', 'إغلاق البلاغ') }}</button>
+            <button class="btn btn-warn" [disabled]="busy() || !note().trim()" (click)="decide('escalated')">{{ t('Approve escalation', 'اعتماد التصعيد') }}</button>
+          </div>
+        } @else {
+          <div><h3>{{ t('Decision reason', 'سبب القرار') }}</h3><p class="decision-note" dir="auto">{{ r.note }}</p></div>
+          <dl class="review-facts">
+            <div><dt>{{ t('Reviewed by', 'المراجع') }}</dt><dd><bdi>{{ r.reviewer }}</bdi></dd></div>
+            <div><dt>{{ t('Decision time · Oman', 'وقت القرار بتوقيت عُمان') }}</dt><dd><time [attr.datetime]="r.reviewed_at">{{ time(r.reviewed_at!, ar()) }}</time></dd></div>
+          </dl>
+        }
+      </section>
+    </div>
+  }
+</article>

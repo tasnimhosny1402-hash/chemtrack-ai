@@ -37,6 +37,8 @@ class Permission(StrEnum):
     MANAGE_FLEET = "fleet.dispatch"
     READ_INVENTORY = "warehouse.inventory.read"
     RECEIVE_SHIPMENT = "warehouse.receive"
+    REPORT_INCIDENT = "incident.report"
+    REVIEW_INCIDENT = "incident.review"
     DRIVE_TRIP = "trip.drive"
     MANAGE_ACCESS = "access.manage"
     READ_SHIPMENTS = "shipment.read"

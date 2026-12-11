@@ -1,0 +1,15 @@
+<section class="card workspace-sheet sheet-form">
+  <header class="sheet-heading"><h1>{{ t('Report an incident', 'إبلاغ عن حادث') }}</h1>
+    <a class="btn btn-outline" [routerLink]="['/workspace/trips', id]">{{ t('Trip details', 'تفاصيل الرحلة') }}</a></header>
+  @if (trip(); as r) {
+    <strong><bdi>{{ r.registration_number }}</bdi></strong>
+    @if (r.status === 'started') {
+      <form class="sheet-body" (submit)="$event.preventDefault(); report()">
+        <label class="fld">{{ t('What happened?', 'ماذا حدث؟') }}
+          <textarea #field rows="4" required maxlength="1000" dir="auto" (input)="description.set(field.value)"></textarea>
+        </label>
+        <footer class="sheet-actions"><button class="btn btn-primary" [disabled]="busy() || !description().trim()">{{ t('Send report', 'إرسال البلاغ') }}</button></footer>
+      </form>
+    } @else { <p>{{ t('Reports can be filed while the trip is in progress.', 'يمكن رفع بلاغ أثناء سير الرحلة.') }}</p> }
+  }
+</section>
