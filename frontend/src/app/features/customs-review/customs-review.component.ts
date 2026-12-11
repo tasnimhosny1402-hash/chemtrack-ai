@@ -6,11 +6,14 @@ import { customsApi, origins, type CustomsCase } from './customs-api';
 export class CustomsReviewComponent implements OnInit {
   readonly ar = input(false);
   readonly mayApprove = input.required<boolean>();
+  readonly mayReturn = input.required<boolean>();
   readonly failed = output<unknown>();
   readonly cases = signal<CustomsCase[] | null>(null);
   readonly selected = signal<CustomsCase | null>(null);
   readonly busy = signal(false);
-  readonly approved = signal('');
+  readonly result = signal<{ number: string; returned: boolean } | null>(null);
+  readonly returning = signal(false);
+  readonly reason = signal('');
   readonly stale = signal(false);
   readonly origins = origins;
 
@@ -23,13 +26,18 @@ export class CustomsReviewComponent implements OnInit {
   ngOnInit() {
     void this.refresh();
   }
+  select(item: CustomsCase | null) {
+    this.selected.set(item);
+    this.returning.set(false);
+    this.reason.set('');
+  }
   async refresh() {
     if (this.busy()) return;
     this.busy.set(true);
-    this.selected.set(null);
+    this.select(null);
     this.cases.set(null);
     this.stale.set(false);
-    this.approved.set('');
+    this.result.set(null);
     try {
       this.cases.set(await customsApi.queue());
     } catch (error) {
@@ -38,18 +46,19 @@ export class CustomsReviewComponent implements OnInit {
       this.busy.set(false);
     }
   }
-  async approve(item: CustomsCase) {
+  async decide(item: CustomsCase, returnReason?: string) {
     if (this.busy()) return;
     this.busy.set(true);
-    this.approved.set('');
+    this.result.set(null);
     try {
-      await customsApi.approve(item);
-      this.approved.set(item.registration_number);
-      this.selected.set(null);
+      if (returnReason === undefined) await customsApi.approve(item);
+      else await customsApi.returnForCorrection(item, returnReason.trim());
+      this.result.set({ number: item.registration_number, returned: returnReason !== undefined });
+      this.select(null);
       this.cases.update(rows => rows?.filter(row => row.id !== item.id) ?? []);
     } catch (error) {
       if (error instanceof ApiError && [404, 409].includes(error.status)) {
-        this.selected.set(null);
+        this.select(null);
         this.cases.set(null);
         this.stale.set(true);
       } else this.failed.emit(error);

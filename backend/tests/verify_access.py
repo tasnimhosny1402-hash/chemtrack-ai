@@ -185,7 +185,7 @@ def verify():
             client.base = base
         wait_ready(owner)
         assert owner.call("GET", path) == draft
-        assert sql("SELECT version_num FROM alembic_version") == "0004_customs_queue"
+        assert sql("SELECT version_num FROM alembic_version") == "0005_customs_returns"
         assert owner.call("GET", "shipments/" + registered["id"]) == registered
         verify_customs(admin, public, clients, registered, draft, sql)
         admin.call("PATCH", "admin/accounts/" + uid, 204, {"roles": ["owner"], "active": False})

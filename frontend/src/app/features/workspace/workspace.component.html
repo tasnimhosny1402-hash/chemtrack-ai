@@ -44,7 +44,8 @@
       <ct-shipment-registration [user]="u" [ar]="ar()" (failed)="failure($event)" />
     }
     @if (u.permissions.includes('customs.review')) {
-      <ct-customs-review [ar]="ar()" [mayApprove]="u.permissions.includes('customs.approve')" (failed)="failure($event)" />
+      <ct-customs-review [ar]="ar()" [mayApprove]="u.permissions.includes('customs.approve')"
+        [mayReturn]="u.permissions.includes('customs.return')" (failed)="failure($event)" />
     }
     <ct-feature-access [features]="directory()?.features ?? u.features" [ar]="ar()" />
     <details class="card card-b">

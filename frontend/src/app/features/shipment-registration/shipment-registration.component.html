@@ -1,7 +1,7 @@
 <section class="card card-b stack">
   <h2>{{ t('Shipment registration', 'تسجيل الشحنات') }}</h2>
   @if (permitted('create')) {
-    <form class="row-wrap" (submit)="create($event)">
+    <form class="reference-form" (submit)="create($event)">
       <label class="fld"
         >{{ t('Shipment reference', 'مرجع الشحنة') }}<input name="reference" maxlength="80" required
       /></label>
@@ -32,13 +32,7 @@
                 <bdi>{{ row.registration_number ?? '—' }}</bdi>
               </td>
               <td>
-                {{
-                  row.status === 'draft'
-                    ? t('Draft', 'مسودة')
-                    : row.status === 'customs_approved'
-                      ? t('Customs approved', 'معتمدة جمركيًا')
-                      : t('Awaiting customs review', 'بانتظار المراجعة الجمركية')
-                }}
+                {{ statusLabel(row.status) }}
               </td>
             </tr>
           }
@@ -48,8 +42,8 @@
   } @else if (directory()) {
     <p>{{ t('Your organization has no shipments yet.', 'لا توجد شحنات لجهتك حتى الآن.') }}</p>
   }
-  @if (!directory() && !busy()) {
-    <button class="btn" (click)="refresh()">{{ t('Reload shipments', 'إعادة تحميل الشحنات') }}</button>
+  @if (!busy()) {
+    <button class="btn reload" [disabled]="dirty()" (click)="refresh()">{{ t('Reload shipments', 'إعادة تحميل الشحنات') }}</button>
   }
 </section>
 
@@ -58,6 +52,12 @@
     @if (fields(); as f) {
       <section class="card card-b stack">
         <h3>{{ row.reference }}</h3>
+        @if (row.return_reason) {
+          <div class="return-note">
+            <strong>{{ t('Reason for return', 'سبب الإرجاع') }}</strong>
+            <p dir="auto">{{ row.return_reason }}</p>
+          </div>
+        }
         <p>
           {{ t('Importer', 'المستورد') }} · {{ user().organization }}
           @if (dir.importer_license; as license) {
@@ -78,7 +78,7 @@
         }
         <fieldset
           class="fgrid"
-          [disabled]="busy() || conflict() || row.status !== 'draft' || !permitted('edit')"
+          [disabled]="busy() || conflict() || !editable(row) || !permitted('edit')"
         >
           <legend>{{ t('Transport request', 'طلب النقل') }}</legend>
           <label class="fld"
@@ -185,7 +185,7 @@
           <button class="btn" [disabled]="busy()" (click)="refresh()">
             {{ t('Reload current record', 'تحميل أحدث نسخة') }}
           </button>
-        } @else if (row.status === 'draft') {
+        } @else if (editable(row)) {
           <div class="row-wrap">
             @if (permitted('edit')) {
               <button class="btn" [disabled]="busy() || !dirty()" (click)="save()">
@@ -199,7 +199,7 @@
             }
             @if (permitted('submit')) {
               <button class="btn btn-primary" [disabled]="busy() || dirty()" (click)="submit()">
-                {{ t('Submit for customs review', 'إرسال للمراجعة الجمركية') }}
+                {{ row.status === 'returned' ? t('Resubmit for customs review', 'إعادة الإرسال للمراجعة الجمركية') : t('Submit for customs review', 'إرسال للمراجعة الجمركية') }}
               </button>
             }
           </div>
