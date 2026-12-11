@@ -83,6 +83,12 @@ test('home shows operational features and handoffs in both languages', async ({ 
   for (const arabic of [false, true]) {
     if (arabic) await page.locator('.l-head [data-a="lang"]').click();
     await expect(page.locator('ct-home a[href="/#roles"]')).toHaveCount(0);
+    const verification = page.getByPlaceholder(arabic ? 'الصق رابط التحقق' : 'Paste the verification link');
+    await expect(verification).toHaveCSS('direction', arabic ? 'rtl' : 'ltr');
+    await verification.fill('/verify/00000000-0000-4000-8000-000000000001');
+    await expect(verification).toHaveCSS('direction', 'ltr');
+    await verification.fill('');
+    await expect(verification).toHaveCSS('direction', arabic ? 'rtl' : 'ltr');
     const features = page.getByRole('region', { name: arabic ? 'المزايا' : 'Features', exact: true });
     const lifecycle = page.getByRole('region', { name: arabic ? 'دورة حياة الشحنة' : 'Shipment lifecycle' });
     await expect(features.getByRole('heading', { level: 3 })).toHaveCount(4);

@@ -37,8 +37,8 @@
         <form class="hero-track" (submit)="verify($event, qrInput)" novalidate>
           <label for="verification-link">{{ t('Verify a shipment') }}</label>
           <div class="tracking-controls">
-            <input #qrInput class="inp" id="verification-link" type="text" inputmode="url" dir="auto"
-                   autocomplete="off" spellcheck="false" [placeholder]="t('Paste the link from the QR code')"
+            <input #qrInput class="inp" id="verification-link" type="text" inputmode="url" dir="ltr"
+                   autocomplete="off" spellcheck="false" [placeholder]="t('Paste the verification link')"
                    [attr.aria-invalid]="invalidLink()" [attr.aria-describedby]="invalidLink() ? 'qr-error' : null"
                    (input)="invalidLink.set(false)" />
             <button class="btn btn-primary" type="submit">{{ t('Verify') }}</button>

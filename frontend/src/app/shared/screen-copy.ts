@@ -50,7 +50,7 @@ export const arabicCopy: Record<string, string> = {
   Workspace: 'مساحة العمل',
   'Open platform': 'الدخول إلى المنصة',
   'Verify a shipment': 'التحقق من شحنة',
-  'Paste the link from the QR code': 'الصق الرابط الموجود في رمز QR',
+  'Paste the verification link': 'الصق رابط التحقق',
   Verify: 'تحقّق',
   'Enter a shipment QR link issued by this platform.': 'أدخل رابط التحقق الموجود في رمز QR الصادر عن المنصة.',
   'ChemTrack logo': 'شعار ChemTrack',
