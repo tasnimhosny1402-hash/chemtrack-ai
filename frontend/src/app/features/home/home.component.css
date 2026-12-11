@@ -15,7 +15,8 @@
 }
 .hero-track label { font-weight: 650; }
 .tracking-controls { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: .6rem; }
-.tracking-controls .inp { min-width: 0; }
+.tracking-controls .inp { min-width: 0; text-align: start; }
+.tracking-controls .inp:placeholder-shown { direction: inherit; }
 .link-error { margin: 0; color: var(--red-ink); }
 .tracking-controls .inp, .tracking-controls button { min-height: 2.75rem; }
 .shipment-preview { margin: 0; }
