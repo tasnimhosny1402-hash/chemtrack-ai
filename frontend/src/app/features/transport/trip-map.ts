@@ -4,7 +4,9 @@ import { loadTripMap } from './maps-loader';
 import { importLibrary } from '@googlemaps/js-api-loader';
 import { origins } from '../customs-review/customs-api';
 import { TruckPosition } from './truck-position';
-import type { Detail, TransportView } from './transport-api';
+import type { Detail, GPSState, TransportView } from './transport-api';
+
+export type MapTrip = Pick<Detail, 'id' | 'origin' | 'destination_ar' | 'destination_en' | 'status' | 'maps_browser_key' | 'events'>;
 
 @Component({
   selector: 'ct-trip-map',
@@ -32,7 +34,7 @@ import type { Detail, TransportView } from './transport-api';
       @if (map(); as openMap) {
         @if (trip().status === 'started' || trip().status === 'completed') {
           <ct-truck-position [map]="openMap" [tripId]="trip().id" [view]="view()" [ar]="ar()"
-            (hasPosition)="truckVisible.set($event)" />
+            [supplied]="suppliedGps()" (hasPosition)="truckVisible.set($event)" />
         }
       }
     </section>`,
@@ -50,9 +52,10 @@ import type { Detail, TransportView } from './transport-api';
   `],
 })
 export class TripMap {
-  readonly trip = input.required<Detail>();
+  readonly trip = input.required<MapTrip>();
   readonly ar = input.required<boolean>();
   readonly view = input.required<TransportView>();
+  readonly suppliedGps = input<GPSState>();
   readonly origins = origins;
   readonly route = signal<google.maps.routes.Route | null>(null);
   readonly routeFailed = signal(false);

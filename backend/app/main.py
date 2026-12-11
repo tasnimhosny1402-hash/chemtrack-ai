@@ -67,6 +67,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
                 "Referrer-Policy": "no-referrer", "X-Robots-Tag": "noindex, nofollow", "Cache-Control": "no-store",
             })
 
+        @app.get("/mobile-map", include_in_schema=False)
         @app.get("/workspace/{page:path}", include_in_schema=False)
         @app.get("/workspace", include_in_schema=False)
         def workspace():

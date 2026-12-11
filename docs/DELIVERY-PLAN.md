@@ -62,9 +62,11 @@ Under **Fleet links**, the administrator links a registered carrier to its works
 
 Under **My trips**, the assigned driver can start the trip, record named checkpoints and end the trip. The carrier and driver see the same event history in Oman time. Trip milestones are entered by the driver. Vehicle GPS updates are recorded separately. Confirm jurisdiction boundaries with stakeholders before production.
 
-### Driver mobile client (planned)
+### Driver mobile pilot
 
-The dashboard is the current driver client. The dedicated Android and iOS app will use Kotlin Multiplatform (KMP). It will use the same authenticated driver API for assigned trips, trip details, start, checkpoints and completion. FastAPI enforces assignment scope and records progress for both clients. Start the mobile pilot after verifying GPS ingestion and the carrier map with two simulated fixes. Its first slice covers sign-in, the assigned trip and relaying GPS messages. Agree the phone-to-device link with the hardware team and verify offline retries, secure credential storage and background delivery on physical devices.
+The [Kotlin Multiplatform driver client](../mobile/README.md) shares Compose screens and a session-scoped FastAPI client across Android and iOS. Drivers can view assigned trips, start and end a trip, register a named checkpoint with an optional pin or Places result, report an incident, view trip history and their incident decisions, inspect the route and GPS track, and manage their profile and password. The server enforces the same record scope and version checks as the dashboard.
+
+The development build can send a simulated fix over HTTPS for the selected active trip using a provisioned test device. The operational phone-to-IoT transport, secure durable provisioning, offline queue and background transmission are the next hardware integration slice. The current session and device token are held in memory. Release packaging targets the Hermes hostname and requires the matching server release before deployment.
 
 ## Phase 4 · Warehouse receiving
 
