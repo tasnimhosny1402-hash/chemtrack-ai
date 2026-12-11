@@ -1,7 +1,6 @@
 <section class="card workspace-sheet">
   <header class="sheet-heading">
     <h1>{{ t('Accounts', 'الحسابات') }}</h1>
-    <a class="btn btn-primary" routerLink="/workspace/accounts/new">{{ t('Create account', 'إضافة حساب') }}</a>
   </header>
   <ul class="account-list">
     @for (a of directory().accounts; track a.id) {
@@ -43,4 +42,11 @@
       </li>
     }
   </ul>
+  <footer class="sheet-actions directory-actions">
+    @let addLabel = t('Create account', 'إضافة حساب');
+    <a class="btn btn-primary add-action" routerLink="/workspace/accounts/new"
+       [attr.aria-label]="addLabel" [attr.title]="addLabel">
+      <ct-icon aria-hidden="true" [icon]="{ name: 'plus', size: 22 }" />
+    </a>
+  </footer>
 </section>

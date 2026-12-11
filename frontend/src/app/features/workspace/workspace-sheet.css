@@ -64,6 +64,14 @@
   border-block-start: 1px solid var(--line);
   padding-block-start: 1rem;
 }
+.directory-actions {
+  justify-content: flex-end;
+}
+.add-action {
+  inline-size: 2.75rem;
+  block-size: 2.75rem;
+  padding: 0;
+}
 .workspace-sheet .tbl-wrap {
   min-width: 0;
   border: 1px solid var(--line);
