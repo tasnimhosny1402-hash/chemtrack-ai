@@ -1,6 +1,6 @@
 export const arabicCopy: Record<string, string> = {
   'Track hazardous chemical shipments across Oman': 'تتبّع شحنات المواد الكيميائية الخطرة في عُمان',
-  'Follow each shipment from registration and customs review through transport and delivery.': 'تابع كل شحنة من التسجيل والمراجعة الجمركية حتى النقل والتسليم.',
+  'Importers, customs officers, carriers, warehouses and final recipients share one record for each shipment.': 'تربط المنصة المستورد والجمارك وشركة النقل والمستودع والمستلم النهائي في سجل واحد لكل شحنة.',
   'Explore the platform': 'استكشف المنصة',
   'Choose a role and explore with demo data.': 'اختر دورًا وتصفّح ببيانات تجريبية.',
   'Watch the guided demo': 'شاهد العرض الموجّه',
@@ -67,7 +67,7 @@ export const arabicCopy: Record<string, string> = {
   'Track Shipment': 'تتبع شحنة',
   Features: 'المزايا',
   'Shipment lifecycle': 'دورة حياة الشحنة',
-  'Each team can see who has the shipment and who acts next. A shared record helps resolve handover questions with fewer calls.': 'يسهّل سجل الشحنة معرفة الجهة المسؤولة عنها في كل مرحلة، ويقلّل الحاجة إلى الاتصالات للتأكد من التسليم والاستلام.',
+  'See who received the shipment, what customs decided and how the incident review ended.': 'معرفة من استلم الشحنة، وما قرّرته الجمارك، ونتيجة مراجعة الحادث.',
   '© 2026 · Independent competition prototype. Demo data is fictional.': '© 2026 · نموذج مستقل للمسابقة ببيانات تجريبية.',
   'Expected Impact': 'الأثر المتوقع',
   'Choose role': 'اختيار الدور',
