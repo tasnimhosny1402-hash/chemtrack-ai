@@ -1,0 +1,45 @@
+import { request } from '../workspace/workspace-api';
+import { Origin } from '../customs-review/customs-api';
+import type { Entry } from '../shipment-registration/registration-api';
+
+export interface FleetDirectory {
+  carriers: (Entry & { organization_id: string | null; version: number })[];
+  drivers: (Entry & { carrier_id: string; account_id: string | null })[];
+}
+export const states = {
+  ready: ['Ready to assign', 'جاهزة للإسناد'],
+  assigned: ['Assigned', 'مسندة'],
+  started: ['In transit', 'قيد النقل'],
+  completed: ['Completed', 'مكتملة'],
+  checkpoint: ['Checkpoint', 'نقطة مرور'],
+} as const;
+export type ProgressKind = 'started' | 'completed' | 'checkpoint';
+export interface Trip {
+  id: string;
+  registration_number: string;
+  permit_number: string;
+  reference: string;
+  origin: Origin;
+  warehouse_ar: string;
+  warehouse_en: string;
+  driver_en: string;
+  driver_ar: string;
+  vehicle_ar: string;
+  vehicle_en: string;
+  status: 'assigned' | 'started' | 'completed' | null;
+  version: number | null;
+}
+export interface Detail extends Trip {
+  events: { kind: ProgressKind | 'assigned'; checkpoint: string | null; recorded_at: string }[];
+}
+export type TransportView = 'fleet' | 'trips';
+export const transportApi = {
+  links: () => request<FleetDirectory>('admin/fleet-links'),
+  configure: (id: string, version: number, organization_id: string | null, drivers: Record<string, string>) =>
+    request<void>('admin/fleet-links/' + encodeURIComponent(id), 'PUT', { version, organization_id, drivers }),
+  list: (view: TransportView) => request<Trip[]>('transport/' + view),
+  detail: (view: TransportView, id: string) => request<Detail>('transport/' + view + '/' + encodeURIComponent(id)),
+  assign: (id: string) => request<void>('transport/fleet/' + encodeURIComponent(id) + '/assign', 'POST'),
+  advance: (id: string, version: number, kind: ProgressKind, checkpoint?: string) =>
+    request<void>('transport/trips/' + encodeURIComponent(id) + '/events', 'POST', { version, kind, checkpoint }),
+};

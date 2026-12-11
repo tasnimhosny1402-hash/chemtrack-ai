@@ -1,0 +1,41 @@
+<section class="workspace-sheet card">
+  <header class="sheet-heading">
+    <h1>{{ row()?.registration_number ?? title() }}</h1>
+    <a class="btn btn-outline" [routerLink]="['/workspace',view]">{{ title() }}</a>
+  </header>
+  @if (row(); as r) {
+    <p><strong>{{ states[r.status ?? 'ready'][ar() ? 1 : 0] }}</strong> · {{ t('Permit', 'التصريح') }} <bdi>{{ r.permit_number }}</bdi></p>
+    <p>{{ origins[r.origin][ar() ? 1 : 0] }} · {{ ar() ? r.warehouse_ar : r.warehouse_en }}</p>
+    <p>{{ t('Driver', 'السائق') }} · {{ ar() ? r.driver_ar : r.driver_en }}<br>
+       {{ t('Vehicle', 'المركبة') }} · {{ ar() ? r.vehicle_ar : r.vehicle_en }}</p>
+    @if (view === 'fleet' && !r.status) {
+      <div class="sheet-actions"><button class="btn btn-primary" [disabled]="busy()" (click)="act('assign')">{{ t('Assign trip to registered driver', 'إسناد الرحلة للسائق المسجّل') }}</button></div>
+    }
+    @if (view === 'trips' && r.status === 'assigned') {
+      <div class="sheet-actions"><button class="btn btn-primary" [disabled]="busy()" (click)="act('started')">{{ t('Start trip', 'بدء الرحلة') }}</button></div>
+    }
+    @if (view === 'trips' && r.status === 'started') {
+      <form class="sheet-body" (submit)="$event.preventDefault(); act('checkpoint')">
+        <label class="fld">{{ t('Checkpoint name', 'اسم نقطة المرور') }}
+          <input #cp required maxlength="120" [value]="point()" (input)="point.set(cp.value)" />
+        </label>
+        <div class="sheet-actions">
+          <button class="btn btn-outline" [disabled]="busy() || !point().trim()">{{ t('Record checkpoint', 'تسجيل نقطة مرور') }}</button>
+          <button class="btn btn-primary" type="button" [disabled]="busy()" (click)="act('completed')">{{ t('End trip', 'إنهاء الرحلة') }}</button>
+        </div>
+      </form>
+    }
+    @if (r.events.length) {
+      <h2>{{ t('Trip history', 'سجل الرحلة') }}</h2>
+      <div class="tbl-wrap"><table class="tbl"><thead><tr>
+        <th>{{ t('Event', 'الحدث') }}</th><th>{{ t('Oman time', 'توقيت عُمان') }}</th>
+      </tr></thead><tbody>
+        @for (e of r.events; track $index) {
+          <tr><td>{{ states[e.kind][ar() ? 1 : 0] }} @if (e.checkpoint) { · {{ e.checkpoint }} }</td>
+            <td><time [attr.datetime]="e.recorded_at">{{ time(e.recorded_at) }}</time></td></tr>
+        }
+      </tbody></table></div>
+    }
+  }
+  <div><button class="btn btn-outline" [disabled]="busy()" (click)="refresh()">{{ t('Refresh', 'تحديث') }}</button></div>
+</section>

@@ -47,6 +47,9 @@ export const pages = {
   permits: {
     path: 'permits', icon: 'doc', en: 'Transport permits', ar: 'تصاريح النقل', permission: 'customs.permit.issue',
   },
+  fleetLinks: { path: 'fleet-links', icon: 'users', en: 'Fleet links', ar: 'ربط الأسطول', permission: 'access.manage' },
+  fleet: { path: 'fleet', icon: 'truck', en: 'Fleet shipments', ar: 'شحنات الأسطول', permission: 'fleet.dispatch' },
+  trips: { path: 'trips', icon: 'route', en: 'My trips', ar: 'رحلاتي', permission: 'trip.drive' },
   profile: { path: 'profile', icon: 'user', en: 'Profile', ar: 'الملف الشخصي', permission: '' },
   access: {
     path: 'permissions',

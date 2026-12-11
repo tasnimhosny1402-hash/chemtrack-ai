@@ -1,0 +1,37 @@
+<section class="workspace-sheet sheet-form card">
+  <header class="sheet-heading"><h1>{{ t('Fleet links', 'ربط الأسطول') }}</h1>
+    <button class="btn btn-outline" [disabled]="busy()" (click)="refresh()">{{ t('Refresh', 'تحديث') }}</button>
+  </header>
+  @if (registry(); as registry) {
+    <form class="sheet-body" (submit)="save($event)">
+      <label class="fld">{{ t('Registered carrier', 'الناقل المسجّل') }}
+        <select #carrier [value]="carrierId()" (change)="selectCarrier(carrier.value)" [disabled]="busy()">
+          <option value="">{{ t('Choose a carrier', 'اختر الناقل') }}</option>
+          @for (c of registry.carriers; track c.id) { <option [value]="c.id">{{ ar() ? c.name_ar : c.name_en }}</option> }
+        </select>
+      </label>
+      @if (carrierId()) {
+        <label class="fld">{{ t('Workspace organization', 'جهة النقل في النظام') }}
+          <select #org [value]="orgId()" (change)="selectOrg(org.value)" [disabled]="busy()">
+            <option value="">{{ t('Unlinked', 'غير مرتبط') }}</option>
+            @for (o of organizations(); track o.id) { <option [value]="o.id" [selected]="o.id === orgId()">{{ o.name }}</option> }
+          </select>
+        </label>
+        @if (orgId()) {
+          <fieldset class="choice-group sheet-body">
+            <legend>{{ t('Driver accounts', 'حسابات السائقين') }}</legend>
+            @for (d of drivers(); track d.id) {
+              <label class="fld">{{ ar() ? d.name_ar : d.name_en }}
+                <select #account (change)="setAccount(d.id, account.value)" [disabled]="busy()">
+                  <option value="" [selected]="!accounts()[d.id]">{{ t('Unlinked', 'غير مرتبط') }}</option>
+                  @for (a of eligible(); track a.id) { <option [value]="a.id" [selected]="accounts()[d.id] === a.id">{{ a.username }}</option> }
+                </select>
+              </label>
+            }
+          </fieldset>
+        }
+        <footer class="sheet-actions"><button class="btn btn-primary" [disabled]="busy()">{{ t('Save links', 'حفظ الربط') }}</button></footer>
+      }
+    </form>
+  }
+</section>

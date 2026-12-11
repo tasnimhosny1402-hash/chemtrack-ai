@@ -46,6 +46,7 @@
 .fld label {
   font-weight: 600;
 }
+.fld select,
 .fld input {
   min-height: 3rem;
   font-size: 1rem;
@@ -54,13 +55,16 @@
   position: relative;
 }
 .password-entry input {
-  padding-inline-end: 4.5rem;
+  padding-inline-end: 3.25rem;
 }
 .reveal {
   position: absolute;
   inset-block: 2px;
   inset-inline-end: 2px;
-  padding-inline: .9rem;
+  display: grid;
+  place-items: center;
+  inline-size: 2.75rem;
+  padding: 0;
   border: 0;
   border-radius: .5rem;
   background: var(--surface);
@@ -102,15 +106,6 @@
   }
 }
 
-.demo-entry {
-  margin-block-start: 1rem;
-  padding-block-start: 1rem;
-  border-block-start: 1px solid var(--line);
-}
-.demo-entry summary { width: fit-content; color: var(--blue-ink); cursor: pointer; font-weight: 650; }
-.demo-role-form { margin-block-start: .75rem; display: grid; gap: .35rem; }
-.demo-role-form > div { display: flex; flex-wrap: wrap; gap: .5rem; }
-.demo-role-form select {
-  min-width: 0; flex: 1 1 9rem; padding: .5rem; border: 1px solid var(--line-2);
-  border-radius: var(--r-sm); color: var(--ink); background: var(--surface-2); font: inherit;
+.demo-open {
+  align-self: flex-start;
 }

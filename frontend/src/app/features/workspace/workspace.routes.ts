@@ -11,6 +11,8 @@ import {
 } from '@angular/router';
 import { WorkspaceSession } from './workspace-session';
 import { navigationFor, pages } from './workspace-navigation';
+import { FleetLinksPage } from '../transport/fleet-links.component';
+import { TransportListPage, TripDetailPage } from '../transport/trips.component';
 import { AccountsPage } from './admin/accounts.component';
 import { NewAccountPage } from './admin/new-account.component';
 import { NewOrganizationPage } from './admin/new-organization.component';
@@ -95,6 +97,11 @@ const routes: Routes = [
       page(pages.customs, CustomsReviewComponent),
       page(pages.customs, CustomsCasePage, 'customs/:id'),
       page(pages.permits, TransportPermitsPage),
+      page(pages.fleetLinks, FleetLinksPage),
+      page(pages.fleet, TransportListPage),
+      page(pages.fleet, TripDetailPage, 'fleet/:id'),
+      page(pages.trips, TransportListPage),
+      page(pages.trips, TripDetailPage, 'trips/:id'),
       page(pages.profile, ProfilePage),
       page(pages.access, FeatureAccessComponent),
       { path: '**', redirectTo: '' },

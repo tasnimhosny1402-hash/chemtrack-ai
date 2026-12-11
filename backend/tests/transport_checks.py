@@ -1,0 +1,74 @@
+from concurrent.futures import ThreadPoolExecutor
+
+
+def verify_transport(admin, public, clients, shipment, draft, password, sql):
+    fleet, _, org = clients["transport"]
+    registry = "admin/fleet-links/TRN-201"
+    fleet_path = "transport/fleet/" + shipment["id"]
+    trip_path = "transport/trips/" + shipment["id"]
+
+    def account(username, role, organization):
+        record = admin.call(
+            "POST",
+            "admin/accounts",
+            201,
+            {
+                "username": username,
+                "password": password,
+                "roles": [role],
+                "organization_id": organization,
+            },
+        )
+        client = type(public)(public.base)
+        client.login(username, password)
+        return client, record["id"]
+
+    driver, driver_id = account("trip-driver", "driver", org)
+    peer, _ = account("fleet-peer-driver", "driver", org)
+    other, _ = account("other-carrier", "transport", clients["driver"][2])
+    public.call("GET", "transport/trips", 401)
+    clients["owner"][0].call("GET", "transport/fleet", 403)
+    driver.call("GET", "transport/fleet", 403)
+    fleet.call("GET", "admin/fleet-links", 403)
+    assert fleet.call("GET", "transport/fleet") == []
+    fleet.call("POST", fleet_path + "/assign", 404)
+    config = {"version": 0, "organization_id": org, "drivers": {}}
+    admin.call("PUT", registry, 422, {**config, "drivers": {"DRV-2041": clients["driver"][1]}})
+    admin.call("PUT", registry, 204, config)
+    fleet.call("POST", fleet_path + "/assign", 409)
+    admin.call("PUT", registry, 409, config)
+    admin.call("PUT", registry, 204, {**config, "version": 1, "drivers": {"DRV-2041": driver_id}})
+    assert fleet.call("GET", fleet_path)["status"] is None
+    assert driver.call("GET", "transport/trips") == []
+    fleet.call("POST", "transport/fleet/" + draft["id"] + "/assign", 404)
+    other.call("GET", fleet_path, 404)
+    other.call("POST", fleet_path + "/assign", 404)
+
+    # Both requests observe the same assignment even when the first transaction is in flight.
+    second = type(public)(public.base)
+    second.login("user-transport", password)
+    with ThreadPoolExecutor(max_workers=2) as pool:
+        list(pool.map(lambda c: c.call("POST", fleet_path + "/assign", 204), [fleet, second]))
+    assert driver.call("GET", "transport/trips")[0]["id"] == shipment["id"]
+    assert peer.call("GET", "transport/trips") == []
+    peer.call("GET", trip_path, 404)
+    peer.call("POST", trip_path + "/events", 404, {"version": 1, "kind": "started"})
+    events = trip_path + "/events"
+    driver.call("POST", events, 409, {"version": 1, "kind": "completed"})
+    driver.call("POST", events, 204, {"version": 1, "kind": "started"})
+    driver.call("POST", events, 422, {"version": 2, "kind": "checkpoint"})
+    point = {"version": 2, "kind": "checkpoint", "checkpoint": "Sohar"}
+    driver.call("POST", events, 204, point)
+    driver.call("POST", events, 204, point)
+    driver.call("POST", events, 409, {**point, "checkpoint": "Different checkpoint"})
+    driver.call("POST", events, 204, {"version": 3, "kind": "completed"})
+    driver.call("POST", events, 409, {**point, "version": 4})
+    detail = fleet.call("GET", fleet_path)
+    assert detail["status"] == "completed" and detail["version"] == 4
+    assert detail["events"] == driver.call("GET", trip_path)["events"]
+    assert [e["kind"] for e in detail["events"]] == ["assigned", "started", "checkpoint", "completed"]
+    assert (
+        sql(f"SELECT count(*) FROM access_events WHERE target_id='{shipment['id']}' AND action LIKE 'trip.%'")
+        == "4"
+    )
+    print("Passed: fleet and driver scope, assignment, retries, trip progress and audit.", flush=True)

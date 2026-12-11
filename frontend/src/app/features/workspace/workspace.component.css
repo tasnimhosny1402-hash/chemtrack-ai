@@ -13,6 +13,8 @@
   flex-wrap: wrap;
 }
 .brand {
+  text-decoration: none;
+  min-height: 2.75rem;
   color: var(--ink);
   font-size: 1.1rem;
 }

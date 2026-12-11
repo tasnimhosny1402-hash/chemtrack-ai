@@ -1,9 +1,11 @@
 import { Component, input, output, signal } from '@angular/core';
+import { IconComponent } from '../../shared/presentation';
 import { demoRoles } from '@chemtrack/demo';
 import { submitted } from './workspace-api';
 
 @Component({
   selector: 'ct-sign-in',
+  imports: [IconComponent],
   templateUrl: './sign-in.component.html',
   styleUrl: './sign-in.component.css',
 })
@@ -13,6 +15,7 @@ export class SignInComponent {
   readonly error = input.required<string>();
   readonly message = input.required<string>();
   readonly demoRoles = demoRoles;
+  readonly demoRole = signal('');
   readonly credentials = output<{ username: string; password: string }>();
   readonly passwordVisible = signal(false);
 
