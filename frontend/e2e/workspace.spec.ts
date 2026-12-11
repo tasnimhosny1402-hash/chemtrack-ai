@@ -295,14 +295,16 @@ test('admin pages fit the viewport and button links retain their styling', async
       await expect(main.getByRole('heading', { level: 1, name: mobile ? arabic : english, exact: true })).toBeVisible();
       if (path === 'accounts' || path === 'organizations') {
         const list = main.getByRole(path === 'accounts' ? 'list' : 'table');
-        const add = main.getByRole('link');
+        const add = main.locator('.sheet-heading').getByRole('link');
         await expect(add).toHaveAccessibleName(path === 'accounts'
           ? (mobile ? 'إضافة حساب' : 'Create account')
           : (mobile ? 'إضافة جهة' : 'Create organization'));
         await expect(add).toHaveText('');
         await expect(add.locator('svg')).toBeVisible();
-        const box = (await list.boundingBox())!;
-        expect((await add.boundingBox())!.y).toBeGreaterThanOrEqual(box.y + box.height);
+        await expect(add).toBeInViewport();
+        const buttonBox = (await add.boundingBox())!;
+        const listBox = (await list.boundingBox())!;
+        expect(buttonBox.y + buttonBox.height).toBeLessThanOrEqual(listBox.y);
       }
       if (path === 'accounts') {
         const edit = main.getByRole('button', { name: mobile ? 'تعديل الصلاحيات' : 'Edit access' }).first();

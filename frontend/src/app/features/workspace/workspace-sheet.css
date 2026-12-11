@@ -64,9 +64,6 @@
   border-block-start: 1px solid var(--line);
   padding-block-start: 1rem;
 }
-.directory-actions {
-  justify-content: flex-end;
-}
 .add-action {
   inline-size: 2.75rem;
   block-size: 2.75rem;

@@ -1,6 +1,11 @@
 <section class="card workspace-sheet">
   <header class="sheet-heading">
     <h1>{{ t('Organizations', 'الجهات') }}</h1>
+    @let addLabel = t('Create organization', 'إضافة جهة');
+    <a class="btn btn-primary add-action" routerLink="/workspace/organizations/new"
+       [attr.aria-label]="addLabel" [attr.title]="addLabel">
+      <ct-icon aria-hidden="true" [icon]="{ name: 'plus', size: 22 }" />
+    </a>
   </header>
   <div class="tbl-wrap">
     <table class="tbl">
@@ -20,11 +25,4 @@
       </tbody>
     </table>
   </div>
-  <footer class="sheet-actions directory-actions">
-    @let addLabel = t('Create organization', 'إضافة جهة');
-    <a class="btn btn-primary add-action" routerLink="/workspace/organizations/new"
-       [attr.aria-label]="addLabel" [attr.title]="addLabel">
-      <ct-icon aria-hidden="true" [icon]="{ name: 'plus', size: 22 }" />
-    </a>
-  </footer>
 </section>
