@@ -11,12 +11,14 @@
   </nav>
 </header>
 <main class="workspace stack">
-  <h1>{{ t('Team workspace', 'مساحة عمل الفريق') }}</h1>
-  @if (error()) {
-    <p role="alert" class="notice">{{ error() }}</p>
-  }
-  @if (message()) {
-    <p role="status" class="notice">{{ message() }}</p>
+  @if (loading() || user()) {
+    <h1>{{ t('Team workspace', 'مساحة عمل الفريق') }}</h1>
+    @if (error()) {
+      <p role="alert" class="notice">{{ error() }}</p>
+    }
+    @if (message()) {
+      <p role="status" class="notice">{{ message() }}</p>
+    }
   }
   @if (loading()) {
     <p>{{ t('Loading…', 'جارٍ التحميل…') }}</p>
@@ -63,17 +65,6 @@
       </form>
     </details>
   } @else {
-    <form class="card card-b stack credentials" (submit)="login($event)">
-      <h2>{{ t('Sign in', 'تسجيل الدخول') }}</h2>
-      <label class="fld"
-        >{{ t('Username', 'اسم المستخدم')
-        }}<input name="username" autocomplete="username" autocapitalize="none" dir="ltr" required
-      /></label>
-      <label class="fld"
-        >{{ t('Password', 'كلمة المرور')
-        }}<input name="password" type="password" autocomplete="current-password" required
-      /></label>
-      <button class="btn btn-primary" [disabled]="busy()">{{ t('Sign in', 'تسجيل الدخول') }}</button>
-    </form>
+    <ct-sign-in [ar]="ar()" [busy]="busy()" [error]="error()" [message]="message()" (credentials)="login($event)" />
   }
 </main>

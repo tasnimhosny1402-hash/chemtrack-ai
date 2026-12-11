@@ -1,0 +1,105 @@
+.sign-in {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  max-width: 65rem;
+  margin: clamp(1.25rem, 7vh, 5rem) auto;
+  border-radius: 1.25rem;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  box-shadow: 0 16px 48px rgba(13, 27, 51, .09);
+}
+.workspace-intro {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  min-height: 32rem;
+  padding: clamp(1.75rem, 4vw, 3.5rem);
+  color: white;
+  background: linear-gradient(to top, #062b39 0%, rgba(6, 43, 57, .87) 17%, transparent 65%),
+    url('/images/workspace-port.webp') center 53% / cover, #063642;
+}
+.workspace-intro h2 {
+  color: inherit;
+  font-size: clamp(2rem, 4vw, 3.5rem);
+  line-height: 1.2;
+}
+.workspace-intro p {
+  margin-block-start: .5rem;
+  font-size: 1.05rem;
+}
+.sign-in-form {
+  align-self: center;
+  min-width: 0;
+  padding: clamp(1.5rem, 4.5vw, 4rem);
+}
+.sign-in-form h1 {
+  font-size: clamp(2rem, 3vw, 2.75rem);
+}
+.sign-in-form > p {
+  margin-block: .5rem 1.5rem;
+  color: var(--ink-2);
+}
+.fld {
+  margin-block-end: 1rem;
+}
+.fld label {
+  font-weight: 600;
+}
+.fld input {
+  min-height: 3rem;
+  font-size: 1rem;
+}
+.password-entry {
+  position: relative;
+}
+.password-entry input {
+  padding-inline-end: 4.5rem;
+}
+.reveal {
+  position: absolute;
+  inset-block: 2px;
+  inset-inline-end: 2px;
+  padding-inline: .9rem;
+  border: 0;
+  border-radius: .5rem;
+  background: var(--surface);
+  color: var(--blue-ink);
+  font-weight: 600;
+}
+.submit {
+  width: 100%;
+  min-height: 3rem;
+  margin-block-start: .4rem;
+  font-size: 1rem;
+}
+.sign-in-form .access-help {
+  padding-block-start: 1.25rem;
+  margin-block: 1.5rem 0;
+  border-block-start: 1px solid var(--line);
+}
+.feedback {
+  padding: .75rem 1rem;
+  border-inline-start: 3px solid currentColor;
+}
+.sign-in-form .error {
+  background: var(--red-soft);
+  color: var(--red-ink);
+}
+.sign-in-form .success {
+  background: var(--teal-soft);
+  color: var(--teal-ink);
+}
+@media (max-width: 44rem) {
+  .sign-in {
+    grid-template-columns: 1fr;
+    margin: 0 auto;
+    max-width: 32rem;
+  }
+  .workspace-intro {
+    min-height: 8.5rem;
+    padding: 1.25rem 1.5rem;
+    background-position: center, center 48%;
+    background-image: linear-gradient(to top, rgba(6, 43, 57, .98), rgba(6, 43, 57, .5)), url('/images/workspace-port.webp');
+  }
+}
