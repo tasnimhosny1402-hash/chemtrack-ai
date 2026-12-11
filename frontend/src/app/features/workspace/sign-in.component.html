@@ -16,9 +16,8 @@
         <p class="feedback success" role="status">{{ message() }}</p>
       }
       <div class="fld">
-        <label for="demo-role">{{ t('Demo role', 'الدور التجريبي') }}</label>
-        <select id="demo-role" #role (change)="demoRole.set(role.value)">
-          <option value="">{{ t('Choose a demo role', 'اختر دورًا تجريبيًا') }}</option>
+        <select [attr.aria-label]="t('Role', 'الدور')" #role (change)="demoRole.set(role.value)">
+          <option value="">{{ t('Choose a role', 'اختر دورا') }}</option>
           @for (role of demoRoles; track role.key) {
             <option [value]="role.key">{{ ar() ? role.ar : role.en }}</option>
           }

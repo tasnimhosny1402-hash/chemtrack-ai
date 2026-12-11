@@ -268,7 +268,7 @@ test('the public hero leads to sign-in with a separate demo role selector', asyn
   await expect(page.getByRole('button', { name: 'Choose role' })).toHaveCount(0);
   expect(await page.locator('html').evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(true);
   await page.getByRole('link', { name: 'Sign in' }).click();
-  const roles = page.getByLabel('Demo role', { exact: true });
+  const roles = page.getByLabel('Role', { exact: true });
   await expect(roles).toBeVisible();
   const username = page.getByLabel('Username', { exact: true });
   expect((await roles.boundingBox())!.y).toBeLessThan((await username.boundingBox())!.y);
@@ -283,7 +283,9 @@ test('the public hero leads to sign-in with a separate demo role selector', asyn
   await page.goto('/workspace');
   await expect(page.getByRole('heading', { name: 'Sign in', exact: true })).toBeVisible();
   await page.getByRole('button', { name: 'العربية', exact: true }).click();
-  await page.getByLabel('الدور التجريبي', { exact: true }).selectOption('owner');
+  const arabicRoles = page.getByRole('combobox', { name: 'الدور', exact: true });
+  await expect(arabicRoles.locator('option:checked')).toHaveText('اختر دورا');
+  await arabicRoles.selectOption('owner');
   await page.getByRole('link', { name: 'فتح العرض' }).click();
   await expect(page).toHaveURL(/\/#dashboard$/);
   await expect(page.locator('.role-chip b')).toHaveText('الشركة المستوردة');
