@@ -159,23 +159,28 @@ private fun omanTime(time: String) = (Instant.parse(time) + 4.hours).toString().
     var name by remember { mutableStateOf("") }
     var pick by remember { mutableStateOf<Pick?>(null) }
     var picking by remember { mutableStateOf(false) }
-    Panel {
-        Text(t("تسجيل نقطة مرور", "Record checkpoint"), style = MaterialTheme.typography.titleLarge)
-        OutlinedTextField(name, { if (it.length <= 120) name = it }, Modifier.fillMaxWidth(), label = { Text(t("اسم نقطة المرور", "Checkpoint name")) })
-        pick?.point?.let { Text("${it.latitude}, ${it.longitude}") }
-        if (trip.maps_browser_key.isNotBlank()) {
-            TextButton({ picking = !picking }) { Text(if (picking) t("إغلاق الخريطة", "Close map") else t("اختيار الموقع", "Choose location")) }
-            if (pick != null) TextButton({ pick = null }) { Text(t("إزالة الموقع", "Remove location")) }
-        }
-        if (picking) TripMapScreen(state, trip, localPilot, ar, dark, true, pick?.point) { result ->
+    if (picking) {
+        DriverBack(enabled = true) { picking = false }
+        TextButton(onClick = { picking = false }) { Text(t("إغلاق الخريطة", "Close map")) }
+        TripMapScreen(state, trip, localPilot, ar, dark, true, pick?.point) { result ->
             picking = false
             if (result != null) {
                 if (name.isBlank() || name == pick?.label) name = result.label.orEmpty()
                 pick = result
             }
         }
+        return
+    }
+    Panel {
+        Text(t("تسجيل نقطة مرور", "Record checkpoint"), style = MaterialTheme.typography.titleLarge)
+        OutlinedTextField(name, { if (it.length <= 120) name = it }, Modifier.fillMaxWidth(), label = { Text(t("اسم نقطة المرور", "Checkpoint name")) })
+        pick?.point?.let { Text("${it.latitude}, ${it.longitude}") }
+        if (trip.maps_browser_key.isNotBlank()) {
+            TextButton({ picking = true }) { Text(t("اختيار الموقع", "Choose location")) }
+            if (pick != null) TextButton({ pick = null }) { Text(t("إزالة الموقع", "Remove location")) }
+        }
         Button({ scope.launch { state.advance("checkpoint", name.trim(), pick?.point); if (state.notice == Notice.Saved) done() } },
-            enabled = !state.busy && !picking && name.isNotBlank()) { Text(t("حفظ نقطة المرور", "Save checkpoint")) }
+            enabled = !state.busy && name.isNotBlank()) { Text(t("حفظ نقطة المرور", "Save checkpoint")) }
     }
 }
 

@@ -18,6 +18,7 @@ import androidx.compose.ui.viewinterop.AndroidView
                 isVerticalScrollBarEnabled = false
                 overScrollMode = android.view.View.OVER_SCROLL_NEVER
             }
+            settings.useWideViewPort = true
             settings.javaScriptEnabled = true
             settings.allowFileAccess = false
             settings.allowContentAccess = false

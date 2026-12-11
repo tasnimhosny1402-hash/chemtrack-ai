@@ -51,6 +51,5 @@ internal fun choice(url: String): Pick? {
         }
     }
     val host = if (localPilot) "http://127.0.0.1:8000" else serviceOrigin
-    val path = if (picker) "/mobile-map" else "/mobile-map?fit=1"
-    HostedMap("$host$path#" + payload.toString().encodeURLParameter(), fit = !picker) { onChoice(choice(it)) }
+    HostedMap("$host/mobile-map?fit=1#" + payload.toString().encodeURLParameter(), fit = true) { onChoice(choice(it)) }
 }
