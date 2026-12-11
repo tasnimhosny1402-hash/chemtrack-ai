@@ -13,7 +13,7 @@ def connect(password_file: Path):
 def database_is_ready(password_file: Path) -> bool:
     try:
         with connect(password_file) as db:
-            db.execute("SELECT 1")
+            db.execute("SELECT id FROM organizations LIMIT 1")
         return True
     except (OSError, psycopg.Error):
         return False

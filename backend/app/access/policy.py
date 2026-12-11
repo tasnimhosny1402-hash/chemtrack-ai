@@ -1,0 +1,31 @@
+from enum import StrEnum
+
+
+class Role(StrEnum):
+    ADMIN = "admin"
+    OWNER = "owner"
+    CARRIER = "transport"
+    DRIVER = "driver"
+    WAREHOUSE = "warehouse"
+    RECIPIENT = "recipient"
+    CUSTOMS = "customs"
+    ENVIRONMENT = "env"
+    SAFETY = "safety"
+
+
+ORGANIZATION_ROLES = {
+    "platform": {Role.ADMIN},
+    "importer": {Role.OWNER},
+    "carrier": {Role.CARRIER, Role.DRIVER},
+    "warehouse": {Role.WAREHOUSE},
+    "recipient": {Role.RECIPIENT},
+    "customs": {Role.CUSTOMS},
+    "environment": {Role.ENVIRONMENT},
+    "safety": {Role.SAFETY},
+}
+
+
+class Permission(StrEnum):
+    MANAGE_ACCESS = "access.manage"
+    READ_SHIPMENTS = "shipment.read"
+    CREATE_SHIPMENTS = "shipment.create"

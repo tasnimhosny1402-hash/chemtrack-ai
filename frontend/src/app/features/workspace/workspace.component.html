@@ -1,0 +1,98 @@
+<header class="workspace-header">
+  <div>
+    <img src="images/chemtrack-mark.png" alt="" width="26" height="34" /><strong>ChemTrack AI</strong>
+  </div>
+  <nav class="row-wrap">
+    <a href="/">{{ t('Bilingual demo', 'العرض التجريبي') }}</a>
+    <button class="btn" (click)="setLanguage(!ar())">{{ ar() ? 'English' : 'العربية' }}</button>
+    @if (user()) {
+      <button class="btn" [disabled]="busy()" (click)="logout()">{{ t('Sign out', 'تسجيل الخروج') }}</button>
+    }
+  </nav>
+</header>
+<main class="workspace stack">
+  <h1>{{ t('Team workspace', 'مساحة عمل الفريق') }}</h1>
+  @if (error()) {
+    <p role="alert" class="notice">{{ error() }}</p>
+  }
+  @if (message()) {
+    <p role="status" class="notice">{{ message() }}</p>
+  }
+  @if (loading()) {
+    <p>{{ t('Loading…', 'جارٍ التحميل…') }}</p>
+  } @else if (user(); as u) {
+    <div class="card card-b">
+      <strong>{{ u.username }}</strong> · {{ u.organization }}
+      <p>
+        @for (r of u.roles; track r) {
+          <span class="chip">{{ roleName(r, ar()) }}</span>
+        }
+      </p>
+    </div>
+    @if (directory(); as d) {
+      <ct-access-admin
+        [directory]="d"
+        [userId]="u.id"
+        [ar]="ar()"
+        (changed)="refreshDirectory()"
+        (failed)="failure($event)"
+      />
+    }
+    @if (u.permissions.includes('shipment.read')) {
+      <section class="card card-b stack">
+        <h2>{{ t('Shipment drafts', 'مسودات الشحنات') }}</h2>
+        @if (u.permissions.includes('shipment.create')) {
+          <form class="row-wrap" (submit)="saveDraft($event)">
+            <label class="fld"
+              >{{ t('Shipment reference', 'مرجع الشحنة') }}<input name="reference" maxlength="80" required
+            /></label>
+            <button class="btn btn-primary" [disabled]="busy()">{{ t('Save draft', 'حفظ المسودة') }}</button>
+          </form>
+        }
+        @if (drafts().length) {
+          <ul>
+            @for (draft of drafts(); track draft.id) {
+              <li>{{ draft.reference }}</li>
+            }
+          </ul>
+        } @else {
+          <p>{{ t('Your organization has no drafts yet.', 'لا توجد مسودات لجهتك حتى الآن.') }}</p>
+        }
+      </section>
+    }
+    <ct-feature-access [features]="directory()?.features ?? u.features" [ar]="ar()" />
+    <details class="card card-b">
+      <summary>{{ t('Change password', 'تغيير كلمة المرور') }}</summary>
+      <form class="stack credentials" (submit)="password($event)">
+        <label class="fld"
+          >{{ t('Current password', 'كلمة المرور الحالية')
+          }}<input name="current" type="password" autocomplete="current-password" required
+        /></label>
+        <label class="fld"
+          >{{ t('New password (14 or more characters)', 'كلمة المرور الجديدة (١٤ حرفًا على الأقل)')
+          }}<input
+            name="new"
+            type="password"
+            autocomplete="new-password"
+            minlength="14"
+            maxlength="128"
+            required
+        /></label>
+        <button class="btn" [disabled]="busy()">{{ t('Change password', 'تغيير كلمة المرور') }}</button>
+      </form>
+    </details>
+  } @else {
+    <form class="card card-b stack credentials" (submit)="login($event)">
+      <h2>{{ t('Sign in', 'تسجيل الدخول') }}</h2>
+      <label class="fld"
+        >{{ t('Username', 'اسم المستخدم')
+        }}<input name="username" autocomplete="username" autocapitalize="none" dir="ltr" required
+      /></label>
+      <label class="fld"
+        >{{ t('Password', 'كلمة المرور')
+        }}<input name="password" type="password" autocomplete="current-password" required
+      /></label>
+      <button class="btn btn-primary" [disabled]="busy()">{{ t('Sign in', 'تسجيل الدخول') }}</button>
+    </form>
+  }
+</main>

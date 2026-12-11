@@ -1,0 +1,65 @@
+import { Component, computed, input, signal } from '@angular/core';
+import { actionArabic, featureArabic, roleName, scopeArabic } from './labels';
+import type { FeatureAccess } from './workspace-api';
+
+@Component({
+  selector: 'ct-feature-access',
+  template: ` <section class="card card-b stack">
+    <h2>{{ ar() ? 'صلاحيات الميزات' : 'Feature access' }}</h2>
+    @if (roles().length > 1) {
+      <label class="fld"
+        >{{ ar() ? 'عرض الصلاحيات حسب الدور' : 'View permissions by role' }}
+        <select #role [value]="activeRole()" (change)="selected.set(role.value)">
+          @for (key of roles(); track key) {
+            <option [value]="key">{{ roleName(key, ar()) }}</option>
+          }
+        </select>
+      </label>
+    }
+    @if (rows().length) {
+      <p>
+        <strong>{{ roleName(activeRole(), ar()) }}</strong> ·
+        {{ ar() ? scopeArabic[activeRole()] : rows()[0].scope }}
+      </p>
+    }
+    <div class="tbl-wrap">
+      <table class="tbl">
+        <thead>
+          <tr>
+            <th>{{ ar() ? 'الميزة' : 'Feature' }}</th>
+            <th>{{ ar() ? 'متاح الآن' : 'Available now' }}</th>
+            <th>{{ ar() ? 'مخطط له' : 'Planned' }}</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (f of rows(); track f.key) {
+            <tr>
+              <th scope="row">{{ ar() ? featureArabic[f.key] : f.name }}</th>
+              <td>{{ actions(f.available) }}</td>
+              <td>{{ actions(f.planned) }}</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  </section>`,
+  styles: ['.tbl th { white-space:normal } .tbl td { min-width:8rem }'],
+})
+export class FeatureAccessComponent {
+  readonly features = input.required<FeatureAccess[]>();
+  readonly ar = input(false);
+  readonly selected = signal('');
+  readonly roles = computed(() => [...new Set(this.features().map((f) => f.role))]);
+  readonly activeRole = computed(() =>
+    this.roles().includes(this.selected()) ? this.selected() : this.roles()[0],
+  );
+  readonly rows = computed(() => this.features().filter((f) => f.role === this.activeRole()));
+  readonly roleName = roleName;
+  readonly scopeArabic = scopeArabic;
+  readonly featureArabic = featureArabic;
+  actions(values: string[]) {
+    return values.length
+      ? values.map((v) => (this.ar() ? (actionArabic[v] ?? v) : v)).join(this.ar() ? '، ' : ', ')
+      : '—';
+  }
+}

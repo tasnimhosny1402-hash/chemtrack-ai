@@ -1,0 +1,233 @@
+"""Verify the built Compose image using a disposable database and API container."""
+
+import http.cookiejar
+import json
+import os
+import secrets
+import subprocess
+import sys
+import time
+from pathlib import Path
+from urllib import error, request
+from uuid import uuid4
+
+ROOT = Path(__file__).resolve().parents[2]
+os.chdir(ROOT)
+
+
+def command(*args, stdin=None):
+    return subprocess.run(args, input=stdin, capture_output=True, text=True, check=True).stdout.strip()
+
+
+class Client:
+    def __init__(self, base):
+        self.base = base
+        self.cookies = http.cookiejar.CookieJar()
+        self.http = request.build_opener(request.HTTPCookieProcessor(self.cookies))
+
+    def call(self, method, path, status=200, data=None, header=True):
+        headers = {"Content-Type": "application/json"}
+        if header:
+            headers["X-ChemTrack-Request"] = "1"
+        req = request.Request(
+            self.base + "/api/" + path,
+            method=method,
+            headers=headers,
+            data=json.dumps(data).encode() if data is not None else None,
+        )
+        try:
+            response = self.http.open(req, timeout=10)
+        except error.HTTPError as exc:
+            response = exc
+        with response:
+            if response.status != status:
+                raise AssertionError(f"{method} {path}: expected {status}, received {response.status}")
+            body = response.read()
+            return json.loads(body) if body else None
+
+    def login(self, username, password):
+        self.call("POST", "auth/login", 204, {"username": username, "password": password})
+
+
+def wait_ready(client):
+    for _ in range(80):
+        try:
+            if client.call("GET", "health/ready") == {"status": "ready"}:
+                return
+        except (OSError, AssertionError):
+            time.sleep(0.5)
+    raise RuntimeError("Isolated API did not become ready")
+
+
+def verify():
+    suffix = uuid4().hex
+    database = "ct_test_" + suffix
+    container = "ct-access-test-" + suffix
+    compose = ("docker", "compose")
+    db = (*compose, "exec", "-T", "db")
+    command(*db, "createdb", "-U", "postgres", "-O", "chemtrack_app", database)
+    try:
+        command(
+            *compose,
+            "run",
+            "-d",
+            "--no-deps",
+            "--name",
+            container,
+            "-e",
+            "PGDATABASE=" + database,
+            "-p",
+            "127.0.0.1::8000",
+            "api",
+        )
+        port = command("docker", "port", container, "8000/tcp").split(":")[-1]
+        base = "http://127.0.0.1:" + port
+        public, admin = Client(base), Client(base)
+        wait_ready(public)
+        password = secrets.token_urlsafe(24)
+        command(
+            "docker",
+            "exec",
+            "-i",
+            container,
+            "python",
+            "-m",
+            "app.access.bootstrap",
+            "test-admin",
+            "--password-stdin",
+            stdin=password + "\n",
+        )
+        public.call("GET", "me", 401)
+        public.call("POST", "shipments", 401, {"reference": "sample"})
+        public.call("POST", "auth/login", 403, {"username": "test-admin", "password": password}, header=False)
+        admin.login("test-admin", password)
+        directory = admin.call("GET", "admin/directory")
+        assert len({f["role"] for f in directory["features"]}) == 9
+        assert len({f["key"] for f in directory["features"]}) == 20
+        admin.call("GET", "shipments", 403)
+        original_admin = admin.call("GET", "me")
+        admin.call(
+            "PATCH", "admin/accounts/" + original_admin["id"], 409, {"active": False, "roles": ["admin"]}
+        )
+        types = {
+            "owner": "importer",
+            "transport": "carrier",
+            "driver": "carrier",
+            "warehouse": "warehouse",
+            "recipient": "recipient",
+            "customs": "customs",
+            "env": "environment",
+            "safety": "safety",
+        }
+        clients = {}
+        for name, kind in [*types.items(), ("second-owner", "importer")]:
+            role = "owner" if name == "second-owner" else name
+            org = admin.call("POST", "admin/organizations", 201, {"name": name, "kind": kind})
+            login = "user-" + name
+            data = {"username": login, "roles": [role], "password": password, "organization_id": org["id"]}
+            account = admin.call("POST", "admin/accounts", 201, data)
+            client = Client(base)
+            client.login(login, password)
+            identity = client.call("GET", "me")
+            assert identity["organization_id"] == org["id"] and identity["roles"] == [role]
+            assert all(f["role"] == role for f in identity["features"])
+            client.call("GET", "admin/directory", 403)
+            if role != "owner":
+                client.call("GET", "shipments", 403)
+                client.call("POST", "shipments", 403, {"reference": "a"})
+            clients[name] = client, account["id"], org["id"]
+        owner, uid, org_id = clients["owner"]
+        second, _, other_org = clients["second-owner"]
+        admin.call(
+            "POST",
+            "admin/accounts",
+            422,
+            {"username": "wrong-role", "roles": ["admin"], "organization_id": org_id, "password": password},
+        )
+        owner.call("POST", "shipments", 422, {"reference": "a", "organization_id": other_org})
+        draft = owner.call("POST", "shipments", 201, {"reference": "local access test"})
+        path = "shipments/" + draft["id"]
+        assert owner.call("GET", path) == draft
+        assert owner.call("GET", "shipments") == [draft]
+        assert second.call("GET", "shipments") == []
+        second.call("GET", path, 404)
+        public.call("GET", path, 401)
+        c = next(iter(owner.cookies))
+        assert (
+            c.path == "/api"
+            and c.has_nonstandard_attr("HttpOnly")
+            and c.get_nonstandard_attr("SameSite").lower() == "strict"
+        )
+
+        def sql(query):
+            return command(
+                *db, "psql", "-XAt", "-v", "ON_ERROR_STOP=1", "-U", "postgres", "-d", database, "-c", query
+            )
+
+        assert sql(
+            "SELECT actor_id || '/' || organization_id || '/' || target_id FROM access_events WHERE action='shipment.draft_created'"
+        ) == "/".join([uid, org_id, draft["id"]])
+        command("docker", "restart", container)
+        # Docker Desktop can allocate another host port on restart.
+        port = command("docker", "port", container, "8000/tcp").split(":")[-1]
+        base = "http://127.0.0.1:" + port
+        for client in [public, admin, *(entry[0] for entry in clients.values())]:
+            client.base = base
+        wait_ready(owner)
+        assert owner.call("GET", path) == draft
+        assert sql("SELECT version_num FROM alembic_version") == "0002_access_event_details"
+        admin.call("PATCH", "admin/accounts/" + uid, 204, {"roles": ["owner"], "active": False})
+        owner.call("GET", path, 401)
+        owner.call("POST", "auth/login", 401, {"username": "user-owner", "password": password})
+        admin.call("PATCH", "admin/accounts/" + uid, 204, {"roles": ["owner"], "active": True})
+        owner.login("user-owner", password)
+        driver, driver_id, _ = clients["driver"]
+        admin.call("PATCH", "admin/accounts/" + driver_id, 204, {"roles": ["transport"], "active": True})
+        assert (
+            sql(
+                "SELECT details->'current'->'roles'->>0 FROM access_events WHERE action='account.access_changed' ORDER BY id DESC LIMIT 1"
+            )
+            == "transport"
+        )
+        driver.call("GET", "me", 401)
+        driver.login("user-driver", password)
+        assert driver.call("GET", "me")["roles"] == ["transport"]
+        extra = Client(base)
+        extra.login("user-owner", password)
+        new_password = secrets.token_urlsafe(24)
+        owner.call("POST", "auth/password", 204, {"current_password": password, "new_password": new_password})
+        extra.call("GET", path, 401)
+        owner.login("user-owner", new_password)
+        owner.call("POST", "auth/logout", 204)
+        owner.call("GET", path, 401)
+        for _ in range(12):
+            public.call("POST", "auth/login", 401, {"username": "missing-user", "password": "incorrect"})
+        public.call("POST", "auth/login", 429, {"username": "missing-user", "password": "incorrect"})
+        print(
+            "Passed: all nine roles, anonymous access, organization isolation, grants, revocation, audit and restart.",
+            flush=True,
+        )
+        if "--browser" in sys.argv:
+            subprocess.run(
+                ["npm", "run", "test:e2e", "--", "workspace.spec.ts"],
+                check=True,
+                cwd=ROOT / "frontend",
+                env={
+                    **os.environ,
+                    "CHEMTRACK_TEST_URL": base,
+                    "CHEMTRACK_TEST_ADMIN": "test-admin",
+                    "CHEMTRACK_TEST_PASSWORD": password,
+                },
+            )
+    finally:
+        subprocess.run(
+            ["docker", "rm", "-f", container],
+            check=False,
+            stdout=subprocess.DEVNULL,
+            stderr=subprocess.DEVNULL,
+        )
+        command(*db, "dropdb", "-U", "postgres", "--if-exists", database)
+
+
+if __name__ == "__main__":
+    verify()

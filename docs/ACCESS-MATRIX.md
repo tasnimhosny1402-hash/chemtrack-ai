@@ -1,0 +1,46 @@
+# ChemTrack feature access matrix
+
+The backend catalog defines this matrix. An empty cell denies access. Each grant applies only within the role scope listed below. The bilingual demo contains simulated data and can illustrate workflows for any role.
+
+**Available in the authenticated workspace** — platform account administration and importer shipment draft creation, listing and detail. All other business actions below are planned. Sign-in, sign-out, password change and viewing one’s own access are available to every active account.
+
+| App feature | System admin | Importer | Carrier | Driver | Warehouse manager | Recipient | Customs officer | Environmental reviewer | Safety officer |
+|---|---|---|---|---|---|---|---|---|---|
+| Accounts and organizations | Manage access | — | — | — | — | — | — | — | — |
+| Operations dashboard | — | View | View | View trip summary | View | View deliveries | View cases | View oversight | View incidents |
+| Material and party registry | — | View linked entries | View linked fleet | — | View facility materials | — | Verify case records | Review regulated materials | View incident material data |
+| Shipment registration | — | Create draft, List drafts, Read draft, Edit returned request, Submit for review | — | — | — | — | — | — | — |
+| Internal shipment lookup | — | Look up | Look up | Look up | Look up inbound | Look up delivery | Look up case | Look up case | Look up incident shipment |
+| Customs and permits | — | View decision | — | — | — | — | Review, Approve, Return for correction, Issue permit | — | — |
+| Route planning | — | View route | Plan approved trip, Assign vehicle and driver | View assigned route | — | — | Review case route | — | — |
+| Live tracking | — | View | Monitor | View own trip | — | — | View case | — | View incident location |
+| Device telemetry | — | — | Read assigned fleet telemetry | Read assigned vehicle telemetry | — | — | — | — | Read incident telemetry |
+| Driver app and checkpoints | — | — | — | Start trip, Record checkpoint, End trip, Report incident | — | — | — | — | — |
+| Notification center | — | View | Acknowledge | Acknowledge | Acknowledge | View delivery alerts | View case alerts | Review environmental alerts | Triage incident alerts |
+| Incident response | — | — | Report, View | Report, View own report | — | — | — | Record environmental assessment | Triage, Approve escalation, Close incident |
+| Environmental oversight | — | — | — | — | — | — | — | Review, Record assessment, Publish findings | View linked assessment |
+| Warehouse and inventory | — | View receipt | View handoff | — | Confirm receipt, Record inventory movement | — | — | — | — |
+| Final delivery | — | Request delivery, View receipt | Coordinate transport | Record handoff | Release stock | Verify delivery, Confirm receipt | — | — | — |
+| Reports and export | — | View own summary | View fleet summary | — | View facility summary | — | Export customs report | Export environmental report | Export incident report |
+| AI assistant | — | Query own shipments | Query fleet | Query trip | Query facility | — | Query case | Query oversight data | Query incident |
+| Storage advisor | — | Request advice | — | — | Request advice | — | — | Review advice | — |
+| Safety data sheets | — | Upload, View | View | View | View | View delivered material sheet | Review | Review | View incident sheet |
+| System integrations | View health, Manage configuration | — | — | — | — | — | — | — | — |
+
+## Record scope
+
+- **System admin** (`admin`) — Platform identities and configuration.
+- **Importer** (`owner`) — Own importing organization.
+- **Carrier** (`transport`) — Shipments assigned to the carrier.
+- **Driver** (`driver`) — Trips personally assigned to the driver.
+- **Warehouse manager** (`warehouse`) — Assigned warehouse facilities.
+- **Recipient** (`recipient`) — Deliveries addressed to the recipient organization.
+- **Customs officer** (`customs`) — Customs cases assigned within jurisdiction.
+- **Environmental reviewer** (`env`) — Environmental cases within jurisdiction.
+- **Safety officer** (`safety`) — Assigned safety incidents and response area.
+
+## Public and demo pages
+
+The landing page, role tour, roadmap, simulated public tracking and guided demo are public. They use sample data. Live public tracking is planned as a dedicated read-only verification response for an opaque QR token. Its proposed fields are shipment reference and verification status. Driver identities, contacts, documents, live coordinates and internal case data stay private.
+
+Customs, environment and safety have separate grants. The combined regulator selector exists in the demo. A platform administrator has no implicit customs approval, shipment-read or incident authority. AI must use the caller’s record scope. Commands sent to physical devices require a future explicit policy.

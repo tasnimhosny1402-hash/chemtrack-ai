@@ -1,3 +1,6 @@
 fastapi<1
 psycopg[binary]>=3.2,<4
 uvicorn<1
+alembic>=1.14,<2
+SQLAlchemy>=2,<3
+argon2-cffi>=23,<26

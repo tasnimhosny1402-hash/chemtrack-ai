@@ -1,0 +1,114 @@
+from typing import Annotated
+from uuid import UUID
+
+from fastapi import APIRouter, Depends, HTTPException
+from psycopg.errors import UniqueViolation
+from pydantic import Field, StringConstraints
+
+from ..access.accounts import create_account, set_roles, validate_roles
+from ..access.catalog import features_for
+from ..access.identity import Identity, Input, NewPassword, Username, record_event
+from ..access.policy import ORGANIZATION_ROLES, Permission, Role
+from .dependencies import Database, require
+
+router = APIRouter(prefix="/admin", tags=["Access administration"])
+Administrator = Annotated[Identity, Depends(require(Permission.MANAGE_ACCESS))]
+RoleSet = Annotated[set[Role], Field(min_length=1)]
+
+
+class Organization(Input):
+    name: Annotated[str, StringConstraints(min_length=1, max_length=100, strip_whitespace=True)]
+    kind: str
+
+
+class Account(Input):
+    username: Username
+    password: NewPassword
+    organization_id: UUID
+    roles: RoleSet
+
+
+class AccessChange(Input):
+    roles: RoleSet
+    active: bool
+
+
+@router.get("/directory")
+def directory(user: Administrator, db: Database):
+    return {
+        "features": features_for(list(Role)),
+        "allowed_roles": {k: sorted(v) for k, v in ORGANIZATION_ROLES.items()},
+        "organizations": db.execute("SELECT id, name, kind FROM organizations ORDER BY name").fetchall(),
+        "accounts": db.execute("""SELECT a.id, username, organization_id, active,
+                                  ARRAY(SELECT role FROM account_roles WHERE account_id = a.id ORDER BY role) AS roles
+                                  FROM accounts a ORDER BY username""").fetchall(),
+    }
+
+
+@router.post("/organizations", status_code=201)
+def add_organization(data: Organization, user: Administrator, db: Database):
+    if data.kind not in ORGANIZATION_ROLES:
+        raise HTTPException(422, "Unknown organization type")
+    try:
+        row = db.execute(
+            "INSERT INTO organizations(name, kind) VALUES (%s, %s) RETURNING id, name, kind",
+            (data.name, data.kind),
+        ).fetchone()
+    except UniqueViolation:
+        raise HTTPException(409, "Organization name already exists") from None
+    record_event(db, user.id, user.organization_id, "organization.created", row["id"])
+    return row
+
+
+@router.post("/accounts", status_code=201)
+def add_account(data: Account, user: Administrator, db: Database):
+    org = db.execute("SELECT id, kind FROM organizations WHERE id = %s", (data.organization_id,)).fetchone()
+    if org is None:
+        raise HTTPException(404, "Organization not found")
+    try:
+        return create_account(db, data.username, data.password, org, data.roles, user)
+    except UniqueViolation:
+        raise HTTPException(409, "Username already exists") from None
+    except ValueError as error:
+        raise HTTPException(422, str(error)) from None
+
+
+@router.patch("/accounts/{account_id}", status_code=204)
+def update_access(account_id: UUID, data: AccessChange, user: Administrator, db: Database):
+    if user.id == account_id:
+        raise HTTPException(409, "Another administrator must change your own access")
+    # Serialize administration changes and recheck the actor to prevent concurrent mutual lockout.
+    db.execute("SELECT pg_advisory_xact_lock(91850218)")
+    allowed = db.execute(
+        """SELECT a.id FROM accounts a JOIN account_roles r ON r.account_id = a.id
+                            WHERE a.id = %s AND a.active AND r.role = 'admin'""",
+        (user.id,),
+    ).fetchone()
+    if not allowed:
+        raise HTTPException(403, "Administrator access required")
+    row = db.execute(
+        """SELECT o.kind, a.active, ARRAY(SELECT role FROM account_roles WHERE account_id = a.id ORDER BY role) AS roles
+                        FROM accounts a JOIN organizations o ON a.organization_id = o.id
+                        WHERE a.id = %s FOR UPDATE OF a""",
+        (account_id,),
+    ).fetchone()
+    if row is None:
+        raise HTTPException(404, "Account not found")
+    try:
+        validate_roles(row["kind"], data.roles)
+    except ValueError as error:
+        raise HTTPException(422, str(error)) from None
+    db.execute("UPDATE accounts SET active = %s WHERE id = %s", (data.active, account_id))
+    set_roles(db, account_id, data.roles)
+    db.execute("DELETE FROM access_sessions WHERE account_id = %s", (account_id,))
+    record_event(
+        db,
+        user.id,
+        user.organization_id,
+        "account.access_changed",
+        account_id,
+        {
+            "previous": {"roles": row["roles"], "active": row["active"]},
+            "current": {"roles": sorted(data.roles), "active": data.active},
+        },
+    )

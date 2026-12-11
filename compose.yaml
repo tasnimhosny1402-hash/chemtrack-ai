@@ -3,6 +3,8 @@ services:
     extends:
       file: stack.yaml
       service: api
+    environment:
+      CHEMTRACK_SECURE_COOKIES: "false"  # Local loopback HTTP. Swarm defaults to secure cookies.
     build:
       context: .
       dockerfile: backend/Dockerfile
