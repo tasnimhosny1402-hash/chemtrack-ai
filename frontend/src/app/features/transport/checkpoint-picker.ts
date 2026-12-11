@@ -20,7 +20,9 @@ export interface PickedPoint extends CheckpointLocation { label?: string }
       </div>
     </section>`,
   styles: [`
-    section { display: grid; gap: .65rem; }
+    :host { display: block; min-inline-size: 0; }
+    section { display: grid; grid-template-columns: minmax(0, 1fr); gap: .65rem; text-align: start; }
+    section > div { min-inline-size: 0; }
     h3 { font-size: 1rem; }
     p { color: var(--ink-2); }
     .picker-map { height: clamp(16rem, 38vh, 24rem); border-radius: var(--r-sm); }
@@ -87,6 +89,8 @@ export class CheckpointPicker implements AfterViewInit {
       const {PlaceAutocompleteElement} = await importLibrary('places');
       if (this.destroy.destroyed) return;
       const search = new PlaceAutocompleteElement({includedRegionCodes: ['om']});
+      search.style.inlineSize = '100%';
+      search.style.minInlineSize = '0';
       search.placeholder = this.ar() ? 'ابحث عن مكان في عُمان' : 'Search for a place in Oman';
       search.addEventListener('gmp-error', () => this.error.set(searchError));
       search.addEventListener('gmp-select', async ({placePrediction}) => {
