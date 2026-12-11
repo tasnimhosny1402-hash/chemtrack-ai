@@ -59,8 +59,11 @@ test('device simulator starts, accepts scenario changes and stops', async ({ pag
 
 test('guided demo advances through all steps in both directions', async ({ page }) => {
   await page.goto('/');
-  await page.locator('[data-a="demo-start"]').first().click();
+  const demoLink = page.getByRole('link', { name: 'Start guided demo' });
+  await expect(demoLink).toHaveAttribute('href', '/#demo');
+  await demoLink.click();
   const panel = page.locator('.demo[role="region"]');
+  await expect(panel).toBeVisible();
   const dots = panel.locator('[data-a="demo-go"]');
   const count = await dots.count();
   expect(count).toBeGreaterThan(2);
@@ -70,6 +73,9 @@ test('guided demo advances through all steps in both directions', async ({ page 
   }
   await panel.locator('[data-a="demo-prev"]').click();
   await expect(dots.nth(count - 2)).toHaveClass(/cur/);
+  await page.goBack();
+  await expect(page.getByRole('heading', { name: 'Expected Impact' })).toBeVisible();
+  await expect(panel).toHaveCount(0);
 });
 
 test('home shows operational features and handoffs in both languages', async ({ page }) => {
@@ -86,4 +92,14 @@ test('home shows operational features and handoffs in both languages', async ({ 
   }
   await page.setViewportSize({ width: 375, height: 800 });
   expect(await page.locator('html').evaluate(el => el.scrollWidth <= el.clientWidth)).toBe(true);
+});
+
+test('shared demo link opens the first step in Arabic', async ({ page }) => {
+  await page.goto('/');
+  await page.locator('.l-head [data-a="lang"]').click();
+  const href = await page.getByRole('link', { name: 'بدء العرض التجريبي' }).getAttribute('href');
+  await page.goto('/workspace');
+  await page.goto(href!);
+  await expect(page.locator('.demo [data-a="demo-go"]').first()).toHaveClass(/cur/);
+  await expect(page.locator('html')).toHaveAttribute('lang', 'ar');
 });

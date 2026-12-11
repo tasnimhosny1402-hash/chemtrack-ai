@@ -52,8 +52,6 @@ export interface HomeModel {
   langBtn: string;
   playIcon: IconModel;
   heroPanel: string;
-  playIcon3: IconModel;
-  logoBig2: string;
 }
 
 export interface RolesModel {

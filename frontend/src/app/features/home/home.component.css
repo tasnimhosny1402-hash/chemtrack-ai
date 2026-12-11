@@ -25,7 +25,7 @@
   .hero h1 { max-width: 25ch; }
 }
 
-#features, #lifecycle { padding-block: clamp(1.75rem, 3.5vw, 3rem); scroll-margin-block-start: 4.5rem; }
+#features, #lifecycle, #benefits { padding-block: clamp(1.75rem, 3.5vw, 3rem); scroll-margin-block-start: 4.5rem; }
 .feat-grid, .flow { margin-block-start: 1rem; }
 .flow { grid-template-columns: repeat(6, minmax(0, 1fr)); }
 .flow small { color: var(--ink-2); }
@@ -35,3 +35,11 @@
 @media (max-width: 40rem) {
   .flow { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
+
+.impact-copy { max-inline-size: 62ch; margin: .65rem 0 0; color: var(--ink-2); line-height: 1.75; }
+.demo-link, .footer-brand { text-decoration: none; }
+.demo-link { flex-shrink: 0; }
+.footer-inner, .footer-brand { display: flex; align-items: center; }
+.footer-inner { justify-content: space-between; flex-wrap: wrap; gap: .6rem 1.5rem; }
+.footer-brand { gap: .5rem; color: var(--ink); font-weight: 700; }
+.footer-inner small { font-size: inherit; color: var(--ink-2); }

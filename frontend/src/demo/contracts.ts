@@ -13,6 +13,7 @@ export interface PrototypeRenderer {
   onInput(event: Event): void;
   onKeydown(event: KeyboardEvent): void;
   onHashchange(): void;
+  startDemo(): void;
   boot(context?: ViewContext): void;
   ctx(): ViewContext;
   stop(): void;

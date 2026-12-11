@@ -79,66 +79,31 @@
       </ol>
     </div>
   </section>
-  <section id="benefits" class="l-sec"
-    ><div class="wrap"
-      ><h2>{{ t('Expected Impact') }}</h2
-      ><p class="sec-lead">{{ t('Direct value for regulators, the private sector and the community.') }}</p>
-      <div class="ben-grid">
-        <div class="ben t-crit" style="border-color: var(--red)"
-          ><h3>{{ t('Public safety') }}</h3
-          ><ul
-            ><li>{{ t('Drivers can report incidents during a trip') }}</li
-            ><li>{{ t('Substance data instantly available to response teams') }}</li
-            ><li>{{ t('Unified, sequential incident escalation') }}</li></ul
-          ></div
-        >
-        <div class="ben"
-          ><h3>{{ t('Logistics efficiency') }}</h3
-          ><ul
-            ><li>{{ t('Shorter clearance times through digital verification') }}</li
-            ><li>{{ t('Trip history with recorded checkpoints') }}</li
-            ><li>{{ t('Automatically updated inventory') }}</li></ul
-          ></div
-        >
-        <div class="ben t-navy"
-          ><h3>{{ t('Regulatory compliance') }}</h3
-          ><ul
-            ><li>{{ t('Automatic verification of licenses and their expiry dates') }}</li
-            ><li>{{ t('Verifiable electronic transport permits') }}</li
-            ><li>{{ t('Full audit log for every movement') }}</li></ul
-          ></div
-        >
-        <div class="ben t-ok"
-          ><h3>{{ t('Environmental protection') }}</h3
-          ><ul
-            ><li>{{ t('Recording the environmental impact of escalated incidents') }}</li
-            ><li>{{ t('Sharing assessment findings with the safety officer') }}</li
-            ><li>{{ t('Supports specialists’ decisions, not replaces them') }}</li></ul
-          ></div
-        >
-      </div></div
-    ></section
-  >
-  <section class="l-cta"
-    ><div class="wrap cta-in"
-      ><div
-        ><h2>{{ t('Guided demo') }}</h2
-        ><p>{{
-          t('Explore simulated truck sensor readings and AI incident analysis.')
-        }}</p></div
-      ><button class="btn btn-light btn-lg" data-a="demo-start"
-        ><ct-icon [icon]="page.playIcon3" /> {{ t('Start guided demo') }}</button
-      ></div
-    ></section
-  >
-  <footer class="l-foot"
-    ><div class="wrap row-wrap" style="gap: 16px"
-      ><ng-template [ctFragment]="page.logoBig2"></ng-template
-      ><span>{{
-        t(
-          '© 2026 ChemTrack AI — Competition prototype. Not an operational government platform; all names, companies and numbers are fictional.'
-        )
-      }}</span></div
-    ></footer
-  >
+  <section id="benefits" class="l-sec" aria-labelledby="impact-title">
+    <div class="wrap">
+      <h2 id="impact-title">{{ t('Expected Impact') }}</h2>
+      <p class="impact-copy">{{ t('Each team can see who has the shipment and who acts next. A shared record helps resolve handover questions with fewer calls.') }}</p>
+    </div>
+  </section>
+  <section class="l-cta" aria-labelledby="demo-title">
+    <div class="wrap cta-in">
+      <div>
+        <h2 id="demo-title">{{ t('Guided demo') }}</h2>
+        <p>{{ t('Explore simulated truck sensor readings and AI incident analysis.') }}</p>
+      </div>
+      <a class="btn btn-light btn-lg demo-link" href="/#demo">
+        <ct-icon [icon]="page.playIcon" />
+        {{ t('Start guided demo') }}
+      </a>
+    </div>
+  </section>
+  <footer class="l-foot">
+    <div class="wrap footer-inner">
+      <a class="footer-brand" href="/#home" [attr.aria-label]="t('ChemTrack AI home')">
+        <img src="/images/chemtrack-mark.png" width="22" height="29" alt="" />
+        <bdi>ChemTrack AI</bdi>
+      </a>
+      <small>{{ t('© 2026 · Independent competition prototype. Demo data is fictional.') }}</small>
+    </div>
+  </footer>
 </div>

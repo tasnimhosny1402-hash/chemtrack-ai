@@ -60,6 +60,8 @@ export const arabicCopy: Record<string, string> = {
   'Track Shipment': 'تتبع شحنة',
   Features: 'المزايا',
   'Shipment lifecycle': 'دورة حياة الشحنة',
+  'Each team can see who has the shipment and who acts next. A shared record helps resolve handover questions with fewer calls.': 'يسهّل سجل الشحنة معرفة الجهة المسؤولة عنها في كل مرحلة، ويقلّل الحاجة إلى الاتصالات للتأكد من التسليم والاستلام.',
+  '© 2026 · Independent competition prototype. Demo data is fictional.': '© 2026 · نموذج مستقل للمسابقة ببيانات تجريبية.',
   'Expected Impact': 'الأثر المتوقع',
   'Choose role': 'اختيار الدور',
   'Enter Platform': 'دخول المنصة',
