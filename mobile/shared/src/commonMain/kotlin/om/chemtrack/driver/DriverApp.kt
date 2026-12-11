@@ -42,11 +42,13 @@ fun DriverApp(origin: String, localPilot: Boolean) {
                 return@BrandTheme
             }
             Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background, contentColor = MaterialTheme.colorScheme.onSurface) {
-                Column(Modifier.safeDrawingPadding().imePadding().padding(horizontal = 18.dp)) {
+                Column(Modifier.fillMaxSize().imePadding()) {
                     BrandHeader(t, { ar = !ar }, dark) { dark = !dark }
                     HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
                     key(page, state.authenticated) {
-                        Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(vertical = 16.dp),
+                        Column(Modifier.weight(1f).fillMaxWidth()
+                            .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal))
+                            .verticalScroll(rememberScrollState()).padding(horizontal = 18.dp, vertical = 16.dp),
                             verticalArrangement = Arrangement.spacedBy(14.dp)) {
                             if (page != Page.Trips && page != Page.Profile) {
                                 TextButton(back, enabled = !state.busy) { Text(if (page == Page.Detail) t("الرجوع إلى رحلاتي", "Back to my trips") else t("تفاصيل الرحلة", "Trip details")) }
@@ -71,7 +73,8 @@ fun DriverApp(origin: String, localPilot: Boolean) {
                         }
                     }
                     HorizontalDivider()
-                    NavigationBar(containerColor = MaterialTheme.colorScheme.surface, windowInsets = WindowInsets(0)) {
+                    NavigationBar(containerColor = MaterialTheme.colorScheme.surface,
+                        windowInsets = WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal + WindowInsetsSides.Bottom)) {
                         NavigationBarItem(selected = page != Page.Profile, onClick = { go(Page.Trips) }, enabled = !state.busy,
                             icon = { Glyph(Res.drawable.ic_route) }, label = { Text(t("رحلاتي", "My trips")) })
                         NavigationBarItem(selected = page == Page.Profile, onClick = { go(Page.Profile) }, enabled = !state.busy,
