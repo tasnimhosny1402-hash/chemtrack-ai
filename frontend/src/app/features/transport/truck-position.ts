@@ -50,6 +50,9 @@ import { transportApi, type GPSState, type TransportView } from './transport-api
     h3 { margin: 0; font-size: 1rem; }
     .source { background: var(--surface-2); color: var(--ink-2); border-radius: var(--r-sm); padding: .1rem .5rem; font-size: .75rem; }
     dl { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr)); gap: .75rem 1.25rem; margin: .75rem 0 0; }
+    :host-context(.embedded) section { background: var(--surface-2); border-radius: var(--r-sm); padding: .65rem .8rem; }
+    :host-context(.embedded) h3 { color: var(--teal-ink); font-weight: 700; }
+    :host-context(.embedded) .source { background: var(--amber-soft); color: var(--amber-ink); font-weight: 600; }
     :host-context(.embedded) dl { grid-template-columns: 1fr; gap: .4rem; }
     :host-context(.embedded) dl > div { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .2rem .7rem; }
     :host-context(.embedded) dd { margin: 0; }

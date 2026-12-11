@@ -24,11 +24,15 @@ internal val panelShape = RoundedCornerShape(16.dp)
 @Composable internal fun BrandTheme(dark: Boolean, content: @Composable () -> Unit) {
     val colors = if (dark) darkColorScheme(
         primary = Color(0xffa3c3f5), onPrimary = Color(0xff0a2752), secondary = Color(0xff6ad8c9),
+        primaryContainer = Color(0xff15294a), onPrimaryContainer = Color(0xffc4dbff),
+        tertiaryContainer = Color(0xff33260f), onTertiaryContainer = Color(0xfff2c36f),
         background = Color(0xff0a1220), surface = Color(0xff101a2d), onSurface = Color(0xffe5ecf7),
         onSurfaceVariant = Color(0xffa8b6ce), outlineVariant = Color(0xff2b3c5b), secondaryContainer = Color(0xff0f2e2c),
         onSecondaryContainer = Color(0xff6ad8c9)
     ) else lightColorScheme(
         primary = Color(0xff1f5fbf), onPrimary = Color.White, secondary = Color(0xff087366),
+        primaryContainer = Color(0xffe8effa), onPrimaryContainer = Color(0xff183b71),
+        tertiaryContainer = Color(0xfffbefd9), onTertiaryContainer = Color(0xff81500b),
         background = Color(0xfff2f5f9), surface = Color.White, onSurface = Color(0xff0d1b33),
         onSurfaceVariant = Color(0xff45546e), outlineVariant = Color(0xffcdd5e1), secondaryContainer = Color(0xffdff3ef),
         onSecondaryContainer = Color(0xff08665c)
@@ -60,19 +64,12 @@ internal val panelShape = RoundedCornerShape(16.dp)
     }
 }
 
-@Composable internal fun Fact(label: String, value: String) {
-    Column {
-        Text(label, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        Text(value, style = MaterialTheme.typography.bodyLarge)
-    }
-}
-
 @Composable internal fun FactRow(label: String, value: String) {
     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp),
         verticalAlignment = Alignment.Top) {
-        Text(label, Modifier.weight(.34f), style = MaterialTheme.typography.bodyMedium,
+        Text(label, Modifier.weight(.34f), style = MaterialTheme.typography.labelLarge,
             color = MaterialTheme.colorScheme.onSurfaceVariant)
-        Text(value, Modifier.weight(.66f), style = MaterialTheme.typography.bodyMedium)
+        Text(value, Modifier.weight(.66f), style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.SemiBold)
     }
 }
 
@@ -86,9 +83,17 @@ internal val panelShape = RoundedCornerShape(16.dp)
         "escalated" -> t("تم اعتماد التصعيد", "Escalated")
         else -> value
     }
-    Surface(shape = RoundedCornerShape(8.dp), color = MaterialTheme.colorScheme.secondaryContainer,
-        contentColor = MaterialTheme.colorScheme.onSecondaryContainer) {
-        Text(title, Modifier.padding(horizontal = 10.dp, vertical = 3.dp), style = MaterialTheme.typography.labelMedium)
+    val palette = MaterialTheme.colorScheme
+    val (background, foreground) = when (value) {
+        "assigned" -> palette.primaryContainer to palette.onPrimaryContainer
+        "started" -> palette.secondaryContainer to palette.onSecondaryContainer
+        "open" -> palette.tertiaryContainer to palette.onTertiaryContainer
+        "escalated" -> palette.errorContainer to palette.onErrorContainer
+        else -> palette.outlineVariant to palette.onSurface
+    }
+    Surface(shape = RoundedCornerShape(8.dp), color = background, contentColor = foreground) {
+        Text(title, Modifier.padding(horizontal = 10.dp, vertical = 3.dp), style = MaterialTheme.typography.labelLarge,
+            fontWeight = FontWeight.SemiBold)
     }
 }
 

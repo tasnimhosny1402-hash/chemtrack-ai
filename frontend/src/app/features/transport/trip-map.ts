@@ -42,6 +42,9 @@ export type MapTrip = Pick<Detail, 'id' | 'origin' | 'destination_ar' | 'destina
     :host { display: block; margin-block-start: 1rem; }
     :host(.embedded) { margin: 0; }
     :host(.embedded) .canvas { height: clamp(12rem, 64vw, 18rem); }
+    :host(.embedded) h2 { color: var(--blue-ink); font-weight: 700; }
+    :host(.embedded) .distance { border: none; border-radius: var(--r-sm); padding: .1rem .55rem;
+      background: var(--blue-soft); color: var(--blue-ink); font-size: .8125rem; font-weight: 600; }
     section { padding: clamp(1rem, 2vw, 1.5rem); }
     h2 { font-size: 1.15rem; }
     .route-summary, .endpoints { display: flex; align-items: baseline; flex-wrap: wrap; gap: .25rem .55rem; }
