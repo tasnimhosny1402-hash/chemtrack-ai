@@ -1,4 +1,13 @@
 export const arabicCopy: Record<string, string> = {
+  'Latest shipment': 'آخر شحنة',
+  'Returned shipment': 'شحنة معادة للتعديل',
+  'Shipment reference': 'مرجع الشحنة',
+  'Reason for return': 'سبب الإرجاع',
+  'Edit shipment': 'تعديل الشحنة',
+  'Open shipment': 'فتح الشحنة',
+  'Loading shipment…': 'جارٍ تحميل الشحنة…',
+  'Could not load the shipment.': 'تعذّر تحميل الشحنة.',
+  'Your organization has no shipments yet.': 'لا توجد شحنات لجهتك حتى الآن.',
   'Trip origin': 'نقطة الانطلاق',
   'Trip destination': 'الوجهة',
   'Current fleet trip': 'الرحلة الجارية للأسطول',

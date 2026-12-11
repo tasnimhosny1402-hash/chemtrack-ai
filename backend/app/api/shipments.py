@@ -35,6 +35,16 @@ def registration_directory(user: Reader, db: Database, request: Request):
     }
 
 
+@router.get("/highlight")
+def highlighted_shipment(user: Reader, db: Database):
+    return db.execute(
+        """SELECT id, reference, registration_number, status, return_reason FROM shipments
+           WHERE organization_id=%s
+           ORDER BY (status='returned') DESC, created_at DESC, id LIMIT 1""",
+        (user.organization_id,),
+    ).fetchone()
+
+
 @router.get("/{shipment_id}")
 def read_shipment(shipment_id: UUID, user: Reader, db: Database):
     return service.lookup(db, user.organization_id, shipment_id)

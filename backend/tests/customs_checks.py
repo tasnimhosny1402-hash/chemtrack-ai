@@ -61,6 +61,14 @@ def verify_customs(admin, public, clients, shipment, draft, sql):
     path = f"shipments/{shipment['id']}"
     returned = owner.call("GET", path)
     assert returned["status"] == "returned" and returned["return_reason"] == reason
+    highlight = "shipments/highlight"
+    newer = owner.call("POST", "shipments", 201, {"reference": "Newer draft"})
+    assert owner.call("GET", highlight) == {k: returned[k] for k in (
+        "id", "reference", "registration_number", "status", "return_reason",
+    )}
+    assert clients["second-owner"][0].call("GET", highlight) is None
+    public.call("GET", highlight, 401)
+    officer.call("GET", highlight, 403)
     clients["second-owner"][0].call("PUT", path + "/registration", 404, {"version": returned["version"]})
     keys = ("material_id", "quantity_kg", "origin", "warehouse_id", "carrier_id", "vehicle_id", "driver_id")
     fields = {key: returned[key] for key in keys}
@@ -72,6 +80,7 @@ def verify_customs(admin, public, clients, shipment, draft, sql):
                         "origin": "sohar_free_zone", "quantity_kg": 10})
     resubmit = {"version": saved["version"]}
     pending = owner.call("POST", path + "/submit", 200, resubmit)
+    assert owner.call("GET", highlight)["id"] == newer["id"]
     assert owner.call("POST", path + "/submit", 200, resubmit) == pending
     assert pending["registration_number"] == shipment["registration_number"] and pending["return_reason"] is None
     assert pending["status"] == "pending_customs" and officer.call("GET", queue) == []

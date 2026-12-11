@@ -9,7 +9,7 @@ import type { Identity } from '../workspace/workspace-api';
   selector: 'ct-carrier-trip-card',
   imports: [IconComponent],
   templateUrl: './carrier-trip-card.component.html',
-  styleUrl: './carrier-trip-card.component.css',
+  styleUrls: ['./home-shipment-card.css', './carrier-trip-card.component.css'],
 })
 export class CarrierTripCardComponent extends LocalizedPage {
   readonly identity = input.required<Identity>();

@@ -43,7 +43,9 @@ export interface Shipment extends Fields {
   permit_issued_at: string | null;
 }
 const path = (id: string) => 'shipments/' + encodeURIComponent(id);
+type ShipmentHighlight = Pick<Shipment, 'id' | 'reference' | 'registration_number' | 'status' | 'return_reason'>;
 export const registrationApi = {
+  highlight: () => request<ShipmentHighlight | null>('shipments/highlight'),
   read: (id: string) => request<Shipment>(path(id)),
   list: () => request<Shipment[]>('shipments'),
   directory: () => request<RegistrationDirectory>('shipments/directory'),
