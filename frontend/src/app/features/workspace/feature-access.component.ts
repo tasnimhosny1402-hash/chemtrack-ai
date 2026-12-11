@@ -1,89 +1,65 @@
 import { Component, computed, signal } from '@angular/core';
-import { KeyValuePipe } from '@angular/common';
 import { actionArabic, featureArabic, roleName, scopeArabic } from './labels';
 import { WorkspacePage } from './workspace-page';
-import { ApiError, workspaceApi } from './workspace-api';
 
 @Component({
   selector: 'ct-feature-access',
-  imports: [KeyValuePipe],
-  templateUrl: './feature-access.component.html',
-  styles: [
-    '.tbl th { white-space: normal } .tbl td { min-width: 8rem } .controls { display: flex; flex-wrap: wrap; gap: .4rem }',
-  ],
+  template: ` <section class="card card-b stack">
+    <h1>{{ ar() ? 'صلاحيات الميزات' : 'Feature access' }}</h1>
+    @if (roles().length > 1) {
+      <label class="fld"
+        >{{ ar() ? 'عرض الصلاحيات حسب الدور' : 'View permissions by role' }}
+        <select #role [value]="activeRole()" (change)="selected.set(role.value)">
+          @for (key of roles(); track key) {
+            <option [value]="key">{{ roleName(key, ar()) }}</option>
+          }
+        </select>
+      </label>
+    }
+    @if (rows().length) {
+      <p>
+        <strong>{{ roleName(activeRole(), ar()) }}</strong> ·
+        {{ ar() ? scopeArabic[activeRole()] : rows()[0].scope }}
+      </p>
+    }
+    <div class="tbl-wrap">
+      <table class="tbl">
+        <thead>
+          <tr>
+            <th>{{ ar() ? 'الميزة' : 'Feature' }}</th>
+            <th>{{ ar() ? 'متاح الآن' : 'Available now' }}</th>
+            <th>{{ ar() ? 'مخطط له' : 'Planned' }}</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (f of rows(); track f.key) {
+            <tr>
+              <th scope="row">{{ ar() ? featureArabic[f.key] : f.name }}</th>
+              <td>{{ actions(f.available) }}</td>
+              <td>{{ actions(f.planned) }}</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  </section>`,
+  styles: ['.tbl th { white-space:normal } .tbl td { min-width:8rem }'],
 })
 export class FeatureAccessComponent extends WorkspacePage {
-  readonly directory = this.session.directory;
-  readonly roles = computed(() => Object.keys(this.directory()?.role_policies ?? {}));
-  readonly selected = signal('admin');
-  readonly policy = computed(() => this.directory()?.role_policies[this.selected()]);
-  readonly rows = computed(
-    () => this.directory()?.features.filter((feature) => feature.role === this.selected()) ?? [],
+  readonly features = computed(() => this.session.directory()?.features ?? []);
+
+  readonly selected = signal('');
+  readonly roles = computed(() => [...new Set(this.features().map((f) => f.role))]);
+  readonly activeRole = computed(() =>
+    this.roles().includes(this.selected()) ? this.selected() : this.roles()[0],
   );
-  readonly editable = computed(
-    () => this.selected() !== 'admin' && this.rows().some((row) => Object.keys(row.controls).length),
-  );
-  readonly draft = signal<string[] | null>(null);
-  readonly enabled = computed(() => new Set(this.draft() ?? this.policy()?.enabled));
-  readonly dirty = computed(() => {
-    const current = this.policy()?.enabled ?? [];
-    return this.enabled().size !== current.length || current.some((p) => !this.enabled().has(p));
-  });
-  readonly saving = signal(false);
+  readonly rows = computed(() => this.features().filter((f) => f.role === this.activeRole()));
   readonly roleName = roleName;
   readonly scopeArabic = scopeArabic;
   readonly featureArabic = featureArabic;
-
-  selectRole(role: string) {
-    this.draft.set(null);
-    this.selected.set(role);
-    this.session.clearFeedback();
-  }
-  toggle(permission: string, checked: boolean) {
-    const next = new Set(this.enabled());
-    const read = this.policy()?.requires_read;
-    if (checked) {
-      next.add(permission);
-      if (read) next.add(read);
-    } else if (permission === read) {
-      next.clear();
-    } else {
-      next.delete(permission);
-    }
-    this.draft.set([...next]);
-  }
   actions(values: string[]) {
     return values.length
       ? values.map((v) => (this.ar() ? (actionArabic[v] ?? v) : v)).join(this.ar() ? '، ' : ', ')
       : '—';
-  }
-  async save() {
-    const policy = this.policy();
-    if (!policy || !this.dirty() || this.saving()) return;
-    this.saving.set(true);
-    this.session.clearFeedback();
-    try {
-      await workspaceApi.rolePermissions(this.selected(), [...this.enabled()], policy.version);
-      await this.session.loadDirectory();
-      this.draft.set(null);
-      this.session.notify('Role permissions saved.', 'تم حفظ صلاحيات الدور.');
-    } catch (error) {
-      if (error instanceof ApiError && error.status === 409) {
-        try {
-          await this.session.loadDirectory();
-          this.draft.set(null);
-          this.session.notify(
-            'Another administrator updated this role. Review the latest permissions.',
-            'عدّل مدير آخر هذا الدور. راجع الصلاحيات المحدّثة.',
-          );
-        } catch (reloadError) {
-          this.session.failure(reloadError);
-        }
-      } else {
-        this.session.failure(error);
-      }
-    } finally {
-      this.saving.set(false);
-    }
   }
 }

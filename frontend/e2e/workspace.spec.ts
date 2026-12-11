@@ -22,16 +22,6 @@ test('administration, role catalog and persistent importer sign-in work in both 
   await link('Permissions').click();
   await page.getByLabel('View permissions by role').selectOption('customs');
   await expect(page.getByRole('cell', { name: /Issue permit/ })).toBeVisible();
-  const approve = page.getByRole('checkbox', { name: 'Approve', exact: true });
-  await approve.uncheck();
-  await page.getByRole('button', { name: 'Save role permissions' }).click();
-  await expect(page.getByRole('status')).toHaveText('Role permissions saved.');
-  await page.reload();
-  await page.getByLabel('View permissions by role').selectOption('customs');
-  await expect(approve).not.toBeChecked();
-  await approve.check();
-  await page.getByRole('button', { name: 'Save role permissions' }).click();
-  await expect(page.getByRole('status')).toHaveText('Role permissions saved.');
   await link('Customs jurisdictions').click();
   await page
     .getByRole('combobox', { name: 'Customs officer', exact: true })
@@ -81,6 +71,9 @@ test('administration, role catalog and persistent importer sign-in work in both 
   }
   await expect(page).toHaveURL(/workspace\/shipments$/);
   await expect(link('Accounts')).toHaveCount(0);
+  await expect(link('Permissions')).toHaveCount(0);
+  await page.goto('/workspace/permissions');
+  await expect(page).toHaveURL(/workspace\/shipments$/);
   await page.goto('/workspace/accounts');
   await expect(page).toHaveURL(/workspace\/shipments$/);
   await link('New shipment').click();

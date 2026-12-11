@@ -3,7 +3,7 @@ export interface FeatureAccess {
   name: string;
   role: string;
   scope: string;
-  controls: Record<string, string[]>;
+  available: string[];
   planned: string[];
 }
 
@@ -31,13 +31,7 @@ export interface Account {
   active: boolean;
   origins: string[];
 }
-export interface RolePolicy {
-  enabled: string[];
-  version: number;
-  requires_read: string | null;
-}
 export interface Directory {
-  role_policies: Record<string, RolePolicy>;
   features: FeatureAccess[];
   organizations: Organization[];
   accounts: Account[];
@@ -92,8 +86,6 @@ export const workspaceApi = {
     request<{ id: string }>('admin/accounts', 'POST', { username, password, organization_id, roles }),
   access: (id: string, roles: string[], active: boolean) =>
     request<void>('admin/accounts/' + encodeURIComponent(id), 'PATCH', { roles, active }),
-  rolePermissions: (role: string, enabled: string[], version: number) =>
-    request<void>('admin/roles/' + encodeURIComponent(role) + '/permissions', 'PUT', { enabled, version }),
   importerLicense: (id: string, number: string, expires_on: string) =>
     request<void>('admin/organizations/' + encodeURIComponent(id) + '/importer-license', 'PUT', {
       number,

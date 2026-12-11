@@ -20,7 +20,7 @@ When a phase passes its acceptance gate, commit its changes on a phase branch, p
 
 One account belongs to one organization and may have several compatible roles. Carrier organizations can assign carrier and driver roles separately or together. Platform administrators provision organizations and accounts, change grants and disable accounts. A second administrator must change an administrator's own access. Customs, environment and safety are separate organization types.
 
-`GET /api/me` returns the server-derived identity, organization, roles and effective permissions for navigation and server authorization. Only platform administrators can open the role matrix and edit implemented permissions within each operational role’s existing record scope. The server reads the saved policy on each authenticated request. Only the **Available now** actions have operational APIs. Future grants are planning data.
+`GET /api/me` returns the server-derived identity, organization, roles and active permissions. Only platform administrators can inspect the read-only **Feature access** matrix. The backend catalog fixes the permissions for each role. Administrators assign those roles to accounts. Only the **Available now** actions have operational APIs. Future grants are planning data.
 
 The importer can create a private draft with a reference. This establishes ownership, list and detail scoping, and the audit transaction. Phase 2 supplies the complete registration fields. The demo can still exercise the simulated end-to-end journey with sample data. It has no API credentials of its own.
 
