@@ -63,6 +63,7 @@ test('guided demo advances through all steps in both directions', async ({ page 
   await expect(demoLink).toHaveAttribute('href', '/#demo');
   await demoLink.click();
   const panel = page.locator('.demo[role="region"]');
+  await expect(panel).toBeVisible();
   const dots = panel.locator('[data-a="demo-go"]');
   const count = await dots.count();
   expect(count).toBeGreaterThan(2);
