@@ -45,7 +45,7 @@ test('administration, role catalog and persistent importer sign-in work in both 
   await page.getByLabel('Organization name').fill(org);
   await page.getByLabel('Organization type').selectOption('importer');
   await page.getByRole('button', { name: 'Create organization' }).click();
-  await expect(page.getByRole('cell', { name: org, exact: true })).toBeVisible();
+  await expect(page.getByRole('rowheader', { name: org, exact: true })).toBeVisible();
   await link('Importer licenses').click();
   await page.getByRole('combobox', { name: 'License holder' }).selectOption({ label: org });
   await page.getByLabel('License number').fill('TEST-' + id);
@@ -124,7 +124,7 @@ test('administration, role catalog and persistent importer sign-in work in both 
   await page.getByRole('button', { name: 'عرض تفاصيل النقل' }).click();
   await expect(page.getByLabel('الكمية (كغ)', { exact: true })).toHaveValue('1250.5');
   await expect(page.getByLabel('الكمية (كغ)', { exact: true })).toBeDisabled();
-  await expect(page.getByRole('heading', { name: 'صلاحيات الميزات' })).toHaveCount(0);
+  await expect(page.getByRole('heading', { name: 'الصلاحيات', exact: true })).toHaveCount(0);
   await page.getByRole('button', { name: 'تسجيل الخروج' }).click();
   await expect(page.getByRole('button', { name: 'تسجيل الدخول' })).toBeVisible();
   await page.getByLabel('اسم المستخدم', { exact: true }).fill('user-customs');
@@ -256,4 +256,106 @@ test('the public hero leads to sign-in with a separate demo role selector', asyn
   await page.getByRole('button', { name: 'فتح العرض' }).click();
   await expect(page).toHaveURL(/\/#dashboard$/);
   await expect(page.locator('.role-chip b')).toHaveText('الشركة المستوردة');
+});
+
+test('admin pages fit the viewport and button links retain their styling', async ({ page }) => {
+  const admin = process.env.CHEMTRACK_TEST_ADMIN;
+  const password = process.env.CHEMTRACK_TEST_PASSWORD;
+  test.skip(!admin || !password, 'Requires the isolated admin fixture.');
+  await page.goto('/workspace');
+  await page.getByLabel('Username', { exact: true }).fill(admin!);
+  await page.getByLabel('Password', { exact: true }).fill(password!);
+  await page.getByRole('button', { name: 'Sign in', exact: true }).click();
+  await expect(page).toHaveURL(/workspace\/accounts$/);
+
+  const pages = [
+    ['accounts', 'Accounts', 'الحسابات'],
+    ['accounts/new', 'Create account', 'إضافة حساب'],
+    ['organizations', 'Organizations', 'الجهات'],
+    ['organizations/new', 'Create organization', 'إضافة جهة'],
+    ['licenses', 'Importer licenses', 'تراخيص المستوردين'],
+    ['jurisdictions', 'Customs jurisdictions', 'الاختصاص الجمركي'],
+    ['permissions', 'Permissions', 'الصلاحيات'],
+    ['profile', 'Profile', 'الملف الشخصي'],
+  ];
+  for (const mobile of [false, true]) {
+    await page.setViewportSize({ width: mobile ? 375 : 1280, height: 800 });
+    await page.getByLabel('Appearance', { exact: true }).selectOption(mobile ? 'dark' : 'light');
+    if (mobile) await page.getByRole('button', { name: 'العربية' }).click();
+    const header = page.locator('.workspace-header');
+    const logout = header.locator('.sign-out');
+    const lang = header.locator('.lang-btn');
+    const theme = header.locator('ct-theme-picker label');
+    const colors = await Promise.all([logout, lang, theme].map(action =>
+      action.evaluate(el => getComputedStyle(el).backgroundColor)));
+    expect(new Set(colors).size).toBe(3);
+    let directoryHeaderStyle: string[] | undefined;
+    for (const [path, english, arabic] of pages) {
+      await page.goto('/workspace/' + path);
+      const main = page.getByRole('main');
+      await expect(main.getByRole('heading', { level: 1, name: mobile ? arabic : english, exact: true })).toBeVisible();
+      if (['accounts', 'organizations', 'permissions'].includes(path)) {
+        const header = main.getByRole('columnheader').first();
+        const style = await header.evaluate(el => {
+          const css = getComputedStyle(el);
+          return [css.backgroundColor, css.color, css.padding, css.fontSize, css.textAlign, css.borderBottom];
+        });
+        if (mobile && path === 'accounts') {
+          await expect(header).toHaveCSS('font-family', /Noto Sans Arabic Variable/);
+          const faces = await header.evaluate(async cell => {
+            const font = getComputedStyle(cell);
+            return (await document.fonts.load(font.fontWeight + ' ' + font.fontSize + ' ' + font.fontFamily, 'الحساب'))
+              .map(face => [face.family, face.status]);
+          });
+          expect(faces).toContainEqual(['Noto Sans Arabic Variable', 'loaded']);
+        }
+        if (directoryHeaderStyle) expect(style).toEqual(directoryHeaderStyle);
+        else directoryHeaderStyle = style;
+      }
+      if (path === 'accounts' || path === 'organizations') {
+        const list = main.getByRole('table');
+        const add = main.locator('.sheet-heading').getByRole('link');
+        await expect(add).toHaveAccessibleName(path === 'accounts'
+          ? (mobile ? 'إضافة حساب' : 'Create account')
+          : (mobile ? 'إضافة جهة' : 'Create organization'));
+        await expect(add).toHaveText('');
+        await expect(add.locator('svg')).toBeVisible();
+        await expect(add).toBeInViewport();
+        const buttonBox = (await add.boundingBox())!;
+        const listBox = (await list.boundingBox())!;
+        expect(buttonBox.y + buttonBox.height).toBeLessThanOrEqual(listBox.y);
+      }
+      if (path === 'accounts') {
+        const account = main.getByRole('row').filter({ has: page.getByText('user-transport', { exact: true }) });
+        const edit = account.getByRole('button', { name: mobile ? 'تعديل الصلاحيات' : 'Edit access' });
+        await edit.click();
+        await expect(main.getByRole('button', { name: mobile ? 'إلغاء' : 'Cancel' })).toHaveAttribute('aria-expanded', 'true');
+        const roles = main.getByRole('group', { name: mobile ? 'الأدوار المعيّنة' : 'Assigned roles' });
+        const carrier = roles.getByRole('checkbox', { name: mobile ? 'شركة النقل' : 'Carrier' });
+        const driver = roles.getByRole('checkbox', { name: mobile ? 'السائق' : 'Driver' });
+        await expect(carrier).toBeChecked();
+        await expect(driver).not.toBeChecked();
+        const first = (await carrier.boundingBox())!;
+        const second = (await driver.boundingBox())!;
+        expect(first.x).toBeCloseTo(second.x, 0);
+        expect(Math.abs(first.y - second.y)).toBeGreaterThan(first.height);
+        await driver.focus();
+        await driver.press('Space');
+        await expect(driver).toBeChecked();
+        await expect(carrier).toBeChecked();
+      }
+      if (path === 'licenses' || path === 'jurisdictions') {
+        await main.getByRole('combobox').selectOption({ index: 1 });
+        await expect(main.getByRole('button')).toBeVisible();
+      }
+      expect(await page.locator('html').evaluate(el => el.scrollWidth <= el.clientWidth)).toBe(true);
+      for (const action of await main.locator('a.btn').all()) {
+        await expect(action).toHaveCSS('text-decoration-line', 'none');
+        await action.hover();
+        await expect(action).toHaveCSS('text-decoration-line', 'none');
+        await action.focus();
+        await expect(action).toHaveCSS('text-decoration-line', 'none');
+      }
+    }
+  }
 });

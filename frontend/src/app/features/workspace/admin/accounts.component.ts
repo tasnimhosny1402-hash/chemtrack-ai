@@ -1,12 +1,11 @@
 import { Component, signal } from '@angular/core';
 import { AdminPage } from './admin-page';
 import { RouterLink } from '@angular/router';
+import { IconComponent } from '../../../shared/presentation';
 import { type Account, workspaceApi } from '../workspace-api';
 @Component({
-  imports: [RouterLink],
-  styles: [
-    '.account-row {display:flex; align-items:center; justify-content:space-between; gap:1rem; flex-wrap:wrap}',
-  ],
+  imports: [RouterLink, IconComponent],
+  styleUrl: './accounts.component.css',
   templateUrl: './accounts.component.html',
 })
 export class AccountsPage extends AdminPage {

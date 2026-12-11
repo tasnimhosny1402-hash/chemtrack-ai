@@ -1,10 +1,12 @@
-<section class="card card-b stack">
-  <div class="row-wrap">
+<section class="card workspace-sheet">
+  <header class="sheet-heading">
     <h1>{{ t('Organizations', 'الجهات') }}</h1>
-    <a class="btn btn-primary" routerLink="/workspace/organizations/new">{{
-      t('Create organization', 'إضافة جهة')
-    }}</a>
-  </div>
+    @let addLabel = t('Create organization', 'إضافة جهة');
+    <a class="btn btn-primary add-action" routerLink="/workspace/organizations/new"
+       [attr.aria-label]="addLabel" [attr.title]="addLabel">
+      <ct-icon aria-hidden="true" [icon]="{ name: 'plus', size: 22 }" />
+    </a>
+  </header>
   <div class="tbl-wrap">
     <table class="tbl">
       <thead>
@@ -16,7 +18,7 @@
       <tbody>
         @for (org of directory().organizations; track org.id) {
           <tr>
-            <td>{{ org.name }}</td>
+            <th scope="row"><bdi>{{ org.name }}</bdi></th>
             <td>{{ kindName(org.kind, ar()) }}</td>
           </tr>
         }

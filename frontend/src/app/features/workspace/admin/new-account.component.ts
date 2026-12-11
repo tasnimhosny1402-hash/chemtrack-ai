@@ -1,7 +1,8 @@
+import { RouterLink } from '@angular/router';
 import { Component, computed, signal } from '@angular/core';
 import { AdminPage } from './admin-page';
 import { workspaceApi } from '../workspace-api';
-@Component({ templateUrl: './new-account.component.html' })
+@Component({ imports: [RouterLink], templateUrl: './new-account.component.html' })
 export class NewAccountPage extends AdminPage {
   readonly orgId = signal('');
   readonly organization = computed(() => this.directory().organizations.find((o) => o.id === this.orgId()));

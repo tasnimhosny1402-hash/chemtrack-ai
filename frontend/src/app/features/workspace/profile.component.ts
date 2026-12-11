@@ -10,9 +10,6 @@ import { roleName } from './labels';
         display: grid;
         gap: 1rem;
       }
-      form {
-        max-width: 28rem;
-      }
       dl {
         display: grid;
         grid-template-columns: auto minmax(0, 1fr);

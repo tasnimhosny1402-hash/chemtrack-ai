@@ -14,7 +14,7 @@
             [attr.title]="ar() ? 'English' : 'العربية'">{{ ar() ? 'EN' : 'ع' }}</button>
     @if (session.user()) {
       @let signOutLabel = t('Sign out', 'تسجيل الخروج');
-      <button type="button" class="btn session-action" [disabled]="session.busy()" (click)="session.logout()"
+      <button type="button" class="btn session-action sign-out" [disabled]="session.busy()" (click)="session.logout()"
               [attr.title]="signOutLabel">
         <ct-icon [icon]="{ name: 'signOut', size: 20 }" /> <span>{{ signOutLabel }}</span>
       </button>

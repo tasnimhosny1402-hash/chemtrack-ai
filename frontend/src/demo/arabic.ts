@@ -587,8 +587,8 @@ function modalPermit(id) {
   const s = getShip(id); if (!s || !s.permit) return ''; const c = R.chem(s.chemId); const r = ROUTES[s.route];
   return modalWrap('تصريح النقل الإلكتروني', `<div class="paper" id="print-area"><div class="p-head"><div><div class="row" style="gap:10px;margin-bottom:6px">${LOGO_BIG(40)}<span class="p-meta">ChemTrack AI · نموذج أولي</span></div><h2>تصريح نقل مواد خطرة إلكتروني</h2><div class="p-meta">رقم التصريح ${bid(s.permit.no)} · صادر ${fmtD(s.permit.issued)} · ساري حتى ${fmtD(s.permit.valid)}</div></div>${qrBox(`CHEMTRACK|PERMIT|${s.permit.no}|${id}|DEMO`, s.permit.no, 96)}</div>
     <span class="p-stamp">وثيقة محاكاة — غير صالحة للاستخدام الفعلي</span>
-    <h4>بيانات الشحنة</h4><table><tbody><tr><th>رقم الشحنة</th><td>${bid(id)}</td><th>المادة</th><td>${esc(c.name)}</td></tr><tr><th>UN Number</th><td>${bid(c.un)} (فئة ${c.cls})</td><th>الكمية</th><td>${kg(s.qty)}</td></tr><tr><th>المستورد</th><td>${esc(R.imp(s.impId).name)}</td><th>المخزن</th><td>${esc(R.wh(s.whId).name)}</td></tr><tr><th>الناقل</th><td>${esc(R.trn(s.trnId).name)}</td><th>السائق / المركبة</th><td>${esc(R.drv(s.drvId).name)} · ${bid(s.vehId)}</td></tr></tbody></table>
-    <h4>المسار المعتمد ونقاط التفتيش</h4><table><tbody><tr><th>المسار</th><td colspan="3">${esc(r.name)} — ${esc(r.via)} — ${r.km} كم تقريبًا</td></tr>${r.cps.map(cp => `<tr><td>${bid(cp[2])}</td><td colspan="3">${esc(cp[1])}</td></tr>`).join('')}</tbody></table>
+    <h4>بيانات الشحنة</h4><div class="tbl-wrap"><table class="tbl"><tbody><tr><th>رقم الشحنة</th><td>${bid(id)}</td><th>المادة</th><td>${esc(c.name)}</td></tr><tr><th>UN Number</th><td>${bid(c.un)} (فئة ${c.cls})</td><th>الكمية</th><td>${kg(s.qty)}</td></tr><tr><th>المستورد</th><td>${esc(R.imp(s.impId).name)}</td><th>المخزن</th><td>${esc(R.wh(s.whId).name)}</td></tr><tr><th>الناقل</th><td>${esc(R.trn(s.trnId).name)}</td><th>السائق / المركبة</th><td>${esc(R.drv(s.drvId).name)} · ${bid(s.vehId)}</td></tr></tbody></table></div>
+    <h4>المسار المعتمد ونقاط التفتيش</h4><div class="tbl-wrap"><table class="tbl"><tbody><tr><th>المسار</th><td colspan="3">${esc(r.name)} — ${esc(r.via)} — ${r.km} كم تقريبًا</td></tr>${r.cps.map(cp => `<tr><td>${bid(cp[2])}</td><td colspan="3">${esc(cp[1])}</td></tr>`).join('')}</tbody></table></div>
     <div class="p-foot">صدر هذا التصريح آليًا ضمن عرض توضيحي. لا يمثل موافقة حكومية فعلية.</div></div>`, `${printBtn()}<button class="btn btn-primary" data-a="open-route" data-x="${id}">${ic('route', 16)} عرض المسار المعتمد</button><button class="btn" data-a="modal-close">إغلاق</button>`, 'lg');
 }
 function modalReason(type, id) {
@@ -1082,7 +1082,7 @@ function viewReports0() {
 function modalRepPreview() {
   const d = repData(); const t = S.ui.repType;
   return modalWrap('معاينة التقرير', `<div class="paper" id="print-area"><div class="p-head"><div><div class="row" style="gap:10px;margin-bottom:6px">${LOGO_BIG(40)}<span class="p-meta">ChemTrack AI · نموذج أولي</span></div><h2>تقرير ${REP[t][0]}</h2><div class="p-meta">تاريخ الإصدار ${fmtD(nowIso())} · ${d.rows.length} سجل${S.ui.repFrom || S.ui.repTo ? ` · الفترة ${S.ui.repFrom || '—'} إلى ${S.ui.repTo || '—'}` : ''}</div></div><span class="p-stamp">بيانات محاكاة</span></div>
-  <div class="tbl-wrap"><table><thead><tr>${d.cols.map(c => `<th>${c}</th>`).join('')}</tr></thead><tbody>${d.rows.map(r => `<tr>${r.raw.map(c => `<td>${esc(c)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>
+  <div class="tbl-wrap"><table class="tbl"><thead><tr>${d.cols.map(c => `<th>${c}</th>`).join('')}</tr></thead><tbody>${d.rows.map(r => `<tr>${r.raw.map(c => `<td>${esc(c)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>
   <div class="p-foot">أُعد هذا التقرير آليًا ضمن نموذج أولي لمسابقة. الأسماء والأرقام خيالية. للطباعة استخدم أمر الطباعة في المتصفح بعد فتح الصفحة مباشرة.</div></div>`, `${printBtn()}<button class="btn" data-a="rep-csv">${ic('copy', 16)} نسخ البيانات (CSV)</button><button class="btn" data-a="modal-close">إغلاق</button>`, 'xl');
 }
 function modalShipReport(id) {
@@ -1090,11 +1090,11 @@ function modalShipReport(id) {
   const dl = S.deliveries.filter(d => d.src === id); const tx = S.tx.filter(x => x.ref === id || dl.some(d => d.id === x.ref));
   return modalWrap(`تقرير الشحنة ${bid(id)}`, `<div class="paper" id="print-area"><div class="p-head"><div><div class="row" style="gap:10px;margin-bottom:6px">${LOGO_BIG(40)}<span class="p-meta">ChemTrack AI · تقرير دورة حياة شحنة</span></div><h2>${esc(c.name)} — ${kg(s.qty)}</h2><div class="p-meta">رقم الشحنة ${bid(id)} · UN ${bid(c.un)} · فئة ${c.cls} · أُصدر ${fmtD(nowIso())}</div></div>${qrBox(`CHEMTRACK|SHIP|${id}|DEMO`, id, 92)}</div>
   <span class="p-stamp">تقرير محاكاة — لأغراض العرض</span>
-  <h4>البيانات الأساسية</h4><table><tbody><tr><th>المستورد</th><td>${esc(R.imp(s.impId).name)}</td><th>الناقل</th><td>${esc(R.trn(s.trnId).name)}</td></tr><tr><th>السائق</th><td>${esc(R.drv(s.drvId).name)}</td><th>المركبة</th><td>${bid(s.vehId)}</td></tr><tr><th>المسار</th><td>${esc(ROUTES[s.route].name)}</td><th>التصريح</th><td>${s.permit ? bid(s.permit.no) : '—'}</td></tr><tr><th>الحالة</th><td>${ST[s.status][0]}</td><th>المستلم في المخزن</th><td>${s.receivedQty ? kg(s.receivedQty) : '—'}</td></tr></tbody></table>
-  ${s.trip ? `<h4>ملخص الرحلة</h4><table><tbody><tr><th>البدء</th><td>${fmtD(s.trip.startedAt)}</td><th>الوصول</th><td>${s.trip.arrivedAt ? fmtD(s.trip.arrivedAt) : '—'}</td></tr><tr><th>نقاط التفتيش</th><td>${s.trip.passed.length} من ${ROUTES[s.route].cps.length}</td><th>الانحرافات / التأخير</th><td>${s.trip.devCount} / ${s.trip.delay} دقيقة</td></tr></tbody></table>` : ''}
-  ${inc ? `<h4>البلاغ المرتبط</h4><table><tbody><tr><th>البلاغ</th><td>${bid(inc.id)}</td><th>النوع</th><td>${esc(inc.type)}</td></tr><tr><th>التصنيف الأولي (AI — محاكاة)</th><td>${inc.analysis.risk}</td><th>الحالة</th><td>${INC_ST[inc.status][0]}</td></tr></tbody></table>` : ''}
-  ${tx.length ? `<h4>حركات المخزون المرتبطة</h4><table><thead><tr><th>الحركة</th><th>النوع</th><th>الكمية (كغ)</th><th>المرجع</th></tr></thead><tbody>${tx.map(x => `<tr><td>${bid(x.id)}</td><td>${TX_T[x.type][0]}</td><td>${fmtN(x.qty)}</td><td>${bid(x.ref)}</td></tr>`).join('')}</tbody></table>` : ''}
-  ${dl.length ? `<h4>التسليم النهائي</h4><table><tbody>${dl.map(d => `<tr><th>${bid(d.id)}</th><td>${esc(R.rcp(d.recipientId).name)}</td><td>${kg(d.qty)}</td><td>${DLV_ST[d.status][0]}${d.signer ? ' — ' + esc(d.signer) : ''}</td></tr>`).join('')}</tbody></table>` : ''}
+  <h4>البيانات الأساسية</h4><div class="tbl-wrap"><table class="tbl"><tbody><tr><th>المستورد</th><td>${esc(R.imp(s.impId).name)}</td><th>الناقل</th><td>${esc(R.trn(s.trnId).name)}</td></tr><tr><th>السائق</th><td>${esc(R.drv(s.drvId).name)}</td><th>المركبة</th><td>${bid(s.vehId)}</td></tr><tr><th>المسار</th><td>${esc(ROUTES[s.route].name)}</td><th>التصريح</th><td>${s.permit ? bid(s.permit.no) : '—'}</td></tr><tr><th>الحالة</th><td>${ST[s.status][0]}</td><th>المستلم في المخزن</th><td>${s.receivedQty ? kg(s.receivedQty) : '—'}</td></tr></tbody></table></div>
+  ${s.trip ? `<h4>ملخص الرحلة</h4><div class="tbl-wrap"><table class="tbl"><tbody><tr><th>البدء</th><td>${fmtD(s.trip.startedAt)}</td><th>الوصول</th><td>${s.trip.arrivedAt ? fmtD(s.trip.arrivedAt) : '—'}</td></tr><tr><th>نقاط التفتيش</th><td>${s.trip.passed.length} من ${ROUTES[s.route].cps.length}</td><th>الانحرافات / التأخير</th><td>${s.trip.devCount} / ${s.trip.delay} دقيقة</td></tr></tbody></table></div>` : ''}
+  ${inc ? `<h4>البلاغ المرتبط</h4><div class="tbl-wrap"><table class="tbl"><tbody><tr><th>البلاغ</th><td>${bid(inc.id)}</td><th>النوع</th><td>${esc(inc.type)}</td></tr><tr><th>التصنيف الأولي (AI — محاكاة)</th><td>${inc.analysis.risk}</td><th>الحالة</th><td>${INC_ST[inc.status][0]}</td></tr></tbody></table></div>` : ''}
+  ${tx.length ? `<h4>حركات المخزون المرتبطة</h4><div class="tbl-wrap"><table class="tbl"><thead><tr><th>الحركة</th><th>النوع</th><th>الكمية (كغ)</th><th>المرجع</th></tr></thead><tbody>${tx.map(x => `<tr><td>${bid(x.id)}</td><td>${TX_T[x.type][0]}</td><td>${fmtN(x.qty)}</td><td>${bid(x.ref)}</td></tr>`).join('')}</tbody></table></div>` : ''}
+  ${dl.length ? `<h4>التسليم النهائي</h4><div class="tbl-wrap"><table class="tbl"><tbody>${dl.map(d => `<tr><th>${bid(d.id)}</th><td>${esc(R.rcp(d.recipientId).name)}</td><td>${kg(d.qty)}</td><td>${DLV_ST[d.status][0]}${d.signer ? ' — ' + esc(d.signer) : ''}</td></tr>`).join('')}</tbody></table></div>` : ''}
   <h4>سجل التدقيق</h4>${shipTimeline(id)}
   <div class="p-foot">جميع البيانات والقرارات والتحليلات في هذا التقرير محاكاة. لا يمثل وثيقة رسمية.</div></div>`, `${printBtn()}<button class="btn" data-a="modal-close">إغلاق</button>`, 'xl');
 }
@@ -1491,7 +1491,7 @@ function modalAgentReport(id) {
   const e = (S.agentLog || []).find(x => x.id === id); if (!e) return '';
   const sh = getShip(e.shipId) || {}; const c = R.chem(sh.chemId);
   return modalWrap('تقرير الحادث — AI Safety Agent', `<div class="paper" id="print-area"><div class="p-head"><div><div class="row" style="gap:10px;margin-bottom:6px">${LOGO_BIG(40)}<span class="p-meta">ChemTrack AI · AI Safety Agent</span></div><h2>تقرير حادث أولي ${bid(e.id)}</h2><div class="p-meta">التاريخ ${fmtD(e.ts)} · الشحنة ${bid(e.shipId)}</div></div><span class="p-stamp">تحليل محاكى — للمراجعة البشرية</span></div>
-  <table><tbody><tr><th>المادة</th><td>${esc(c.name)} (UN ${c.un}، فئة ${c.cls})</td><th>الكمية</th><td>${kg(sh.qty)}</td></tr><tr><th>الموقع</th><td colspan="3">${sh.trip ? esc(locText(sh)) + ' — ' + latLon(sh) : '—'}</td></tr><tr><th>المحفّز</th><td>${esc(e.trigger)}</td><th>مستوى الخطورة</th><td>${RISK[e.lv][0]}</td></tr><tr><th>المركبة / السائق</th><td>${bid(sh.vehId)}</td><td colspan="2">${esc(R.drv(sh.drvId).name || '')}</td></tr></tbody></table>
+  <div class="tbl-wrap"><table class="tbl"><tbody><tr><th>المادة</th><td>${esc(c.name)} (UN ${c.un}، فئة ${c.cls})</td><th>الكمية</th><td>${kg(sh.qty)}</td></tr><tr><th>الموقع</th><td colspan="3">${sh.trip ? esc(locText(sh)) + ' — ' + latLon(sh) : '—'}</td></tr><tr><th>المحفّز</th><td>${esc(e.trigger)}</td><th>مستوى الخطورة</th><td>${RISK[e.lv][0]}</td></tr><tr><th>المركبة / السائق</th><td>${bid(sh.vehId)}</td><td colspan="2">${esc(R.drv(sh.drvId).name || '')}</td></tr></tbody></table></div>
   <h4>سبب التنبيه</h4><ul>${e.why.map(w => `<li>${esc(w)}</li>`).join('')}</ul>
   <h4>إجراءات أولية مقترحة</h4><ul>${e.acts.map(w => `<li>${esc(w)}</li>`).join('')}</ul>
   <div class="p-foot">تقرير آلي ضمن نموذج أولي. لا يمثل إجراءات طوارئ رسمية، وأي قرار يتطلب مراجعة مسؤول مخوّل والجهات المختصة.</div></div>`, `${printBtn()}<button class="btn" data-a="modal-close">إغلاق</button>`, 'xl');
@@ -2199,7 +2199,6 @@ function mountSig() {
 /* ---------- boot ---------- */
 function boot() {
   load();
-  if (Chart) { Chart.defaults.font.family = 'Cairo, Tajawal, system-ui, sans-serif'; Chart.defaults.font.size = 12; }
   const h = location.hash.slice(1); if (VIEWS[h] || h === 'home' || h === 'roles' || h === 'track') S.ui.view = h;
   if (S.demo.active) { S.demo.active = false; }
   render();
@@ -2208,6 +2207,10 @@ let booted = false;
 const CT_API: PrototypeRenderer = {
   onClick, onInput, onChange, onKeydown, onHashchange,
   boot(ctx) {
+    if (Chart) {
+      Chart.defaults.font.family = getComputedStyle(document.body).fontFamily;
+      Chart.defaults.font.size = 12;
+    }
     if (!booted) { booted = true; boot(); }
     startLive();
     if (ctx) {
