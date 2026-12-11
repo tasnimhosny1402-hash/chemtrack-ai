@@ -1,0 +1,46 @@
+<section class="card workspace-sheet">
+  <header class="sheet-heading">
+    <h1>{{ t('My team', 'فريقي') }}</h1>
+    <a class="btn btn-primary add-action" routerLink="/workspace/team/new"
+       [attr.aria-label]="t('Add team member', 'إضافة موظف')" [attr.title]="t('Add team member', 'إضافة موظف')">
+      <ct-icon aria-hidden="true" [icon]="{ name: 'plus', size: 22 }" />
+    </a>
+  </header>
+  @if (directory(); as d) {
+    @if (d.accounts.length) {
+      <div class="tbl-wrap"><table class="tbl">
+        <thead><tr><th scope="col">{{ t('Account', 'الحساب') }}</th><th scope="col">{{ t('Role', 'الدور') }}</th>
+          <th scope="col">{{ t('Status', 'الحالة') }}</th>
+          @if (d.roles.includes('driver')) { <th scope="col">{{ t('Driver registry', 'سجل السائق') }}</th> }
+        </tr></thead>
+        <tbody>@for (a of d.accounts; track a.id) {
+          <tr><th scope="row"><bdi>{{ a.username }}</bdi></th>
+            <td>@for (role of a.roles; track role) { <span class="tag">{{ roleName(role, ar()) }}</span> }
+              @if (a.team_manager) { <span class="cellsub">{{ t('Team manager', 'مسؤول الفريق') }}</span> }
+            </td>
+            <td>{{ a.active ? t('Active', 'نشط') : t('Disabled', 'معطّل') }}</td>
+            @if (d.roles.includes('driver')) {
+              <td>@if (a.driver_id) { <bdi>{{ a.driver_id }}</bdi> }
+                @else if (a.active && a.roles.includes('driver') && d.drivers.length) {
+                  <button class="btn btn-outline" [attr.aria-expanded]="editing() === a.id" (click)="editing.set(editing() === a.id ? '' : a.id)">
+                    {{ editing() === a.id ? t('Cancel', 'إلغاء') : t('Link driver', 'ربط السائق') }}
+                  </button>
+                } @else { — }
+              </td>
+            }
+          </tr>
+          @if (editing() === a.id) {
+            <tr><td colspan="4"><form class="sheet-body" (submit)="link($event, a.id)">
+              <label class="fld">{{ t('Registered driver', 'السائق المسجّل') }}
+                <select name="driver" required><option value="">{{ t('Choose a driver', 'اختر السائق') }}</option>
+                  @for (s of d.drivers; track s.id) { <option [value]="s.id">{{ ar() ? s.name_ar : s.name_en }}</option> }
+                </select>
+              </label>
+              <div><button class="btn btn-primary" [disabled]="busy()">{{ t('Save link', 'حفظ الربط') }}</button></div>
+            </form></td></tr>
+          }
+        }</tbody>
+      </table></div>
+    } @else { <p>{{ t('No accounts in your assigned scope.', 'لا توجد حسابات ضمن نطاقك المعيّن.') }}</p> }
+  }
+</section>

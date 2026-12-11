@@ -18,7 +18,19 @@ When a phase passes its acceptance gate, commit its changes on a phase branch, p
 
 ## Phase 1 operating model
 
-One account belongs to one organization and may have several compatible roles. Carrier organizations can assign carrier and driver roles separately or together. Platform administrators provision organizations and accounts, change grants and disable accounts. A second administrator must change an administrator's own access. Customs, environment and safety are separate organization types.
+One account belongs to one organization and may have several compatible roles. Carrier organizations can assign carrier and driver roles separately or together. Platform administrators onboard organizations, appoint their team managers, control grants and can disable accounts. Ordinary staff onboarding belongs to the appointed manager in **My team**. The server chooses the organization from the manager’s session. Newly created staff receive one operational role and cannot appoint team managers.
+
+| Organization | Accounts the appointed manager can create | Scope of work |
+|---|---|---|
+| Carrier | Carrier staff and drivers | Carrier staff dispatch and follow their fleet. A driver can access only personally assigned trips. Managers can link active driver accounts to unlinked registry drivers in their own fleet. |
+| Importer | Importer staff | Register shipments and follow decisions and receipts for their organization. |
+| Warehouse | Warehouse staff | Receive completed shipments at the manager’s assigned facility. |
+| Customs | Customs officers | Review and issue permits only within the origins assigned to the manager at onboarding. |
+| Recipient, environment and safety | Staff of the same organization type | Recipient confirmation, environmental oversight and safety incident workflows follow their respective delivery phases. |
+
+The manager designation grants team onboarding separately from operational roles. Drivers cannot hold that designation on a driver-only account. Platform administrators retain account suspension, role changes and reassignments.
+
+A second administrator must change an administrator's own access. Customs, environment and safety are separate organization types.
 
 `GET /api/me` returns the server-derived identity, organization, roles and active permissions. Only platform administrators can inspect the read-only **Feature access** matrix. The backend catalog fixes the permissions for each role. Administrators assign those roles to accounts. Only the **Available now** actions have operational APIs. Future grants are planning data.
 
@@ -46,13 +58,17 @@ An officer can return a pending case with a required explanation. The importer o
 
 After approval, **Transport permits** lists approved shipments within the officer’s current origin assignments, including approvals recorded before permit issuance was introduced. The officer explicitly issues one internal pilot permit per shipment. The local reference uses the registration suffix with a `CTP-` prefix. The importer sees that number on the shipment detail page. A retry returns the issued permit. Issuance records the officer, time and approved revision in PostgreSQL.
 
-Under **Fleet links**, the administrator links a registered carrier to its workspace organization and each registered driver to an active driver account in that organization. Under **Fleet shipments**, the carrier opens a permitted shipment and assigns it to its registered driver. Dispatch revalidates carrier, vehicle and driver credentials and vehicle capacity. It records the assigned organization and driver account so that later directory edits cannot transfer an existing trip.
+Under **Fleet links**, the administrator links a registered carrier to its workspace organization. Its designated manager creates and links driver accounts under **My team**. The platform administrator can correct the fleet mapping. Under **Fleet shipments**, the carrier opens a permitted shipment and assigns it to its registered driver. Dispatch revalidates carrier, vehicle and driver credentials and vehicle capacity. It records the assigned organization and driver account so that later directory edits cannot transfer an existing trip.
 
 Under **My trips**, the assigned driver can start the trip, record named checkpoints and end the trip. The carrier and driver see the same event history in Oman time. This pilot uses driver-reported progress. GPS tracking and automatic telemetry remain planned. Confirm jurisdiction boundaries with stakeholders before production.
 
+### Driver mobile client (planned)
+
+The dashboard is the current driver client. A dedicated mobile app will use the authenticated identity and the same driver API for the personal trip list, trip details, start, checkpoints and completion. FastAPI enforces assignment scope and records progress for both clients. Native authentication and secure session storage will be designed in the mobile phase.
+
 ## Phase 4 · Warehouse receiving
 
-An administrator assigns each active warehouse employee to a registered destination under **Warehouse assignments**. The employee opens **Inbound shipments**, checks the shipment number, permit, material and registered quantity, then confirms receipt. Only completed trips to the currently assigned warehouse are visible. The transaction records the employee and time once, including when two employees confirm simultaneously. The importer and carrier can view the handoff time in their existing shipment and fleet detail pages. Inventory movements and final recipient confirmation are subsequent steps.
+The platform administrator assigns a warehouse supervisor to a destination under **Warehouse assignments**. Employees onboarded by that supervisor inherit the same facility. The administrator can also assign or transfer individual employees. The employee opens **Inbound shipments**, checks the shipment number, permit, material and registered quantity, then confirms receipt. Only completed trips to the currently assigned warehouse are visible. The transaction records the employee and time once, including when two employees confirm simultaneously. The importer and carrier can view the handoff time in their existing shipment and fleet detail pages. Inventory movements and final recipient confirmation are subsequent steps.
 
 ## Keeping the matrix current
 

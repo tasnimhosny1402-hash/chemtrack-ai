@@ -9,7 +9,7 @@ from pydantic import Field, StringConstraints
 from ..access.accounts import create_account, set_roles, validate_roles
 from ..access.catalog import features_for
 from ..access.identity import Identity, Input, NewPassword, Username, record_event
-from ..access.policy import ORGANIZATION_ROLES, Permission, Role
+from ..access.policy import ORGANIZATION_ROLES, TEAM_MANAGER_ROLES, Permission, Role
 from ..registration.service import Origin
 from .dependencies import Database, require
 
@@ -28,11 +28,13 @@ class Account(Input):
     password: NewPassword
     organization_id: UUID
     roles: RoleSet
+    team_manager: bool = False
 
 
 class AccessChange(Input):
     roles: RoleSet
     active: bool
+    team_manager: bool | None = None
 
 
 @router.get("/directory")
@@ -43,7 +45,7 @@ def directory(user: Administrator, db: Database):
         "organizations": db.execute("""SELECT o.id, o.name, o.kind, l.number AS license_number, l.expires_on
             FROM organizations o LEFT JOIN importer_licenses l ON l.organization_id=o.id ORDER BY o.name""").fetchall(),
         "warehouses": db.execute("SELECT id,name_ar,name_en FROM warehouses ORDER BY id").fetchall(),
-        "accounts": db.execute("""SELECT a.id, username, organization_id, active,
+        "accounts": db.execute("""SELECT a.id, username, organization_id, active, team_manager,
                                   (SELECT warehouse_id FROM warehouse_assignments WHERE account_id=a.id) AS warehouse_id,
                                   ARRAY(SELECT origin FROM customs_jurisdictions WHERE account_id=a.id ORDER BY origin) AS origins,
                                   ARRAY(SELECT role FROM account_roles WHERE account_id = a.id ORDER BY role) AS roles
@@ -72,7 +74,7 @@ def add_account(data: Account, user: Administrator, db: Database):
     if org is None:
         raise HTTPException(404, "Organization not found")
     try:
-        return create_account(db, data.username, data.password, org, data.roles, user)
+        return create_account(db, data.username, data.password, org, data.roles, user, team_manager=data.team_manager)
     except UniqueViolation:
         raise HTTPException(409, "Username already exists") from None
     except ValueError as error:
@@ -93,7 +95,7 @@ def update_access(account_id: UUID, data: AccessChange, user: Administrator, db:
     if not allowed:
         raise HTTPException(403, "Administrator access required")
     row = db.execute(
-        """SELECT o.kind, a.active, ARRAY(SELECT role FROM account_roles WHERE account_id = a.id ORDER BY role) AS roles
+        """SELECT o.kind, a.active, a.team_manager, ARRAY(SELECT role FROM account_roles WHERE account_id = a.id ORDER BY role) AS roles
                         FROM accounts a JOIN organizations o ON a.organization_id = o.id
                         WHERE a.id = %s FOR UPDATE OF a""",
         (account_id,),
@@ -104,7 +106,11 @@ def update_access(account_id: UUID, data: AccessChange, user: Administrator, db:
         validate_roles(row["kind"], data.roles)
     except ValueError as error:
         raise HTTPException(422, str(error)) from None
-    db.execute("UPDATE accounts SET active = %s WHERE id = %s", (data.active, account_id))
+    eligible = bool(data.active and data.roles & TEAM_MANAGER_ROLES)
+    if data.team_manager and not eligible:
+        raise HTTPException(422, "Choose an active organization supervisor")
+    manager = eligible and (row["team_manager"] if data.team_manager is None else data.team_manager)
+    db.execute("UPDATE accounts SET active=%s,team_manager=%s WHERE id=%s", (data.active, manager, account_id))
     set_roles(db, account_id, data.roles)
     if not data.active or Role.WAREHOUSE not in data.roles:
         db.execute("DELETE FROM warehouse_assignments WHERE account_id=%s", (account_id,))
@@ -118,8 +124,8 @@ def update_access(account_id: UUID, data: AccessChange, user: Administrator, db:
         "account.access_changed",
         account_id,
         {
-            "previous": {"roles": row["roles"], "active": row["active"]},
-            "current": {"roles": sorted(data.roles), "active": data.active},
+            "previous": {"roles": row["roles"], "active": row["active"], "team_manager": row["team_manager"]},
+            "current": {"roles": sorted(data.roles), "active": data.active, "team_manager": manager},
         },
     )
 

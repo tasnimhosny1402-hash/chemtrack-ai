@@ -9,7 +9,7 @@
     </label>
   </div>
   <label class="fld">{{ t('Organization', 'الجهة') }}
-    <select name="organization" required #org (change)="orgId.set(org.value)">
+    <select name="organization" required #org (change)="orgId.set(org.value); carrierSelected.set(false)">
       <option value="">{{ t('Select organization', 'اختر الجهة') }}</option>
       @for (o of directory().organizations; track o.id) {
         <option [value]="o.id">{{ o.name }}</option>
@@ -22,12 +22,17 @@
       <div class="role-options">
         @for (r of allowed(o.id); track r) {
           <label class="role-option">
-            <input name="role" type="checkbox" [value]="r" [checked]="allowed(o.id).length === 1" />
+            <input #roleCheck name="role" type="checkbox" (change)="r === 'transport' && carrierSelected.set(roleCheck.checked)" [value]="r" [checked]="allowed(o.id).length === 1" />
             <span>{{ roleName(r, ar()) }}</span>
           </label>
         }
       </div>
     </fieldset>
+    @if (o.kind !== 'platform' && (o.kind !== 'carrier' || carrierSelected())) {
+      <label class="chk"><input type="checkbox" name="team_manager" />
+        {{ t('Team manager · can add organization staff', 'مسؤول الفريق · يمكنه إضافة موظفي الجهة') }}
+      </label>
+    }
   }
   <footer class="sheet-actions">
     <button class="btn btn-primary" [disabled]="saving() || !organization()">{{ t('Create account', 'إنشاء الحساب') }}</button>

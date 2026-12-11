@@ -25,7 +25,12 @@ ORGANIZATION_ROLES = {
 }
 
 
+TEAM_MANAGER_ROLES = {Role.OWNER, Role.CARRIER, Role.WAREHOUSE, Role.RECIPIENT,
+                      Role.CUSTOMS, Role.ENVIRONMENT, Role.SAFETY}
+
+
 class Permission(StrEnum):
+    MANAGE_TEAM = "team.create"
     MANAGE_FLEET = "fleet.dispatch"
     RECEIVE_SHIPMENT = "warehouse.receive"
     DRIVE_TRIP = "trip.drive"
