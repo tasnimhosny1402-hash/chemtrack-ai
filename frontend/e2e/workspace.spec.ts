@@ -185,6 +185,15 @@ test('administration, role catalog and persistent importer sign-in work in both 
   await page.reload();
   await expect(permitRow.getByText(permit, { exact: true })).toBeVisible();
   await switchAccount('user-transport', password!);
+  await link('فريقي').click();
+  await link('إضافة موظف').click();
+  await page.getByLabel('الدور', { exact: true }).selectOption('driver');
+  await page.getByLabel('السائق المسجّل').selectOption('DRV-2042');
+  await page.getByLabel('اسم المستخدم', { exact: true }).fill('driver-' + id);
+  await page.getByLabel(/كلمة المرور الأولية/).fill(userPassword);
+  await page.getByRole('button', { name: 'إنشاء الحساب' }).click();
+  await expect(page.getByRole('row').filter({ hasText: 'driver-' + id })).toContainText('DRV-2042');
+  await link('شحنات الأسطول').click();
   await link(number).click();
   await page.getByRole('button', { name: 'إسناد الرحلة للسائق المسجّل' }).click();
   await expect(page.getByRole('heading', { name: 'سجل الرحلة' })).toBeVisible();

@@ -61,6 +61,7 @@ export const actionArabic: Record<string, string> = {
   'Approve escalation': 'اعتماد التصعيد',
   'Assign vehicle and driver': 'تعيين المركبة والسائق',
   'Close incident': 'إغلاق الحادث',
+  'Add team accounts (appointed managers)': 'إضافة موظفي الجهة (لمسؤول الفريق المعيّن)',
   'Confirm receipt': 'تأكيد الاستلام',
   'Coordinate transport': 'تنسيق النقل',
   'Create draft': 'إنشاء مسودة',

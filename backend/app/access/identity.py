@@ -64,7 +64,7 @@ def issue_session(db, account_id: UUID) -> str:
 def get_identity(db, token: str) -> Identity | None:
     row = db.execute(
         """
-        SELECT a.id, a.username, o.id AS organization_id, o.name AS organization,
+        SELECT a.id, a.username, a.team_manager, o.id AS organization_id, o.name AS organization,
                ARRAY(SELECT role FROM account_roles WHERE account_id = a.id ORDER BY role) AS roles
         FROM access_sessions s JOIN accounts a ON a.id = s.account_id
         JOIN organizations o ON o.id = a.organization_id
@@ -72,7 +72,7 @@ def get_identity(db, token: str) -> Identity | None:
     """,
         (digest(token),),
     ).fetchone()
-    return Identity(**row, permissions=sorted(permissions(row["roles"]))) if row else None
+    return Identity(**row, permissions=sorted(permissions(row["roles"], team_manager=row["team_manager"]))) if row else None
 
 
 def record_event(

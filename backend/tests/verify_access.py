@@ -12,6 +12,7 @@ from urllib import error, request
 from uuid import uuid4
 
 from receiving_checks import verify_receiving
+from team_checks import verify_team
 from transport_checks import verify_transport
 from customs_checks import verify_customs
 from registration_checks import verify_registration
@@ -188,11 +189,12 @@ def verify():
             client.base = base
         wait_ready(owner)
         assert owner.call("GET", path) == draft
-        assert sql("SELECT version_num FROM alembic_version") == "0008_warehouse_receipts"
+        assert sql("SELECT version_num FROM alembic_version") == "0009_team_managers"
         assert owner.call("GET", "shipments/" + registered["id"]) == registered
         verify_customs(admin, public, clients, registered, draft, sql)
         verify_transport(admin, public, clients, registered, draft, password, sql)
         verify_receiving(admin, public, clients, registered, draft, password, sql)
+        verify_team(admin, public, clients, password)
         admin.call("PATCH", "admin/accounts/" + uid, 204, {"roles": ["owner"], "active": False})
         owner.call("GET", path, 401)
         owner.call("POST", "auth/login", 401, {"username": "user-owner", "password": password})

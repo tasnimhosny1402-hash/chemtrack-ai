@@ -1,0 +1,32 @@
+<section class="card workspace-sheet sheet-form">
+  <header class="sheet-heading"><h1>{{ t('Add team member', 'إضافة موظف') }}</h1>
+    <a class="btn btn-outline" routerLink="/workspace/team">{{ t('My team', 'فريقي') }}</a></header>
+  @if (directory(); as d) {
+    @if ((d.roles.includes('warehouse') && !d.warehouse_id) || (d.roles.includes('customs') && !d.origins.length)) {
+      <p class="notice warn">{{ t('Ask the platform administrator to assign your operating scope first.', 'اطلب من أدمن المنصة تعيين نطاق عملك أولًا.') }}</p>
+    } @else {
+      <form class="sheet-body" (submit)="create($event)">
+        <label class="fld">{{ t('Role', 'الدور') }}
+          <select name="role" [attr.aria-label]="t('Role', 'الدور')" required #role (change)="selectedRole.set(role.value)">
+            @if (d.roles.length > 1) { <option value="">{{ t('Choose a role', 'اختر دورا') }}</option> }
+            @for (r of d.roles; track r) { <option [value]="r">{{ roleName(r, ar()) }}</option> }
+          </select>
+        </label>
+        @if (selectedRole() === 'driver') {
+          <label class="fld">{{ t('Registered driver', 'السائق المسجّل') }}
+            <select name="driver"><option value="">{{ t('Link later', 'الربط لاحقًا') }}</option>
+              @for (s of d.drivers; track s.id) { <option [value]="s.id">{{ ar() ? s.name_ar : s.name_en }}</option> }
+            </select>
+          </label>
+        }
+        <div class="sheet-fields">
+          <label class="fld">{{ t('Username', 'اسم المستخدم') }}
+            <input name="username" dir="ltr" autocomplete="off" minlength="3" maxlength="80" required /></label>
+          <label class="fld">{{ t('Initial password (8 or more characters)', 'كلمة المرور الأولية (8 أحرف على الأقل)') }}
+            <input name="password" type="password" autocomplete="new-password" minlength="8" maxlength="128" required /></label>
+        </div>
+        <footer class="sheet-actions"><button class="btn btn-primary" [disabled]="busy()">{{ t('Create account', 'إنشاء الحساب') }}</button></footer>
+      </form>
+    }
+  }
+</section>

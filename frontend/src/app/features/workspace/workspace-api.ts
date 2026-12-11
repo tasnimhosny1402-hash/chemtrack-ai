@@ -29,6 +29,7 @@ export interface Account {
   organization_id: string;
   roles: string[];
   active: boolean;
+  team_manager: boolean;
   origins: string[];
   warehouse_id: string | null;
 }
@@ -84,10 +85,10 @@ export const workspaceApi = {
   directory: () => request<Directory>('admin/directory'),
   organization: (name: string, kind: string) =>
     request<Organization>('admin/organizations', 'POST', { name, kind }),
-  account: (username: string, password: string, organization_id: string, roles: string[]) =>
-    request<{ id: string }>('admin/accounts', 'POST', { username, password, organization_id, roles }),
-  access: (id: string, roles: string[], active: boolean) =>
-    request<void>('admin/accounts/' + encodeURIComponent(id), 'PATCH', { roles, active }),
+  account: (username: string, password: string, organization_id: string, roles: string[], team_manager = false) =>
+    request<{ id: string }>('admin/accounts', 'POST', { username, password, organization_id, roles, team_manager }),
+  access: (id: string, roles: string[], active: boolean, team_manager: boolean) =>
+    request<void>('admin/accounts/' + encodeURIComponent(id), 'PATCH', { roles, active, team_manager }),
   importerLicense: (id: string, number: string, expires_on: string) =>
     request<void>('admin/organizations/' + encodeURIComponent(id) + '/importer-license', 'PUT', {
       number,
