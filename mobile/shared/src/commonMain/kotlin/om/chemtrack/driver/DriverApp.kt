@@ -11,6 +11,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
+import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.launch
 import om.chemtrack.driver.resources.*
 
@@ -41,7 +42,12 @@ fun DriverApp(origin: String, localPilot: Boolean) {
                 LoginScreen(state, t, dark, { ar = !ar }, { dark = !dark })
                 return@BrandTheme
             }
-            state.trackingTrip?.let { id -> key(id) { PhoneTracking(state, id) } }
+            val directory = locationStorageDirectory()
+            val account = checkNotNull(state.profile).id
+            val queue = remember(origin, account) { LocationOutbox(directory, origin, account) }
+            val wake = remember(queue) { Channel<Unit>(Channel.CONFLATED) }
+            SyncPhoneLocations(state, queue, wake)
+            state.trackingTrip?.let { id -> key(id) { PhoneTracking(state, id, queue, wake) } }
             Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background, contentColor = MaterialTheme.colorScheme.onSurface) {
                 Column(Modifier.fillMaxSize().imePadding()) {
                     BrandHeader(t, { ar = !ar }, dark) { dark = !dark }
@@ -97,6 +103,7 @@ fun DriverApp(origin: String, localPilot: Boolean) {
     val message = when (notice) {
         Notice.Saved -> t("تم الحفظ.", "Saved.")
         Notice.PasswordChanged -> t("تم تغيير كلمة المرور. سجّل دخولك مجددًا.", "Password updated. Sign in again.")
+        Notice.StorageUnavailable -> t("تعذّر حفظ الموقع على الهاتف.", "Cannot save the location on this phone.")
         Notice.LocationUnavailable -> t("الموقع غير متاح. تحقق من إذن الموقع وإعدادات الهاتف.", "Location unavailable. Check phone settings and permission.")
         Notice.Network -> t("تعذّر الاتصال بالخادم. أعد المحاولة.", "Server unavailable. Please retry.")
         Notice.Credentials -> t("تحقق من بيانات الدخول.", "Check your sign-in details.")

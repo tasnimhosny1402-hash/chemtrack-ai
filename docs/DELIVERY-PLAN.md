@@ -66,7 +66,7 @@ Under **My trips**, the assigned driver can start the trip, record named checkpo
 
 The [Kotlin Multiplatform driver client](../mobile/README.md) shares Compose screens and a session-scoped FastAPI client across Android and iOS. Drivers can view assigned trips, start and end a trip, register a named checkpoint with an optional pin or Places result, report an incident, view trip history and their incident decisions, inspect the route and GPS track, and manage their profile and password. The server enforces the same record scope and version checks as the dashboard.
 
-The current tracking source is the driver’s phone. The driver opts in on an active assigned trip and grants foreground location access. Updates pause when the app loses foreground activity and resume on return during the same session. Android and iOS use native location services. Authorized carrier and driver views render the phone track on Google Maps. Hardware integration is deferred. The Hermes release requires the matching server and database migration.
+The current tracking source is the driver’s phone. The driver opts in on an active assigned trip and grants foreground location access. Updates pause when the app loses foreground activity and resume on return during the same session. Android and iOS use native location services. Authorized carrier and driver views render the phone track on Google Maps. Offline phone fixes are queued per account and synced with their original capture time and message ID when connected in the foreground. The carrier can expand Location history to compare capture and arrival times. Hardware integration is deferred. The Hermes release requires the matching server and database migration.
 
 ## Phase 4 · Warehouse receiving
 

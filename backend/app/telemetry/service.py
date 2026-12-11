@@ -47,7 +47,7 @@ def position(db, user, shipment_id, *, fleet):
     owner = user.organization_id if fleet else user.id
     row = db.execute(f"""
         SELECT to_jsonb(latest) AS latest, to_jsonb(position) AS position,
-               ARRAY(SELECT to_jsonb(r) - 'received_at' FROM (
+               ARRAY(SELECT to_jsonb(r) FROM (
                    SELECT lat,lng,captured_at,course_deg,received_at FROM trip_gps_observations
                    WHERE shipment_id=t.shipment_id ORDER BY captured_at DESC,received_at DESC LIMIT 60
                ) r ORDER BY r.captured_at,r.received_at) AS track
@@ -71,13 +71,15 @@ def position(db, user, shipment_id, *, fleet):
 
 def record_phone_location(db, user, shipment_id, message):
     trip = db.execute("""
-        SELECT t.status, start.recorded_at <= %s AND %s <= clock_timestamp() + interval '5 seconds' AS in_window
+        SELECT start.recorded_at <= %(captured)s AND %(captured)s <= clock_timestamp() + interval '5 seconds'
+               AND (t.status='started' OR (t.status='completed' AND %(captured)s <= finish.recorded_at)) AS in_window
         FROM trips t LEFT JOIN trip_events start ON start.shipment_id=t.shipment_id AND start.kind='started'
-        WHERE t.shipment_id=%s AND t.driver_account_id=%s AND t.organization_id=%s FOR SHARE OF t
-    """, (message.captured_at, message.captured_at, shipment_id, user.id, user.organization_id)).fetchone()
+        LEFT JOIN trip_events finish ON finish.shipment_id=t.shipment_id AND finish.kind='completed'
+        WHERE t.shipment_id=%(trip)s AND t.driver_account_id=%(driver)s AND t.organization_id=%(org)s FOR SHARE OF t
+    """, {"captured": message.captured_at, "trip": shipment_id, "driver": user.id, "org": user.organization_id}).fetchone()
     if not trip:
         raise HTTPException(404, "Trip not found")
-    if trip["status"] != "started" or not trip["in_window"]:
+    if not trip["in_window"]:
         raise HTTPException(409, "Location outside the active trip")
     values = message.model_dump()
     inserted = db.execute("""

@@ -35,7 +35,7 @@ internal data class Trip(
 @Serializable internal data class TripEvent(val kind: String, val recorded_at: String, val checkpoint: String?,
     val latitude: Double?, val longitude: Double?)
 @Serializable internal data class Incident(val description: String, val status: String, val reported_at: String)
-@Serializable internal data class Profile(val username: String, val organization: String, val roles: List<String>, val permissions: List<String>)
+@Serializable internal data class Profile(val id: String, val username: String, val organization: String, val roles: List<String>, val permissions: List<String>)
 @Serializable internal data class Location(val latitude: Double, val longitude: Double)
 @Serializable internal data class Progress(val version: Int, val kind: String, val checkpoint: String? = null, val location: Location? = null)
 

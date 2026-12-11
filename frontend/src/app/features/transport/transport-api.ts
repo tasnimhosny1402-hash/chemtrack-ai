@@ -43,6 +43,7 @@ export interface TrackReading {
   lat: number | null;
   lng: number | null;
   captured_at: string;
+  received_at?: string;
   course_deg: number | null;
 }
 export interface GPSState {

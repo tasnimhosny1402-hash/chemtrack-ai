@@ -53,3 +53,6 @@ import kotlinx.coroutines.flow.callbackFlow
         }
     }
 }
+
+@Composable internal actual fun locationStorageDirectory(): String =
+    LocalContext.current.noBackupFilesDir.resolve("phone-locations").absolutePath
