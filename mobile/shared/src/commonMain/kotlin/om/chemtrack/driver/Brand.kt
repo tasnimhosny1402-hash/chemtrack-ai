@@ -42,7 +42,10 @@ internal val panelShape = RoundedCornerShape(16.dp)
 }
 
 @Composable internal fun BrandHeader(t: Words, toggleLanguage: () -> Unit, dark: Boolean, toggleDark: () -> Unit) {
-    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+    Row(Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.surface)
+        .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Top + WindowInsetsSides.Horizontal))
+        .padding(horizontal = 16.dp), verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         Box(Modifier.size(43.dp).clip(RoundedCornerShape(12.dp)).background(Color.White), contentAlignment = Alignment.Center) {
             Image(painterResource(Res.drawable.chemtrack_mark), null, Modifier.size(27.dp, 35.dp))
         }
