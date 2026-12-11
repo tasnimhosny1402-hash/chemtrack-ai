@@ -35,7 +35,7 @@ export type MapTrip = Pick<Detail, 'id' | 'origin' | 'destination_ar' | 'destina
         <ul class="map-key" [attr.aria-label]="ar() ? 'مفتاح الخريطة' : 'Map legend'">
           <li><img src="/images/truck-location.svg" alt="">{{ ar() ? 'الشاحنة' : 'Truck' }}</li>
           <li><img src="/images/map-checkpoint.svg" alt="">{{ ar() ? 'نقطة مرور' : 'Checkpoint' }}</li>
-          <li><img src="/images/map-start.svg" alt="">{{ ar() ? 'البداية' : 'Start' }}</li>
+          <li><img src="/images/map-origin.svg" alt="">{{ ar() ? 'البداية' : 'Start' }}</li>
           <li><img src="/images/map-destination.svg" alt="">{{ ar() ? 'الوجهة' : 'Destination' }}</li>
           <li><i class="proposed" aria-hidden="true"></i>{{ ar() ? 'المسار المقترح' : 'Suggested route' }}</li>
           <li><i class="recorded" aria-hidden="true"></i>{{ ar() ? 'المسار الفعلي' : 'GPS track' }}</li>
@@ -94,10 +94,10 @@ export class TripMap {
       if (!map) return;
       const bounds = new google.maps.LatLngBounds();
       const markers: google.maps.marker.AdvancedMarkerElement[] = [];
-      const addMarker = (position: google.maps.LatLngLiteral, symbol: 'start' | 'destination' | 'checkpoint', title: string) => {
+      const addMarker = (position: google.maps.LatLngLiteral, symbol: 'origin' | 'destination' | 'checkpoint', title: string) => {
         const marker = new google.maps.marker.AdvancedMarkerElement({
           map, position, title, zIndex: symbol === 'checkpoint' ? 2 : 1,
-          anchorLeft: '-50%', anchorTop: symbol === 'destination' ? '-90%' : '-50%',
+          anchorLeft: '-50%', anchorTop: symbol === 'checkpoint' ? '-50%' : '-92%',
         });
         const size = symbol === 'checkpoint' ? 22 : 28;
         const image = new Image(size, size);
@@ -122,7 +122,7 @@ export class TripMap {
             offset: '0', repeat: '14px' }],
         });
         for (const point of path) bounds.extend(point);
-        addMarker(path[0], 'start', (this.ar() ? 'البداية · ' : 'Start · ') + this.origins[this.trip().origin][this.ar() ? 1 : 0]);
+        addMarker(path[0], 'origin', (this.ar() ? 'البداية · ' : 'Start · ') + this.origins[this.trip().origin][this.ar() ? 1 : 0]);
         addMarker(path[path.length - 1], 'destination', (this.ar() ? 'الوجهة · ' : 'Destination · ') +
           (this.ar() ? this.trip().destination_ar : this.trip().destination_en));
       }
