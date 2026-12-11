@@ -1,5 +1,5 @@
 /// <reference types="google.maps" />
-import { Component, DestroyRef, ElementRef, effect, inject, input, signal, viewChild } from '@angular/core';
+import { Component, DestroyRef, ElementRef, afterNextRender, effect, inject, input, signal, viewChild } from '@angular/core';
 import { loadTripMap } from './maps-loader';
 import { importLibrary } from '@googlemaps/js-api-loader';
 import { origins } from '../customs-review/customs-api';
@@ -11,14 +11,7 @@ import type { Detail, TransportView } from './transport-api';
   imports: [TruckPosition],
   template: `
     <section class="card">
-      <header>
-        <h2>{{ ar() ? 'مسار الرحلة ونقاط المرور' : 'Trip route and checkpoints' }}</h2>
-        @if (!map() && !failed()) {
-          <button class="btn btn-outline" [disabled]="loading()" (click)="open()">
-            {{ ar() ? 'عرض الخريطة' : 'Show map' }}
-          </button>
-        }
-      </header>
+      <h2>{{ ar() ? 'مسار الرحلة ونقاط المرور' : 'Trip route and checkpoints' }}</h2>
       <p>{{ ar() ? 'من' : 'From' }} <strong>{{ origins[trip().origin][ar() ? 1 : 0] }}</strong>
         {{ ar() ? 'إلى' : 'to' }} <strong>{{ ar() ? trip().destination_ar : trip().destination_en }}</strong></p>
       @if (route(); as road) {
@@ -33,15 +26,15 @@ import type { Detail, TransportView } from './transport-api';
       @if (failed()) { <p role="alert">{{ ar() ? 'تعذّر تحميل خرائط Google.' : 'Google Maps could not load.' }}</p> }
       @if (map(); as openMap) {
         @if (trip().status === 'started' || trip().status === 'completed') {
-          <ct-truck-position [map]="openMap" [tripId]="trip().id" [view]="view()" [ar]="ar()" />
+          <ct-truck-position [map]="openMap" [tripId]="trip().id" [view]="view()" [ar]="ar()"
+            (hasPosition)="truckVisible.set($event)" />
         }
       }
-      <div #canvas class="canvas" [hidden]="!loading() && !map()"></div>
+      <div #canvas class="canvas" [hidden]="failed()"></div>
     </section>`,
   styles: [`
     :host { display: block; margin-block-start: 1rem; }
     section { padding: clamp(1rem, 2vw, 1.5rem); }
-    header { display: flex; gap: .75rem; align-items: center; justify-content: space-between; flex-wrap: wrap; }
     h2 { font-size: 1.15rem; }
     p { margin-block-start: .6rem; color: var(--ink-2); }
     .canvas { margin-block-start: .75rem; height: clamp(17rem, 45vh, 30rem); border-radius: var(--r-sm); }
@@ -56,13 +49,14 @@ export class TripMap {
   readonly routeFailed = signal(false);
   readonly km = (meters: number) => Math.round(meters / 1000);
   readonly map = signal<google.maps.Map | null>(null);
-  readonly loading = signal(false);
+  readonly truckVisible = signal(false);
   readonly failed = signal(false);
   readonly hasPosition = (e: Detail['events'][number]) => e.latitude !== null && e.longitude !== null;
   private readonly canvas = viewChild.required<ElementRef<HTMLDivElement>>('canvas');
   private readonly destroy = inject(DestroyRef);
 
   constructor() {
+    afterNextRender(() => { void this.open(); });
     effect((onCleanup) => {
       const map = this.map();
       if (!map) return;
@@ -91,11 +85,13 @@ export class TripMap {
           markers.push(marker);
         }
       }
-      if (markers.length && bounds.getNorthEast().equals(bounds.getSouthWest())) {
-        map.setCenter(bounds.getCenter());
-        map.setZoom(13);
-      } else if (markers.length) {
-        map.fitBounds(bounds, 48);
+      if (!this.truckVisible() && markers.length) {
+        if (bounds.getNorthEast().equals(bounds.getSouthWest())) {
+          map.setCenter(bounds.getCenter());
+          map.setZoom(13);
+        } else {
+          map.fitBounds(bounds, 48);
+        }
       }
       onCleanup(() => {
         for (const marker of markers) marker.map = null;
@@ -104,9 +100,7 @@ export class TripMap {
     });
   }
 
-  async open() {
-    if (this.loading() || this.map()) return;
-    this.loading.set(true);
+  private async open() {
     try {
       const {Map} = await loadTripMap(this.trip().maps_browser_key, this.ar());
       if (this.destroy.destroyed) return;
@@ -116,7 +110,6 @@ export class TripMap {
       }));
       await this.loadRoute();
     } catch { this.failed.set(true); }
-    finally { this.loading.set(false); }
   }
 
   private async loadRoute() {
