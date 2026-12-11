@@ -24,3 +24,14 @@
   .hero-in { grid-template-columns: minmax(0, 1fr); }
   .hero h1 { max-width: 25ch; }
 }
+
+#features, #lifecycle { padding-block: clamp(1.75rem, 3.5vw, 3rem); scroll-margin-block-start: 4.5rem; }
+.feat-grid, .flow { margin-block-start: 1rem; }
+.flow { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+.flow small { color: var(--ink-2); }
+@media (max-width: 65rem) {
+  .flow { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@media (max-width: 40rem) {
+  .flow { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}

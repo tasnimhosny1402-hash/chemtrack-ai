@@ -264,17 +264,6 @@ function viewLocked(v) {
 }
 
 /* ---------- landing ---------- */
-const FEATS = [
-  ['flask', 'National Registry of Substances & Parties', 'Register substances with UN numbers and hazard classes, alongside parties, licenses and expiry dates in one place.'],
-  ['qr', 'Digital identity via QR Code', 'Every shipment, driver, vehicle and warehouse has a unique verification code scanned at every handover and checkpoint.'],
-  ['shield', 'Instant customs verification', 'Automatic review of licenses and permits before approving the transport request and issuing the electronic permit.'],
-  ['route', 'Electronic routes and checkpoints', 'An approved route for every trip, with roadside checkpoints and an estimated arrival time.'],
-  ['truck', 'GPS tracking and deviation detection', 'Tracking the truck’s position, speed and route compliance, with instant alerts for any violation.'],
-  ['spark', 'AI Agent for incident reports', 'Preliminary analysis of the report, suggesting the escalation level and the relevant authorities, with mandatory human review.'],
-  ['warehouse', 'Inventory and final delivery', 'Inventory updates automatically on receipt and issue, with an electronic signature on delivery to the recipient.'],
-  ['waves', 'Environmental impact analysis', 'Documenting oil dispersant operations and comparing results to support specialists’ decisions, not replace them.']
-];
-const FLOW = [['filePlus', 'Registration', 'Shipment Owner'], ['shield', 'Customs Verification', 'Customs'], ['route', 'Route approval', 'Carrier'], ['truck', 'Transport & tracking', 'Driver'], ['warehouse', 'Receipt at the warehouse', 'Warehouse Officer'], ['pkgcheck', 'Final Delivery', 'Final recipient'], ['report', 'Reports & Audit', 'Regulators']];
 function heroPanel() {
   const cps = [0, .27, .55, .8, 1];
   return `<div class="hp" aria-label="Platform preview"><div class="hp-h">${badge('In transit', 'blue')}<bdi class="mono" style="font-weight:600">CT-2026-0427</bdi><span class="muted small" style="margin-inline-start:auto">Simulated update every 30 seconds</span></div>
@@ -292,12 +281,6 @@ function viewHome() {
     langBtn: toText(langBtn()),
     playIcon: ({ name: 'play', size: 16 }),
     heroPanel: toText(heroPanel()),
-    sparkIcon2: ({ name: 'spark', size: 14 }),
-    sparkIcon3: ({ name: 'spark', size: 17 }),
-    playIcon2: ({ name: 'play', size: 16 }),
-    featsRows: FEATS.map(f => ({ icon: ({ name: f[0], size: 20 }), f1: toText(f[1]), f2: toText(f[2]) })),
-    flowRows: FLOW.map(f => ({ icon: ({ name: f[0], size: 22 }), f1: toText(f[1]), f2: toText(f[2]) })),
-    sirenIcon: ({ name: 'siren', size: 18 }),
     playIcon3: ({ name: 'play', size: 16 }),
     logoBig2: toText(LOGO_BIG(56))
   });

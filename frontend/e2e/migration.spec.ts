@@ -71,3 +71,19 @@ test('guided demo advances through all steps in both directions', async ({ page 
   await panel.locator('[data-a="demo-prev"]').click();
   await expect(dots.nth(count - 2)).toHaveClass(/cur/);
 });
+
+test('home shows operational features and handoffs in both languages', async ({ page }) => {
+  await page.goto('/#home');
+  for (const arabic of [false, true]) {
+    if (arabic) await page.locator('.l-head [data-a="lang"]').click();
+    const features = page.getByRole('region', { name: arabic ? 'المزايا' : 'Features', exact: true });
+    const lifecycle = page.getByRole('region', { name: arabic ? 'دورة حياة الشحنة' : 'Shipment lifecycle' });
+    await expect(features.getByRole('heading', { level: 3 })).toHaveCount(4);
+    await expect(lifecycle.getByRole('listitem')).toHaveCount(6);
+    await expect(lifecycle.getByRole('listitem').last()).toContainText(arabic ? 'المستلم النهائي' : 'Final recipient');
+    await expect(features).not.toContainText(/sensors|AI Agent|حساسات|الذكاء الاصطناعي/i);
+    await expect(page.locator('.l-cta')).toContainText(arabic ? 'حساسات' : 'sensor');
+  }
+  await page.setViewportSize({ width: 375, height: 800 });
+  expect(await page.locator('html').evaluate(el => el.scrollWidth <= el.clientWidth)).toBe(true);
+});

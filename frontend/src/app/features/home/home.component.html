@@ -51,73 +51,34 @@
       </figure>
     </div>
   </section>
-  <section id="ai-agent" class="l-sec ai-sec"
-    ><div class="wrap"
-      ><span class="eyebrow"><ct-icon [icon]="page.sparkIcon2" /> {{ t('AI Agent') }}</span
-      ><h2>{{ t('Ask the agent before you decide') }}</h2
-      ><p class="sec-lead">{{
-        t(
-          'One agent tells logistics teams how hot each material can get, reads the truck sensors, triages incidents and recommends the right action. People approve every critical decision.'
-        )
-      }}</p>
-      <div class="ai-q"
-        ><span>{{ t('What temperature can sulfuric acid tolerate?') }}</span
-        ><span>{{ t('Does ammonia need cooling?') }}</span
-        ><span>{{ t('Which shipments need cooling now?') }}</span></div
-      >
-      <div class="row-wrap"
-        ><button class="btn btn-ai btn-lg" data-a="go" data-x="agent"
-          ><ct-icon [icon]="page.sparkIcon3" /> {{ t('Open the agent') }}</button
-        ><button class="btn btn-outline btn-lg" data-a="demo-start"
-          ><ct-icon [icon]="page.playIcon2" /> {{ t('See the agent in the demo') }}</button
-        ></div
-      >
-    </div></section
-  >
-  <section id="features" class="l-sec"
-    ><div class="wrap"
-      ><h2>{{ t('One system for every stage') }}</h2
-      ><p class="sec-lead">{{
-        t(
-          'Instead of paper documents and scattered correspondence, every party gets what concerns it from the same shipment data, at the same time, with an audit log that cannot be altered.'
-        )
-      }}</p>
+  <section id="features" class="l-sec" aria-labelledby="features-title">
+    <div class="wrap">
+      <h2 id="features-title">{{ t('Features') }}</h2>
       <div class="feat-grid">
-        @for (row of page.featsRows; track $index) {
-          <div class="feat"
-            ><span class="f-ic"><ct-icon [icon]="row.icon" /></span
-            ><h3><ng-template [ctFragment]="row.f1"></ng-template></h3
-            ><p><ng-template [ctFragment]="row.f2"></ng-template></p
-          ></div>
-        }</div></div
-  ></section>
-  <section id="lifecycle" class="l-sec alt"
-    ><div class="wrap"
-      ><h2>{{ t('Hazardous shipment lifecycle') }}</h2
-      ><p class="sec-lead">{{
-        t(
-          'Seven sequential stages, each with a responsible party and a QR code that proves the handover of responsibility.'
-        )
-      }}</p>
+        @for (feature of features; track feature.icon) {
+          <div class="feat">
+            <span class="f-ic" aria-hidden="true"><ct-icon [icon]="{ name: feature.icon, size: 20 }" /></span>
+            <h3>{{ t(feature.title) }}</h3>
+            <p>{{ t(feature.description) }}</p>
+          </div>
+        }
+      </div>
+    </div>
+  </section>
+  <section id="lifecycle" class="l-sec alt" aria-labelledby="lifecycle-title">
+    <div class="wrap">
+      <h2 id="lifecycle-title">{{ t('Shipment lifecycle') }}</h2>
       <ol class="flow">
-        @for (row of page.flowRows; track $index) {
-          <li
-            ><span class="fl-ic"><ct-icon [icon]="row.icon" /></span
-            ><b><ng-template [ctFragment]="row.f1"></ng-template></b
-            ><small><ng-template [ctFragment]="row.f2"></ng-template></small
-          ></li>
+        @for (step of lifecycle; track step.icon) {
+          <li>
+            <span class="fl-ic" aria-hidden="true"><ct-icon [icon]="{ name: step.icon, size: 20 }" /></span>
+            <b>{{ t(step.action) }}</b>
+            <small>{{ t(step.role) }}</small>
+          </li>
         }
       </ol>
-      <div class="flow-branch"
-        ><ct-icon [icon]="page.sirenIcon" />
-        {{
-          t(
-            'If an incident occurs in transit: scan the truck QR → Preliminary analysis via AI Agent → Human review → escalation to Civil Defence and the relevant authorities'
-          )
-        }}</div
-      >
-    </div></section
-  >
+    </div>
+  </section>
   <section id="benefits" class="l-sec"
     ><div class="wrap"
       ><h2>{{ t('Expected Impact') }}</h2
@@ -126,7 +87,7 @@
         <div class="ben t-crit" style="border-color: var(--red)"
           ><h3>{{ t('Public safety') }}</h3
           ><ul
-            ><li>{{ t('Real-time detection of route deviation and cargo opening') }}</li
+            ><li>{{ t('Drivers can report incidents during a trip') }}</li
             ><li>{{ t('Substance data instantly available to response teams') }}</li
             ><li>{{ t('Unified, sequential incident escalation') }}</li></ul
           ></div
@@ -135,7 +96,7 @@
           ><h3>{{ t('Logistics efficiency') }}</h3
           ><ul
             ><li>{{ t('Shorter clearance times through digital verification') }}</li
-            ><li>{{ t('Estimated arrival time and checkpoint monitoring') }}</li
+            ><li>{{ t('Trip history with recorded checkpoints') }}</li
             ><li>{{ t('Automatically updated inventory') }}</li></ul
           ></div
         >
@@ -150,8 +111,8 @@
         <div class="ben t-ok"
           ><h3>{{ t('Environmental protection') }}</h3
           ><ul
-            ><li>{{ t('Documenting oil dispersant operations') }}</li
-            ><li>{{ t('Comparing results while highlighting data limitations') }}</li
+            ><li>{{ t('Recording the environmental impact of escalated incidents') }}</li
+            ><li>{{ t('Sharing assessment findings with the safety officer') }}</li
             ><li>{{ t('Supports specialists’ decisions, not replaces them') }}</li></ul
           ></div
         >
@@ -161,9 +122,9 @@
   <section class="l-cta"
     ><div class="wrap cta-in"
       ><div
-        ><h2>{{ t('See the full scenario in minutes') }}</h2
+        ><h2>{{ t('Guided demo') }}</h2
         ><p>{{
-          t('15 guided steps from shipment registration to the final report, with preloaded data.')
+          t('Explore simulated truck sensor readings and AI incident analysis.')
         }}</p></div
       ><button class="btn btn-light btn-lg" data-a="demo-start"
         ><ct-icon [icon]="page.playIcon3" /> {{ t('Start guided demo') }}</button

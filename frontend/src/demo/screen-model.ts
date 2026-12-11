@@ -52,12 +52,6 @@ export interface HomeModel {
   langBtn: string;
   playIcon: IconModel;
   heroPanel: string;
-  sparkIcon2: IconModel;
-  sparkIcon3: IconModel;
-  playIcon2: IconModel;
-  featsRows: { icon: IconModel; f1: string; f2: string }[];
-  flowRows: { icon: IconModel; f1: string; f2: string }[];
-  sirenIcon: IconModel;
   playIcon3: IconModel;
   logoBig2: string;
 }
