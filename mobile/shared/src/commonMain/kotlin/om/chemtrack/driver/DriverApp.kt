@@ -47,7 +47,9 @@ fun DriverApp(origin: String, localPilot: Boolean) {
                     BrandHeader(t, { ar = !ar }, dark) { dark = !dark }
                     HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
                     if (state.trackingTrip != null && (page != Page.Detail || state.selected?.id != state.trackingTrip)) {
-                        TextButton({ state.stopTracking() }, Modifier.fillMaxWidth()) {
+                        val palette = MaterialTheme.colorScheme
+                        TextButton({ state.stopTracking() }, Modifier.fillMaxWidth(),
+                            colors = ButtonDefaults.textButtonColors(containerColor = palette.secondary, contentColor = palette.onSecondary)) {
                             ActionText(Res.drawable.ic_signal, t("إيقاف مشاركة الموقع", "Stop sharing location"))
                         }
                     }

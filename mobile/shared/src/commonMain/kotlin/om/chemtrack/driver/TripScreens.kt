@@ -88,7 +88,9 @@ private fun omanTime(time: String) = (Instant.parse(time) + 4.hours).toString().
                 ButtonDefaults.buttonColors(palette.errorContainer, palette.onErrorContainer)) { go(Page.Incident) })
             val sharing = state.trackingTrip == trip.id
             add(TripAction(if (sharing) t("إيقاف مشاركة الموقع", "Stop sharing location") else t("مشاركة موقعي", "Share my location"),
-                Res.drawable.ic_signal, ButtonDefaults.buttonColors(palette.outlineVariant, palette.onSurface)) { state.toggleTracking(trip) })
+                Res.drawable.ic_signal,
+                if (sharing) ButtonDefaults.buttonColors(palette.secondary, palette.onSecondary)
+                else ButtonDefaults.buttonColors(palette.outlineVariant, palette.onSurface)) { state.toggleTracking(trip) })
             add(TripAction(t("إنهاء الرحلة", "End trip"), Res.drawable.ic_flag,
                 ButtonDefaults.buttonColors(palette.secondaryContainer, palette.onSecondaryContainer)) { finish = true })
         }
