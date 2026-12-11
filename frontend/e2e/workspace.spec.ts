@@ -12,6 +12,22 @@ async function expectSessionActionStyle(action: Locator) {
   expect(icon!.x + icon!.width).toBeLessThan(label!.x);
 }
 
+// Compare rendered text edges, including LTR identifiers in an RTL cell.
+async function expectColumnAlignment(table: Locator, column: number, edge: 'left' | 'right') {
+  const positions = await table.evaluate((element, { column, edge }) => {
+    const firstLineEdge = (cell: Element) => {
+      const range = document.createRange();
+      const label = cell.querySelector('a, time') ?? cell;
+      range.selectNodeContents(label);
+      const rects = Array.from(range.getClientRects()).filter(rect => rect.width > 0);
+      return edge === 'right' ? Math.max(...rects.map(r => r.right)) : Math.min(...rects.map(r => r.left));
+    };
+    return ['thead', 'tbody'].map(section =>
+      firstLineEdge(element.querySelector(section + ' tr')!.children[column]));
+  }, { column, edge });
+  expect(Math.abs(positions[0] - positions[1])).toBeLessThanOrEqual(2);
+}
+
 test('administration, role catalog and persistent importer sign-in work in both languages', async ({
   page,
 }) => {
@@ -109,7 +125,7 @@ test('administration, role catalog and persistent importer sign-in work in both 
   await expect(page.getByRole('heading', { name: 'Browser draft' })).toBeVisible();
   await page.getByRole('button', { name: 'Submit for customs review' }).click();
   await expect(page.getByRole('alert')).toContainText('Choose a value');
-  await page.getByRole('combobox', { name: 'Material', exact: true }).selectOption('CHM-001');
+  await page.getByRole('combobox', { name: 'Material', exact: true }).selectOption('CHM-008');
   await page.getByLabel('Quantity (kg)', { exact: true }).fill('1250.5');
   await page.getByRole('combobox', { name: 'Origin' }).selectOption('sohar_port');
   await page.getByRole('combobox', { name: 'Warehouse' }).selectOption('WH-01');
@@ -232,6 +248,30 @@ test('administration, role catalog and persistent importer sign-in work in both 
   await expect(page.getByText('تم الاستلام في المستودع', { exact: true })).toBeVisible();
   await expect(page.locator('time')).toHaveText(/^[^٠-٩۰-۹]*[0-9][^٠-٩۰-۹]*$/);
   await expect(page.getByRole('button', { name: 'تأكيد الاستلام' })).toHaveCount(0);
+  await link('المخزون').click();
+  const balanceRow = page.getByRole('row').filter({ hasText: 'CHM-008' });
+  await expect(balanceRow).toContainText('20 كغ');
+  await expectColumnAlignment(page.getByRole('table', { name: 'أرصدة المواد' }), 0, 'right');
+  await balanceRow.getByRole('link').click();
+  const ledger = page.getByRole('table', { name: 'سجل الحركات' });
+  await expect(ledger.getByRole('row')).toHaveCount(3);
+  await expectColumnAlignment(ledger, 1, 'right');
+  await expectColumnAlignment(ledger, 2, 'right');
+  await expect(ledger.getByRole('row').filter({ has: link(number) })).toContainText('+10 كغ');
+  await expect(page.locator('dd')).toHaveText('20 كغ');
+  await page.setViewportSize({ width: 375, height: 800 });
+  await expect(ledger.locator('.compact-time').first()).toBeVisible();
+  expect(await page.locator('html').evaluate(root => root.scrollWidth <= root.clientWidth)).toBe(true);
+  await page.getByRole('button', { name: 'English', exact: true }).click();
+  await expect(page.getByRole('heading', { name: 'Movement history' })).toBeVisible();
+  const englishHistory = page.getByRole('table', { name: 'Movement history' });
+  await expectColumnAlignment(englishHistory, 0, 'left');
+  await expectColumnAlignment(englishHistory, 1, 'right');
+  await expect(page.locator('.compact-time time').first()).toHaveText(/^[^٠-٩۰-۹]*[0-9][^٠-٩۰-۹]*$/);
+  await page.getByRole('button', { name: 'العربية', exact: true }).click();
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await link(number).click();
+  await expect(link('عرض رصيد المادة')).toBeVisible();
   await switchAccount('user-transport', password!);
   await link(number).click();
   await expect(page.getByText('تم الاستلام في المستودع', { exact: true })).toBeVisible();

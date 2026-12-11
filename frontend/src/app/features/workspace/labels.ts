@@ -63,6 +63,7 @@ export const actionArabic: Record<string, string> = {
   'Close incident': 'إغلاق الحادث',
   'Manage company drivers (appointed managers)': 'إدارة سائقي الشركة (لمسؤول الفريق المعيّن)',
   'Add team accounts (appointed managers)': 'إضافة موظفي الجهة (لمسؤول الفريق المعيّن)',
+  'View inventory': 'عرض المخزون وحركات الوارد',
   'Confirm receipt': 'تأكيد الاستلام',
   'Coordinate transport': 'تنسيق النقل',
   'Create draft': 'إنشاء مسودة',

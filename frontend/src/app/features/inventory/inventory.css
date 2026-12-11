@@ -1,0 +1,20 @@
+.facility { color: var(--ink-2); margin-block-start: .25rem; }
+.weight, .stock-total dd { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.stock-total {
+  margin: 0;
+  padding: .85rem 1.15rem;
+  background: var(--teal-soft);
+  color: var(--teal-ink);
+  border-inline-start: 3px solid var(--teal);
+  border-radius: var(--r-sm);
+}
+.stock-total dt { font-weight: 600; }
+.stock-total dd { margin: 0; font-size: 1.8rem; font-weight: 700; }
+.stock-total dd small { font-size: 1rem; }
+.history { display: grid; min-width: 0; gap: .65rem; }
+.history h2 { font-size: 1.15rem; }
+.tbl .cellsub.compact-time { display: none; }
+@media (max-width: 42rem) {
+  .tbl .when { display: none; }
+  .tbl .cellsub.compact-time { display: block; }
+}

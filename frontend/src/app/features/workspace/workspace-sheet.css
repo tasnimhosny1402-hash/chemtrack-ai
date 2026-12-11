@@ -109,3 +109,16 @@
 @media (max-width: 42rem) {
   .sheet-fields { grid-template-columns: minmax(0, 1fr); }
 }
+
+/* Align the first line even when a neighboring cell has a second line or an action. */
+.workspace-layout .tbl tbody > tr > :is(th, td) {
+  vertical-align: baseline;
+}
+.workspace-layout .tbl .cellsub {
+  display: block;
+  margin-block-start: .2rem;
+}
+.workspace-layout .tbl .quantity-column {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}

@@ -45,7 +45,7 @@ INBOUND = """FROM shipments s
              JOIN warehouses w ON w.id=s.warehouse_id
              JOIN materials m ON m.id=s.material_id
              LEFT JOIN accounts receiver ON receiver.id=s.received_by"""
-FIELDS = """s.id,s.registration_number,s.permit_number,s.quantity_kg,s.received_at,
+FIELDS = """s.id,s.registration_number,s.permit_number,s.material_id,s.quantity_kg,s.received_at,
             w.name_en AS warehouse_en,w.name_ar AS warehouse_ar,
             m.name_en AS material_en,m.name_ar AS material_ar,receiver.username AS received_by"""
 

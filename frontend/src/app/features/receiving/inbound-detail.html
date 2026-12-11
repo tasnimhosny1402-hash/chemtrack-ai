@@ -13,6 +13,8 @@
     @if (r.received_at) {
       <ct-warehouse-receipt [at]="r.received_at" [ar]="ar()" />
       <p>{{ t('Received by', 'أكّد الاستلام') }} · <bdi>{{ r.received_by }}</bdi></p>
+      <footer class="sheet-actions"><a class="btn btn-outline" [routerLink]="['/workspace/inventory', r.material_id]">
+        {{ t('View material balance', 'عرض رصيد المادة') }}</a></footer>
     } @else {
       <footer class="sheet-actions"><button class="btn btn-primary" [disabled]="busy()" (click)="receive()">{{ t('Confirm receipt', 'تأكيد الاستلام') }}</button></footer>
     }
