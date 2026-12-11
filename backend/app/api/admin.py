@@ -110,7 +110,7 @@ def update_access(account_id: UUID, data: AccessChange, user: Administrator, db:
     if data.team_manager and not eligible:
         raise HTTPException(422, "Choose an active organization supervisor")
     manager = eligible and (row["team_manager"] if data.team_manager is None else data.team_manager)
-    db.execute("UPDATE accounts SET active=%s,team_manager=%s WHERE id=%s", (data.active, manager, account_id))
+    db.execute("UPDATE accounts SET active=%s,team_manager=%s,carrier_suspended=false WHERE id=%s", (data.active, manager, account_id))
     set_roles(db, account_id, data.roles)
     if not data.active or Role.WAREHOUSE not in data.roles:
         db.execute("DELETE FROM warehouse_assignments WHERE account_id=%s", (account_id,))

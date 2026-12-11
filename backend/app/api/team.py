@@ -40,3 +40,12 @@ def bind(account_id: UUID, data: DriverLink, user: Manager, db: Database):
     if org["kind"] != "carrier":
         raise HTTPException(403, "Carrier manager required")
     team.bind_driver(db, user, account_id, data.driver_id)
+
+
+class DriverStatus(Input):
+    active: bool
+
+
+@router.put("/drivers/{account_id}/status", status_code=204)
+def update_driver_status(account_id: UUID, data: DriverStatus, user: Manager, db: Database):
+    team.set_driver_active(db, user, account_id, data.active)

@@ -32,6 +32,16 @@ def context(db, user):
     return org, facility, origins
 
 
+def provisionable_roles(kind):
+    return {Role.DRIVER} if kind == "carrier" else ORGANIZATION_ROLES[kind]
+
+
+# An account with additional duties is administered by the platform administrator.
+DRIVER_ACCOUNT = """NOT a.team_manager
+    AND EXISTS (SELECT 1 FROM account_roles r WHERE r.account_id=a.id AND r.role='driver')
+    AND NOT EXISTS (SELECT 1 FROM account_roles r WHERE r.account_id=a.id AND r.role<>'driver')"""
+
+
 def directory(db, user):
     org, facility, origins = context(db, user)
     condition = ""
@@ -44,10 +54,14 @@ def directory(db, user):
                         AND NOT EXISTS (SELECT 1 FROM customs_jurisdictions j WHERE j.account_id=a.id
                                         AND NOT (j.origin=ANY(%s::text[])))"""
         args.append(origins)
+    elif org["kind"] == "carrier":
+        condition = " AND " + DRIVER_ACCOUNT
     accounts = db.execute(
-        """SELECT a.id,a.username,a.active,a.team_manager,
+        """SELECT a.id,a.username,a.active,a.team_manager,a.carrier_suspended,
                            ARRAY(SELECT role FROM account_roles WHERE account_id=a.id ORDER BY role) AS roles,
-                           d.driver_id FROM accounts a LEFT JOIN driver_links d ON d.account_id=a.id
+                           d.driver_id, profile.name_ar AS driver_name_ar, profile.name_en AS driver_name_en
+                           FROM accounts a LEFT JOIN driver_links d ON d.account_id=a.id
+                           LEFT JOIN drivers profile ON profile.id=d.driver_id
                            WHERE a.organization_id=%s"""
         + condition
         + " ORDER BY a.username",
@@ -65,10 +79,39 @@ def directory(db, user):
     return {
         "accounts": accounts,
         "drivers": drivers,
-        "roles": sorted(ORGANIZATION_ROLES[org["kind"]]),
+        "roles": sorted(provisionable_roles(org["kind"])),
         "warehouse_id": facility,
         "origins": origins,
     }
+
+
+def driver_account(db, user, account_id):
+    # Lock the target before reading its roles. Admin access changes use the same lock.
+    account = db.execute(
+        """SELECT a.active,a.carrier_suspended FROM accounts a WHERE a.id=%s AND a.organization_id=%s
+           AND """ + DRIVER_ACCOUNT + " FOR UPDATE OF a",
+        (account_id, user.organization_id),
+    ).fetchone()
+    if not account or not db.execute(
+        "SELECT 1 FROM accounts a WHERE a.id=%s AND " + DRIVER_ACCOUNT, (account_id,)
+    ).fetchone():
+        raise HTTPException(404, "Driver account not found")
+    return account
+
+
+def set_driver_active(db, user, account_id, active):
+    org, _, _ = context(db, user)
+    if org["kind"] != "carrier":
+        raise HTTPException(403, "Carrier manager required")
+    account = driver_account(db, user, account_id)
+    if active == account["active"]:
+        return
+    if active and not account["carrier_suspended"]:
+        raise HTTPException(403, "Only the administrator can restore this account")
+    db.execute("UPDATE accounts SET active=%s,carrier_suspended=%s WHERE id=%s", (active, not active, account_id))
+    if not active:
+        db.execute("DELETE FROM access_sessions WHERE account_id=%s", (account_id,))
+    record_event(db, user.id, org["id"], "team.driver_status_changed", account_id, {"active": active})
 
 
 def bind_driver(db, user, account_id, driver_id):
@@ -87,11 +130,7 @@ def bind_driver(db, user, account_id, driver_id):
         ).fetchone()
     ):
         raise HTTPException(404, "Driver not found in your fleet")
-    if not db.execute(
-        """SELECT a.id FROM accounts a JOIN account_roles r ON r.account_id=a.id
-                         WHERE a.id=%s AND a.organization_id=%s AND a.active AND r.role='driver' FOR SHARE OF a""",
-        (account_id, user.organization_id),
-    ).fetchone():
+    if not driver_account(db, user, account_id)["active"]:
         raise HTTPException(404, "Driver account not found")
     try:
         if db.execute(
@@ -109,7 +148,7 @@ def bind_driver(db, user, account_id, driver_id):
 
 def add(db, user, data):
     org, facility, origins = context(db, user)
-    if data.role not in ORGANIZATION_ROLES[org["kind"]] or (data.driver_id and data.role != Role.DRIVER):
+    if data.role not in provisionable_roles(org["kind"]) or (data.driver_id and data.role != Role.DRIVER):
         raise HTTPException(422, "Choose a role within your organization")
     if (data.role == Role.WAREHOUSE and not facility) or (data.role == Role.CUSTOMS and not origins):
         raise HTTPException(409, "Your account needs a facility or customs assignment first")

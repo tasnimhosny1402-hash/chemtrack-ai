@@ -31,7 +31,7 @@ SCOPES = {
 
 # A missing role has no grant. Each entry names an operation within that role's record scope.
 FEATURES = {
-    "access": ("Accounts and organizations", {A: ("Manage access",), **{r: ("Add team accounts (appointed managers)",) for r in TEAM_MANAGER_ROLES}}),
+    "access": ("Accounts and organizations", {A: ("Manage access",), **{r: ("Add team accounts (appointed managers)",) for r in TEAM_MANAGER_ROLES - {C}}, C: ("Manage company drivers (appointed managers)",)}),
     "dashboard": (
         "Operations dashboard",
         {
@@ -205,7 +205,7 @@ LIVE = {
         "Return for correction": Permission.RETURN_CUSTOMS,
         "View decision": Permission.READ_SHIPMENTS,
     },
-    "access": {"Manage access": Permission.MANAGE_ACCESS, "Add team accounts (appointed managers)": Permission.MANAGE_TEAM},
+    "access": {"Manage access": Permission.MANAGE_ACCESS, "Add team accounts (appointed managers)": Permission.MANAGE_TEAM, "Manage company drivers (appointed managers)": Permission.MANAGE_TEAM},
     "shipments": {
         "Create draft": Permission.CREATE_SHIPMENTS,
         "Edit draft": Permission.EDIT_SHIPMENTS,
@@ -254,7 +254,7 @@ def markdown():
         "",
         "The backend catalog defines this matrix. An empty cell denies access. Each grant applies only within the role scope listed below. The bilingual demo contains simulated data and can illustrate workflows for any role.",
         "",
-        "**Available in the authenticated workspace** — platform account administration and organization-scoped importer registration, draft editing and submission, origin assignment for customs officers, review, approval or return of pending cases in assigned origins, and importer correction and resubmission under the original registration number. Customs officers can issue a transport permit for an approved shipment in their jurisdiction. Importers can view their own permits. Administrators link registry fleets and drivers to workspace identities. A carrier dispatches permitted shipments in its fleet. The assigned driver can start the trip, record checkpoints and complete it. Tracking in this phase shows driver-reported events. A warehouse employee can confirm receipt of a completed trip at their assigned destination. The carrier and importer can view the receipt time. All other business actions below are planned. Every active account can sign in, sign out and change its password. Only platform administrators can view the read-only access matrix. The platform administrator designates team managers. A designated manager provisions staff within their own organization and assigned scope. Driver accounts have no team management grant.",
+        "**Available in the authenticated workspace** — platform account administration and organization-scoped importer registration, draft editing and submission, origin assignment for customs officers, review, approval or return of pending cases in assigned origins, and importer correction and resubmission under the original registration number. Customs officers can issue a transport permit for an approved shipment in their jurisdiction. Importers can view their own permits. Administrators link registry fleets and drivers to workspace identities. A carrier dispatches permitted shipments in its fleet. The assigned driver can start the trip, record checkpoints and complete it. Tracking in this phase shows driver-reported events. A warehouse employee can confirm receipt of a completed trip at their assigned destination. The carrier and importer can view the receipt time. All other business actions below are planned. Every active account can sign in, sign out and change its password. Only platform administrators can view the read-only access matrix. The platform administrator designates team managers. A designated manager provisions staff within their own organization and assigned scope. Carrier managers manage driver accounts only. The platform administrator creates carrier staff accounts. Driver accounts have no team management grant.",
         "",
         "| App feature | " + " | ".join(ROLE_NAMES[role] for role in Role) + " |",
         "|---|" + "---|" * len(Role),
