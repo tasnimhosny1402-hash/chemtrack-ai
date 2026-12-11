@@ -4,12 +4,12 @@ import argparse
 import getpass
 import sys
 
-from pydantic import TypeAdapter
+from pydantic import TypeAdapter, ValidationError
 
 from ..core.config import Settings
 from ..db.postgres import connect
 from .accounts import create_account
-from .identity import Username
+from .identity import NewPassword, Username
 from .policy import Role
 
 
@@ -20,8 +20,10 @@ def main():
     args = parser.parse_args()
     username = TypeAdapter(Username).validate_python(args.username)
     password = sys.stdin.readline().rstrip("\n") if args.password_stdin else getpass.getpass("New password: ")
-    if not 14 <= len(password) <= 128:
-        parser.error("Use a password between 14 and 128 characters.")
+    try:
+        TypeAdapter(NewPassword).validate_python(password)
+    except ValidationError:
+        parser.error("Use a password between 8 and 128 characters.")
     with connect(Settings.from_environment().database_password_file) as db:
         db.execute("SELECT pg_advisory_xact_lock(91850218)")
         if db.execute("SELECT 1 FROM accounts LIMIT 1").fetchone():

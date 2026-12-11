@@ -23,7 +23,7 @@ Username = Annotated[
         pattern=r"^[a-zA-Z0-9][a-zA-Z0-9._@+-]*$",
     ),
 ]
-NewPassword = Annotated[str, Field(min_length=14, max_length=128)]
+NewPassword = Annotated[str, Field(min_length=8, max_length=128)]
 
 
 class Input(BaseModel):

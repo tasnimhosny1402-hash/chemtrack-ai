@@ -107,7 +107,7 @@ Swarm mounts passwords as Docker secrets and publishes the API on `CHEMTRACK_POR
 
 ## Authenticated workspace and delivery plan
 
-Open the [team workspace](http://localhost:8000/workspace). On a new installation, provision the first system administrator from the project directory. The prompt accepts a password of 14–128 characters.
+Open the [team workspace](http://localhost:8000/workspace). On a new installation, provision the first system administrator from the project directory. The prompt accepts a password of 8–128 characters.
 
 ```sh
 docker compose exec api python -m app.access.bootstrap chemtrack-admin
