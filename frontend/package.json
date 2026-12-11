@@ -13,6 +13,7 @@
     "@angular/common": "22.3.3",
     "@angular/core": "22.3.3",
     "@angular/platform-browser": "22.3.3",
+    "@angular/router": "22.3.3",
     "chart.js": "4.4.1",
     "dompurify": "3.5.1",
     "qrcode-generator": "1.4.4",

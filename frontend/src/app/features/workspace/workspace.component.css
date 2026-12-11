@@ -1,32 +1,101 @@
-.workspace-header {
+.workspace-header,
+.brand,
+.side-head {
   display: flex;
-  justify-content: space-between;
   align-items: center;
-  gap: 1rem;
-  flex-wrap: wrap;
-  padding: 0.8rem max(1rem, calc((100vw - 64rem) / 2));
+  justify-content: space-between;
+  gap: 0.7rem;
+}
+.workspace-header {
   background: var(--surface);
   border-bottom: 1px solid var(--line);
+  padding: 0.7rem clamp(1rem, 3vw, 3rem);
+  flex-wrap: wrap;
 }
-.workspace-header > div {
-  display: flex;
-  gap: 0.65rem;
-  align-items: center;
-  white-space: nowrap;
+.brand {
+  color: var(--ink);
+  font-size: 1.1rem;
 }
-.workspace {
+.workspace-layout {
+  display: grid;
+  grid-template-columns: 15rem minmax(0, 1fr);
+  min-height: calc(100dvh - 4rem);
+}
+aside {
+  background: var(--side-bg);
+  color: var(--side-strong);
+  padding: 1.5rem 1rem;
+}
+.side-head {
+  padding: 0.25rem 0.75rem 1.5rem;
+}
+.side-head small {
+  display: block;
+  color: var(--side-ink);
+}
+#workspace-nav {
+  display: grid;
+  gap: 0.25rem;
+}
+#workspace-nav a,
+.menu-toggle {
+  color: var(--side-ink);
+  border-radius: 0.5rem;
+  padding: 0.55rem 0.75rem;
+  text-decoration: none;
+}
+#workspace-nav a:hover,
+#workspace-nav a.current {
+  background: var(--side-act);
+  color: var(--side-strong);
+}
+#workspace-nav a.current {
+  font-weight: 700;
+  box-shadow: inset 0 -2px var(--logo-ac);
+}
+#workspace-nav .personal {
+  margin-block-start: 0.8rem;
+  border-block-start: 1px solid var(--side-line);
+}
+.menu-toggle {
+  display: none;
+  background: transparent;
+  border: 1px solid var(--side-ink);
+}
+.workspace-content {
+  min-width: 0;
+  width: 100%;
+  max-width: 72rem;
+  padding: clamp(1rem, 3vw, 3rem);
+  margin-inline: auto;
+}
+.workspace-content > .notice {
+  margin-block-end: 1rem;
+}
+.login-page {
   max-width: 66rem;
   margin: auto;
   padding: 2rem 1rem;
 }
-.credentials {
-  width: 100%;
-  max-width: 28rem;
-}
-summary {
-  cursor: pointer;
-  font-weight: 700;
-}
-details form {
-  margin-block-start: 1rem;
+@media (max-width: 48rem) {
+  .workspace-layout {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto 1fr;
+  }
+  aside {
+    padding: 0.6rem 1rem;
+  }
+  .side-head {
+    padding: 0;
+  }
+  .menu-toggle {
+    display: block;
+  }
+  #workspace-nav {
+    display: none;
+  }
+  #workspace-nav.expanded {
+    display: grid;
+    margin-block-start: 0.75rem;
+  }
 }

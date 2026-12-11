@@ -40,6 +40,7 @@ export interface Shipment extends Fields {
 }
 const path = (id: string) => 'shipments/' + encodeURIComponent(id);
 export const registrationApi = {
+  read: (id: string) => request<Shipment>(path(id)),
   list: () => request<Shipment[]>('shipments'),
   directory: () => request<RegistrationDirectory>('shipments/directory'),
   create: (reference: string) => request<Shipment>('shipments', 'POST', { reference }),

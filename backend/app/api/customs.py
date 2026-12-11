@@ -19,18 +19,26 @@ SCOPED = """FROM shipments s
             JOIN accounts a ON a.id=j.account_id AND a.active"""
 
 
-@router.get("")
-def queue(user: Reviewer, db: Database):
-    return db.execute(
-        f"""SELECT s.id, s.version, s.registration_number, s.reference, s.origin, s.quantity_kg,
+PENDING_CASES = f"""SELECT s.id, s.version, s.registration_number, s.reference, s.origin, s.quantity_kg,
                    s.submitted_at, o.name AS importer, e.details->'registry' AS evidence
             {SCOPED}
             JOIN organizations o ON o.id=s.organization_id
             JOIN access_events e ON e.target_id=s.id AND e.action='shipment.submitted'
                                 AND e.details->>'revision'=(s.version-1)::text
-            WHERE s.status='pending_customs' ORDER BY s.submitted_at, s.id""",
-        (user.id,),
-    ).fetchall()
+            WHERE s.status='pending_customs'"""
+
+
+@router.get("")
+def queue(user: Reviewer, db: Database):
+    return db.execute(PENDING_CASES + " ORDER BY s.submitted_at, s.id", (user.id,)).fetchall()
+
+
+@router.get("/{shipment_id}")
+def read_case(shipment_id: UUID, user: Reviewer, db: Database):
+    case = db.execute(PENDING_CASES + " AND s.id=%s", (user.id, shipment_id)).fetchone()
+    if case is None:
+        raise HTTPException(404, "Customs case not found")
+    return case
 
 
 class ReturnRequest(Revision):

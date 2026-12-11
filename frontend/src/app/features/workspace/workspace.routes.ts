@@ -1,0 +1,121 @@
+import { inject, provideAppInitializer, Injectable, type ApplicationConfig } from '@angular/core';
+import {
+  provideRouter,
+  Router,
+  ActivatedRouteSnapshot,
+  BaseRouteReuseStrategy,
+  RouteReuseStrategy,
+  type CanActivateFn,
+  type Route,
+  type Routes,
+} from '@angular/router';
+import { WorkspaceSession } from './workspace-session';
+import { navigationFor, pages } from './workspace-navigation';
+import { AccountsPage } from './admin/accounts.component';
+import { NewAccountPage } from './admin/new-account.component';
+import { NewOrganizationPage } from './admin/new-organization.component';
+import { OrganizationsPage } from './admin/organizations.component';
+import { LicensesPage } from './admin/licenses.component';
+import { JurisdictionsPage } from './admin/jurisdictions.component';
+import { ProfilePage } from './profile.component';
+import { FeatureAccessComponent } from './feature-access.component';
+import { ShipmentListPage } from '../shipment-registration/shipment-list.component';
+import { NewShipmentPage } from '../shipment-registration/new-shipment-page.component';
+import { ShipmentRegistrationComponent } from '../shipment-registration/shipment-registration.component';
+import { CustomsReviewComponent } from '../customs-review/customs-review.component';
+import { CustomsCasePage } from '../customs-review/customs-case.component';
+
+const authorize: CanActivateFn = async (route, state) => {
+  const session = inject(WorkspaceSession);
+  const router = inject(Router);
+  const user = session.user();
+  if (!user) {
+    session.rememberDestination(state.url);
+    return router.parseUrl('/workspace');
+  }
+  const permission = route.data['permission'];
+  if (permission && !user.permissions.includes(permission)) {
+    return router.parseUrl('/workspace/' + navigationFor(user)[0].path);
+  }
+  if (
+    (permission === 'access.manage' || route.routeConfig?.path === pages.access.path) &&
+    user.permissions.includes('access.manage') &&
+    !session.directory()
+  ) {
+    try {
+      await session.loadDirectory();
+    } catch (error) {
+      session.failure(error);
+      return router.parseUrl(session.user() ? '/workspace/profile' : '/workspace');
+    }
+  }
+  return true;
+};
+
+function page(
+  config: { path: string; permission: string },
+  component: Route['component'],
+  path: string = config.path,
+): Route {
+  return { path, component, canActivate: [authorize], data: { permission: config.permission } };
+}
+
+const routes: Routes = [
+  {
+    path: 'workspace',
+    children: [
+      {
+        path: '',
+        pathMatch: 'full',
+        children: [],
+        runGuardsAndResolvers: 'always',
+        canActivate: [
+          () => {
+            const user = inject(WorkspaceSession).user();
+            return user ? inject(Router).parseUrl('/workspace/' + navigationFor(user)[0].path) : true;
+          },
+        ],
+      },
+      page(pages.accounts, AccountsPage),
+      page(pages.accounts, NewAccountPage, 'accounts/new'),
+      page(pages.organizations, OrganizationsPage),
+      page(pages.organizations, NewOrganizationPage, 'organizations/new'),
+      page(pages.licenses, LicensesPage),
+      page(pages.jurisdictions, JurisdictionsPage),
+      page(pages.newShipment, NewShipmentPage),
+      page(pages.shipments, ShipmentListPage),
+      {
+        ...page(pages.shipments, ShipmentRegistrationComponent, 'shipments/:id'),
+        canDeactivate: [
+          (editor: ShipmentRegistrationComponent) =>
+            !editor.session.user() ||
+            !editor.dirty() ||
+            window.confirm(
+              editor.t('Discard unsaved shipment changes?', 'هل تريد تجاهل تعديلات الشحنة غير المحفوظة؟'),
+            ),
+        ],
+      },
+      page(pages.customs, CustomsReviewComponent),
+      page(pages.customs, CustomsCasePage, 'customs/:id'),
+      page(pages.profile, ProfilePage),
+      page(pages.access, FeatureAccessComponent),
+      { path: '**', redirectTo: '' },
+    ],
+  },
+];
+
+// Switching record IDs must discard the previous editor and load the new scoped record.
+@Injectable()
+class WorkspaceRouteReuse extends BaseRouteReuseStrategy {
+  override shouldReuseRoute(next: ActivatedRouteSnapshot, current: ActivatedRouteSnapshot) {
+    return super.shouldReuseRoute(next, current) && next.paramMap.get('id') === current.paramMap.get('id');
+  }
+}
+
+export const workspaceConfig: ApplicationConfig = {
+  providers: [
+    provideRouter(routes),
+    { provide: RouteReuseStrategy, useClass: WorkspaceRouteReuse },
+    provideAppInitializer(() => inject(WorkspaceSession).initialize()),
+  ],
+};

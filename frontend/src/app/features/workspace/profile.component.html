@@ -1,0 +1,33 @@
+<section class="card card-b stack">
+  <h1>{{ t('Profile', 'الملف الشخصي') }}</h1>
+  @if (session.user(); as user) {
+    <dl>
+      <dt>{{ t('Username', 'اسم المستخدم') }}</dt>
+      <dd>
+        <bdi>{{ user.username }}</bdi>
+      </dd>
+      <dt>{{ t('Organization', 'الجهة') }}</dt>
+      <dd>{{ user.organization }}</dd>
+      <dt>{{ t('Roles', 'الأدوار') }}</dt>
+      <dd>
+        @for (role of user.roles; track role) {
+          <span class="chip">{{ roleName(role, ar()) }}</span>
+        }
+      </dd>
+    </dl>
+  }
+</section>
+<section class="card card-b stack">
+  <h2>{{ t('Change password', 'تغيير كلمة المرور') }}</h2>
+  <form class="stack credentials" (submit)="session.password($event)">
+    <label class="fld"
+      >{{ t('Current password', 'كلمة المرور الحالية')
+      }}<input name="current" type="password" autocomplete="current-password" required
+    /></label>
+    <label class="fld"
+      >{{ t('New password (8 or more characters)', 'كلمة المرور الجديدة (٨ أحرف على الأقل)')
+      }}<input name="new" type="password" autocomplete="new-password" minlength="8" maxlength="128" required
+    /></label>
+    <button class="btn" [disabled]="session.busy()">{{ t('Change password', 'تغيير كلمة المرور') }}</button>
+  </form>
+</section>

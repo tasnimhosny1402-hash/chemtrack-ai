@@ -60,7 +60,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
 
     if settings.frontend_directory.is_dir():
 
-        @app.get("/workspace/", include_in_schema=False)
+        @app.get("/workspace/{page:path}", include_in_schema=False)
         @app.get("/workspace", include_in_schema=False)
         def workspace():
             return FileResponse(settings.frontend_directory / "index.html")
