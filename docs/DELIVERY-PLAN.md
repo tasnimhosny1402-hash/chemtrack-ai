@@ -92,6 +92,10 @@ Safety officers open the current material sheet from an incident in their assign
 
 Plan Google Maps for trip and incident visualization when location capture and access rules are defined. Choose which coordinates may be shared, restrict API keys, and agree billing limits before enabling the integration.
 
+## Planned review of the public homepage
+
+Review the dynamic elements on the bilingual homepage (`/#home`) with the team. For each element, record what visitors see, what currently supplies it (including simulated data), and whether an existing FastAPI endpoint provides the data with suitable public access. Identify any gaps. Decide together which elements to keep as static content, label as demo data, connect to the API, move into an authorized workspace, or remove. Record those decisions before implementation.
+
 ## Keeping the matrix current
 
 Change the role catalog in `backend/app/access/catalog.py`. Add server-side permission and record-scope checks, negative tests and Angular controls before marking an action available. Regenerate the matrix from the repository root:
