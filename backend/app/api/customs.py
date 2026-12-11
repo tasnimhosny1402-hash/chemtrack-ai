@@ -6,6 +6,7 @@ from pydantic import StringConstraints
 
 from ..access.identity import Identity, record_event
 from ..access.policy import Permission
+from ..registration.customs import SCOPED_SHIPMENTS
 from ..registration.service import Revision
 from .dependencies import Database, require
 
@@ -13,15 +14,11 @@ router = APIRouter(prefix="/customs/queue", tags=["Customs review"])
 Reviewer = Annotated[Identity, Depends(require(Permission.REVIEW_CUSTOMS))]
 Approver = Annotated[Identity, Depends(require(Permission.APPROVE_CUSTOMS))]
 Returner = Annotated[Identity, Depends(require(Permission.RETURN_CUSTOMS))]
-# All routes resolve scope using current assignments, including sessions created before a change.
-SCOPED = """FROM shipments s
-            JOIN customs_jurisdictions j ON j.origin=s.origin AND j.account_id=%s
-            JOIN accounts a ON a.id=j.account_id AND a.active"""
 
 
 PENDING_CASES = f"""SELECT s.id, s.version, s.registration_number, s.reference, s.origin, s.quantity_kg,
                    s.submitted_at, o.name AS importer, e.details->'registry' AS evidence
-            {SCOPED}
+            {SCOPED_SHIPMENTS}
             JOIN organizations o ON o.id=s.organization_id
             JOIN access_events e ON e.target_id=s.id AND e.action='shipment.submitted'
                                 AND e.details->>'revision'=(s.version-1)::text
@@ -47,7 +44,7 @@ class ReturnRequest(Revision):
 
 def record_decision(db, user, shipment_id, version, *, reason=None):
     row = db.execute(
-        f"""SELECT s.status, s.version, s.origin, s.registration_number {SCOPED}
+        f"""SELECT s.status, s.version, s.origin, s.registration_number {SCOPED_SHIPMENTS}
             WHERE s.id=%s AND s.status <> 'draft'
             FOR SHARE OF a,j FOR UPDATE OF s""",
         (user.id, shipment_id),

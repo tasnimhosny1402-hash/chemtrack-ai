@@ -23,6 +23,7 @@ import { ShipmentListPage } from '../shipment-registration/shipment-list.compone
 import { NewShipmentPage } from '../shipment-registration/new-shipment-page.component';
 import { ShipmentRegistrationComponent } from '../shipment-registration/shipment-registration.component';
 import { CustomsReviewComponent } from '../customs-review/customs-review.component';
+import { TransportPermitsPage } from '../customs-review/transport-permits.component';
 import { CustomsCasePage } from '../customs-review/customs-case.component';
 
 const authorize: CanActivateFn = async (route, state) => {
@@ -93,6 +94,7 @@ const routes: Routes = [
       },
       page(pages.customs, CustomsReviewComponent),
       page(pages.customs, CustomsCasePage, 'customs/:id'),
+      page(pages.permits, TransportPermitsPage),
       page(pages.profile, ProfilePage),
       page(pages.access, FeatureAccessComponent),
       { path: '**', redirectTo: '' },

@@ -40,6 +40,13 @@ def verify_customs(admin, public, clients, shipment, draft, sql):
     assert officer.call("GET", queue) == []
     officer.call("POST", approve, 404, revision)
     admin.call("PUT", grant, 204, origin)
+    permit_path = f"customs/permits/{shipment['id']}"
+    officer.call("POST", permit_path, 404, revision)
+    public.call("GET", "customs/permits", 401)
+    public.call("POST", permit_path, 401, revision)
+    for client in (admin, owner, clients["driver"][0]):
+        client.call("GET", "customs/permits", 403)
+        client.call("POST", permit_path, 403, revision)
     send_back = f"{queue}/{shipment['id']}/return"
     reason = "Please correct the material and origin."
     decision = {**revision, "reason": reason}
@@ -96,6 +103,34 @@ def verify_customs(admin, public, clients, shipment, draft, sql):
     assert owner.call("POST", path + "/submit", 200, {"version": shipment["version"] - 1}) == approved
     assert sql(f"""SELECT count(*) FROM access_events WHERE action='shipment.customs_approved'
                    AND target_id='{shipment["id"]}' AND actor_id IN ('{peer_id}','{officer_id}')""") == "1"
+    assert approved["permit_number"] is None
+    admin.call("PUT", peer_grant, 204, {"origins": ["sohar_port"]})
+    assert peer.call("GET", "customs/permits") == []
+    peer.call("POST", permit_path, 404, {"version": approved["version"]})
+    admin.call("PUT", peer_grant, 204, origin)
+    listed = officer.call("GET", "customs/permits")
+    assert len(listed) == 1 and listed[0]["id"] == approved["id"]
+    issue_revision = {"version": approved["version"]}
+    peer.call("POST", permit_path, 409, revision)
+    ready = Barrier(2)
+
+    def issue(client):
+        ready.wait(timeout=5)
+        return client.call("POST", permit_path, 200, issue_revision)
+
+    with ThreadPoolExecutor(max_workers=2) as pool:
+        first, second = pool.map(issue, [officer, peer])
+    assert first == second == officer.call("POST", permit_path, 200, issue_revision)
+    issued = owner.call("GET", path)
+    assert issued["permit_number"] == first["permit_number"] and issued["permit_issued_at"]
+    assert issued["status"] == "customs_approved"
+    clients["second-owner"][0].call("GET", path, 404)
+    assert peer.call("GET", "customs/permits")[0]["permit_number"] == issued["permit_number"]
+    assert sql(f"""SELECT count(*) FROM access_events WHERE action='shipment.permit_issued'
+                   AND target_id='{shipment["id"]}' AND actor_id IN ('{peer_id}','{officer_id}')""") == "1"
     admin.call("PUT", grant, 204, {"origins": []})
     admin.call("PUT", peer_grant, 204, {"origins": []})
+    assert officer.call("GET", "customs/permits") == []
+    officer.call("POST", permit_path, 404, issue_revision)
+    print("Passed: permit issuance, retry, concurrent issuance, record scope and audit.", flush=True)
     print("Passed: customs jurisdiction changes, origin isolation, concurrent approval and audit.", flush=True)

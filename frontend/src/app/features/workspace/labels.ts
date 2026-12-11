@@ -69,6 +69,7 @@ export const actionArabic: Record<string, string> = {
   'Export customs report': 'تصدير تقرير جمركي',
   'Export environmental report': 'تصدير تقرير بيئي',
   'Export incident report': 'تصدير تقرير حادث',
+  'View permit': 'عرض التصريح',
   'Issue permit': 'إصدار تصريح',
   'List shipments': 'عرض قائمة الشحنات',
   'Look up': 'بحث',

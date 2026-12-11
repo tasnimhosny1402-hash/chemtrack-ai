@@ -44,6 +44,9 @@ export const pages = {
     ar: 'قائمة المراجعة',
     permission: 'customs.review',
   },
+  permits: {
+    path: 'permits', icon: 'doc', en: 'Transport permits', ar: 'تصاريح النقل', permission: 'customs.permit.issue',
+  },
   profile: { path: 'profile', icon: 'user', en: 'Profile', ar: 'الملف الشخصي', permission: '' },
   access: {
     path: 'permissions',
