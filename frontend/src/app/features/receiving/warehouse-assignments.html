@@ -20,5 +20,5 @@
         <footer class="sheet-actions"><button class="btn btn-primary" [disabled]="saving()">{{ t('Save assignment', 'حفظ التعيين') }}</button></footer>
       }
     </form>
-  } @else { <p>{{ t('Create a warehouse account to assign a facility.', 'أضف حساب موظف مستودع لتعيين مستودعه.') }}</p> }
+  } @else { <p class="sheet-empty">{{ t('Create a warehouse account to assign a facility.', 'أضف حساب موظف مستودع لتعيين مستودعه.') }}</p> }
 </section>

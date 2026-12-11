@@ -1,5 +1,5 @@
-<section class="card card-b stack">
-  <h1>{{ t('New shipment', 'شحنة جديدة') }}</h1>
+<section class="card workspace-sheet sheet-form">
+  <header class="sheet-heading"><h1>{{ t('New shipment', 'شحنة جديدة') }}</h1></header>
   <form class="reference-form" (submit)="create($event)">
     <label class="fld"
       >{{ t('Shipment reference', 'مرجع الشحنة') }}<input name="reference" maxlength="80" required

@@ -114,11 +114,72 @@
 .workspace-layout .tbl tbody > tr > :is(th, td) {
   vertical-align: baseline;
 }
-.workspace-layout .tbl .cellsub {
+.workspace-layout .tbl .cellsub:not(.compact-time) {
   display: block;
   margin-block-start: .2rem;
 }
 .workspace-layout .tbl .quantity-column {
   text-align: right;
   font-variant-numeric: tabular-nums;
+}
+
+/* Record details used by importer, customs, receiving, delivery and profile. */
+.record-title { min-width: 0; }
+.record-title p, .record-facts dt, .record-facts small {
+  color: var(--ink-2);
+  font-size: .875rem;
+  font-weight: 500;
+}
+.record-title h1, .record-title p, .record-facts dd { overflow-wrap: anywhere; }
+.record-title p { margin-block-start: .25rem; }
+.record-panel {
+  min-inline-size: 0;
+  margin: 0;
+  border: 1px solid var(--line);
+  border-radius: var(--r-sm);
+  padding: clamp(.85rem, 2vw, 1.2rem);
+}
+.record-panel h2, .record-panel legend {
+  color: var(--teal-ink);
+  font-size: 1.05rem;
+  font-weight: 700;
+}
+.record-panel h2 { display: flex; align-items: center; gap: .5rem; margin-block-end: .7rem; }
+.record-back {
+  display: inline-flex;
+  align-items: center;
+  gap: .4rem;
+  inline-size: fit-content;
+  min-block-size: 2.5rem;
+  color: var(--blue-ink);
+  font-weight: 600;
+  text-decoration: none;
+}
+.record-back:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+
+.record-panel legend { padding-inline: .4rem; }
+.record-facts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr));
+  align-items: start;
+  gap: .8rem 1.35rem;
+  margin: 0;
+}
+.record-facts > div { min-width: 0; }
+.record-facts dd { margin: .15rem 0 0; color: var(--ink); font-weight: 650; }
+.record-facts small { display: block; }
+.workspace-sheet .sheet-empty {
+  padding: 1rem;
+  color: var(--ink-2);
+  background: var(--surface-2);
+  border-radius: var(--r-sm);
+}
+.workspace-layout .sheet-heading > * { min-width: 0; max-width: 100%; }
+.workspace-layout .sheet-heading :is(h1, h2) { overflow-wrap: anywhere; }
+.workspace-layout .sheet-actions .btn { white-space: normal; }
+
+/* Keep the route endpoints together and leave room for long facility names. */
+.cargo-facts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+@media (max-width: 32rem) {
+  .record-facts { grid-template-columns: repeat(auto-fit, minmax(min(100%, 8.5rem), 1fr)); }
 }

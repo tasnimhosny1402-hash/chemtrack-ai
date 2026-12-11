@@ -28,7 +28,7 @@
               @if (a.team_manager) { <span class="cellsub">{{ t('Team manager', 'مسؤول الفريق') }}</span> }
             }
           </td>
-          <td>{{ a.active ? t('Active', 'نشط') : t('Disabled', 'معطّل') }}</td>
+          <td><span class="badge" [class]="a.active ? 'b-ok' : 'b-muted'">{{ a.active ? t('Active', 'نشط') : t('Disabled', 'معطّل') }}</span></td>
           @if (carrier()) {
             <td>
               @if (a.active && !a.driver_id && d.drivers.length) {

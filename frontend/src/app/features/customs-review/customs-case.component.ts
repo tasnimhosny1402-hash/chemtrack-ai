@@ -1,10 +1,13 @@
+import { IconComponent } from '../../shared/presentation';
+import { ShipmentStatusComponent } from '../shipment-registration/shipment-status.component';
+import { ShipmentTransportFacts } from '../shipment-registration/shipment-transport-facts';
 import { Component, inject, OnInit, signal } from '@angular/core';
-import { ActivatedRoute } from '@angular/router';
+import { ActivatedRoute, RouterLink } from '@angular/router';
 import { WorkspacePage } from '../workspace/workspace-page';
 import { ApiError } from '../workspace/workspace-api';
 import { customsApi, type CustomsCase } from './customs-api';
 
-@Component({ templateUrl: './customs-case.component.html' })
+@Component({ imports: [RouterLink, IconComponent, ShipmentStatusComponent, ShipmentTransportFacts], templateUrl: './customs-case.component.html' })
 export class CustomsCasePage extends WorkspacePage implements OnInit {
   private readonly route = inject(ActivatedRoute);
   readonly selected = signal<CustomsCase | null>(null);
@@ -16,9 +19,6 @@ export class CustomsCasePage extends WorkspacePage implements OnInit {
   }
   mayReturn() {
     return this.session.user()?.permissions.includes('customs.return');
-  }
-  name(entry: { name_en: string; name_ar: string }) {
-    return this.t(entry.name_en, entry.name_ar);
   }
   async ngOnInit() {
     try {

@@ -14,5 +14,5 @@
           <td>{{ ar() ? r.warehouse_ar : r.warehouse_en }}</td></tr>
       }</tbody>
     </table></div>
-  } @else if (loaded()) { <p>{{ t('No completed trips for your assigned warehouse.', 'لا توجد رحلات مكتملة واردة إلى مستودعك.') }}</p> }
+  } @else if (loaded()) { <p class="sheet-empty">{{ t('No completed trips for your assigned warehouse.', 'لا توجد رحلات مكتملة واردة إلى مستودعك.') }}</p> }
 </section>

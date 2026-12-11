@@ -13,9 +13,9 @@
           <tr><th scope="row"><a [routerLink]="[listPath, d.id]"><bdi>{{ d.registration_number }}</bdi></a>
               <span class="cellsub">{{ ar() ? d.material_ar : d.material_en }}</span></th>
             <td class="quantity-column">{{ d.quantity_kg }} {{ t('kg', 'كغ') }}</td>
-            <td>{{ states[d.status][ar() ? 1 : 0] }}</td></tr>
+            <td><span class="badge" [class]="d.status === 'delivered' ? 'b-ok' : 'b-warn'">{{ states[d.status][ar() ? 1 : 0] }}</span></td></tr>
         }</tbody>
       </table></div>
-    } @else { <p>{{ view === 'warehouse' ? t('No delivery orders for your warehouse.', 'لا توجد طلبات تسليم لمستودعك.') : t('No shipments addressed to your organization have been released.', 'لا توجد شحنات مصروفة لجهتك حتى الآن.') }}</p> }
+    } @else { <p class="sheet-empty">{{ view === 'warehouse' ? t('No delivery orders for your warehouse.', 'لا توجد طلبات تسليم لمستودعك.') : t('No shipments addressed to your organization have been released.', 'لا توجد شحنات مصروفة لجهتك حتى الآن.') }}</p> }
   }
 </section>

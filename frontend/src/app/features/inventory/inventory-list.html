@@ -21,7 +21,7 @@
         }</tbody>
       </table></div>
     } @else if (data.warehouse) {
-      <p>{{ t('Material balances appear when a shipment is received.', 'تظهر أرصدة المواد عند استلام أول شحنة في المستودع.') }}</p>
-    } @else { <p>{{ t('Your account has no assigned warehouse.', 'لم يُعيَّن مستودع لحسابك بعد.') }}</p> }
+      <p class="sheet-empty">{{ t('Material balances appear when a shipment is received.', 'تظهر أرصدة المواد عند استلام أول شحنة في المستودع.') }}</p>
+    } @else { <p class="sheet-empty">{{ t('Your account has no assigned warehouse.', 'لم يُعيَّن مستودع لحسابك بعد.') }}</p> }
   }
 </section>

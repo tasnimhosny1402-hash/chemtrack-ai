@@ -1,4 +1,4 @@
-<section class="card card-b stack">
+<section class="card workspace-sheet">
   <header class="sheet-heading"><h1>{{ t('My shipments', 'شحناتي') }}</h1>
     <button ctRefresh [ar]="ar()" [busy]="busy()" (click)="refresh()"></button>
   </header>
@@ -32,6 +32,6 @@
       </table>
     </div>
   } @else if (loaded()) {
-    <p>{{ t('Your organization has no shipments yet.', 'لا توجد شحنات لجهتك حتى الآن.') }}</p>
+    <p class="sheet-empty">{{ t('Your organization has no shipments yet.', 'لا توجد شحنات لجهتك حتى الآن.') }}</p>
   }
 </section>
