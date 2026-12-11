@@ -1,3 +1,4 @@
+import { ThemePickerComponent } from '../../shared/theme-picker.component';
 import { Component, computed, signal } from '@angular/core';
 import { RouterLink, RouterOutlet, NavigationEnd, NavigationStart } from '@angular/router';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
@@ -9,7 +10,7 @@ import { roleName } from './labels';
 
 @Component({
   selector: 'chemtrack-root',
-  imports: [RouterLink, RouterOutlet, SignInComponent, IconComponent],
+  imports: [ThemePickerComponent, RouterLink, RouterOutlet, SignInComponent, IconComponent],
   templateUrl: './workspace.component.html',
   styleUrl: './workspace.component.css',
 })

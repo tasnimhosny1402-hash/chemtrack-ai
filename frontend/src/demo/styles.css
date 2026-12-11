@@ -1,4 +1,5 @@
 :root{
+  color-scheme:light;
   /* Layout: RTL operations console. Navy rail on the right, light work canvas, cards only for discrete objects; ADR placards and UN panels as the subject's own marks */
   --bg:#F2F5F9;--surface:#FFFFFF;--surface-2:#F7F9FC;--surface-3:#EDF1F6;
   --line:#E1E6EE;--line-2:#CDD5E1;

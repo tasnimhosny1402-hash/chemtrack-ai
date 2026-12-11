@@ -174,3 +174,30 @@ test('administration, role catalog and persistent importer sign-in work in both 
   await page.goto('/workspace/customs');
   await expect(page).toHaveURL(/workspace\/profile$/);
 });
+
+test('appearance overrides the system across the demo, sign-in and page reloads', async ({ page }) => {
+  await page.emulateMedia({ colorScheme: 'dark' });
+  await page.goto('/');
+  const picker = page.getByRole('combobox', { name: 'Appearance' });
+  const root = page.locator('html');
+  await expect(picker).toHaveValue('system');
+  await expect(root).toHaveCSS('color-scheme', 'dark');
+  const darkCanvas = await page.locator('body').evaluate((body) => getComputedStyle(body).backgroundColor);
+  await picker.selectOption('light');
+  await expect(root).toHaveCSS('color-scheme', 'light');
+  await expect(page.locator('body')).not.toHaveCSS('background-color', darkCanvas);
+  await page.getByRole('link', { name: 'Sign in' }).click();
+  await expect(picker).toHaveValue('light');
+  await page.reload();
+  await expect(root).toHaveCSS('color-scheme', 'light');
+  await page.emulateMedia({ colorScheme: 'light' });
+  await picker.selectOption('dark');
+  await expect(page.locator('body')).toHaveCSS('background-color', darkCanvas);
+  await page.getByRole('button', { name: 'العربية' }).click();
+  await page.getByRole('combobox', { name: 'المظهر' }).selectOption('system');
+  await expect(root).toHaveCSS('color-scheme', 'light');
+  await page.emulateMedia({ colorScheme: 'dark' });
+  await expect(root).toHaveCSS('color-scheme', 'dark');
+  await page.reload();
+  await expect(page.getByRole('combobox', { name: 'المظهر' })).toHaveValue('system');
+});
