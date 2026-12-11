@@ -14,16 +14,16 @@ import { transportApi, type GPSState, type TransportView } from './transport-api
         }
       </header>
       @if (failed()) {
-        <p role="status">{{ ar() ? 'تعذّر تحديث موقع الشاحنة.' : 'Truck location update unavailable.' }}</p>
+        <p role="status">{{ ar() ? 'تعذّر تحديث الموقع' : 'Location update failed' }}</p>
       } @else if (state(); as gps) {
         @if (gps.position; as p) {
           <dl>
             <div>
-              <dt>{{ ar() ? 'حالة الموقع' : 'Location status' }}</dt>
+              <dt>{{ ar() ? 'الحالة' : 'Status' }}</dt>
               <dd>{{ p.stale || !gps.latest?.fix ? (ar() ? 'آخر موقع معروف' : 'Last known location') : (ar() ? 'موقع محدّث' : 'Up to date') }}</dd>
             </div>
             <div>
-              <dt>{{ ar() ? 'وقت الرصد بتوقيت عُمان' : 'Recorded at (Oman time)' }}</dt>
+              <dt>{{ ar() ? 'وقت الرصد' : 'Recorded at' }}</dt>
               <dd><time [attr.datetime]="p.captured_at">{{ time(p.captured_at, ar()) }}</time></dd>
             </div>
             <div>
@@ -32,16 +32,16 @@ import { transportApi, type GPSState, type TransportView } from './transport-api
             </div>
           </dl>
           @if (hasMovement()) {
-            <p class="legend">{{ ar() ? 'الخط الأخضر يصل بين مواقع الشاحنة المسجّلة.' : 'The green line connects recorded truck positions.' }}</p>
+            <p class="legend">{{ ar() ? 'مسار الشاحنة المسجّل' : 'Recorded track' }}</p>
           }
         } @else if (!gps.latest) {
-          <p>{{ ar() ? 'بانتظار أول قراءة لموقع الشاحنة.' : 'Waiting for the first truck location.' }}</p>
+          <p>{{ ar() ? 'بانتظار أول موقع' : 'Awaiting first location' }}</p>
         }
         @if (gps.latest && !gps.latest.fix) {
           <p>{{ ar() ? 'آخر قراءة بدون إشارة GPS.' : 'Latest reading has no GPS fix.' }}</p>
         }
       } @else {
-        <p>{{ ar() ? 'جارٍ تحميل موقع الشاحنة…' : 'Loading truck location…' }}</p>
+        <p>{{ ar() ? 'جارٍ تحميل الموقع…' : 'Loading location…' }}</p>
       }
     </section>`,
   styles: [`
