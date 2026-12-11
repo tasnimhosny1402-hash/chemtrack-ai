@@ -1,6 +1,8 @@
 from concurrent.futures import ThreadPoolExecutor
 from uuid import uuid4
 
+from environment_checks import verify_environment
+
 
 def verify_incidents(admin, public, clients, driver, peer, shipment, sql):
     path = "transport/trips/" + shipment["id"]
@@ -41,6 +43,7 @@ def verify_incidents(admin, public, clients, driver, peer, shipment, sql):
     assert sql(f"SELECT count(*) FROM access_events WHERE target_id='{ids[0]}'") == "2"
     another = driver.call("POST", reports, 201, {**report, "request_id": str(uuid4())})
     safety.call("POST", queue + "/" + another["id"] + "/review", 204, {**decision, "status": "escalated"})
+    verify_environment(admin, public, clients, driver.call("GET", path)["origin"], another["id"], ids[0], sql)
     admin.call("PUT", area, 204, {"previous": organization, "organization_id": None})
     safety.call("GET", incident, 404)
     print("Passed: active-trip reporting, idempotency, safety area isolation, review and audit.", flush=True)

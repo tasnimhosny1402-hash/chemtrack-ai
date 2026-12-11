@@ -1,10 +1,11 @@
 from fastapi import HTTPException
 
 from ..access.identity import record_event
+from .environment import ASSESSMENT, ASSESSMENT_JOIN
 
 # The pilot routes a report by its registered shipment origin.
 SCOPED = """FROM trip_incidents i JOIN shipments s ON s.id=i.shipment_id
-            JOIN safety_response_areas area ON area.origin=s.origin AND area.organization_id=%s"""
+            JOIN response_areas area ON area.origin=s.origin AND area.kind='safety' AND area.organization_id=%s"""
 SUMMARY = "i.id,s.registration_number,s.origin,i.status,i.reported_at"
 
 
@@ -36,7 +37,7 @@ def queue(db, user):
 
 def detail(db, user, incident_id):
     row = db.execute(f"""SELECT {SUMMARY},i.description,i.reviewed_at,i.note,reporter.username AS reporter,
-                                reviewer.username AS reviewer {SCOPED}
+                                reviewer.username AS reviewer,{ASSESSMENT} {SCOPED} {ASSESSMENT_JOIN}
                          JOIN accounts reporter ON reporter.id=i.reporter_id
                          LEFT JOIN accounts reviewer ON reviewer.id=i.reviewer_id WHERE i.id=%s""",
                      (user.organization_id, incident_id)).fetchone()

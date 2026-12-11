@@ -38,6 +38,7 @@ class Permission(StrEnum):
     READ_INVENTORY = "warehouse.inventory.read"
     RECEIVE_SHIPMENT = "warehouse.receive"
     REPORT_INCIDENT = "incident.report"
+    ASSESS_ENVIRONMENT = "environment.assess"
     REVIEW_INCIDENT = "incident.review"
     DRIVE_TRIP = "trip.drive"
     MANAGE_ACCESS = "access.manage"

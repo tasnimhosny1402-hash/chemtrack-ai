@@ -130,7 +130,7 @@ def verify():
             "safety": "safety",
         }
         clients = {}
-        for name, kind in [*types.items(), ("second-owner", "importer"), ("second-safety", "safety"), ("second-customs", "customs"), ("second-recipient", "recipient")]:
+        for name, kind in [*types.items(), ("second-owner", "importer"), ("second-safety", "safety"), ("second-env", "environment"), ("second-customs", "customs"), ("second-recipient", "recipient")]:
             role = name.removeprefix("second-")
             org = admin.call("POST", "admin/organizations", 201, {"name": name, "kind": kind})
             login = "user-" + name
@@ -198,7 +198,7 @@ def verify():
             client.base = base
         wait_ready(owner)
         assert owner.call("GET", path) == draft
-        assert sql("SELECT version_num FROM alembic_version") == "0014_trip_incidents"
+        assert sql("SELECT version_num FROM alembic_version") == "0015_environmental_assessments"
         assert owner.call("GET", "shipments/" + registered["id"]) == registered
         assert public.call("GET", public_path + token) == verified
         verify_customs(admin, public, clients, registered, draft, sql)
