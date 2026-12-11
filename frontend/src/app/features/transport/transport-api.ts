@@ -39,7 +39,7 @@ export interface Detail extends Trip {
   events: { kind: ProgressKind | 'assigned'; checkpoint: string | null; latitude: number | null; longitude: number | null; recorded_at: string }[];
 }
 export type TransportView = 'fleet' | 'trips';
-export interface ActiveFleetTrip extends Pick<Trip, 'id' | 'registration_number'> {
+export interface ActiveFleetTrip extends Pick<Trip, 'id' | 'registration_number' | 'origin' | 'warehouse_ar' | 'warehouse_en'> {
   status: 'started';
   last_location_at: string | null;
 }

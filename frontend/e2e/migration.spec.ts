@@ -121,8 +121,20 @@ test('carrier homepage distinguishes missing location, empty fleet and a failed 
   await expect(card.getByRole('link')).toHaveCount(0);
   await page.unroute(path);
   const id = '00000000-0000-4000-8000-000000000123';
-  await page.route(path, route => route.fulfill({ json: { id, registration_number: 'CT-TEST', status: 'started', last_location_at: null } }));
+  const activeTrip = {
+    id, registration_number: 'CT-TEST', status: 'started', last_location_at: null,
+    origin: 'sohar_port', warehouse_en: 'Rusayl Warehouse', warehouse_ar: 'مستودع الرسيل',
+  };
+  await page.route(path, route => route.fulfill({ json: activeTrip }));
   await page.reload();
+  await expect(card).toContainText('Sohar Port');
+  await expect(card).toContainText('Rusayl Warehouse');
   await expect(card).toContainText('No location reading yet');
   await expect(card.getByRole('link', { name: 'Open trip' })).toHaveAttribute('href', '/workspace/fleet/' + id);
+  await page.setViewportSize({ width: 375, height: 800 });
+  await page.locator('.l-head [data-a="lang"]').click();
+  const arabicCard = page.getByRole('region', { name: 'الرحلة الجارية للأسطول' });
+  await expect(arabicCard).toContainText('ميناء صحار');
+  await expect(arabicCard).toContainText('مستودع الرسيل');
+  expect(await arabicCard.evaluate(el => el.scrollWidth <= el.clientWidth)).toBe(true);
 });

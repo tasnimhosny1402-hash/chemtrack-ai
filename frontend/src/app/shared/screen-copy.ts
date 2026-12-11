@@ -1,4 +1,6 @@
 export const arabicCopy: Record<string, string> = {
+  'Trip origin': 'نقطة الانطلاق',
+  'Trip destination': 'الوجهة',
   'Current fleet trip': 'الرحلة الجارية للأسطول',
   'Loading trip…': 'جارٍ تحميل الرحلة…',
   'Could not load the trip.': 'تعذّر تحميل الرحلة.',

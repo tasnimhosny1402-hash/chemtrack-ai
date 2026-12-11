@@ -21,10 +21,12 @@ DRIVER_SCOPE = "t.driver_account_id=%s"
 
 def active_trip(db, user):
     return db.execute(
-        """SELECT t.shipment_id AS id, s.registration_number, t.status,
+        """SELECT t.shipment_id AS id, s.registration_number, t.status, s.origin,
+                  w.name_ar AS warehouse_ar, w.name_en AS warehouse_en,
                   (SELECT max(p.captured_at) FROM trip_gps_observations p
                    WHERE p.shipment_id=t.shipment_id AND p.fix AND NOT p.simulated) AS last_location_at
            FROM trips t JOIN shipments s ON s.id=t.shipment_id
+           JOIN warehouses w ON w.id=s.warehouse_id
            JOIN trip_events e ON e.shipment_id=t.shipment_id AND e.kind='started'
            WHERE t.organization_id=%s AND t.status='started'
            ORDER BY e.recorded_at DESC, t.shipment_id LIMIT 1""",
