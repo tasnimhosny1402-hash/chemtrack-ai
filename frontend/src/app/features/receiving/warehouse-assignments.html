@@ -1,0 +1,24 @@
+<section class="workspace-sheet card sheet-form">
+  <header class="sheet-heading"><h1>{{ t('Warehouse assignments', 'تعيين المستودعات') }}</h1></header>
+  @if (staff().length) {
+    <form class="sheet-body" (submit)="assign($event)">
+      <label class="fld">{{ t('Warehouse employee', 'موظف المستودع') }}
+        <select #staffSelect required (change)="accountId.set(staffSelect.value)">
+          <option value="">{{ t('Choose an employee', 'اختر الموظف') }}</option>
+          @for (a of staff(); track a.id) { <option [value]="a.id">{{ a.username }} · {{ orgName(a.organization_id) }}</option> }
+        </select>
+      </label>
+      @if (employee(); as a) {
+        <label class="fld">{{ t('Assigned warehouse', 'المستودع المعيّن') }}
+          <select name="warehouse">
+            <option value="" [selected]="!a.warehouse_id">{{ t('Unassigned', 'غير معيّن') }}</option>
+            @for (w of directory().warehouses; track w.id) {
+              <option [value]="w.id" [selected]="w.id === a.warehouse_id">{{ ar() ? w.name_ar : w.name_en }}</option>
+            }
+          </select>
+        </label>
+        <footer class="sheet-actions"><button class="btn btn-primary" [disabled]="saving()">{{ t('Save assignment', 'حفظ التعيين') }}</button></footer>
+      }
+    </form>
+  } @else { <p>{{ t('Create a warehouse account to assign a facility.', 'أضف حساب موظف مستودع لتعيين مستودعه.') }}</p> }
+</section>

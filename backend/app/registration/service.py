@@ -43,7 +43,7 @@ class Registration(Revision):
 
 COLUMNS = """id, reference, status, created_at, version, material_id, quantity_kg, origin,
              warehouse_id, carrier_id, vehicle_id, driver_id, submitted_at, registration_number, return_reason,
-             permit_number, permit_issued_at"""
+             permit_number, permit_issued_at, received_at"""
 
 
 def lookup(db, organization_id: UUID, shipment_id: UUID, *, lock=False):

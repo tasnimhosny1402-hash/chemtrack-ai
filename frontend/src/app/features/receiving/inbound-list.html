@@ -1,0 +1,18 @@
+<section class="card workspace-sheet">
+  <header class="sheet-heading">
+    <h1>{{ t('Inbound shipments', 'الشحنات الواردة') }}</h1>
+    <button class="btn btn-outline" [disabled]="loading()" (click)="refresh()">{{ t('Refresh', 'تحديث') }}</button>
+  </header>
+  @if (loading()) { <p role="status">{{ t('Loading shipments…', 'جارٍ تحميل الشحنات…') }}</p> }
+  @if (loaded() && rows().length) {
+    <div class="tbl-wrap"><table class="tbl">
+      <thead><tr><th scope="col">{{ t('Shipment', 'الشحنة') }}</th><th scope="col">{{ t('Receipt', 'الاستلام') }}</th>
+        <th scope="col">{{ t('Warehouse', 'المستودع') }}</th></tr></thead>
+      <tbody>@for (r of rows(); track r.id) {
+        <tr><th scope="row"><a [routerLink]="['/workspace/inbound', r.id]"><bdi>{{ r.registration_number }}</bdi></a></th>
+          <td><span class="badge" [class]="r.received_at ? 'b-ok' : 'b-warn'">{{ r.received_at ? t('Received', 'تم الاستلام') : t('Awaiting receipt', 'بانتظار الاستلام') }}</span></td>
+          <td>{{ ar() ? r.warehouse_ar : r.warehouse_en }}</td></tr>
+      }</tbody>
+    </table></div>
+  } @else if (loaded()) { <p>{{ t('No completed trips for your assigned warehouse.', 'لا توجد رحلات مكتملة واردة إلى مستودعك.') }}</p> }
+</section>

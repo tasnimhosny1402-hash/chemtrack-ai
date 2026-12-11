@@ -11,6 +11,7 @@
             <bdi>{{ row.permit_number ?? t('Awaiting issuance', 'بانتظار الإصدار') }}</bdi>
           </p>
         }
+        @if (row.received_at) { <ct-warehouse-receipt [at]="row.received_at" [ar]="ar()" /> }
         @if (row.return_reason) {
           <div class="return-note">
             <strong>{{ t('Reason for return', 'سبب الإرجاع') }}</strong>
@@ -74,7 +75,7 @@
               >{{ label('quantity_kg')
               }}<input
                 #qty
-                type="number"
+                type="number" lang="en-GB"
                 min="1"
                 step="0.001"
                 max="30000"

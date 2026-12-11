@@ -216,7 +216,7 @@ export const arabicCopy: Record<string, string> = {
   Location: 'الموقع',
   'Approved classes': 'الفئات المعتمدة',
   License: 'الترخيص',
-  '1. New delivery order': '١. أمر تسليم جديد',
+  '1. New delivery order': '1. أمر تسليم جديد',
   'Demo data': 'بيانات تجريبية',
   'Verify authorization and create the delivery trip': 'التحقق من التفويض وإنشاء رحلة التسليم',
   'Authorization check result': 'نتيجة التحقق من التفويض',

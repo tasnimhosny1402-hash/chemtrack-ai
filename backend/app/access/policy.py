@@ -27,6 +27,7 @@ ORGANIZATION_ROLES = {
 
 class Permission(StrEnum):
     MANAGE_FLEET = "fleet.dispatch"
+    RECEIVE_SHIPMENT = "warehouse.receive"
     DRIVE_TRIP = "trip.drive"
     MANAGE_ACCESS = "access.manage"
     READ_SHIPMENTS = "shipment.read"

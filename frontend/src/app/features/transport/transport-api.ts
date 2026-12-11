@@ -30,6 +30,7 @@ export interface Trip {
   version: number | null;
 }
 export interface Detail extends Trip {
+  received_at?: string | null;
   events: { kind: ProgressKind | 'assigned'; checkpoint: string | null; recorded_at: string }[];
 }
 export type TransportView = 'fleet' | 'trips';

@@ -30,8 +30,10 @@ export interface Account {
   roles: string[];
   active: boolean;
   origins: string[];
+  warehouse_id: string | null;
 }
 export interface Directory {
+  warehouses: { id: string; name_en: string; name_ar: string }[];
   features: FeatureAccess[];
   organizations: Organization[];
   accounts: Account[];
