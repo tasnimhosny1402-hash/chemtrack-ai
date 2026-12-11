@@ -68,6 +68,8 @@
         <ct-carrier-trip-card [identity]="user" [language]="language()" />
       } @else if (user && user.permissions.includes('shipment.read')) {
         <ct-importer-shipment-card [identity]="user" [language]="language()" />
+      } @else if (user && user.permissions.includes('customs.review')) {
+        <ct-customs-queue-card [identity]="user" [language]="language()" />
       } @else if (user !== undefined) {
         <figure class="shipment-preview">
           <ng-template [ctFragment]="page.heroPanel"></ng-template>

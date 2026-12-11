@@ -41,6 +41,7 @@ export const customsApi = {
     request<{ permit_number: string }>('customs/permits/' + encodeURIComponent(row.id), 'POST', { version: row.version }),
   read: (id: string) => request<CustomsCase>('customs/queue/' + encodeURIComponent(id)),
   queue: () => request<CustomsCase[]>('customs/queue'),
+  queueSummary: () => request<{ pending_count: number }>('customs/queue/summary'),
   approve: (item: CustomsCase) =>
     request<void>('customs/queue/' + encodeURIComponent(item.id) + '/approve', 'POST', { version: item.version }),
   returnForCorrection: (item: CustomsCase, reason: string) =>

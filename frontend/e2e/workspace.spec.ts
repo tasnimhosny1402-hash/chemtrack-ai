@@ -173,6 +173,13 @@ test('administration, role catalog and persistent importer sign-in work in both 
   await expect(link('الصلاحيات')).toHaveCount(0);
   await page.goto('/workspace/permissions');
   await expect(page).toHaveURL(/workspace\/customs$/);
+  await expect(link(number)).toBeVisible();
+  const pending = await page.locator('tbody tr').count();
+  await page.goto('/#home');
+  const customsCard = page.getByRole('region', { name: 'قائمة المراجعة الجمركية' });
+  await expect(customsCard.getByText(String(pending), { exact: true })).toBeVisible();
+  await customsCard.getByRole('link', { name: 'فتح قائمة المراجعة' }).click();
+  await expect(page).toHaveURL(/workspace\/customs$/);
   await link(number).click();
   await page.reload();
   const reason = 'يرجى تصحيح الكمية';

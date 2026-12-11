@@ -9,14 +9,17 @@ def verify_customs(admin, public, clients, shipment, draft, sql):
     peer, peer_id, _ = clients["second-customs"]
     owner = clients["owner"][0]
     queue = "customs/queue"
+    summary = queue + "/summary"
     approve = f"{queue}/{shipment['id']}/approve"
     revision = {"version": shipment["version"]}
     origin = {"origins": [shipment["origin"]]}
     grant = f"admin/accounts/{officer_id}/customs-jurisdiction"
     peer_grant = f"admin/accounts/{peer_id}/customs-jurisdiction"
     public.call("GET", queue, 401)
+    public.call("GET", summary, 401)
     for client in (admin, owner, clients["driver"][0]):
         client.call("GET", queue, 403)
+        client.call("GET", summary, 403)
         client.call("POST", approve, 403, revision)
     officer.call("PUT", grant, 403, origin)
     admin.call("PUT", f"admin/accounts/{clients['owner'][1]}/customs-jurisdiction", 404, origin)
@@ -31,6 +34,8 @@ def verify_customs(admin, public, clients, shipment, draft, sql):
     owner.call("GET", detail, 403)
     public.call("GET", detail, 401)
     rows = officer.call("GET", queue)
+    assert officer.call("GET", summary) == {"pending_count": len(rows)}
+    assert peer.call("GET", summary) == {"pending_count": 0}
     assert officer.call("GET", detail) == rows[0]
     assert [r["id"] for r in rows] == [shipment["id"]]
     assert rows[0]["evidence"]["importer_license"]["number"] == "LOCAL-REGISTRATION-TEST"
@@ -38,6 +43,7 @@ def verify_customs(admin, public, clients, shipment, draft, sql):
     officer.call("POST", approve, 409, {"version": shipment["version"] - 1})
     admin.call("PUT", grant, 204, {"origins": []})
     assert officer.call("GET", queue) == []
+    assert officer.call("GET", summary) == {"pending_count": 0}
     officer.call("POST", approve, 404, revision)
     admin.call("PUT", grant, 204, origin)
     permit_path = f"customs/permits/{shipment['id']}"
@@ -56,6 +62,7 @@ def verify_customs(admin, public, clients, shipment, draft, sql):
     for invalid in ("   ", "a" * 1001):
         officer.call("POST", send_back, 422, {**decision, "reason": invalid})
     officer.call("POST", send_back, 204, decision)
+    assert officer.call("GET", summary) == {"pending_count": 0}
     officer.call("POST", approve, 409, revision)
     assert officer.call("GET", queue) == []
     path = f"shipments/{shipment['id']}"

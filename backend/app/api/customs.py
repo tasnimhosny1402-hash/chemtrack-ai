@@ -30,6 +30,11 @@ def queue(user: Reviewer, db: Database):
     return db.execute(PENDING_CASES + " ORDER BY s.submitted_at, s.id", (user.id,)).fetchall()
 
 
+@router.get("/summary")
+def queue_summary(user: Reviewer, db: Database):
+    return db.execute(f"SELECT count(*) AS pending_count FROM ({PENDING_CASES}) pending", (user.id,)).fetchone()
+
+
 @router.get("/{shipment_id}")
 def read_case(shipment_id: UUID, user: Reviewer, db: Database):
     case = db.execute(PENDING_CASES + " AND s.id=%s", (user.id, shipment_id)).fetchone()
