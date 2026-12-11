@@ -1,117 +1,119 @@
-# ChemTrack AI — ملف تسليم المشروع (Handoff)
+# ChemTrack AI: Project Handoff
 
-> **إلى Claude في الحساب الجديد:** هذا ملخص كامل لمشروع ChemTrack AI ولكل ما تم الاتفاق عليه في المحادثة السابقة. كمّل معي من هنا.
-> **تعليمات التواصل:** كلّمني بالعربي فقط (عامية مصرية بسيطة)، إلا لو طلبت الفصحى أو الإنجليزي لنص معين.
+> **To Claude in the new account:** This is a full summary of the ChemTrack AI project and everything agreed in the previous conversation. Continue with me from here.
+> **Communication instructions:** Talk to me in Arabic only (simple Egyptian dialect), unless I ask for formal Arabic or English for a specific text.
+
+(The original Arabic version is kept in [ChemTrack_Handoff_AR.md](ChemTrack_Handoff_AR.md).)
 
 ---
 
-## 1. عني (تسنيم)
-- طالبة علوم حاسب في كلية الزهراء للبنات، مسقط، عُمان.
-- **المبرمجة الوحيدة في الفريق، ومبتدئة.** بنيت مشاريع قبل كده مع Claude بس.
-- دوري: أقرر وأصمم وأجرب وأعرض. Claude يكتب الكود ويشرح ويصلّح الأخطاء ويوجهني خطوة خطوة.
-- محتاجة الشرح بسيط بأمثلة من الحياة اليومية.
+## 1. About me (Tasneem)
+- Computer science student at Al Zahra College for Women, Muscat, Oman.
+- **The only programmer on the team, and a beginner.** I have built projects before, but only with Claude.
+- My role: I decide, design, test and present. Claude writes the code, explains, fixes errors and guides me step by step.
+- I need simple explanations with everyday examples.
 
-## 2. عن المشروع
-- **الاسم:** ChemTrack AI
-- **الفكرة:** منصة وطنية في عُمان لإدارة وتتبع المواد الكيميائية الخطرة طوال دورة حياتها: الاستيراد، والتخزين، والنقل، والتخلص منها.
-- **المسابقة:** هاكاثون عمانتل (Omantel). العرض قدام لجنة تحكيم وممثلين حكوميين ومستثمرين.
-- **الفريق:** مهندسين برمجيات وكيميائيين وميكاترونكس. معايا مهندس ميكاترونكس مسؤول عن الحساسات (حرارة، غازات، GPS).
+## 2. About the project
+- **Name:** ChemTrack AI
+- **Idea:** A national platform in Oman to manage and track hazardous chemicals across their whole lifecycle: import, storage, transport and disposal.
+- **Competition:** The Omantel hackathon. We present to a jury, government representatives and investors.
+- **Team:** Software engineers, chemists and mechatronics engineers. A mechatronics engineer is responsible for the sensors (temperature, gases, GPS).
 
-## 3. الموارد المتوقعة من المنظمين
-| المورد | فايدته | ملاحظات |
+## 3. Resources expected from the organizers
+| Resource | Why it matters | Notes |
 |---|---|---|
-| **الاستضافة (Hosting)** | الموقع يبقى ليه رابط حقيقي، وعليه السيرفر وقاعدة البيانات | لسه ما نعرفش الشركة |
-| **Claude API** | التطبيق نفسه يستخدم الذكاء الاصطناعي (المستشار، قراءة المستندات، التنبيهات، التقارير) | المفتاح من console.anthropic.com ← API Keys ← Create Key |
-| **اشتراك Claude** | نستخدمه في بناء المشروع | الخطة: VS Code مع Claude Code |
+| **Hosting** | The site gets a real link, and the server and database run on it | We do not yet know the company |
+| **Claude API** | The app itself uses AI (advisor, document reading, alerts, reports) | Key from console.anthropic.com → API Keys → Create Key |
+| **Claude subscription** | Used to build the project | Plan: VS Code with Claude Code |
 
-**قواعد مهمة لمفتاح الـ API:**
-- يتحط في إعدادات السيرفر (Environment Variables) فقط، **مش جوه الكود** ولا في الواجهة.
-- ما يتبعتش في أي شات، وما يترفعش على GitHub.
-- المسار الصحيح: الموقع ← سيرفرنا (يضيف المفتاح) ← Claude API ← سيرفرنا ← الموقع.
+**Important rules for the API key:**
+- Put it in the server settings (Environment Variables) only, **not inside the code** or in the front end.
+- Never send it in any chat, and never upload it to GitHub.
+- The correct path: site → our server (adds the key) → Claude API → our server → site.
 
-**النشر:**
-- من الشات: Claude يبني الديمو وينشره كصفحة ليها رابط (مناسب للعرض والتجربة).
-- النشر الحقيقي: VS Code مع Claude Code (الأسهل لمبتدئة)، أو رفع الملفات على GitHub من المتصفح وربطها بـ Vercel مثلًا.
-- Claude في الشات ما يقدرش يدخل على حساب الاستضافة بنفسه.
+**Publishing:**
+- From the chat: Claude builds the demo and publishes it as a page with a link (good for presenting and testing).
+- Real deployment: VS Code with Claude Code (easiest for a beginner), or upload the files to GitHub from the browser and connect them to Vercel, for example.
+- Claude in the chat cannot sign in to the hosting account by itself.
 
-## 4. المطلوب: MVP للعرض فقط
-- **مش مطلوب** ربط حقيقي مع جهات حكومية.
-- المطلوب **ديمو يوضح إزاي المنصة بتشتغل**، ببيانات تجريبية واقعية: أسماء مواد حقيقية وأماكن حقيقية في عمان.
-- اختياري: نوصّل حساس حقيقي واحد (حرارة مثلًا) عشان اللجنة تشوف رقم بيتغير لايف.
+## 4. What is needed: an MVP for the presentation only
+- **Not required:** a real integration with government bodies.
+- Required: a **demo that shows how the platform works**, with realistic demo data: real substance names and real places in Oman.
+- Optional: connect one real sensor (temperature, for example) so the jury can see a number change live.
 
-**حدود الـ MVP (حاجات مؤجلة لما المشروع يكسب):**
-- الربط الرسمي مع الجهات الحكومية.
-- قاعدة بيانات كيميائية رسمية كاملة (نبدأ بـ 20 إلى 30 مادة).
-- تطبيق موبايل على المتاجر (بدله موقع يشتغل كويس على الموبايل).
-- تتبع آلاف الشاحنات، وشهادات الأمان والامتثال القانوني.
+**MVP limits (deferred until the project wins):**
+- Official integration with government bodies.
+- A full official chemical database (we start with 20 to 30 substances).
+- A mobile app on the app stores (instead, a website that works well on mobile).
+- Tracking thousands of trucks, and safety and legal compliance certificates.
 
-## 5. سيناريو الديمو
-1. **تسجيل شحنة:** مادة خطرة توصل ميناء صحار، يترفع مستندها (SDS) والـ AI يستخرج اسم المادة ورقم UN وفئة الخطر.
-2. **التتبع على الخريطة:** الشاحنة ماشية على خريطة عمان وتظهر الحرارة والموقع والسرعة.
-3. **تبديل الاتصال:** تدخل منطقة صحراوية فيتحول المؤشر من 📶 5G إلى 🛰️ قمر صناعي.
-4. **تنبيه خطر:** الحرارة تعلى، فيظهر تنبيه أحمر والـ AI يشرح المشكلة والإجراء.
-5. **المستشار الذكي للتخزين:** أسئلة زي "ينفع أخزّن المادة دي جنب دي؟"
-6. **لوحة الجهة الرقابية:** إحصائيات الشحنات والمخازن والتنبيهات.
-7. **تقرير أسبوعي تلقائي** بدوسة زرار.
+## 5. Demo scenario
+1. **Register a shipment:** A hazardous substance arrives at Sohar port, its document (SDS) is uploaded, and the AI extracts the substance name, UN number and hazard class.
+2. **Tracking on the map:** The truck moves across a map of Oman, showing temperature, location and speed.
+3. **Connection switch:** It enters a desert area and the indicator changes from 📶 5G to 🛰️ satellite.
+4. **Danger alert:** The temperature rises, a red alert appears, and the AI explains the problem and the action to take.
+5. **Smart Storage Advisor:** Questions such as "Can I store this substance next to that one?"
+6. **Regulator dashboard:** Statistics on shipments, warehouses and alerts.
+7. **Automatic weekly report** at the press of a button.
 
-## 6. الميزات وصياغتها للبروبوزل
+## 6. Features and proposal wording
 
-### المستشار الذكي للتخزين الآمن (Smart Storage Advisor)
-> مساعدٌ يعمل بالذكاء الاصطناعي، يجيب فورًا عن أسئلة تخزين المواد الكيميائية، مثل: "هل يمكن تخزين هذه المادة بجوار تلك؟". يحلّل المساعد خصائص المادة وظروف المخزن، ثم يقدّم إجابة واضحة بثلاثة مستويات: 🟢 آمن، 🟡 آمن بشروط، 🔴 خطر، مع بيان السبب واقتراح البديل الآمن. ويهدف إلى الحدّ من حوادث التخزين، وتمكين العاملين غير المتخصصين من اتخاذ القرار الصحيح بسرعة.
+### Smart Storage Advisor
+> An AI-powered assistant that instantly answers chemical storage questions, such as "Can this substance be stored next to that one?" The assistant analyses the properties of the substance and the conditions of the warehouse, then gives a clear answer on three levels: 🟢 safe, 🟡 safe with conditions, 🔴 dangerous, with the reason and a suggested safe alternative. It aims to reduce storage accidents and to let non-specialist workers make the right decision quickly.
 
-⚠️ لازم مهندس كيميائي يراجع أمثلة الأسئلة والردود قبل العرض.
+⚠️ A chemical engineer must review the sample questions and answers before the presentation.
 
-### بوابات الاتصال (IoT Gateways) والأقمار الصناعية
-**الشرح المبسط:**
-- الحساسات بتبعت لمسافة قصيرة عشان توفر البطارية.
-- الـ **Gateway** زي مكتب البريد: يجمع بيانات كل الحساسات حواليه ويبعتها لبعيد. فيه واحد في كل شاحنة وكل مخزن.
-- جواه طريقتين اتصال: **شريحة موبايل (4G/5G)** و**هوائي قمر صناعي**.
-- لو فيه تغطية موبايل يستخدمها لأنها أسرع وأرخص. لو الإشارة قطعت (طرق صحراوية، مناطق نائية، البحر) يتحول **لوحده** للقمر الصناعي، ويرجع للموبايل لما التغطية ترجع، زي الموبايل لما يتنقل بين الواي فاي والداتا.
-- القمر الصناعي يغطي مساحة ضخمة من فوق، فيوصل لأماكن مافيهاش أبراج.
-- في المناطق النائية يبعت كل فترة (مثلًا كل 5 دقايق) عشان التكلفة، إلا لو فيه خطر فيبعت فورًا.
+### IoT Gateways and satellites
+**Simple explanation:**
+- Sensors transmit over a short range to save battery.
+- The **Gateway** is like a post office: it collects the data from all the sensors around it and sends it far away. There is one in every truck and every warehouse.
+- It has two ways to connect: a **mobile SIM (4G/5G)** and a **satellite antenna**.
+- If there is mobile coverage it uses that, because it is faster and cheaper. If the signal drops (desert roads, remote areas, the sea) it switches **by itself** to the satellite, and returns to mobile when coverage comes back, like a phone moving between Wi-Fi and mobile data.
+- A satellite covers a huge area from above, so it reaches places with no towers.
+- In remote areas it sends every so often (for example every 5 minutes) to save cost, unless there is danger, in which case it sends immediately.
 
-**المسار:** الحساسات ← Gateway ← (شبكة موبايل / قمر صناعي) ← سيرفر ChemTrack ← الداشبورد والـ AI
+**Path:** Sensors → Gateway → (mobile network / satellite) → ChemTrack server → dashboard and AI
 
-**الصياغة للبروبوزل:**
-> **اتصالٌ مستمر في كل مكان:** تُربط الحساسات ببوابات اتصال (IoT Gateways) تجمع بياناتها وتنقلها لمسافات بعيدة، وتتصل تلقائيًا بشبكات الأقمار الصناعية في المناطق التي لا تتوفر فيها تغطية الاتصالات، مما يضمن تتبع المواد الخطرة دون انقطاع على الطرق الصحراوية والمواقع النائية وفي البحر.
+**Proposal wording:**
+> **Continuous connectivity everywhere:** Sensors are linked to IoT gateways that collect their data and carry it over long distances, and connect automatically to satellite networks in areas without telecom coverage, ensuring uninterrupted tracking of hazardous materials on desert roads, in remote locations and at sea.
 
-## 7. إجابات فورم التسجيل (بالإنجليزي)
+## 7. Registration form answers (in English)
 **Problem Statement:**
 > Hazardous chemicals in Oman are tracked through scattered, mostly manual records, with no single real-time view of where they are, how they are stored, or whether conditions are safe. Many workers who handle them are not chemistry specialists, so storage mistakes such as placing incompatible chemicals together or keeping them at unsafe temperatures can go unnoticed until an accident happens. This puts workers, communities and the environment at risk, and makes oversight slow and reactive for regulators.
 
 **Solution:**
 > ChemTrack AI is a national digital platform that tracks hazardous chemicals across their full lifecycle, from import to storage, transport and disposal. IoT sensors with GPS monitor location, temperature and leaks in real time and send instant alerts when something goes wrong. An AI Smart Storage Advisor tells users whether a chemical can be stored safely in a given place or next to another substance, rating it safe, safe with conditions or dangerous, and suggests the safe alternative. Regulators get a live dashboard and automatic reports, so they can prevent incidents instead of reacting to them.
 
-## 8. أسئلة للجنة قبل البدء
-1. الاستضافة عند أي شركة؟ وكام رصيد الـ API؟ وإمتى نستلمهم؟
-2. لازم الديمو يبقى شغال والـ AI حقيقي، ولا ينفع نموذج ببيانات تجريبية؟
-3. معايير التقييم إيه؟
-4. آخر موعد للتسليم إمتى؟ والمطلوب تسليمه إيه بالظبط؟
-5. مدة العرض أد إيه؟ لايف ولا فيديو؟
-6. الملكية الفكرية: الفكرة والكود يفضلوا ملكنا؟
+## 8. Questions for the organizers before starting
+1. Which company hosts us? How much API credit do we get? When do we receive them?
+2. Must the demo be live with real AI, or is a model with demo data acceptable?
+3. What are the judging criteria?
+4. When is the final deadline, and exactly what must be submitted?
+5. How long is the presentation? Live or video?
+6. Intellectual property: do the idea and the code stay ours?
 
-## 9. البروتوتايب (النسخة الأولى — جاهزة)
-- **الملف:** `index.html` (مرفق مع ملف التسليم ده). صفحة واحدة فيها كل الكود، من غير مكتبات خارجية، والواجهة عربي (RTL) بخط IBM Plex Sans Arabic.
-- **الرابط في الحساب القديم:** https://claude.ai/artifact/VY4ZrKwupGBEgJGW6a1thd (خاص، ولازم Share عشان يتفتح من حساب تاني). الأفضل يترفع الملف `index.html` في الحساب الجديد ويتنشر من هناك.
-- **الألوان:** أبيض/فحمي، أحمر الخطر `#d7261e` للتنبيهات، أزرق مخضر `#1f6f8b` للعناصر الأساسية، أزرق `#3b6fd4` للقمر الصناعي. يدعم الوضع الليلي.
+## 9. The prototype (first version, ready)
+- **File:** `index.html` (attached with this handoff file). One page with all the code, no external libraries, Arabic (RTL) interface with the IBM Plex Sans Arabic font.
+- **Link in the old account:** https://claude.ai/artifact/VY4ZrKwupGBEgJGW6a1thd (private; it must be shared to open from another account). It is best to upload `index.html` in the new account and publish from there.
+- **Colors:** White/charcoal, danger red `#d7261e` for alerts, teal `#1f6f8b` for main elements, blue `#3b6fd4` for satellite. Dark mode is supported.
 
-**الصفحات (التنقل بـ #tracking و#dashboard و#advisor و#shipments و#reports):**
-1. **التتبع المباشر:** شحنة CT-2481، أمونيا لا مائية UN1005، 18 طن، من صحار لصلالة عبر مسقط ونزوى وأدم وهيما وثمريت. الجزء أدم–ثمريت خارج التغطية ⇒ قمر صناعي. الحرارة تعلى تلقائيًا قرب هيما (فوق 35° = تنبيه) مع تسرب 14 ppm. فيه زرار "محاكاة ارتفاع الحرارة" وزرار إيقاف مؤقت، وسجل أحداث.
-2. **لوحة التحكم:** 24 شحنة نشطة، 41 مخزن متصل، 3 تنبيهات اليوم، 6 شحنات عبر القمر الصناعي، وأكثر المواد تداولًا بالطن، وآخر التنبيهات.
-3. **مستشار التخزين:** سؤال حر أو اختيار مادتين، وحرارة المخزن، والتهوية ⇒ 🟢/🟡/🔴 مع السبب والإجراء. 8 مواد: الأمونيا، الكلور، حمض الكبريتيك، هيدروكسيد الصوديوم، الأسيتون، بيروكسيد الهيدروجين، حمض النيتريك، هيبوكلوريت الصوديوم. التعارضات المبرمجة: أمونيا+كلور، أمونيا+هيبوكلوريت، أمونيا+أحماض، كلور+أسيتون، أحماض+هيدروكسيد الصوديوم، أسيتون+بيروكسيد، أسيتون+نيتريك، هيبوكلوريت+أحماض. حاليًا قواعد مبسطة؛ في النسخة الكاملة يستخدم Claude API.
-4. **الشحنات:** رفع مستند أو "مستند تجريبي" ⇒ محاكاة قراءة الـ AI (هيبوكلوريت الصوديوم UN1791، فئة 8، 12 طن، صحار ← صور) ⇒ تسجيل الشحنة في الجدول.
-5. **التقارير:** تقرير أسبوعي تجريبي مع زرار نسخ.
+**Pages (navigation with #tracking, #dashboard, #advisor, #shipments and #reports):**
+1. **Live Tracking:** Shipment CT-2481, anhydrous ammonia UN1005, 18 tonnes, from Sohar to Salalah via Muscat, Nizwa, Adam, Haima and Thumrait. The Adam–Thumrait section is out of coverage ⇒ satellite. The temperature rises automatically near Haima (above 35° = alert) with a 14 ppm leak. There is a "Simulate temperature rise" button, a pause button, and an event log.
+2. **Dashboard:** 24 active shipments, 41 connected warehouses, 3 alerts today, 6 shipments via satellite, the most-handled substances by tonnage, and the latest alerts.
+3. **Storage Advisor:** A free question or a choice of two substances, plus warehouse temperature and ventilation ⇒ 🟢/🟡/🔴 with the reason and the action. 8 substances: ammonia, chlorine, sulfuric acid, sodium hydroxide, acetone, hydrogen peroxide, nitric acid, sodium hypochlorite. Programmed conflicts: ammonia + chlorine, ammonia + hypochlorite, ammonia + acids, chlorine + acetone, acids + sodium hydroxide, acetone + peroxide, acetone + nitric, hypochlorite + acids. Currently simple rules; the full version uses the Claude API.
+4. **Shipments:** Upload a document or use "sample document" ⇒ simulated AI reading (sodium hypochlorite UN1791, class 8, 12 tonnes, Sohar → Sur) ⇒ the shipment is registered in the table.
+5. **Reports:** A sample weekly report with a copy button.
 
-**ملاحظات:**
-- كل الأرقام والردود تجريبية للعرض.
-- الـ AI لسه **مش متوصل بالـ API** (ردود جاهزة).
-- قواعد التخزين ومعلومات المواد محتاجة **مراجعة مهندس كيميائي**.
+**Notes:**
+- All numbers and answers are demo data for the presentation.
+- The AI is **not yet connected to the API** (ready-made answers).
+- The storage rules and substance information need **review by a chemical engineer**.
 
-## 10. الخطوات الجاية
-1. مراجعة البروتوتايب والتعديل عليه (الشكل، اللوجو، الألوان، نسخة إنجليزي لو احتجنا).
-2. إرسال الأسئلة للجنة.
-3. لما نستلم الحسابات: تثبيت VS Code وتفعيل Claude Code.
-4. توصيل Claude API الحقيقي بمستشار التخزين وقراءة المستندات والتنبيهات، عن طريق سيرفر بسيط يحفظ المفتاح.
-5. النشر على الاستضافة.
-6. (اختياري) توصيل حساس حرارة حقيقي من مهندس الميكاترونكس.
-7. مراجعة أمان سريعة من مبرمج عنده خبرة قبل العرض، خصوصًا حماية مفتاح الـ API.
+## 10. Next steps
+1. Review the prototype and adjust it (look, logo, colors, an English version if needed).
+2. Send the questions to the organizers.
+3. When we receive the accounts: install VS Code and enable Claude Code.
+4. Connect the real Claude API to the storage advisor, document reading and alerts, through a simple server that keeps the key.
+5. Deploy to the hosting.
+6. (Optional) Connect a real temperature sensor from the mechatronics engineer.
+7. A quick security review by an experienced programmer before the presentation, especially API key protection.
