@@ -18,11 +18,11 @@ When a phase passes its acceptance gate, commit its changes on a phase branch, p
 
 ## Phase 1 operating model
 
-One account belongs to one organization and may have several compatible roles. Carrier organizations can assign carrier and driver roles separately or together. Platform administrators onboard organizations, appoint their team managers, control grants and can disable accounts. Ordinary staff onboarding belongs to the appointed manager in **My team**. The server chooses the organization from the manager’s session. Newly created staff receive one operational role and cannot appoint team managers.
+One account belongs to one organization and may have several compatible roles. Carrier organizations can assign carrier and driver roles separately or together. Platform administrators onboard organizations, appoint their team managers, control grants and can disable accounts. Appointed managers onboard staff in **My team**, or drivers in **Drivers** for carrier organizations. The server chooses the organization from the manager’s session. Newly created staff receive one operational role and cannot appoint team managers.
 
 | Organization | Accounts the appointed manager can create | Scope of work |
 |---|---|---|
-| Carrier | Carrier staff and drivers | Carrier staff dispatch and follow their fleet. A driver can access only personally assigned trips. Managers can link active driver accounts to unlinked registry drivers in their own fleet. |
+| Carrier | Drivers only | The platform administrator creates carrier staff accounts. The carrier manager can list driver accounts, create them, link them to the fleet and suspend or restore their access. An administrator must restore an account disabled by an administrator. Drivers see only personally assigned trips. |
 | Importer | Importer staff | Register shipments and follow decisions and receipts for their organization. |
 | Warehouse | Warehouse staff | Receive completed shipments at the manager’s assigned facility. |
 | Customs | Customs officers | Review and issue permits only within the origins assigned to the manager at onboarding. |

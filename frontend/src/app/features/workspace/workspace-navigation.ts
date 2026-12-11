@@ -63,8 +63,10 @@ export const pages = {
   },
 } as const;
 
+const driversPage = { ...pages.team, en: 'Drivers', ar: 'السائقون' } as const;
+
 export function navigationFor(user: Identity) {
   return Object.values(pages).filter(
     (page) => !page.permission || user.permissions.includes(page.permission),
-  );
+  ).map(page => page === pages.team && user.roles.includes('transport') ? driversPage : page);
 }

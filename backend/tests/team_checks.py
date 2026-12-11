@@ -1,7 +1,7 @@
 """Check ordinary staff onboarding and the limits of the manager designation."""
 
 
-def verify_team(admin, public, clients, password):
+def verify_team(admin, public, clients, password, sql):
     public.call("GET", "team", 401)
     admin.call("GET", "team", 403)
     carrier = clients["transport"][0]
@@ -31,7 +31,18 @@ def verify_team(admin, public, clients, password):
 
     carrier = appoint("transport")
     info = carrier.call("GET", "team")
-    assert info["roles"] == ["driver", "transport"] and [d["id"] for d in info["drivers"]] == ["DRV-2042"]
+    assert info["roles"] == ["driver"] and [d["id"] for d in info["drivers"]] == ["DRV-2042"]
+    assert all(a["roles"] == ["driver"] for a in info["accounts"])
+    assert any(a["username"] == "trip-driver" and a["driver_name_ar"] for a in info["accounts"])
+    carrier.call("POST", "team/accounts", 422, {**unauthorized, "role": "transport"})
+    privileged = admin.call("POST", "admin/accounts", 201, {
+        "username": "dispatch-driver", "roles": ["transport", "driver"],
+        "organization_id": clients["transport"][2], "password": password,
+    })
+    assert privileged["id"] not in {a["id"] for a in carrier.call("GET", "team")["accounts"]}
+    for target in [privileged["id"], clients["transport"][1], clients["driver"][1]]:
+        carrier.call("PUT", "team/drivers/" + target + "/status", 404, {"active": False})
+        carrier.call("PUT", "team/accounts/" + target + "/driver", 404, {"driver_id": "DRV-2042"})
     assert clients["driver"][1] not in {a["id"] for a in info["accounts"]}
     carrier.call("GET", "admin/directory", 403)
     carrier.call("POST", "team/accounts", 422, unauthorized)
@@ -50,6 +61,22 @@ def verify_team(admin, public, clients, password):
     carrier.call("PUT", path, 204, {"driver_id": "DRV-2042"})
     carrier.call("PUT", path, 204, {"driver_id": "DRV-2042"})
     assert carrier.call("GET", "team")["drivers"] == []
+    status = "team/drivers/" + member["id"] + "/status"
+    account.call("PUT", status, 403, {"active": False})
+    for _ in range(2):
+        carrier.call("PUT", status, 204, {"active": False})
+    account.call("GET", "me", 401)
+    public.call("POST", "auth/login", 401, {"username": "team-driver", "password": password})
+    carrier.call("PUT", status, 204, {"active": True})
+    account.call("GET", "me", 401)
+    account.login("team-driver", password)
+    row = next(a for a in carrier.call("GET", "team")["accounts"] if a["id"] == member["id"])
+    assert row["active"] and not row["carrier_suspended"] and row["driver_id"] == "DRV-2042"
+    assert sql("SELECT count(*) FROM access_events WHERE action='team.driver_status_changed'") == "2"
+    carrier.call("PUT", status, 204, {"active": False})
+    admin.call("PATCH", "admin/accounts/" + member["id"], 204, {"roles": ["driver"], "active": False})
+    carrier.call("PUT", status, 204, {"active": False})
+    carrier.call("PUT", status, 403, {"active": True})
     # Free the second registry record again for the independent browser onboarding test.
     admin.call(
         "PUT",
