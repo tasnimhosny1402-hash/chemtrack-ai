@@ -12,6 +12,7 @@ from urllib import error, request
 from uuid import uuid4
 
 from receiving_checks import verify_receiving
+from delivery_checks import verify_delivery
 from team_checks import verify_team
 from transport_checks import verify_transport
 from customs_checks import verify_customs
@@ -129,7 +130,7 @@ def verify():
             "safety": "safety",
         }
         clients = {}
-        for name, kind in [*types.items(), ("second-owner", "importer"), ("second-customs", "customs")]:
+        for name, kind in [*types.items(), ("second-owner", "importer"), ("second-customs", "customs"), ("second-recipient", "recipient")]:
             role = name.removeprefix("second-")
             org = admin.call("POST", "admin/organizations", 201, {"name": name, "kind": kind})
             login = "user-" + name
@@ -189,11 +190,12 @@ def verify():
             client.base = base
         wait_ready(owner)
         assert owner.call("GET", path) == draft
-        assert sql("SELECT version_num FROM alembic_version") == "0011_warehouse_inventory"
+        assert sql("SELECT version_num FROM alembic_version") == "0012_final_delivery"
         assert owner.call("GET", "shipments/" + registered["id"]) == registered
         verify_customs(admin, public, clients, registered, draft, sql)
         verify_transport(admin, public, clients, registered, draft, password, sql)
         verify_receiving(admin, public, clients, registered, draft, password, sql)
+        verify_delivery(admin, public, clients, registered, draft, password, sql)
         verify_team(admin, public, clients, password, sql)
         admin.call("PATCH", "admin/accounts/" + uid, 204, {"roles": ["owner"], "active": False})
         owner.call("GET", path, 401)

@@ -13,6 +13,7 @@ import { WorkspaceSession } from './workspace-session';
 import { navigationFor, pages } from './workspace-navigation';
 import { InboundDetailPage, InboundListPage } from '../receiving/inbound.component';
 import { WarehouseAssignmentsPage } from '../receiving/warehouse-assignments.component';
+import { DeliveryListPage, DeliveryDetailPage } from '../final-delivery/delivery.component';
 import { InventoryListPage, InventoryMaterialPage } from '../inventory/inventory.component';
 import { TeamListPage, NewTeamMemberPage } from '../team/team.component';
 import { FleetLinksPage } from '../transport/fleet-links.component';
@@ -109,6 +110,11 @@ const routes: Routes = [
       page(pages.warehouseAssignments, WarehouseAssignmentsPage),
       page(pages.inbound, InboundListPage),
       page(pages.inbound, InboundDetailPage, 'inbound/:id'),
+      page({ path: 'shipments/:id/delivery', permission: 'delivery.request' }, DeliveryDetailPage),
+      page(pages.releases, DeliveryListPage),
+      page(pages.releases, DeliveryDetailPage, 'releases/:id'),
+      page(pages.deliveries, DeliveryListPage),
+      page(pages.deliveries, DeliveryDetailPage, 'deliveries/:id'),
       page(pages.inventory, InventoryListPage),
       page(pages.inventory, InventoryMaterialPage, 'inventory/:id'),
       page(pages.team, TeamListPage),

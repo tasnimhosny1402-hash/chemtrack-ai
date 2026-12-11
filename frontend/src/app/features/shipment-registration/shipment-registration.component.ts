@@ -1,4 +1,4 @@
-import { ActivatedRoute } from '@angular/router';
+import { ActivatedRoute, RouterLink } from '@angular/router';
 import { WarehouseReceiptComponent } from '../receiving/receipt.component';
 import { WorkspacePage } from '../workspace/workspace-page';
 import { ShipmentStatusComponent } from './shipment-status.component';
@@ -38,7 +38,7 @@ const FIELD_ERRORS: Record<string, [string, string]> = {
 
 @Component({
   selector: 'ct-shipment-registration',
-  imports: [ShipmentStatusComponent, WarehouseReceiptComponent],
+  imports: [RouterLink, ShipmentStatusComponent, WarehouseReceiptComponent],
   templateUrl: './shipment-registration.component.html',
   styleUrl: './shipment-registration.component.css',
 })

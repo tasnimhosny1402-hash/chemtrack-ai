@@ -1,0 +1,21 @@
+<section class="card workspace-sheet">
+  <header class="sheet-heading"><h1>{{ listTitle() }}</h1>
+    <button class="btn btn-outline" [disabled]="busy()" (click)="refresh()">{{ t('Refresh', 'تحديث') }}</button>
+  </header>
+  @if (busy()) { <p role="status">{{ t('Loading orders…', 'جارٍ تحميل الطلبات…') }}</p> }
+  @if (rows(); as orders) {
+    @if (orders.length) {
+      <div class="tbl-wrap"><table class="tbl" [attr.aria-label]="listTitle()">
+        <thead><tr><th scope="col">{{ t('Shipment', 'الشحنة') }}</th>
+          <th class="quantity-column" scope="col">{{ t('Quantity', 'الكمية') }}</th>
+          <th scope="col">{{ t('Status', 'الحالة') }}</th></tr></thead>
+        <tbody>@for (d of orders; track d.id) {
+          <tr><th scope="row"><a [routerLink]="[listPath, d.id]"><bdi>{{ d.registration_number }}</bdi></a>
+              <span class="cellsub">{{ ar() ? d.material_ar : d.material_en }}</span></th>
+            <td class="quantity-column">{{ d.quantity_kg }} {{ t('kg', 'كغ') }}</td>
+            <td>{{ states[d.status][ar() ? 1 : 0] }}</td></tr>
+        }</tbody>
+      </table></div>
+    } @else { <p>{{ view === 'warehouse' ? t('No delivery orders for your warehouse.', 'لا توجد طلبات تسليم لمستودعك.') : t('No shipments addressed to your organization have been released.', 'لا توجد شحنات مصروفة لجهتك حتى الآن.') }}</p> }
+  }
+</section>
