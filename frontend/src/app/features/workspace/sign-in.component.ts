@@ -1,4 +1,5 @@
 import { Component, input, output, signal } from '@angular/core';
+import { demoRoles } from '@chemtrack/demo';
 import { submitted } from './workspace-api';
 
 @Component({
@@ -11,6 +12,7 @@ export class SignInComponent {
   readonly busy = input.required<boolean>();
   readonly error = input.required<string>();
   readonly message = input.required<string>();
+  readonly demoRoles = demoRoles;
   readonly credentials = output<{ username: string; password: string }>();
   readonly passwordVisible = signal(false);
 

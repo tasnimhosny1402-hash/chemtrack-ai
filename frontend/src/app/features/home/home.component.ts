@@ -7,7 +7,7 @@ import type { HomeModel } from '@chemtrack/demo';
   selector: 'ct-home',
   imports: [ThemePickerComponent, FragmentDirective, IconComponent],
   templateUrl: './home.component.html',
-  styles: [':host { display: contents; }'],
+  styleUrl: './home.component.css',
 })
 export class HomeComponent extends LocalizedPage {
   readonly model = input.required<HomeModel>();

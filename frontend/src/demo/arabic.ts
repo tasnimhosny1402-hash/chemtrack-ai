@@ -1,3 +1,4 @@
+import { demoRoleNames, demoRoles, demoStartView } from './domain/demo-roles';
 import { toText } from './ui/text';
 import type { DemoFrame, DemoPage, FormField } from './screen-model';
 import { defaultUI } from './application/default-ui';
@@ -73,18 +74,18 @@ const qrBox = (payload, label, px = 112) => `<span class="qr-box">${qrSvg(payloa
 /* ---------- roles & views ---------- */
 const ALL_VIEWS = ['dashboard', 'lookup', 'alerts', 'new-shipment', 'customs', 'route', 'tracking', 'device', 'driver-app', 'agent', 'incident', 'environment', 'warehouse', 'delivery', 'registry', 'reports', 'system', 'roadmap', 'advisor', 'sds'];
 const ROLES: Record<string, Role> = {
-  admin: { name: 'مدير النظام', tag: 'System Admin', icon: 'dashboard', desc: 'صلاحيات كاملة لمتابعة جميع العمليات والسجلات والتقارير وحالة التكامل في المنصة.', perms: ['الوصول إلى جميع الأقسام', 'إدارة السجلات والبيانات التجريبية', 'متابعة حالة التكامل والتشغيل'], views: ALL_VIEWS },
-  owner: { name: 'الشركة المستوردة', tag: 'Importer / Chemical Company', icon: 'building', desc: 'الجهة المستوردة أو المالكة للشحنة. تسجّل طلبات النقل وتتابعها حتى التسليم النهائي.', perms: ['تسجيل الشحنات وإنشاء طلبات النقل', 'متابعة الحالة والتتبع المباشر', 'إنشاء أوامر التسليم النهائي'], views: ['dashboard', 'lookup', 'alerts', 'new-shipment', 'route', 'tracking', 'device', 'warehouse', 'delivery', 'registry', 'reports', 'system'] },
-  transport: { name: 'شركة النقل', tag: 'Logistics Company', icon: 'truck', desc: 'إدارة الأسطول والسائقين وتخطيط الرحلات على المسارات المعتمدة.', perms: ['عرض المسارات المعتمدة', 'بدء الرحلات ومتابعتها', 'الإبلاغ عن الحوادث'], views: ['dashboard', 'lookup', 'alerts', 'route', 'tracking', 'device', 'driver-app', 'agent', 'incident', 'registry', 'reports', 'system'] },
-  driver: { name: 'السائق / المندوب', tag: 'Driver', icon: 'id', desc: 'تنفيذ الرحلة على المسار المعتمد والمرور بنقاط التفتيش الإلكترونية والإبلاغ الفوري.', perms: ['بدء الرحلة', 'المرور بنقاط التفتيش', 'بلاغ حادث عبر QR الشاحنة'], views: ['driver-app', 'dashboard', 'lookup', 'alerts', 'route', 'tracking', 'device', 'incident', 'system'] },
-  warehouse: { name: 'مدير المخزن', tag: 'Warehouse Manager', icon: 'warehouse', desc: 'استلام الشحنات وإدارة المخزون وحركات الصرف المرتبطة بأوامر التسليم.', perms: ['اعتماد استلام الشحنات', 'إنشاء حركات الصرف', 'سجل حركات المخزون'], views: ['dashboard', 'lookup', 'alerts', 'warehouse', 'delivery', 'reports', 'system'] },
-  regulator: { name: 'الجهة الرقابية', tag: 'Regulatory Authority', icon: 'shield', desc: 'واجهة مقترحة للجمارك وهيئة البيئة والدفاع المدني: اعتماد الشحنات، ومراجعة الحوادث والتصعيد، والرقابة البيئية. الربط مع الجهات الحكومية مقترح وليس تكاملًا رسميًا قائمًا.', perms: ['التحقق الجمركي واعتماد الشحنات', 'مراجعة الحوادث واعتماد التصعيد', 'الرقابة البيئية والتقارير'], views: ['dashboard', 'lookup', 'alerts', 'customs', 'tracking', 'device', 'agent', 'incident', 'environment', 'registry', 'reports', 'system'] },
-  recipient: { name: 'المستلم النهائي', tag: 'Recipient', icon: 'pkgcheck', desc: 'الجهة المستخدمة للمادة. تتحقق من الشحنة عبر QR وتوقّع إلكترونيًا عند الاستلام.', perms: ['التحقق عبر QR عند التسليم', 'تأكيد المادة والكمية', 'التوقيع الإلكتروني'], views: ['dashboard', 'lookup', 'alerts', 'delivery', 'system'] },
+  admin: { name: demoRoleNames.admin.ar, tag: 'System Admin', icon: 'dashboard', desc: 'صلاحيات كاملة لمتابعة جميع العمليات والسجلات والتقارير وحالة التكامل في المنصة.', perms: ['الوصول إلى جميع الأقسام', 'إدارة السجلات والبيانات التجريبية', 'متابعة حالة التكامل والتشغيل'], views: ALL_VIEWS },
+  owner: { name: demoRoleNames.owner.ar, tag: 'Importer / Chemical Company', icon: 'building', desc: 'الجهة المستوردة أو المالكة للشحنة. تسجّل طلبات النقل وتتابعها حتى التسليم النهائي.', perms: ['تسجيل الشحنات وإنشاء طلبات النقل', 'متابعة الحالة والتتبع المباشر', 'إنشاء أوامر التسليم النهائي'], views: ['dashboard', 'lookup', 'alerts', 'new-shipment', 'route', 'tracking', 'device', 'warehouse', 'delivery', 'registry', 'reports', 'system'] },
+  transport: { name: demoRoleNames.transport.ar, tag: 'Logistics Company', icon: 'truck', desc: 'إدارة الأسطول والسائقين وتخطيط الرحلات على المسارات المعتمدة.', perms: ['عرض المسارات المعتمدة', 'بدء الرحلات ومتابعتها', 'الإبلاغ عن الحوادث'], views: ['dashboard', 'lookup', 'alerts', 'route', 'tracking', 'device', 'driver-app', 'agent', 'incident', 'registry', 'reports', 'system'] },
+  driver: { name: demoRoleNames.driver.ar, tag: 'Driver', icon: 'id', desc: 'تنفيذ الرحلة على المسار المعتمد والمرور بنقاط التفتيش الإلكترونية والإبلاغ الفوري.', perms: ['بدء الرحلة', 'المرور بنقاط التفتيش', 'بلاغ حادث عبر QR الشاحنة'], views: ['driver-app', 'dashboard', 'lookup', 'alerts', 'route', 'tracking', 'device', 'incident', 'system'] },
+  warehouse: { name: demoRoleNames.warehouse.ar, tag: 'Warehouse Manager', icon: 'warehouse', desc: 'استلام الشحنات وإدارة المخزون وحركات الصرف المرتبطة بأوامر التسليم.', perms: ['اعتماد استلام الشحنات', 'إنشاء حركات الصرف', 'سجل حركات المخزون'], views: ['dashboard', 'lookup', 'alerts', 'warehouse', 'delivery', 'reports', 'system'] },
+  regulator: { name: demoRoleNames.regulator.ar, tag: 'Regulatory Authority', icon: 'shield', desc: 'واجهة مقترحة للجمارك وهيئة البيئة والدفاع المدني: اعتماد الشحنات، ومراجعة الحوادث والتصعيد، والرقابة البيئية. الربط مع الجهات الحكومية مقترح وليس تكاملًا رسميًا قائمًا.', perms: ['التحقق الجمركي واعتماد الشحنات', 'مراجعة الحوادث واعتماد التصعيد', 'الرقابة البيئية والتقارير'], views: ['dashboard', 'lookup', 'alerts', 'customs', 'tracking', 'device', 'agent', 'incident', 'environment', 'registry', 'reports', 'system'] },
+  recipient: { name: demoRoleNames.recipient.ar, tag: 'Recipient', icon: 'pkgcheck', desc: 'الجهة المستخدمة للمادة. تتحقق من الشحنة عبر QR وتوقّع إلكترونيًا عند الاستلام.', perms: ['التحقق عبر QR عند التسليم', 'تأكيد المادة والكمية', 'التوقيع الإلكتروني'], views: ['dashboard', 'lookup', 'alerts', 'delivery', 'system'] },
   customs: { hidden: true, name: 'الجمارك', tag: 'Customs', icon: 'shield', desc: '', perms: [], views: ['dashboard', 'lookup', 'alerts', 'customs', 'tracking', 'device', 'registry', 'reports', 'system'] },
   env: { hidden: true, name: 'هيئة البيئة', tag: 'Environment Authority', icon: 'waves', desc: '', perms: [], views: ['dashboard', 'lookup', 'alerts', 'environment', 'agent', 'incident', 'registry', 'reports', 'system'] },
   safety: { hidden: true, name: 'مسؤول السلامة والطوارئ', tag: 'Safety & Emergency', icon: 'siren', desc: '', perms: [], views: ['dashboard', 'lookup', 'alerts', 'tracking', 'device', 'agent', 'incident', 'environment', 'reports', 'system'] }
 };
-const ROLE_LIST = Object.keys(ROLES).filter(k => !ROLES[k].hidden);
+const ROLE_LIST = demoRoles.map(role => role.key);
 const VIEWS = {
   dashboard: ['لوحة التحكم التشغيلية', 'نظرة عامة', 'dashboard'],
   lookup: ['البحث عن شحنة', 'نظرة عامة', 'search'],
@@ -289,14 +290,10 @@ function viewHome() {
   return ({
     kind: "home" as const,
     langBtn: toText(langBtn()),
-    logoBig: toText(LOGO_BIG(84)),
-    shieldIcon: ({ name: 'shield', size: 14 }),
     dashboardIcon: ({ name: 'dashboard', size: 18 }),
     playIcon: ({ name: 'play', size: 16 }),
-    sparkIcon: ({ name: 'spark', size: 17 }),
     searchIcon: ({ name: 'search', size: 16 }),
     inputValue: toText(S.ui.lookQ || ''),
-    infoIcon: ({ name: 'info', size: 14 }),
     heroPanel: toText(heroPanel()),
     sparkIcon2: ({ name: 'spark', size: 14 }),
     sparkIcon3: ({ name: 'spark', size: 17 }),
@@ -1903,7 +1900,7 @@ function scanThen(kind, fn, ms = 1400) { S.ui.scanning = kind; render(); setTime
 const A = {
   go: x => go(x),
   'role-go': (role, v) => { S.role = role; toast(`تم التبديل إلى دور: ${ROLES[role].name}`, 'info'); go(v); },
-  'pick-role': k => { S.role = k; toast(`الدور التجريبي: ${ROLES[k].name}`, 'info'); go(k === 'driver' ? 'driver-app' : 'dashboard'); },
+  'pick-role': k => { S.role = k; toast(`الدور التجريبي: ${ROLES[k].name}`, 'info'); go(demoStartView(k)); },
   scroll: id => { const el = document.getElementById(id); if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' }); },
   'nav-toggle': () => { S.ui.navOpen = !S.ui.navOpen; render(); },
   'nav-close': () => { S.ui.navOpen = false; render(); },
