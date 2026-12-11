@@ -55,7 +55,7 @@ import om.chemtrack.driver.resources.*
         Panel {
             Text(t("تغيير كلمة المرور", "Change password"), style = MaterialTheme.typography.titleMedium)
             SecretField(t("كلمة المرور الحالية", "Current password"), current, { current = it }, t, ime = ImeAction.Next)
-            SecretField(t("كلمة المرور الجديدة (8 أحرف على الأقل)", "New password (at least 8 characters)"), next, { next = it }, t, ime = ImeAction.Done)
+            SecretField(t("كلمة المرور الجديدة", "New password"), next, { next = it }, t, ime = ImeAction.Done)
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
                 Button({ scope.launch { state.password(current, next) } },
                     enabled = !state.busy && current.isNotEmpty() && next.length in 8..128) {
