@@ -42,7 +42,9 @@ def directory(user: Administrator, db: Database):
         "allowed_roles": {k: sorted(v) for k, v in ORGANIZATION_ROLES.items()},
         "organizations": db.execute("""SELECT o.id, o.name, o.kind, l.number AS license_number, l.expires_on
             FROM organizations o LEFT JOIN importer_licenses l ON l.organization_id=o.id ORDER BY o.name""").fetchall(),
+        "warehouses": db.execute("SELECT id,name_ar,name_en FROM warehouses ORDER BY id").fetchall(),
         "accounts": db.execute("""SELECT a.id, username, organization_id, active,
+                                  (SELECT warehouse_id FROM warehouse_assignments WHERE account_id=a.id) AS warehouse_id,
                                   ARRAY(SELECT origin FROM customs_jurisdictions WHERE account_id=a.id ORDER BY origin) AS origins,
                                   ARRAY(SELECT role FROM account_roles WHERE account_id = a.id ORDER BY role) AS roles
                                   FROM accounts a ORDER BY username""").fetchall(),
@@ -104,6 +106,8 @@ def update_access(account_id: UUID, data: AccessChange, user: Administrator, db:
         raise HTTPException(422, str(error)) from None
     db.execute("UPDATE accounts SET active = %s WHERE id = %s", (data.active, account_id))
     set_roles(db, account_id, data.roles)
+    if not data.active or Role.WAREHOUSE not in data.roles:
+        db.execute("DELETE FROM warehouse_assignments WHERE account_id=%s", (account_id,))
     if not data.active or Role.CUSTOMS not in data.roles:
         db.execute("DELETE FROM customs_jurisdictions WHERE account_id=%s", (account_id,))
     db.execute("DELETE FROM access_sessions WHERE account_id = %s", (account_id,))

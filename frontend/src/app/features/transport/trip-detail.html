@@ -24,6 +24,7 @@
           <div><dt>{{ t('Vehicle', 'المركبة') }}</dt><dd><bdi>{{ ar() ? r.vehicle_ar : r.vehicle_en }}</bdi></dd></div>
           <div><dt>{{ t('Transport permit', 'تصريح النقل') }}</dt><dd><bdi>{{ r.permit_number }}</bdi></dd></div>
         </dl>
+        @if (r.received_at) { <ct-warehouse-receipt [at]="r.received_at" [ar]="ar()" /> }
         @if (view === 'fleet' && !r.status) {
           <button class="btn btn-primary" [disabled]="busy()" (click)="act('assign')">{{ t('Assign trip to registered driver', 'إسناد الرحلة للسائق المسجّل') }}</button>
         }

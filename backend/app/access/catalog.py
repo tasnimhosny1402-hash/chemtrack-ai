@@ -189,6 +189,11 @@ FEATURES = {
 }
 
 LIVE = {
+    "warehouse": {
+        "Confirm receipt": Permission.RECEIVE_SHIPMENT,
+        "View receipt": Permission.READ_SHIPMENTS,
+        "View handoff": Permission.MANAGE_FLEET,
+    },
     "route": {"Assign vehicle and driver": Permission.MANAGE_FLEET, "View assigned route": Permission.DRIVE_TRIP},
     "tracking": {"Monitor": Permission.MANAGE_FLEET, "View own trip": Permission.DRIVE_TRIP},
     "driver-app": {action: Permission.DRIVE_TRIP for action in ("Start trip", "Record checkpoint", "End trip")},
@@ -247,7 +252,7 @@ def markdown():
         "",
         "The backend catalog defines this matrix. An empty cell denies access. Each grant applies only within the role scope listed below. The bilingual demo contains simulated data and can illustrate workflows for any role.",
         "",
-        "**Available in the authenticated workspace** — platform account administration and organization-scoped importer registration, draft editing and submission, origin assignment for customs officers, review, approval or return of pending cases in assigned origins, and importer correction and resubmission under the original registration number. Customs officers can issue a transport permit for an approved shipment in their jurisdiction. Importers can view their own permits. Administrators link registry fleets and drivers to workspace identities. A carrier dispatches permitted shipments in its fleet. The assigned driver can start the trip, record checkpoints and complete it. Tracking in this phase shows driver-reported events. All other business actions below are planned. Every active account can sign in, sign out and change its password. Only platform administrators can view the read-only access matrix. Role permissions are fixed in the backend catalog.",
+        "**Available in the authenticated workspace** — platform account administration and organization-scoped importer registration, draft editing and submission, origin assignment for customs officers, review, approval or return of pending cases in assigned origins, and importer correction and resubmission under the original registration number. Customs officers can issue a transport permit for an approved shipment in their jurisdiction. Importers can view their own permits. Administrators link registry fleets and drivers to workspace identities. A carrier dispatches permitted shipments in its fleet. The assigned driver can start the trip, record checkpoints and complete it. Tracking in this phase shows driver-reported events. A warehouse employee can confirm receipt of a completed trip at their assigned destination. The carrier and importer can view the receipt time. All other business actions below are planned. Every active account can sign in, sign out and change its password. Only platform administrators can view the read-only access matrix. Role permissions are fixed in the backend catalog.",
         "",
         "| App feature | " + " | ".join(ROLE_NAMES[role] for role in Role) + " |",
         "|---|" + "---|" * len(Role),

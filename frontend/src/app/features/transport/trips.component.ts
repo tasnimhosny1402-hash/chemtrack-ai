@@ -1,6 +1,8 @@
 import { Component, computed, inject, OnInit, signal } from '@angular/core';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { IconComponent } from '../../shared/presentation';
+import { omanTime } from '../../shared/oman-time';
+import { WarehouseReceiptComponent } from '../receiving/receipt.component';
 import { WorkspacePage } from '../workspace/workspace-page';
 import { origins } from '../customs-review/customs-api';
 import { states, transportApi, type Detail, type ProgressKind, type Trip, type TransportView } from './transport-api';
@@ -27,7 +29,7 @@ export class TransportListPage extends TransportPage implements OnInit {
     finally { this.busy.set(false); }
   }
 }
-@Component({ templateUrl: './trip-detail.html', imports: [RouterLink, IconComponent], styleUrl: './transport.css' })
+@Component({ templateUrl: './trip-detail.html', imports: [RouterLink, IconComponent, WarehouseReceiptComponent], styleUrl: './transport.css' })
 export class TripDetailPage extends TransportPage implements OnInit {
   readonly row = signal<Detail | null>(null);
   readonly point = signal('');
@@ -64,7 +66,6 @@ export class TripDetailPage extends TransportPage implements OnInit {
     finally { this.busy.set(false); }
   }
   time(value: string) {
-    return new Intl.DateTimeFormat(this.ar() ? 'ar-OM' : 'en-GB',
-      { dateStyle: 'short', timeStyle: 'short', timeZone: 'Asia/Muscat' }).format(new Date(value));
+    return omanTime(value, this.ar());
   }
 }

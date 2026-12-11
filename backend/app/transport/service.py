@@ -26,6 +26,8 @@ def records(db, user, *, fleet, shipment_id=None):
     row = db.execute(query + " AND s.id=%s", (scope, shipment_id)).fetchone()
     if not row:
         raise HTTPException(404, "Trip not found")
+    if fleet:
+        row["received_at"] = db.execute("SELECT received_at FROM shipments WHERE id=%s", (shipment_id,)).fetchone()["received_at"]
     row["events"] = db.execute(
         """SELECT kind,checkpoint,recorded_at FROM trip_events
                                 WHERE shipment_id=%s ORDER BY version""",

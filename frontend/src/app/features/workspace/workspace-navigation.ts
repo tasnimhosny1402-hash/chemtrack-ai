@@ -50,6 +50,8 @@ export const pages = {
   fleetLinks: { path: 'fleet-links', icon: 'users', en: 'Fleet links', ar: 'ربط الأسطول', permission: 'access.manage' },
   fleet: { path: 'fleet', icon: 'truck', en: 'Fleet shipments', ar: 'شحنات الأسطول', permission: 'fleet.dispatch' },
   trips: { path: 'trips', icon: 'route', en: 'My trips', ar: 'رحلاتي', permission: 'trip.drive' },
+  warehouseAssignments: { path: 'warehouse-assignments', icon: 'warehouse', en: 'Warehouse assignments', ar: 'تعيين المستودعات', permission: 'access.manage' },
+  inbound: { path: 'inbound', icon: 'warehouse', en: 'Inbound shipments', ar: 'الشحنات الواردة', permission: 'warehouse.receive' },
   profile: { path: 'profile', icon: 'user', en: 'Profile', ar: 'الملف الشخصي', permission: '' },
   access: {
     path: 'permissions',

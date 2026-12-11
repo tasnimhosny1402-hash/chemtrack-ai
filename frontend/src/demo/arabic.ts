@@ -841,12 +841,12 @@ function incForm() {
   if (S.ui.analyzing) return `<div class="card"><div class="ai-h">${ic('spark', 20)}<b>AI Agent يحلل البلاغ…</b></div><ul class="analyzing">${['قراءة بيانات المادة من السجل الوطني (UN، فئة الخطر)', 'مطابقة الموقع مع المسار المعتمد والمناطق الحساسة', 'تقدير مستوى الخطورة الأولي من مؤشرات البلاغ', 'اقتراح الجهات المعنية ومستوى التصعيد'].map(x => `<li><span class="spin"></span>${x}</li>`).join('')}</ul></div>`;
   if (!sh) return `<div class="card"><div class="empty">لا توجد شاحنات على الطريق حاليًا لمحاكاة بلاغ. ابدأ رحلة من صفحة تخطيط المسار.</div></div>`;
   const c = R.chem(sh.chemId);
-  return `<div class="card"><div class="card-h"><h3>١. تحديد الشاحنة عبر QR</h3>${scanned ? badge('تمت القراءة', 'ok') : ''}</div><div class="card-b stack">
+  return `<div class="card"><div class="card-h"><h3>1. تحديد الشاحنة عبر QR</h3>${scanned ? badge('تمت القراءة', 'ok') : ''}</div><div class="card-b stack">
     ${!scanned ? `<div class="fld"><label class="lab" for="inc-ship">الشاحنة المراد محاكاة مسح رمزها</label><select id="inc-ship" data-ch="incship">${cand.map(s => `<option value="${s.id}" ${s.id === sh.id ? 'selected' : ''}>${s.vehId} — ${s.id} (${ST[s.status][0]})</option>`).join('')}</select></div>${scannerBox(scanning, 'وجّه الكاميرا نحو ملصق QR المثبت على باب الشاحنة', 'scan-truck', sh.id)}` : `
     <div class="scanned-ok">${qrSvg(`CHEMTRACK|VEH|${sh.vehId}|${sh.id}`, 54)}<div style="flex:1;min-width:200px"><b>تمت قراءة رمز الشاحنة ${bid(sh.vehId)}</b><div class="small">عُبّئت البيانات التالية تلقائيًا من المنصة</div></div><button class="btn btn-sm" data-a="unscan-truck">${ic('refresh', 14)} إعادة</button></div>
     <dl class="dl three"><div><dt>رقم المركبة</dt><dd>${bid(sh.vehId)}<small>${esc(R.veh(sh.vehId).plate)}</small></dd></div><div><dt>رقم الشحنة</dt><dd>${bid(sh.id)}</dd></div><div><dt>المادة</dt><dd>${esc(c.name)}</dd></div><div><dt>UN Number</dt><dd><span class="row">${unp(c.kemler, c.un)}${hz(c.cls)}</span></dd></div><div><dt>آخر موقع معروف</dt><dd>${esc(locText(sh))}<small><bdi class="mono">${latLon(sh)}</bdi></small></dd></div><div><dt>السائق</dt><dd>${esc(R.drv(sh.drvId).name)}<small>${bid(sh.drvId)} · ${esc(R.drv(sh.drvId).phone)}</small></dd></div></dl>`}
   </div></div>
-  ${scanned ? `<div class="card"><div class="card-h"><h3>٢. تفاصيل الحادث</h3></div><div class="card-b stack">
+  ${scanned ? `<div class="card"><div class="card-h"><h3>2. تفاصيل الحادث</h3></div><div class="card-b stack">
     <div class="fgrid">${fld('inc', 'type', 'نوع الحادث', 'select', { req: 1, options: INC_TYPES.map(x => [x, x]) })}<div class="fld"><span class="lab">مرفقات (اختياري)</span><div class="attach">${ic('upload', 18)}${f.attach ? `<span class="tag">صورة_الموقع_01.jpg</span><button class="linklike" data-a="inc-attach">إزالة</button>` : `<span class="small muted">صورة أو مقطع من الموقع</span><button class="btn btn-sm" data-a="inc-attach">إرفاق ملف (محاكاة)</button>`}</div></div>
     ${fld('inc', 'desc', 'وصف الحادث', 'textarea', { cls: 'full', rows: 3, ph: 'صف ما تلاحظه دون الاقتراب من المادة…' })}</div>
     <div><div class="sec-title">${ic('alert', 14)} مؤشرات الخطورة</div><div class="checks">${FLAGS.map(([k, l]) => `<label class="chk ${f['fl_' + k] ? 'on' : ''}" for="fl-${k}"><input type="checkbox" id="fl-${k}" data-f="inc.fl_${k}" data-r="1" ${f['fl_' + k] ? 'checked' : ''}>${l}</label>`).join('')}</div></div>
@@ -950,7 +950,7 @@ function dlvVerify(d) {
   const st = done ? 5 : !scanned ? 0 : !(ck.chem && ck.qty) ? 2 : !sig ? 3 : 4;
   const steps = ['مسح QR المستلم', 'مراجعة الشحنة', 'تأكيد المادة والكمية', 'التوقيع الإلكتروني', 'تأكيد الاستلام'];
   initForm('sign', { name: rc.rep });
-  return `<div class="card" id="dlv-verify"><div class="card-h"><div class="row-wrap"><h3>٢. التحقق عند التسليم — ${bid(d.id)}</h3>${badge(DLV_ST[d.status][0], DLV_ST[d.status][1])}</div><span class="sub">إجراء المستلم النهائي</span></div><div class="card-b stack">
+  return `<div class="card" id="dlv-verify"><div class="card-h"><div class="row-wrap"><h3>2. التحقق عند التسليم — ${bid(d.id)}</h3>${badge(DLV_ST[d.status][0], DLV_ST[d.status][1])}</div><span class="sub">إجراء المستلم النهائي</span></div><div class="card-b stack">
     <div class="steps">${steps.map((s, i) => `<div class="st ${i < st ? 'done' : i === st ? 'cur' : ''}"><i>${i < st ? ic('check', 13) : i + 1}</i><span>${s}</span></div>`).join('')}</div>
     ${!scanned ? scannerBox(scanning, `امسح رمز QR الخاص بممثل ${esc(rc.name)}`, 'scan-dlv', d.id) : `
     <div class="scanned-ok">${qrSvg(`CHEMTRACK|RCP|${rc.id}|${d.id}`, 54)}<div style="flex:1;min-width:200px"><b>تم التحقق من هوية المستلم ${bid(rc.id)}</b><div class="small">${esc(rc.name)} · ترخيص ${bid(rc.license)} ${licBadge(rc.expiry)}</div></div></div>

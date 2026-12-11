@@ -1,0 +1,20 @@
+<section class="card workspace-sheet sheet-form">
+  <header class="sheet-heading">
+    <h1><bdi>{{ row()?.registration_number ?? t('Inbound shipment', 'شحنة واردة') }}</bdi></h1>
+    <a class="btn btn-outline" routerLink="/workspace/inbound">{{ t('Inbound shipments', 'الشحنات الواردة') }}</a>
+  </header>
+  @if (row(); as r) {
+    <div class="sheet-fields">
+      <div><small>{{ t('Warehouse', 'المستودع') }}</small><p>{{ ar() ? r.warehouse_ar : r.warehouse_en }}</p></div>
+      <div><small>{{ t('Transport permit', 'تصريح النقل') }}</small><p><bdi>{{ r.permit_number }}</bdi></p></div>
+      <div><small>{{ t('Material', 'المادة') }}</small><p>{{ ar() ? r.material_ar : r.material_en }}</p></div>
+      <div><small>{{ t('Registered quantity', 'الكمية المسجّلة') }}</small><p>{{ r.quantity_kg }} {{ t('kg', 'كغ') }}</p></div>
+    </div>
+    @if (r.received_at) {
+      <ct-warehouse-receipt [at]="r.received_at" [ar]="ar()" />
+      <p>{{ t('Received by', 'أكّد الاستلام') }} · <bdi>{{ r.received_by }}</bdi></p>
+    } @else {
+      <footer class="sheet-actions"><button class="btn btn-primary" [disabled]="busy()" (click)="receive()">{{ t('Confirm receipt', 'تأكيد الاستلام') }}</button></footer>
+    }
+  } @else if (busy()) { <p role="status">{{ t('Loading shipment…', 'جارٍ تحميل الشحنة…') }}</p> }
+</section>

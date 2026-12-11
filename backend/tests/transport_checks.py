@@ -61,6 +61,12 @@ def verify_transport(admin, public, clients, shipment, draft, password, sql):
     driver.call("POST", events, 204, point)
     driver.call("POST", events, 204, point)
     driver.call("POST", events, 409, {**point, "checkpoint": "Different checkpoint"})
+    staff, staff_id, _ = clients["warehouse"]
+    scope = "admin/accounts/" + staff_id + "/warehouse"
+    admin.call("PUT", scope, 204, {"previous": None, "warehouse_id": "WH-01"})
+    assert staff.call("GET", "warehouse/inbound") == []
+    staff.call("POST", "warehouse/inbound/" + shipment["id"] + "/receive", 404)
+    admin.call("PUT", scope, 204, {"previous": "WH-01", "warehouse_id": None})
     driver.call("POST", events, 204, {"version": 3, "kind": "completed"})
     driver.call("POST", events, 409, {**point, "version": 4})
     detail = fleet.call("GET", fleet_path)
