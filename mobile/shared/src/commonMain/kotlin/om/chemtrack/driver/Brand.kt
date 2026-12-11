@@ -18,6 +18,7 @@ import om.chemtrack.driver.resources.*
 import org.jetbrains.compose.resources.Font
 import org.jetbrains.compose.resources.painterResource
 
+internal const val driverAppName = "ChemTrack AI"
 internal typealias Words = (String, String) -> String
 internal val panelShape = RoundedCornerShape(16.dp)
 
@@ -53,7 +54,7 @@ internal val panelShape = RoundedCornerShape(16.dp)
         Box(Modifier.size(43.dp).clip(RoundedCornerShape(12.dp)).background(Color.White), contentAlignment = Alignment.Center) {
             Image(painterResource(Res.drawable.chemtrack_mark), null, Modifier.size(27.dp, 35.dp))
         }
-        Text("ChemTrack AI", Modifier.weight(1f), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
+        Text(driverAppName, Modifier.weight(1f), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
         AppearanceControls(t, dark, toggleLanguage, toggleDark)
     }
 }
