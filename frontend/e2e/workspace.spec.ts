@@ -305,7 +305,7 @@ test('sign-in icon stays left of the label on the bilingual landing page', async
   await expectSessionActionStyle(signIn);
 });
 
-test('the public hero leads to sign-in with a separate demo role selector', async ({ page }) => {
+test('the public hero leads to sign-in and choosing a role keeps the form focused on login', async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 800 });
   await page.goto('/#home');
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Track hazardous chemical shipments across Oman');
@@ -320,20 +320,15 @@ test('the public hero leads to sign-in with a separate demo role selector', asyn
   await expect(roles.locator('option')).toHaveCount(8);
   await expect(page.getByRole('link', { name: 'Open demo' })).toHaveCount(0);
   await roles.selectOption('driver');
-  await page.getByRole('link', { name: 'Open demo' }).click();
-  await expect(page).toHaveURL(/\/#driver-app$/);
-  await expect(page.locator('.role-chip b')).toHaveText('Driver / Courier');
-  await page.reload();
-  await expect(page.locator('.role-chip b')).toHaveText('Driver / Courier');
-  await page.goto('/workspace');
+  await expect(roles).toHaveValue('driver');
+  await expect(page.getByRole('link', { name: 'Open demo' })).toHaveCount(0);
   await expect(page.getByRole('heading', { name: 'Sign in', exact: true })).toBeVisible();
   await page.getByRole('button', { name: 'العربية', exact: true }).click();
   const arabicRoles = page.getByRole('combobox', { name: 'الدور', exact: true });
-  await expect(arabicRoles.locator('option:checked')).toHaveText('اختر دورا');
   await arabicRoles.selectOption('owner');
-  await page.getByRole('link', { name: 'فتح العرض' }).click();
-  await expect(page).toHaveURL(/\/#dashboard$/);
-  await expect(page.locator('.role-chip b')).toHaveText('الشركة المستوردة');
+  await expect(arabicRoles).toHaveValue('owner');
+  await expect(page.getByRole('link', { name: 'فتح العرض' })).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'تسجيل الدخول', exact: true })).toBeVisible();
 });
 
 test('admin pages fit the viewport and button links retain their styling', async ({ page }) => {

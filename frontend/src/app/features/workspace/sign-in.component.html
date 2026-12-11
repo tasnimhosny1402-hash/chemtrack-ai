@@ -16,15 +16,12 @@
         <p class="feedback success" role="status">{{ message() }}</p>
       }
       <div class="fld">
-        <select [attr.aria-label]="t('Role', 'الدور')" #role (change)="demoRole.set(role.value)">
+        <select [attr.aria-label]="t('Role', 'الدور')">
           <option value="">{{ t('Choose a role', 'اختر دورا') }}</option>
           @for (role of demoRoles; track role.key) {
             <option [value]="role.key">{{ ar() ? role.ar : role.en }}</option>
           }
         </select>
-        @if (demoRole()) {
-          <a class="btn btn-outline demo-open" [href]="'/?demoRole=' + demoRole()">{{ t('Open demo', 'فتح العرض') }}</a>
-        }
       </div>
       <div class="fld">
         <label for="sign-in-user">{{ t('Username', 'اسم المستخدم') }}</label>
