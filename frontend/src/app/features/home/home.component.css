@@ -8,9 +8,6 @@
 .hero h1 { max-width: 21ch; text-wrap: balance; line-height: 1.35; }
 .hero .lead { max-width: 45ch; margin-block: .85rem 1.35rem; line-height: 1.7; }
 .brand-l { text-decoration: none; }
-.explore-entry { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem .85rem; }
-.explore-entry span { color: var(--ink-2); font-size: var(--text-caption); }
-.explore-link { color: var(--teal-ink); background: var(--teal-soft); border-color: var(--teal); text-decoration: none; }
 .hero-track {
   margin-block-start: 1.6rem; padding: 1.1rem 0 0; max-width: 28rem;
   border: 0; border-block-start: 1px solid var(--line-2); border-radius: 0;

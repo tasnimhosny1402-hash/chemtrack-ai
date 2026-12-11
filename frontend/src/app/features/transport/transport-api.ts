@@ -39,6 +39,10 @@ export interface Detail extends Trip {
   events: { kind: ProgressKind | 'assigned'; checkpoint: string | null; latitude: number | null; longitude: number | null; recorded_at: string }[];
 }
 export type TransportView = 'fleet' | 'trips';
+export interface ActiveFleetTrip extends Pick<Trip, 'id' | 'registration_number'> {
+  status: 'started';
+  last_location_at: string | null;
+}
 export interface TrackReading {
   lat: number | null;
   lng: number | null;
@@ -52,6 +56,7 @@ export interface GPSState {
   position: { lat: number; lng: number; captured_at: string; simulated: boolean; source?: 'phone' | 'device'; stale: boolean } | null;
 }
 export const transportApi = {
+  activeTrip: () => request<ActiveFleetTrip | null>('transport/fleet/active-trip'),
   links: () => request<FleetDirectory>('admin/fleet-links'),
   configure: (id: string, version: number, organization_id: string | null, drivers: Record<string, string>) =>
     request<void>('admin/fleet-links/' + encodeURIComponent(id), 'PUT', { version, organization_id, drivers }),
