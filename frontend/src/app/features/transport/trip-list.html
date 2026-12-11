@@ -1,21 +1,42 @@
 <section class="workspace-sheet card">
-  <header class="sheet-heading"><h1>{{ title() }}</h1>
-    <button class="btn btn-outline" [disabled]="busy()" (click)="refresh()">{{ t('Refresh', 'تحديث') }}</button>
+  <header class="sheet-heading">
+    <h1>{{ title() }}</h1>
+    <button class="btn btn-outline" [disabled]="busy()" (click)="refresh()">
+      <ct-icon aria-hidden="true" [icon]="{ name: 'refresh', size: 16 }" />{{ t('Refresh', 'تحديث') }}
+    </button>
   </header>
-  @if (loaded()) {
-    @if (rows().length) {
-      <div class="tbl-wrap"><table class="tbl"><thead><tr>
-        <th scope="col">{{ t('Shipment', 'الشحنة') }}</th><th scope="col">{{ t('Destination', 'الوجهة') }}</th>
-        <th scope="col">{{ t('Vehicle', 'المركبة') }}</th><th scope="col">{{ t('Trip status', 'حالة الرحلة') }}</th>
-      </tr></thead><tbody>
-        @for (r of rows(); track r.id) {
-          <tr><th scope="row"><a [routerLink]="['/workspace',view,r.id]"><bdi>{{ r.registration_number }}</bdi></a></th>
-            <td>{{ ar() ? r.warehouse_ar : r.warehouse_en }}</td><td>{{ ar() ? r.vehicle_ar : r.vehicle_en }}</td>
-            <td>{{ states[r.status ?? 'ready'][ar() ? 1 : 0] }}</td></tr>
-        }
-      </tbody></table></div>
-    } @else {
-      <p>{{ view === 'fleet' ? t('No permitted shipments for this fleet.', 'لا توجد شحنات مصرّحة لهذا الأسطول.') : t('No trips assigned to you.', 'لا توجد رحلات مسندة إليك.') }}</p>
-    }
+  @if (loaded() && rows().length) {
+    <div class="tbl-wrap">
+      <table class="tbl trip-table">
+        <thead><tr>
+          <th scope="col">{{ t('Shipment', 'الشحنة') }}</th>
+          <th scope="col">{{ t('Trip status', 'حالة الرحلة') }}</th>
+          <th scope="col" class="full-column">{{ t('Destination', 'الوجهة') }}</th>
+          <th scope="col" class="full-column">{{ t('Vehicle', 'المركبة') }}</th>
+        </tr></thead>
+        <tbody>
+          @for (r of rows(); track r.id) {
+            @let destination = ar() ? r.warehouse_ar : r.warehouse_en;
+            @let vehicle = ar() ? r.vehicle_ar : r.vehicle_en;
+            <tr>
+              <th scope="row">
+                <a [routerLink]="['/workspace', view, r.id]"><bdi>{{ r.registration_number }}</bdi></a>
+                <span class="mobile-facts">
+                  <span>{{ t('Destination', 'الوجهة') }} · {{ destination }}</span>
+                  <span>{{ t('Vehicle', 'المركبة') }} · <bdi>{{ vehicle }}</bdi></span>
+                </span>
+              </th>
+              <td><span class="trip-status" [attr.data-state]="r.status ?? 'ready'">{{ states[r.status ?? 'ready'][ar() ? 1 : 0] }}</span></td>
+              <td class="full-column">{{ destination }}</td>
+              <td class="full-column"><bdi>{{ vehicle }}</bdi></td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  } @else if (busy()) {
+    <p role="status">{{ t('Loading shipments…', 'جارٍ تحميل الشحنات…') }}</p>
+  } @else if (loaded()) {
+    <p>{{ view === 'fleet' ? t('No permitted shipments for this fleet.', 'لا توجد شحنات مصرّحة لهذا الأسطول.') : t('No trips assigned to you.', 'لا توجد رحلات مسندة إليك.') }}</p>
   }
 </section>

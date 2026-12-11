@@ -1,41 +1,66 @@
-<section class="workspace-sheet card">
-  <header class="sheet-heading">
-    <h1>{{ row()?.registration_number ?? title() }}</h1>
-    <a class="btn btn-outline" [routerLink]="['/workspace',view]">{{ title() }}</a>
-  </header>
+<article class="trip-detail">
+  <div class="trip-toolbar">
+    <a class="back-link" [routerLink]="['/workspace', view]">
+      <ct-icon aria-hidden="true" [icon]="{ name: ar() ? 'arrowR' : 'arrowL', size: 17 }" />{{ title() }}
+    </a>
+    <button class="btn btn-outline" [disabled]="busy()" (click)="refresh()">
+      <ct-icon aria-hidden="true" [icon]="{ name: 'refresh', size: 16 }" />{{ t('Refresh', 'تحديث') }}
+    </button>
+  </div>
   @if (row(); as r) {
-    <p><strong>{{ states[r.status ?? 'ready'][ar() ? 1 : 0] }}</strong> · {{ t('Permit', 'التصريح') }} <bdi>{{ r.permit_number }}</bdi></p>
-    <p>{{ origins[r.origin][ar() ? 1 : 0] }} · {{ ar() ? r.warehouse_ar : r.warehouse_en }}</p>
-    <p>{{ t('Driver', 'السائق') }} · {{ ar() ? r.driver_ar : r.driver_en }}<br>
-       {{ t('Vehicle', 'المركبة') }} · {{ ar() ? r.vehicle_ar : r.vehicle_en }}</p>
-    @if (view === 'fleet' && !r.status) {
-      <div class="sheet-actions"><button class="btn btn-primary" [disabled]="busy()" (click)="act('assign')">{{ t('Assign trip to registered driver', 'إسناد الرحلة للسائق المسجّل') }}</button></div>
-    }
-    @if (view === 'trips' && r.status === 'assigned') {
-      <div class="sheet-actions"><button class="btn btn-primary" [disabled]="busy()" (click)="act('started')">{{ t('Start trip', 'بدء الرحلة') }}</button></div>
-    }
-    @if (view === 'trips' && r.status === 'started') {
-      <form class="sheet-body" (submit)="$event.preventDefault(); act('checkpoint')">
-        <label class="fld">{{ t('Checkpoint name', 'اسم نقطة المرور') }}
-          <input #cp required maxlength="120" [value]="point()" (input)="point.set(cp.value)" />
-        </label>
-        <div class="sheet-actions">
-          <button class="btn btn-outline" [disabled]="busy() || !point().trim()">{{ t('Record checkpoint', 'تسجيل نقطة مرور') }}</button>
-          <button class="btn btn-primary" type="button" [disabled]="busy()" (click)="act('completed')">{{ t('End trip', 'إنهاء الرحلة') }}</button>
-        </div>
-      </form>
-    }
-    @if (r.events.length) {
-      <h2>{{ t('Trip history', 'سجل الرحلة') }}</h2>
-      <div class="tbl-wrap"><table class="tbl"><thead><tr>
-        <th>{{ t('Event', 'الحدث') }}</th><th>{{ t('Oman time', 'توقيت عُمان') }}</th>
-      </tr></thead><tbody>
-        @for (e of r.events; track $index) {
-          <tr><td>{{ states[e.kind][ar() ? 1 : 0] }} @if (e.checkpoint) { · {{ e.checkpoint }} }</td>
-            <td><time [attr.datetime]="e.recorded_at">{{ time(e.recorded_at) }}</time></td></tr>
+    <header class="trip-title">
+      <h1><bdi>{{ r.registration_number }}</bdi></h1>
+      <span class="trip-status" [attr.data-state]="r.status ?? 'ready'">{{ states[r.status ?? 'ready'][ar() ? 1 : 0] }}</span>
+    </header>
+    <div class="trip-columns">
+      <section class="card trip-summary">
+        <h2><ct-icon aria-hidden="true" [icon]="{ name: 'route', size: 20 }" />{{ t('Trip details', 'تفاصيل الرحلة') }}</h2>
+        <dl class="stops">
+          <div><dt>{{ t('Origin', 'نقطة الانطلاق') }}</dt><dd>{{ origins[r.origin][ar() ? 1 : 0] }}</dd></div>
+          <div><dt>{{ t('Destination', 'الوجهة') }}</dt><dd>{{ ar() ? r.warehouse_ar : r.warehouse_en }}</dd></div>
+        </dl>
+        <dl class="trip-facts">
+          <div><dt>{{ t('Driver', 'السائق') }}</dt><dd>{{ ar() ? r.driver_ar : r.driver_en }}</dd></div>
+          <div><dt>{{ t('Vehicle', 'المركبة') }}</dt><dd><bdi>{{ ar() ? r.vehicle_ar : r.vehicle_en }}</bdi></dd></div>
+          <div><dt>{{ t('Transport permit', 'تصريح النقل') }}</dt><dd><bdi>{{ r.permit_number }}</bdi></dd></div>
+        </dl>
+        @if (view === 'fleet' && !r.status) {
+          <button class="btn btn-primary" [disabled]="busy()" (click)="act('assign')">{{ t('Assign trip to registered driver', 'إسناد الرحلة للسائق المسجّل') }}</button>
         }
-      </tbody></table></div>
-    }
+        @if (view === 'trips' && r.status === 'assigned') {
+          <button class="btn btn-primary" [disabled]="busy()" (click)="act('started')">{{ t('Start trip', 'بدء الرحلة') }}</button>
+        }
+        @if (view === 'trips' && r.status === 'started') {
+          <form class="checkpoint-form" (submit)="$event.preventDefault(); act('checkpoint')">
+            <label class="fld">{{ t('Checkpoint name', 'اسم نقطة المرور') }}
+              <input #cp required maxlength="120" [value]="point()" (input)="point.set(cp.value)" />
+            </label>
+            <button class="btn btn-primary" [disabled]="busy() || !point().trim()">{{ t('Record checkpoint', 'تسجيل نقطة مرور') }}</button>
+          </form>
+          <div class="finish-trip">
+            <button class="btn btn-outline" type="button" [disabled]="busy()" (click)="act('completed')">
+              <ct-icon aria-hidden="true" [icon]="{ name: 'flag', size: 16 }" />{{ t('End trip', 'إنهاء الرحلة') }}
+            </button>
+          </div>
+        }
+      </section>
+      @if (r.events.length) {
+        <section class="card trip-history">
+          <header><h2><ct-icon aria-hidden="true" [icon]="{ name: 'clock', size: 20 }" />{{ t('Trip history', 'سجل الرحلة') }}</h2>
+            <span class="muted">{{ t('Oman time', 'توقيت عُمان') }}</span>
+          </header>
+          <ol class="event-list">
+            @for (e of latestEvents(); track e) {
+              <li><strong>{{ events[e.kind][ar() ? 1 : 0] }}</strong>
+                @if (e.checkpoint) { <span dir="auto">{{ e.checkpoint }}</span> }
+                <time [attr.datetime]="e.recorded_at">{{ time(e.recorded_at) }}</time>
+              </li>
+            }
+          </ol>
+        </section>
+      }
+    </div>
+  } @else if (busy()) {
+    <p role="status">{{ t('Loading trip…', 'جارٍ تحميل الرحلة…') }}</p>
   }
-  <div><button class="btn btn-outline" [disabled]="busy()" (click)="refresh()">{{ t('Refresh', 'تحديث') }}</button></div>
-</section>
+</article>
