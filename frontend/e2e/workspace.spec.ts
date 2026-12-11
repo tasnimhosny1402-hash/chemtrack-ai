@@ -372,9 +372,13 @@ test('administration, role catalog and persistent importer sign-in work in both 
     await tab.goto(new URL('/', verificationUrl!).href);
     await expect(tab.getByRole('link', { name: 'Sign in', exact: true })).toBeVisible();
     const input = tab.getByLabel('Verify a shipment', { exact: true });
-    await input.fill(number);
+    await input.fill('CT-');
     await input.press('Enter');
     await expect(tab.getByRole('alert')).toBeVisible();
+    await input.fill(number.toLowerCase());
+    await input.press('Enter');
+    await expect(input).toHaveValue(number);
+    await expect(tab.locator('.hero-track')).toContainText('Receipt confirmed by final recipient');
     await input.fill(verificationUrl!);
     const apiPaths: string[] = [];
     tab.on('request', req => { if (new URL(req.url()).pathname.startsWith('/api/')) apiPaths.push(new URL(req.url()).pathname); });
@@ -384,7 +388,8 @@ test('administration, role catalog and persistent importer sign-in work in both 
     await expect(form.getByText('Receipt confirmed by final recipient')).toBeVisible();
     await expect(tab).toHaveURL(/\/#home$/);
     expect(apiPaths).toEqual([new URL(verificationUrl!).pathname.replace('/verify/', '/api/public/verification/')]);
-    await input.fill('');
+    await expect(input).toHaveValue(number);
+    await input.fill('/verify/' + randomUUID());
     await expect(form.getByText(number, { exact: true })).toHaveCount(0);
     await tab.goto(verificationUrl!);
     await expect(tab.getByText(number, { exact: true })).toBeVisible();

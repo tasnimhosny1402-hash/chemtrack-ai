@@ -83,7 +83,7 @@ test('home shows operational features and handoffs in both languages', async ({ 
   for (const arabic of [false, true]) {
     if (arabic) await page.locator('.l-head [data-a="lang"]').click();
     await expect(page.locator('ct-home a[href="/#roles"]')).toHaveCount(0);
-    const verification = page.getByPlaceholder(arabic ? 'الصق رابط التحقق' : 'Paste the verification link');
+    const verification = page.getByPlaceholder(arabic ? 'أدخل رقم الشحنة' : 'Enter the shipment number');
     await expect(verification).toHaveCSS('direction', arabic ? 'rtl' : 'ltr');
     await verification.fill('/verify/00000000-0000-4000-8000-000000000001');
     await expect(verification).toHaveCSS('direction', 'ltr');
@@ -177,4 +177,5 @@ test('inline verification drops stale results and allows a retry after an error'
   response = 200;
   await verify.click();
   await expect(form).toContainText('Registered in ChemTrack');
+  await expect(input).toHaveValue('CT-TEST');
 });

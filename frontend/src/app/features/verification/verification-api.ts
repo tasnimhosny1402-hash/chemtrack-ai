@@ -7,9 +7,9 @@ export type VerificationResult =
   | { state: 'ready'; shipment: PublicShipment }
   | { state: 'missing' | 'error' | 'loading' };
 
-export async function verifyShipment(token: string): Promise<VerificationResult> {
+export async function verifyShipment(key: string): Promise<VerificationResult> {
   try {
-    const response = await fetch('/api/public/verification/' + encodeURIComponent(token), {
+    const response = await fetch('/api/public/verification/' + encodeURIComponent(key), {
       credentials: 'omit', cache: 'no-store', referrerPolicy: 'no-referrer',
     });
     if (!response.ok) return { state: response.status === 404 ? 'missing' : 'error' };

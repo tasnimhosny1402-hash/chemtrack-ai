@@ -119,7 +119,7 @@ Warehouse staff can open **Inventory** to view their assigned facility’s mater
 
 In **Accounts**, the platform administrator designates a team manager. The manager opens **My team** to add staff for their organization. Carrier managers open **Drivers** to view and manage driver accounts for their own company. They can add a driver, link a fleet record now or later, disable access and restore access they disabled. The platform administrator creates carrier staff accounts and controls administrator-imposed suspensions. Warehouse and customs staff inherit the manager’s facility or origins at creation.
 
-Open **Public verification QR** on a registered shipment or its final delivery details to scan the QR or open the verification link. Visitors see the registration number and confirmation status without signing in. The QR encodes the current application origin, so use a reachable deployment address when scanning from another device.
+Open **Public verification QR** on a registered shipment or its final delivery details to scan the QR or open the verification link. Visitors can also enter the shipment registration number on the homepage. Both methods show the registration number and confirmation status without signing in. The QR encodes the current application origin, so use a reachable deployment address when scanning from another device.
 
 Under **Fleet links**, the administrator maps the registered carrier and drivers to their workspace organization and accounts. After permit issuance the carrier opens **Fleet shipments** and assigns the shipment. The driver opens **My trips** to see the vehicle and destination, start the trip, record checkpoints and complete it. The carrier can follow the recorded events from the shipment detail.
 

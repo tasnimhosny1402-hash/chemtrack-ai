@@ -4,9 +4,11 @@ export function verificationToken(path: string): string | null {
   return verificationPath.exec(path)?.[1] ?? null;
 }
 
-export function localVerificationToken(value: string): string | null {
+export function shipmentLookupKey(value: string): string | null {
+  const trimmed = value.trim();
+  if (/^CT-[0-9]{4}-[0-9]{5,19}$/i.test(trimmed)) return trimmed.toUpperCase();
   try {
-    const url = new URL(value.trim(), location.origin);
+    const url = new URL(trimmed, location.origin);
     if (url.origin !== location.origin || url.username || url.password) return null;
     return verificationToken(url.pathname);
   } catch {
