@@ -160,9 +160,9 @@ test('administration, role catalog and persistent importer sign-in work in both 
   await expect(page.getByRole('cell', { name: 'بانتظار المراجعة الجمركية' })).toBeVisible();
   await link('Browser draft').click();
   await page.reload();
-  await page.getByRole('button', { name: 'عرض تفاصيل النقل' }).click();
-  await expect(page.getByLabel('الكمية (كغ)', { exact: true })).toHaveValue('1250.5');
-  await expect(page.getByLabel('الكمية (كغ)', { exact: true })).toBeDisabled();
+  await expect(page.getByRole('heading', { name: 'تفاصيل النقل' })).toBeVisible();
+  await expect(page.getByRole('definition').filter({ hasText: '1250.5 كغ' })).toBeVisible();
+  await expect(page.getByRole('main').getByRole('combobox')).toHaveCount(0);
   await expect(page.getByRole('heading', { name: 'الصلاحيات', exact: true })).toHaveCount(0);
   await page.getByRole('button', { name: 'تسجيل الخروج' }).click();
   await expect(page.getByRole('button', { name: 'تسجيل الدخول' })).toBeVisible();
@@ -214,7 +214,7 @@ test('administration, role catalog and persistent importer sign-in work in both 
   await latestCard.getByRole('link', { name: 'فتح الشحنة' }).click();
   await switchAccount('user-customs', password!);
   await link(number).click();
-  await expect(page.getByText(/· 10 كغ/)).toBeVisible();
+  await expect(page.getByRole('definition').filter({ hasText: /^10 كغ$/ })).toBeVisible();
   await page.getByRole('button', { name: 'اعتماد الشحنة' }).click();
   await expect(page.getByRole('status').filter({ hasText: number })).toBeVisible();
   await expect(link(number)).toHaveCount(0);

@@ -4,12 +4,12 @@
     <a class="btn btn-outline" routerLink="/workspace/inbound">{{ t('Inbound shipments', 'الشحنات الواردة') }}</a>
   </header>
   @if (row(); as r) {
-    <div class="sheet-fields">
-      <div><small>{{ t('Warehouse', 'المستودع') }}</small><p>{{ ar() ? r.warehouse_ar : r.warehouse_en }}</p></div>
-      <div><small>{{ t('Transport permit', 'تصريح النقل') }}</small><p><bdi>{{ r.permit_number }}</bdi></p></div>
-      <div><small>{{ t('Material', 'المادة') }}</small><p>{{ ar() ? r.material_ar : r.material_en }}</p></div>
-      <div><small>{{ t('Registered quantity', 'الكمية المسجّلة') }}</small><p>{{ r.quantity_kg }} {{ t('kg', 'كغ') }}</p></div>
-    </div>
+    <dl class="record-facts">
+      <div><dt>{{ t('Warehouse', 'المستودع') }}</dt><dd>{{ ar() ? r.warehouse_ar : r.warehouse_en }}</dd></div>
+      <div><dt>{{ t('Transport permit', 'تصريح النقل') }}</dt><dd><bdi>{{ r.permit_number }}</bdi></dd></div>
+      <div><dt>{{ t('Material', 'المادة') }}</dt><dd>{{ ar() ? r.material_ar : r.material_en }}</dd></div>
+      <div><dt>{{ t('Registered quantity', 'الكمية المسجّلة') }}</dt><dd>{{ r.quantity_kg }} {{ t('kg', 'كغ') }}</dd></div>
+    </dl>
     @if (r.received_at) {
       <ct-warehouse-receipt [at]="r.received_at" [ar]="ar()" />
       <p>{{ t('Received by', 'أكّد الاستلام') }} · <bdi>{{ r.received_by }}</bdi></p>

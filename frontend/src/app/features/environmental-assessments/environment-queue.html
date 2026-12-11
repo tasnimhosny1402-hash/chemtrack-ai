@@ -13,6 +13,6 @@
             <td><span class="badge" [class.b-ok]="r.assessed" [class.b-warn]="!r.assessed">{{ r.assessed ? t('Recorded', 'مسجّل') : t('Awaiting assessment', 'بانتظار التقييم') }}</span></td></tr>
         }
       </tbody></table></div>
-    } @else { <p>{{ t('No escalated reports in your jurisdiction.', 'لا توجد بلاغات مصعّدة ضمن نطاق اختصاصك.') }}</p> }
+    } @else { <p class="sheet-empty">{{ t('No escalated reports in your jurisdiction.', 'لا توجد بلاغات مصعّدة ضمن نطاق اختصاصك.') }}</p> }
   } @else if (busy()) { <p role="status">{{ t('Loading…', 'جارٍ التحميل…') }}</p> }
 </section>

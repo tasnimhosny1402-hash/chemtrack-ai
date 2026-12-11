@@ -1,27 +1,24 @@
-<section class="card card-b stack">
-  @if (selected(); as item) {
-    <section class="stack-s">
-      <h1>
-        <bdi>{{ item.registration_number }}</bdi> · {{ item.reference }}
-      </h1>
-      <p>
-        {{ t('Importer license', 'ترخيص المستورد') }} ·
-        <bdi>{{ item.evidence.importer_license.number }}</bdi> · {{ t('Expires', 'ينتهي في') }}
-        <bdi>{{ item.evidence.importer_license.expires_on }}</bdi>
-      </p>
-      <p>
-        {{ t('Material', 'المادة') }} · {{ name(item.evidence.material_id) }} · UN
-        {{ item.evidence.material_id.un_number }} · {{ item.quantity_kg }} {{ t('kg', 'كغ') }}
-      </p>
-      <p>{{ t('Warehouse', 'المستودع') }} · {{ name(item.evidence.warehouse_id) }}</p>
-      <p>{{ t('Carrier', 'شركة النقل') }} · {{ name(item.evidence.carrier_id) }}</p>
-      <p>
-        {{ t('Vehicle', 'المركبة') }} · {{ name(item.evidence.vehicle_id) }} ·
-        <bdi>{{ item.evidence.vehicle_id.id }}</bdi>
-      </p>
-      <p>{{ t('Driver', 'السائق') }} · {{ name(item.evidence.driver_id) }}</p>
+@if (selected(); as item) {
+  <a class="record-back" routerLink="/workspace/customs">
+    <ct-icon aria-hidden="true" [icon]="{ name: ar() ? 'arrowR' : 'arrowL', size: 16 }" />{{ t('Back to review queue', 'العودة إلى قائمة المراجعة') }}
+  </a>
+  <section class="card workspace-sheet">
+    <header class="sheet-heading">
+      <div class="record-title">
+        <h1><bdi>{{ item.registration_number }}</bdi></h1>
+        <p>{{ t('Reference', 'المرجع') }} · <bdi>{{ item.reference }}</bdi></p>
+      </div>
+      <ct-shipment-status status="pending_customs" [ar]="ar()" />
+    </header>
+    <dl class="record-facts">
+      <div><dt>{{ t('Importer', 'المستورد') }}</dt><dd><bdi>{{ item.importer }}</bdi></dd></div>
+      <div><dt>{{ t('Importer license', 'ترخيص المستورد') }}</dt><dd><bdi>{{ item.evidence.importer_license.number }}</bdi>
+        <small>{{ t('Expires', 'ينتهي في') }} <bdi>{{ item.evidence.importer_license.expires_on }}</bdi></small></dd></div>
+    </dl>
+    <ct-shipment-transport-facts [material]="item.evidence.material_id" [quantity]="item.quantity_kg" [origin]="item.origin"
+      [warehouse]="item.evidence.warehouse_id" [carrier]="item.evidence.carrier_id" [vehicle]="item.evidence.vehicle_id" [driver]="item.evidence.driver_id" />
       @if (returning()) {
-        <form class="stack-s" (submit)="$event.preventDefault(); decide(item, reason())">
+        <form class="sheet-body" (submit)="$event.preventDefault(); decide(item, reason())">
           <label class="fld">
             {{ t('Reason for return', 'سبب الإرجاع') }}
             <textarea
@@ -34,7 +31,7 @@
               [disabled]="busy()"
             ></textarea>
           </label>
-          <div class="row-wrap">
+          <div class="sheet-actions">
             <button class="btn btn-warn" [disabled]="busy() || !reason().trim()">
               {{ t('Send back to importer', 'إرجاع إلى المستورد') }}
             </button>
@@ -49,7 +46,7 @@
           </div>
         </form>
       } @else {
-        <div class="row-wrap">
+        <div class="sheet-actions">
           @if (mayApprove()) {
             <button class="btn btn-ok" [disabled]="busy()" (click)="decide(item)">
               {{ t('Approve shipment', 'اعتماد الشحنة') }}
@@ -62,6 +59,5 @@
           }
         </div>
       }
-    </section>
-  }
-</section>
+  </section>
+}

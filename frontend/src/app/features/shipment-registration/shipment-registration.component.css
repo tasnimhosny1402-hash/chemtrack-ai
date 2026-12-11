@@ -18,9 +18,6 @@
   min-inline-size: 0;
   align-items: start;
 }
-.reload {
-  align-self: flex-start;
-}
 .return-note {
   padding: .75rem 1rem;
   border-inline-start: 3px solid var(--amber);

@@ -1,11 +1,11 @@
-<section class="card card-b stack">
+<section class="card workspace-sheet">
   <header class="sheet-heading">
     <h1>{{ t('Customs review queue', 'قائمة المراجعة الجمركية') }}</h1>
     <button ctRefresh [ar]="ar()" [busy]="busy()" (click)="refresh()"></button>
   </header>
   @if (cases(); as rows) {
     @if (!rows.length) {
-      <p>
+      <p class="sheet-empty">
         {{
           t(
             'No shipments awaiting review in your assigned jurisdictions.',

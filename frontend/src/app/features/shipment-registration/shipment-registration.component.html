@@ -1,62 +1,41 @@
 @if (current(); as row) {
   @if (directory(); as dir) {
     @if (fields(); as f) {
-      <section class="card card-b stack">
-        <h1>{{ row.reference }}</h1>
-        <p>
-          <bdi>{{ row.registration_number }}</bdi> <ct-shipment-status [status]="row.status" [ar]="ar()" />
-        </p>
-        @if (row.status === 'customs_approved') {
-          <p>{{ t('Transport permit', 'تصريح النقل') }} ·
-            <bdi>{{ row.permit_number ?? t('Awaiting issuance', 'بانتظار الإصدار') }}</bdi>
-          </p>
-        }
-        @if (row.received_at) { <ct-warehouse-receipt [at]="row.received_at" [ar]="ar()" />
-          <p><a class="btn btn-outline" [routerLink]="['/workspace/shipments', row.id, 'delivery']">{{ t('Final delivery', 'التسليم النهائي') }}</a></p>
-        }
-        @if (row.return_reason) {
-          <div class="return-note">
-            <strong>{{ t('Reason for return', 'سبب الإرجاع') }}</strong>
-            <p dir="auto">{{ row.return_reason }}</p>
+      <a class="record-back" routerLink="/workspace/shipments">
+        <ct-icon aria-hidden="true" [icon]="{ name: ar() ? 'arrowR' : 'arrowL', size: 16 }" />{{ t('Back to my shipments', 'العودة إلى شحناتي') }}
+      </a>
+      <section class="card workspace-sheet">
+        <header class="sheet-heading">
+          <div class="record-title">
+            <h1><bdi>{{ row.registration_number || row.reference }}</bdi></h1>
+            @if (row.registration_number) { <p>{{ t('Reference', 'المرجع') }} · <bdi>{{ row.reference }}</bdi></p> }
           </div>
+          <ct-shipment-status [status]="row.status" [ar]="ar()" />
+        </header>
+        @if (row.return_reason) {
+          <div class="return-note"><strong>{{ t('Reason for return', 'سبب الإرجاع') }}</strong><p dir="auto">{{ row.return_reason }}</p></div>
         }
-        <p>
-          {{ t('Importer', 'المستورد') }} · {{ session.user()?.organization }}
-          @if (dir.importer_license; as license) {
-            · <bdi>{{ license.number }} · {{ license.expires_on }}</bdi>
-          } @else {
-            · {{ t('Importer license pending', 'لم يسجّل ترخيص المستورد بعد') }}
+        <dl class="record-facts">
+          <div><dt>{{ t('Importer', 'المستورد') }}</dt><dd><bdi>{{ session.user()?.organization }}</bdi></dd></div>
+          <div><dt>{{ label('importer_license') }}</dt><dd>
+            @if (dir.importer_license; as license) {
+              <bdi>{{ license.number }}</bdi><small>{{ t('Expires', 'ينتهي في') }} <bdi>{{ license.expires_on }}</bdi></small>
+            } @else { {{ t('Pending registration', 'بانتظار التسجيل') }} }
+          </dd></div>
+          @if (row.status === 'customs_approved') {
+            <div><dt>{{ t('Transport permit', 'تصريح النقل') }}</dt><dd><bdi>{{ row.permit_number ?? t('Awaiting issuance', 'بانتظار الإصدار') }}</bdi></dd></div>
           }
-        </p>
-        @if (dir.sample_data) {
-          <p class="small muted">
-            {{
-              t(
-                'The local material, warehouse and fleet registers contain sample records.',
-                'سجلات المواد والمستودعات والأسطول المحلية تحتوي على بيانات تجريبية.'
-              )
-            }}
-          </p>
+        </dl>
+        @if (row.received_at) {
+          <ct-warehouse-receipt [at]="row.received_at" [ar]="ar()" />
+          <div><a class="btn btn-outline" [routerLink]="['/workspace/shipments', row.id, 'delivery']">{{ t('Final delivery', 'التسليم النهائي') }}</a></div>
         }
         @if (!editable(row)) {
-          <p>
-            {{ label('quantity_kg') }} · <bdi>{{ row.quantity_kg }}</bdi>
-          </p>
-          <button
-            class="btn btn-outline reload"
-            (click)="showDetails.set(!showDetails())"
-            [attr.aria-expanded]="showDetails()"
-          >
-            {{
-              showDetails()
-                ? t('Hide transport details', 'إخفاء تفاصيل النقل')
-                : t('View transport details', 'عرض تفاصيل النقل')
-            }}
-          </button>
-        }
-        @if (editable(row) || showDetails()) {
-          <fieldset class="fgrid" [disabled]="busy() || conflict() || !editable(row) || !permitted('edit')">
-            <legend>{{ t('Transport request', 'طلب النقل') }}</legend>
+          <ct-shipment-transport-facts [material]="material()" [quantity]="row.quantity_kg" [origin]="row.origin"
+            [warehouse]="warehouse()" [carrier]="carrierEntry()" [vehicle]="vehicleEntry()" [driver]="driverEntry()" />
+        } @else {
+          <fieldset class="record-panel fgrid" [disabled]="busy() || conflict() || !permitted('edit')">
+            <legend>{{ t('Cargo and route', 'الحمولة والمسار') }}</legend>
             <label class="fld"
               >{{ label('material_id') }}
               <select #materialInput (change)="change('material_id', materialInput.value || null)">
@@ -108,6 +87,9 @@
                 <small>{{ t('Destination', 'الوجهة') }} · {{ ar() ? w.location_ar : w.location_en }}</small>
               }
             </label>
+          </fieldset>
+          <fieldset class="record-panel fgrid" [disabled]="busy() || conflict() || !permitted('edit')">
+            <legend>{{ t('Transport details', 'تفاصيل النقل') }}</legend>
             <label class="fld"
               >{{ label('carrier_id') }}
               <select #carrier (change)="change('carrier_id', carrier.value || null)">
@@ -161,9 +143,9 @@
           </p>
           <button ctRefresh [ar]="ar()" [busy]="busy()" [label]="t('Reload current record', 'تحميل أحدث نسخة')" (click)="refresh()"></button>
         } @else if (editable(row)) {
-          <div class="row-wrap">
+          <div class="sheet-actions">
             @if (permitted('edit')) {
-              <button class="btn btn-primary" [disabled]="busy() || !dirty()" (click)="save()">
+              <button class="btn btn-outline" [disabled]="busy() || !dirty()" (click)="save()">
                 {{ t('Save changes', 'حفظ التغييرات') }}
               </button>
               @if (dirty()) {
@@ -182,6 +164,9 @@
               </button>
             }
           </div>
+        }
+        @if (dir.sample_data) {
+          <p class="small muted">{{ t('Sample material, warehouse and fleet records.', 'بيانات المواد والمستودعات والأسطول تجريبية.') }}</p>
         }
         @if (row.verification_token; as token) { <ct-verification-qr [token]="token" [ar]="ar()" /> }
       </section>

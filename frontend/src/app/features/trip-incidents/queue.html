@@ -13,6 +13,6 @@
             <td><span class="badge" [class.b-ok]="r.status==='closed'" [class.b-warn]="r.status!=='closed'">{{ states[r.status][ar() ? 1 : 0] }}</span></td></tr>
         }
       </tbody></table></div>
-    } @else { <p>{{ t('No reports in your response area.', 'لا توجد بلاغات ضمن نطاق استجابتك.') }}</p> }
+    } @else { <p class="sheet-empty">{{ t('No reports in your response area.', 'لا توجد بلاغات ضمن نطاق استجابتك.') }}</p> }
   } @else if (busy()) { <p role="status">{{ t('Loading reports…', 'جارٍ تحميل البلاغات…') }}</p> }
 </section>

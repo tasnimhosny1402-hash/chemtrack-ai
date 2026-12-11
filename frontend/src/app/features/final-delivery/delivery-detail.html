@@ -8,7 +8,7 @@
   @if (row(); as d) {
     <p role="status"><span class="badge" [class.b-ok]="d.status === 'delivered'" [class.b-warn]="d.status !== 'delivered'">
       {{ states[d.status][ar() ? 1 : 0] }}</span></p>
-    <dl class="sheet-fields delivery-facts">
+    <dl class="record-facts">
       <div><dt>{{ t('Material', 'المادة') }}</dt><dd>{{ ar() ? d.material_ar : d.material_en }}</dd></div>
       <div><dt>{{ t('Shipment quantity', 'كمية الشحنة') }}</dt><dd>{{ d.quantity_kg }} {{ t('kg', 'كغ') }}</dd></div>
       <div><dt>{{ t('Warehouse', 'المستودع') }}</dt><dd>{{ ar() ? d.warehouse_ar : d.warehouse_en }}</dd></div>
@@ -29,7 +29,7 @@
           @for (recipient of recipients(); track recipient.id) { <option [value]="recipient.id">{{ recipient.name }}</option> }
         </select>
       </label>
-      @if (!recipients().length) { <p>{{ t('No recipient organizations with active accounts.', 'لا توجد جهات مستلمة لديها حسابات نشطة.') }}</p> }
+      @if (!recipients().length) { <p class="sheet-empty">{{ t('No recipient organizations with active accounts.', 'لا توجد جهات مستلمة لديها حسابات نشطة.') }}</p> }
       <footer class="sheet-actions"><button class="btn btn-primary" [disabled]="!selected() || busy()" (click)="act()">{{ t('Request delivery', 'طلب التسليم') }}</button></footer>
     }
     @if (view === 'warehouse') {

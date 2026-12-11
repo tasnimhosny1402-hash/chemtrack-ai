@@ -1,7 +1,5 @@
-.delivery-facts, .delivery-facts dd, .handoff ol { margin: 0; }
-.delivery-facts { align-items: start; }
-.delivery-facts dt, .handoff small { color: var(--ink-2); font-size: .875rem; }
-.delivery-facts dd { margin-block-start: .2rem; font-weight: 600; }
+.handoff ol { margin: 0; }
+.handoff small { color: var(--ink-2); font-size: .875rem; }
 .handoff h2 { font-size: 1.1rem; margin-block-end: .6rem; }
 .handoff ol { list-style: none; padding: 0; }
 .handoff li { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .25rem .8rem; padding-block: .45rem; border-block-end: 1px solid var(--line); }

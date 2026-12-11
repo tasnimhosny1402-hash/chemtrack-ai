@@ -19,8 +19,8 @@
   .tbl .cellsub.compact-time { display: block; }
 }
 
-.stock-total { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .5rem; }
+.stock-total { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 8rem), 1fr)); gap: .75rem; }
 @media (max-width: 42rem) {
-  .stock-total { grid-template-columns: repeat(auto-fit, minmax(5rem, 1fr)); }
+  .stock-total dd { white-space: normal; overflow-wrap: anywhere; }
   .stock-total dd { font-size: 1.3rem; }
 }

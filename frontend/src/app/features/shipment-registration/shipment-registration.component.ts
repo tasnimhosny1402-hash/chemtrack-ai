@@ -1,3 +1,5 @@
+import { IconComponent } from '../../shared/presentation';
+import { ShipmentTransportFacts } from './shipment-transport-facts';
 import { RefreshButton } from '../../shared/refresh-button';
 import { VerificationQrComponent } from '../verification/verification-qr.component';
 import { ActivatedRoute, RouterLink } from '@angular/router';
@@ -40,7 +42,7 @@ const FIELD_ERRORS: Record<string, [string, string]> = {
 
 @Component({
   selector: 'ct-shipment-registration',
-  imports: [RefreshButton, VerificationQrComponent, RouterLink, ShipmentStatusComponent, WarehouseReceiptComponent],
+  imports: [IconComponent, ShipmentTransportFacts, RefreshButton, VerificationQrComponent, RouterLink, ShipmentStatusComponent, WarehouseReceiptComponent],
   templateUrl: './shipment-registration.component.html',
   styleUrl: './shipment-registration.component.css',
 })
@@ -52,7 +54,6 @@ export class ShipmentRegistrationComponent extends WorkspacePage implements OnIn
   readonly fields = signal<Fields | null>(null);
   readonly dirty = signal(false);
   readonly busy = signal(false);
-  readonly showDetails = signal(false);
   readonly conflict = signal(false);
   readonly errors = signal<[string, string][]>([]);
   readonly material = computed(() =>
@@ -67,6 +68,9 @@ export class ShipmentRegistrationComponent extends WorkspacePage implements OnIn
   readonly drivers = computed(
     () => this.directory()?.drivers.filter((x) => x.carrier_id === this.fields()?.carrier_id) ?? [],
   );
+  readonly carrierEntry = computed(() => this.directory()?.carriers.find(x => x.id === this.fields()?.carrier_id));
+  readonly vehicleEntry = computed(() => this.directory()?.vehicles.find(x => x.id === this.fields()?.vehicle_id));
+  readonly driverEntry = computed(() => this.directory()?.drivers.find(x => x.id === this.fields()?.driver_id));
   editable(row: Shipment) {
     return row.status === 'draft' || row.status === 'returned';
   }

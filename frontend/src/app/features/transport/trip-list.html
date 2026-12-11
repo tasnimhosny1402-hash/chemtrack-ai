@@ -35,6 +35,6 @@
   } @else if (busy()) {
     <p role="status">{{ t('Loading shipments…', 'جارٍ تحميل الشحنات…') }}</p>
   } @else if (loaded()) {
-    <p>{{ view === 'fleet' ? t('No permitted shipments for this fleet.', 'لا توجد شحنات مصرّحة لهذا الأسطول.') : t('No trips assigned to you.', 'لا توجد رحلات مسندة إليك.') }}</p>
+    <p class="sheet-empty">{{ view === 'fleet' ? t('No permitted shipments for this fleet.', 'لا توجد شحنات مصرّحة لهذا الأسطول.') : t('No trips assigned to you.', 'لا توجد رحلات مسندة إليك.') }}</p>
   }
 </section>
