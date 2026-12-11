@@ -33,7 +33,7 @@ export type MapTrip = Pick<Detail, 'id' | 'origin' | 'destination_ar' | 'destina
       <div #canvas class="canvas" [hidden]="failed()"></div>
       @if (map(); as openMap) {
         <ul class="map-key" [attr.aria-label]="ar() ? 'مفتاح الخريطة' : 'Map legend'">
-          <li><img src="/images/truck-top.svg" alt="">{{ ar() ? 'الشاحنة' : 'Truck' }}</li>
+          <li><img src="/images/truck-location.svg" alt="">{{ ar() ? 'الشاحنة' : 'Truck' }}</li>
           <li><img src="/images/map-checkpoint.svg" alt="">{{ ar() ? 'نقطة مرور' : 'Checkpoint' }}</li>
           <li><img src="/images/map-start.svg" alt="">{{ ar() ? 'البداية' : 'Start' }}</li>
           <li><img src="/images/map-destination.svg" alt="">{{ ar() ? 'الوجهة' : 'Destination' }}</li>
