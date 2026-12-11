@@ -14,7 +14,7 @@
     "@angular/core": "22.3.3",
     "@angular/platform-browser": "22.3.3",
     "@angular/router": "22.3.3",
-    "@fontsource/ibm-plex-sans-arabic": "5.3.1",
+    "@fontsource-variable/noto-sans-arabic": "5.3.1",
     "chart.js": "4.4.1",
     "dompurify": "3.5.1",
     "qrcode-generator": "1.4.4",
