@@ -1,6 +1,6 @@
 import { ActivatedRoute } from '@angular/router';
 import { WorkspacePage } from '../workspace/workspace-page';
-import { shipmentStatus } from './shipment-status';
+import { ShipmentStatusComponent } from './shipment-status.component';
 import { Component, computed, inject, OnInit, signal } from '@angular/core';
 import { ApiError } from '../workspace/workspace-api';
 import {
@@ -37,6 +37,7 @@ const FIELD_ERRORS: Record<string, [string, string]> = {
 
 @Component({
   selector: 'ct-shipment-registration',
+  imports: [ShipmentStatusComponent],
   templateUrl: './shipment-registration.component.html',
   styleUrl: './shipment-registration.component.css',
 })
@@ -65,9 +66,6 @@ export class ShipmentRegistrationComponent extends WorkspacePage implements OnIn
   );
   editable(row: Shipment) {
     return row.status === 'draft' || row.status === 'returned';
-  }
-  statusLabel(status: Shipment['status']) {
-    return shipmentStatus(status, this.ar());
   }
   label(key: string) {
     const pair = FIELD_LABELS[key as keyof typeof FIELD_LABELS];

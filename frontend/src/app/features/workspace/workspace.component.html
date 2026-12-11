@@ -8,7 +8,7 @@
     @if (!session.user()) {
       <a href="/">{{ t('Bilingual demo', 'العرض التجريبي') }}</a>
     }
-    <button class="btn" (click)="session.setLanguage(!ar())">{{ ar() ? 'English' : 'العربية' }}</button>
+    <button class="btn btn-outline" (click)="session.setLanguage(!ar())">{{ ar() ? 'English' : 'العربية' }}</button>
     @if (session.user()) {
       <button class="btn" [disabled]="session.busy()" (click)="session.logout()">
         {{ t('Sign out', 'تسجيل الخروج') }}
@@ -66,10 +66,10 @@
     </aside>
     <main class="workspace-content">
       @if (session.error()) {
-        <p class="notice" role="alert">{{ session.error() }}</p>
+        <p class="notice crit" role="alert">{{ session.error() }}</p>
       }
       @if (session.message()) {
-        <p class="notice" role="status">{{ session.message() }}</p>
+        <p class="notice info" role="status">{{ session.message() }}</p>
       }
       <router-outlet />
     </main>

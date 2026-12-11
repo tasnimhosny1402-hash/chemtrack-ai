@@ -22,7 +22,7 @@
                 <bdi>{{ row.registration_number ?? '—' }}</bdi>
               </td>
               <td>
-                {{ statusLabel(row.status) }}
+                <ct-shipment-status [status]="row.status" [ar]="ar()" />
               </td>
             </tr>
           }
@@ -33,6 +33,6 @@
     <p>{{ t('Your organization has no shipments yet.', 'لا توجد شحنات لجهتك حتى الآن.') }}</p>
   }
   @if (!busy()) {
-    <button class="btn reload" (click)="refresh()">{{ t('Reload shipments', 'إعادة تحميل الشحنات') }}</button>
+    <button class="btn btn-outline reload" (click)="refresh()">{{ t('Reload shipments', 'إعادة تحميل الشحنات') }}</button>
   }
 </section>

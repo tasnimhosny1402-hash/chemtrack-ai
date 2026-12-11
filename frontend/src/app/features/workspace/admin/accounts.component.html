@@ -11,13 +11,15 @@
         <strong>{{ a.username }}</strong> · {{ orgName(a.organization_id) }}
         <p>
           @for (r of a.roles; track r) {
-            <span class="chip">{{ roleName(r, ar()) }}</span>
+            <span class="tag">{{ roleName(r, ar()) }}</span>
           }
-          {{ a.active ? t('Active', 'نشط') : t('Disabled', 'معطّل') }}
+          <span class="badge" [class.b-ok]="a.active" [class.b-muted]="!a.active">
+            {{ a.active ? t('Active', 'نشط') : t('Disabled', 'معطّل') }}
+          </span>
         </p>
       </div>
       @if (a.id !== session.user()?.id) {
-        <button class="btn" (click)="editing.set(editing() === a.id ? '' : a.id)">
+        <button class="btn btn-outline" (click)="editing.set(editing() === a.id ? '' : a.id)">
           {{ t('Edit access', 'تعديل الصلاحيات') }}
         </button>
       }
@@ -39,7 +41,7 @@
             t('Account enabled', 'الحساب مفعّل')
           }}</label
         >
-        <button class="btn btn-primary" [disabled]="saving()">
+        <button class="btn btn-warn" [disabled]="saving()">
           {{ t('Save access and revoke sessions', 'حفظ التغييرات وإنهاء الجلسات') }}
         </button>
       </form>

@@ -2,10 +2,10 @@ import { Component, OnInit, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { WorkspacePage } from '../workspace/workspace-page';
 import { registrationApi, type Shipment } from './registration-api';
-import { shipmentStatus } from './shipment-status';
+import { ShipmentStatusComponent } from './shipment-status.component';
 
 @Component({
-  imports: [RouterLink],
+  imports: [RouterLink, ShipmentStatusComponent],
   templateUrl: './shipment-list.component.html',
   styleUrl: './shipment-registration.component.css',
 })
@@ -13,9 +13,6 @@ export class ShipmentListPage extends WorkspacePage implements OnInit {
   readonly rows = signal<Shipment[]>([]);
   readonly loaded = signal(false);
   readonly busy = signal(false);
-  statusLabel(status: Shipment['status']) {
-    return shipmentStatus(status, this.ar());
-  }
   ngOnInit() {
     void this.refresh();
   }

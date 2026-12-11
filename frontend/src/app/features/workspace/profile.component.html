@@ -11,7 +11,7 @@
       <dt>{{ t('Roles', 'الأدوار') }}</dt>
       <dd>
         @for (role of user.roles; track role) {
-          <span class="chip">{{ roleName(role, ar()) }}</span>
+          <span class="badge b-info">{{ roleName(role, ar()) }}</span>
         }
       </dd>
     </dl>
@@ -28,6 +28,6 @@
       >{{ t('New password (8 or more characters)', 'كلمة المرور الجديدة (٨ أحرف على الأقل)')
       }}<input name="new" type="password" autocomplete="new-password" minlength="8" maxlength="128" required
     /></label>
-    <button class="btn" [disabled]="session.busy()">{{ t('Change password', 'تغيير كلمة المرور') }}</button>
+    <button class="btn btn-primary" [disabled]="session.busy()">{{ t('Change password', 'تغيير كلمة المرور') }}</button>
   </form>
 </section>

@@ -4,7 +4,7 @@
       <section class="card card-b stack">
         <h1>{{ row.reference }}</h1>
         <p>
-          <bdi>{{ row.registration_number }}</bdi> {{ statusLabel(row.status) }}
+          <bdi>{{ row.registration_number }}</bdi> <ct-shipment-status [status]="row.status" [ar]="ar()" />
         </p>
         @if (row.return_reason) {
           <div class="return-note">
@@ -35,7 +35,7 @@
             {{ label('quantity_kg') }} · <bdi>{{ row.quantity_kg }}</bdi>
           </p>
           <button
-            class="btn reload"
+            class="btn btn-outline reload"
             (click)="showDetails.set(!showDetails())"
             [attr.aria-expanded]="showDetails()"
           >
@@ -136,14 +136,14 @@
           </fieldset>
         }
         @if (errors().length) {
-          <ul role="alert">
+          <ul class="validation-errors" role="alert">
             @for (error of errors(); track error[0]) {
               <li>{{ label(error[0]) }} · {{ explain(error[1]) }}</li>
             }
           </ul>
         }
         @if (conflict()) {
-          <p role="alert">
+          <p class="notice warn" role="alert">
             {{
               t(
                 'This shipment changed. Reload its latest revision to continue.',
@@ -151,17 +151,17 @@
               )
             }}
           </p>
-          <button class="btn" [disabled]="busy()" (click)="refresh()">
+          <button class="btn btn-outline" [disabled]="busy()" (click)="refresh()">
             {{ t('Reload current record', 'تحميل أحدث نسخة') }}
           </button>
         } @else if (editable(row)) {
           <div class="row-wrap">
             @if (permitted('edit')) {
-              <button class="btn" [disabled]="busy() || !dirty()" (click)="save()">
+              <button class="btn btn-primary" [disabled]="busy() || !dirty()" (click)="save()">
                 {{ t('Save changes', 'حفظ التغييرات') }}
               </button>
               @if (dirty()) {
-                <button class="btn" [disabled]="busy()" (click)="open(row)">
+                <button class="btn btn-warn" [disabled]="busy()" (click)="open(row)">
                   {{ t('Discard edits', 'تجاهل التعديلات') }}
                 </button>
               }

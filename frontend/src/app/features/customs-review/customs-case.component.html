@@ -35,7 +35,7 @@
             ></textarea>
           </label>
           <div class="row-wrap">
-            <button class="btn btn-primary" [disabled]="busy() || !reason().trim()">
+            <button class="btn btn-warn" [disabled]="busy() || !reason().trim()">
               {{ t('Send back to importer', 'إرجاع إلى المستورد') }}
             </button>
             <button
@@ -51,12 +51,12 @@
       } @else {
         <div class="row-wrap">
           @if (mayApprove()) {
-            <button class="btn btn-primary" [disabled]="busy()" (click)="decide(item)">
+            <button class="btn btn-ok" [disabled]="busy()" (click)="decide(item)">
               {{ t('Approve shipment', 'اعتماد الشحنة') }}
             </button>
           }
           @if (mayReturn()) {
-            <button class="btn" [disabled]="busy()" (click)="returning.set(true)">
+            <button class="btn btn-warn" [disabled]="busy()" (click)="returning.set(true)">
               {{ t('Return for correction', 'إرجاع للتعديل') }}
             </button>
           }
