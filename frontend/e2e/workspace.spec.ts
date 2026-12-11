@@ -1,7 +1,10 @@
 import { expect, test, type Locator } from '@playwright/test';
 import { randomBytes, randomUUID } from 'node:crypto';
 
-async function expectIconLeftOfText(action: Locator) {
+async function expectSessionActionStyle(action: Locator) {
+  await expect(action).toHaveCSS('text-decoration-line', 'none');
+  await action.hover();
+  await expect(action).toHaveCSS('text-decoration-line', 'none');
   const icon = await action.locator('svg').boundingBox();
   const label = await action.locator('span').boundingBox();
   expect(icon).not.toBeNull();
@@ -104,7 +107,7 @@ test('administration, role catalog and persistent importer sign-in work in both 
   await link('My shipments').click();
   const number = await page.getByRole('cell', { name: /CT-\d{4}-\d+/ }).innerText();
   await page.getByRole('button', { name: 'العربية' }).click();
-  await expectIconLeftOfText(page.getByRole('button', { name: 'تسجيل الخروج', exact: true }));
+  await expectSessionActionStyle(page.getByRole('button', { name: 'تسجيل الخروج', exact: true }));
   await page.reload();
   await expect(page.locator('html')).toHaveAttribute('dir', 'rtl');
   await expect(page.getByRole('heading', { name: 'شحناتي' })).toBeVisible();
@@ -220,10 +223,10 @@ test('appearance overrides the system across the demo, sign-in and page reloads'
 test('sign-in icon stays left of the label on the bilingual landing page', async ({ page }) => {
   await page.goto('/');
   const toggleLanguage = page.locator('.l-head [data-a="lang"]');
-  await expectIconLeftOfText(page.getByRole('link', { name: 'Sign in', exact: true }));
+  await expectSessionActionStyle(page.getByRole('link', { name: 'Sign in', exact: true }));
   await toggleLanguage.click();
   const signIn = page.getByRole('link', { name: 'تسجيل الدخول', exact: true });
-  await expectIconLeftOfText(signIn);
+  await expectSessionActionStyle(signIn);
   await page.setViewportSize({ width: 375, height: 800 });
-  await expectIconLeftOfText(signIn);
+  await expectSessionActionStyle(signIn);
 });

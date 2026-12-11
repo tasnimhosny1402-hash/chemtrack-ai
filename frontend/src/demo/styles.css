@@ -791,7 +791,7 @@ button.rs:hover{border-color:var(--line-2)}
 @media (max-width:640px){.btn{white-space:normal;text-align:center}}
 .btn.lang-btn{inline-size:2.75rem;block-size:2.75rem;flex:none;padding:0}
 .btn.lang-btn{font-weight:700}
-.btn.session-action{min-block-size:2.75rem;padding-inline:.8rem;white-space:nowrap}
+.btn.session-action{min-block-size:2.75rem;padding-inline:.8rem;white-space:nowrap;text-decoration:none}
 .session-action:dir(rtl){flex-direction:row-reverse}
 .session-action:dir(rtl) .ic{transform:scaleX(-1)}
 html[lang="ar"] .lang-btn{font-family:"IBM Plex Sans",system-ui,sans-serif}
