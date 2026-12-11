@@ -159,9 +159,7 @@
               )
             }}
           </p>
-          <button class="btn btn-outline" [disabled]="busy()" (click)="refresh()">
-            {{ t('Reload current record', 'تحميل أحدث نسخة') }}
-          </button>
+          <button ctRefresh [ar]="ar()" [busy]="busy()" [label]="t('Reload current record', 'تحميل أحدث نسخة')" (click)="refresh()"></button>
         } @else if (editable(row)) {
           <div class="row-wrap">
             @if (permitted('edit')) {

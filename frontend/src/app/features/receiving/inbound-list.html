@@ -1,7 +1,7 @@
 <section class="card workspace-sheet">
   <header class="sheet-heading">
     <h1>{{ t('Inbound shipments', 'الشحنات الواردة') }}</h1>
-    <button class="btn btn-outline" [disabled]="loading()" (click)="refresh()">{{ t('Refresh', 'تحديث') }}</button>
+    <button ctRefresh [ar]="ar()" [busy]="loading()" (click)="refresh()"></button>
   </header>
   @if (loading()) { <p role="status">{{ t('Loading shipments…', 'جارٍ تحميل الشحنات…') }}</p> }
   @if (loaded() && rows().length) {

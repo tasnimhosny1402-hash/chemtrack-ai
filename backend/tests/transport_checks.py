@@ -44,6 +44,7 @@ def verify_transport(admin, public, clients, shipment, draft, password, sql):
     assert fleet.call("GET", fleet_path)["status"] is None
     assert driver.call("GET", "transport/trips") == []
     fleet.call("POST", "transport/fleet/" + draft["id"] + "/assign", 404)
+    assert other.call("GET", "reports/fleet")["rows"] == []
     other.call("GET", fleet_path, 404)
     other.call("POST", fleet_path + "/assign", 404)
 

@@ -1,10 +1,8 @@
 <section class="card card-b stack">
-  <div class="row-wrap">
+  <header class="sheet-heading">
     <h1>{{ t('Customs review queue', 'قائمة المراجعة الجمركية') }}</h1>
-    <button class="btn btn-outline" (click)="refresh()" [disabled]="busy()">
-      {{ t('Refresh queue', 'تحديث القائمة') }}
-    </button>
-  </div>
+    <button ctRefresh [ar]="ar()" [busy]="busy()" (click)="refresh()"></button>
+  </header>
   @if (cases(); as rows) {
     @if (!rows.length) {
       <p>

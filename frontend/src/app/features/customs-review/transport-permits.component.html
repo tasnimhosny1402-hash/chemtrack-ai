@@ -1,7 +1,7 @@
 <section class="card workspace-sheet">
   <header class="sheet-heading">
     <h1>{{ t('Transport permits', 'تصاريح النقل') }}</h1>
-    <button type="button" class="btn btn-outline" (click)="refresh()" [disabled]="busy()">{{ t('Refresh', 'تحديث') }}</button>
+    <button ctRefresh [ar]="ar()" [busy]="busy()" (click)="refresh()"></button>
   </header>
   @if (rows(); as cases) {
     @if (cases.length) {

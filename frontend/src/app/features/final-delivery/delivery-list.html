@@ -1,6 +1,6 @@
 <section class="card workspace-sheet">
   <header class="sheet-heading"><h1>{{ listTitle() }}</h1>
-    <button class="btn btn-outline" [disabled]="busy()" (click)="refresh()">{{ t('Refresh', 'تحديث') }}</button>
+    <button ctRefresh [ar]="ar()" [busy]="busy()" (click)="refresh()"></button>
   </header>
   @if (busy()) { <p role="status">{{ t('Loading orders…', 'جارٍ تحميل الطلبات…') }}</p> }
   @if (rows(); as orders) {

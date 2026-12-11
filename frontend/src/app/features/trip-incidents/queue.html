@@ -1,6 +1,6 @@
 <section class="card workspace-sheet">
   <header class="sheet-heading"><h1>{{ t('Incident reports', 'بلاغات الحوادث') }}</h1>
-    <button class="btn btn-outline" [disabled]="busy()" (click)="refresh()">{{ t('Refresh', 'تحديث') }}</button></header>
+    <button ctRefresh [ar]="ar()" [busy]="busy()" (click)="refresh()"></button></header>
   @if (rows(); as reports) {
     @if (reports.length) {
       <div class="tbl-wrap"><table class="tbl"><thead><tr>

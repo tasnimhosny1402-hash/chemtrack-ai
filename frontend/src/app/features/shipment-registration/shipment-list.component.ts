@@ -1,3 +1,4 @@
+import { RefreshButton } from '../../shared/refresh-button';
 import { Component, OnInit, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { WorkspacePage } from '../workspace/workspace-page';
@@ -5,7 +6,7 @@ import { registrationApi, type Shipment } from './registration-api';
 import { ShipmentStatusComponent } from './shipment-status.component';
 
 @Component({
-  imports: [RouterLink, ShipmentStatusComponent],
+  imports: [RefreshButton, RouterLink, ShipmentStatusComponent],
   templateUrl: './shipment-list.component.html',
   styleUrl: './shipment-registration.component.css',
 })

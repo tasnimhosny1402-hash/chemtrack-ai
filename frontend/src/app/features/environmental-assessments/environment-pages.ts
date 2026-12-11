@@ -1,3 +1,4 @@
+import { RefreshButton } from '../../shared/refresh-button';
 import { Component, inject, OnInit, signal } from '@angular/core';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { omanTime } from '../../shared/oman-time';
@@ -8,7 +9,7 @@ import { origins } from '../customs-review/customs-api';
 import { AssessmentSummary } from './assessment-summary';
 import { environmentApi, outcomes, type Outcome, type EnvironmentCase } from './environment-api';
 
-@Component({templateUrl: './environment-queue.html', imports: [RouterLink]})
+@Component({templateUrl: './environment-queue.html', imports: [RefreshButton, RouterLink]})
 export class EnvironmentalQueuePage extends WorkspacePage implements OnInit {
   readonly rows = signal<Awaited<ReturnType<typeof environmentApi.list>> | null>(null);
   readonly busy = signal(false);

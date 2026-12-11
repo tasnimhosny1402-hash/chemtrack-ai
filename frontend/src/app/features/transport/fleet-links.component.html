@@ -1,6 +1,6 @@
 <section class="workspace-sheet sheet-form card">
   <header class="sheet-heading"><h1>{{ t('Fleet links', 'ربط الأسطول') }}</h1>
-    <button class="btn btn-outline" [disabled]="busy()" (click)="refresh()">{{ t('Refresh', 'تحديث') }}</button>
+    <button ctRefresh [ar]="ar()" [busy]="busy()" (click)="refresh()"></button>
   </header>
   @if (registry(); as registry) {
     <form class="sheet-body" (submit)="save($event)">

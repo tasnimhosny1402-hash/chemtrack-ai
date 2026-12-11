@@ -70,6 +70,7 @@ def verify_receiving(admin, public, clients, shipment, draft, password, sql):
     staff.call("GET", detail, 404)
     staff.call("POST", receive, 404)
     assert staff.call("GET", stock)["materials"] == []
+    assert staff.call("GET", "reports/warehouse?shipment=" + shipment["registration_number"])["rows"] == []
     staff.call("GET", history, 404)
     admin.call("PUT", scope, 204, {"previous": "WH-02", "warehouse_id": "WH-01"})
     assert staff.call("GET", history) == ledger

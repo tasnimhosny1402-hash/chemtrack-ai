@@ -1,5 +1,7 @@
 <section class="card card-b stack">
-  <h1>{{ t('My shipments', 'شحناتي') }}</h1>
+  <header class="sheet-heading"><h1>{{ t('My shipments', 'شحناتي') }}</h1>
+    <button ctRefresh [ar]="ar()" [busy]="busy()" (click)="refresh()"></button>
+  </header>
   @if (rows().length) {
     <div class="tbl-wrap">
       <table class="tbl">
@@ -31,8 +33,5 @@
     </div>
   } @else if (loaded()) {
     <p>{{ t('Your organization has no shipments yet.', 'لا توجد شحنات لجهتك حتى الآن.') }}</p>
-  }
-  @if (!busy()) {
-    <button class="btn btn-outline reload" (click)="refresh()">{{ t('Reload shipments', 'إعادة تحميل الشحنات') }}</button>
   }
 </section>
