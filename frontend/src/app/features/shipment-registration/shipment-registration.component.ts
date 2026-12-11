@@ -1,3 +1,4 @@
+import { VerificationQrComponent } from '../verification/verification-qr.component';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { WarehouseReceiptComponent } from '../receiving/receipt.component';
 import { WorkspacePage } from '../workspace/workspace-page';
@@ -38,7 +39,7 @@ const FIELD_ERRORS: Record<string, [string, string]> = {
 
 @Component({
   selector: 'ct-shipment-registration',
-  imports: [RouterLink, ShipmentStatusComponent, WarehouseReceiptComponent],
+  imports: [VerificationQrComponent, RouterLink, ShipmentStatusComponent, WarehouseReceiptComponent],
   templateUrl: './shipment-registration.component.html',
   styleUrl: './shipment-registration.component.css',
 })

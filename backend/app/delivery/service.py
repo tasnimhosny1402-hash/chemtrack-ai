@@ -10,7 +10,7 @@ SCOPES = {
     "recipient": "d.recipient_id=%s AND d.released_at IS NOT NULL",
 }
 
-SELECT = """SELECT s.id,s.registration_number,s.quantity_kg,s.material_id,m.name_en AS material_en,
+SELECT = """SELECT s.id,s.registration_number,s.verification_token,s.quantity_kg,s.material_id,m.name_en AS material_en,
                    m.name_ar AS material_ar,w.name_en AS warehouse_en,w.name_ar AS warehouse_ar,
                    o.name AS recipient,d.requested_at,d.released_at,d.confirmed_at,
                    CASE WHEN d.confirmed_at IS NOT NULL THEN 'delivered'

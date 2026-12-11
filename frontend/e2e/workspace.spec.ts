@@ -298,6 +298,28 @@ test('administration, role catalog and persistent importer sign-in work in both 
   await page.reload();
   await expect(page.getByRole('button', { name: 'تأكيد الاستلام' })).toHaveCount(0);
   await expect(page.getByRole('status')).toContainText('استلمتها الجهة النهائية');
+  await page.getByText('رمز التحقق العام', { exact: true }).click();
+  const qr = page.getByRole('img', { name: 'رمز QR للتحقق من الشحنة' });
+  await expect(qr).toBeVisible();
+  expect(await qr.evaluate(img => (img as HTMLImageElement).naturalWidth)).toBeGreaterThan(100);
+  const verificationUrl = await link('فتح رابط التحقق').getAttribute('href');
+  const visitor = await page.context().browser()!.newContext({ viewport: { width: 375, height: 800 }, locale: 'en-GB' });
+  try {
+    const tab = await visitor.newPage();
+    const apiPaths: string[] = [];
+    tab.on('request', req => { if (new URL(req.url()).pathname.startsWith('/api/')) apiPaths.push(new URL(req.url()).pathname); });
+    await tab.goto(verificationUrl!);
+    await expect(tab.getByText(number, { exact: true })).toBeVisible();
+    await expect(tab.getByText('Receipt confirmed by final recipient')).toBeVisible();
+    await tab.getByRole('button', { name: 'العربية', exact: true }).click();
+    await expect(tab.getByText('أكّد المستلم النهائي الاستلام')).toBeVisible();
+    await expect(tab.locator('html')).toHaveAttribute('dir', 'rtl');
+    expect(await tab.locator('html').evaluate(el => el.scrollWidth <= el.clientWidth)).toBe(true);
+    expect(apiPaths).toEqual([new URL(verificationUrl!).pathname.replace('/verify/', '/api/public/verification/')]);
+    await tab.goto(new URL('/verify/' + randomUUID(), verificationUrl!).href);
+    await expect(tab.getByRole('alert')).toContainText('لا توجد شحنة مسجّلة');
+    await expect(tab.getByText(number, { exact: true })).toHaveCount(0);
+  } finally { await visitor.close(); }
   await switchAccount('user-warehouse', password!);
   await link('المخزون').click();
   await balanceRow.getByRole('link').click();

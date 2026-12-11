@@ -36,6 +36,7 @@ export interface Shipment extends Fields {
   return_reason: string | null;
   version: number;
   registration_number: string | null;
+  verification_token: string | null;
   submitted_at: string | null;
   permit_number: string | null;
   received_at: string | null;

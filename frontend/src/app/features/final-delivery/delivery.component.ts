@@ -1,3 +1,4 @@
+import { VerificationQrComponent } from '../verification/verification-qr.component';
 import { Component, inject, OnInit, signal } from '@angular/core';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { WorkspacePage } from '../workspace/workspace-page';
@@ -31,7 +32,7 @@ export class DeliveryListPage extends DeliveryPage implements OnInit {
   }
 }
 
-@Component({ templateUrl: './delivery-detail.html', styleUrl: './delivery.css', imports: [RouterLink] })
+@Component({ templateUrl: './delivery-detail.html', styleUrl: './delivery.css', imports: [RouterLink, VerificationQrComponent] })
 export class DeliveryDetailPage extends DeliveryPage implements OnInit {
   readonly id = this.route.snapshot.paramMap.get('id')!;
   readonly row = signal<Delivery | null>(null);

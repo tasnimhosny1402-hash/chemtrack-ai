@@ -1,0 +1,14 @@
+header, .brand-link, .controls { display: flex; align-items: center; gap: .65rem; }
+header { justify-content: space-between; padding: .7rem clamp(1rem, 4vw, 3rem); background: var(--surface); border-block-end: 1px solid var(--line); }
+.brand-link { color: var(--ink); text-decoration: none; }
+.controls button { min-height: 2.75rem; }
+main { max-inline-size: 35rem; margin: clamp(1.25rem, 8vh, 5rem) auto; padding-inline: 1rem; }
+section { display: grid; gap: 1.5rem; padding: clamp(1.35rem, 4vw, 2rem); }
+h1 { font-size: clamp(1.45rem, 4vw, 1.95rem); }
+dl, dd { margin: 0; }
+dl { display: grid; gap: 1.1rem; }
+dl > div { border-block-start: 1px solid var(--line); padding-block-start: 1rem; }
+dt { color: var(--ink-2); }
+dd { padding-block-start: .3rem; }
+.reference { font-size: 1.35rem; font-weight: 650; font-variant-numeric: tabular-nums; }
+section button { justify-self: start; }

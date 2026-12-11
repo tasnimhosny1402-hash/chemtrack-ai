@@ -1,0 +1,31 @@
+<header>
+  <a class="brand-link" href="/" [attr.aria-label]="t('ChemTrack AI home', 'الصفحة الرئيسية لـ ChemTrack AI')">
+    <img src="/images/chemtrack-mark.png" alt="" width="26" height="34" /><strong dir="ltr">ChemTrack AI</strong>
+  </a>
+  <div class="controls"><ct-theme-picker [ar]="ar()" />
+    <button class="btn btn-outline" [attr.aria-label]="ar() ? 'English' : 'العربية'" (click)="setLanguage(!ar())">{{ ar() ? 'EN' : 'ع' }}</button>
+  </div>
+</header>
+<main>
+  <section class="card">
+    <h1>{{ t('Shipment verification', 'التحقق من الشحنة') }}</h1>
+    @switch (state()) {
+      @case ('loading') { <p role="status">{{ t('Checking the shipment…', 'جارٍ التحقق من الشحنة…') }}</p> }
+      @case ('missing') { <p role="alert">{{ t('No registered shipment matches this verification link.', 'لا توجد شحنة مسجّلة مرتبطة برابط التحقق هذا.') }}</p> }
+      @case ('error') {
+        <p role="alert">{{ t('Unable to verify the shipment right now.', 'تعذّر التحقق من الشحنة حاليًا.') }}</p>
+        <button class="btn btn-outline" (click)="load()">{{ t('Try again', 'إعادة المحاولة') }}</button>
+      }
+      @case ('ready') {
+        @if (record(); as shipment) {
+          <dl>
+            <div><dt>{{ t('Registration number', 'رقم تسجيل الشحنة') }}</dt><dd class="reference"><bdi>{{ shipment.registration_number }}</bdi></dd></div>
+            <div><dt>{{ t('Verification status', 'حالة التحقق') }}</dt><dd>
+              <span class="badge b-ok">{{ shipment.status === 'delivered' ? t('Receipt confirmed by final recipient', 'أكّد المستلم النهائي الاستلام') : t('Registered in ChemTrack', 'مسجّلة في ChemTrack') }}</span>
+            </dd></div>
+          </dl>
+        }
+      }
+    }
+  </section>
+</main>

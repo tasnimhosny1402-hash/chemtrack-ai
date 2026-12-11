@@ -182,6 +182,14 @@ def verify():
         registered = verify_registration(
             admin, owner, peer, second, public, clients["driver"][0], org_id, sql
         )
+        public_path = "public/verification/"
+        token = registered["verification_token"]
+        assert token and token != registered["id"] and draft["verification_token"] is None
+        draft_token = sql(f"SELECT verification_token FROM shipments WHERE id='{draft['id']}'")
+        for invalid in (draft_token, registered["id"], registered["registration_number"], str(uuid4())):
+            public.call("GET", public_path + invalid, 404)
+        verified = {"registration_number": registered["registration_number"], "status": "registered"}
+        assert public.call("GET", public_path + token) == verified
         command("docker", "restart", container)
         # Docker Desktop can allocate another host port on restart.
         port = command("docker", "port", container, "8000/tcp").split(":")[-1]
@@ -190,12 +198,14 @@ def verify():
             client.base = base
         wait_ready(owner)
         assert owner.call("GET", path) == draft
-        assert sql("SELECT version_num FROM alembic_version") == "0012_final_delivery"
+        assert sql("SELECT version_num FROM alembic_version") == "0013_public_verification"
         assert owner.call("GET", "shipments/" + registered["id"]) == registered
+        assert public.call("GET", public_path + token) == verified
         verify_customs(admin, public, clients, registered, draft, sql)
         verify_transport(admin, public, clients, registered, draft, password, sql)
         verify_receiving(admin, public, clients, registered, draft, password, sql)
         verify_delivery(admin, public, clients, registered, draft, password, sql)
+        assert public.call("GET", public_path + token) == {**verified, "status": "delivered"}
         verify_team(admin, public, clients, password, sql)
         admin.call("PATCH", "admin/accounts/" + uid, 204, {"roles": ["owner"], "active": False})
         owner.call("GET", path, 401)
