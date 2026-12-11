@@ -34,12 +34,6 @@
       <div class="hero-copy">
         <h1 id="hero-title">{{ t('Track hazardous chemical shipments across Oman') }}</h1>
         <p class="lead">{{ t('Importers, customs officers, carriers, warehouses and final recipients share one record for each shipment.') }}</p>
-        <div class="explore-entry">
-          <a class="btn explore-link" href="/#roles" aria-describedby="explore-hint">
-            <ct-icon [icon]="{ name: 'dashboard', size: 18 }" />{{ t('Explore the platform') }}
-          </a>
-          <span id="explore-hint">{{ t('Choose a role and explore with demo data.') }}</span>
-        </div>
         <form class="hero-track" (submit)="verify($event, qrInput)" novalidate>
           <label for="verification-link">{{ t('Verify a shipment') }}</label>
           <div class="tracking-controls">
@@ -54,15 +48,19 @@
           }
         </form>
       </div>
-      <figure class="shipment-preview">
-        <ng-template [ctFragment]="page.heroPanel"></ng-template>
-        <figcaption>
-          <span>{{ t('Demo shipment · All shipment data and approvals shown here are simulated.') }}</span>
-          <button class="btn btn-outline" data-a="demo-start">
-            <ct-icon [icon]="page.playIcon" />{{ t('Watch the guided demo') }}
-          </button>
-        </figcaption>
-      </figure>
+      @if (carrier(); as user) {
+        <ct-carrier-trip-card [identity]="user" [language]="language()" />
+      } @else if (carrier() === null) {
+        <figure class="shipment-preview">
+          <ng-template [ctFragment]="page.heroPanel"></ng-template>
+          <figcaption>
+            <span>{{ t('Demo shipment · All shipment data and approvals shown here are simulated.') }}</span>
+            <button class="btn btn-outline" data-a="demo-start">
+              <ct-icon [icon]="page.playIcon" />{{ t('Watch the guided demo') }}
+            </button>
+          </figcaption>
+        </figure>
+      }
     </div>
   </section>
   <section id="features" class="l-sec" aria-labelledby="features-title">

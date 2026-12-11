@@ -50,6 +50,11 @@ def carrier_shipments(user: Carrier, db: Database):
     return service.records(db, user, fleet=True)
 
 
+@router.get("/transport/fleet/active-trip")
+def carrier_active_trip(user: Carrier, db: Database):
+    return service.active_trip(db, user)
+
+
 @router.get("/transport/fleet/{shipment_id}")
 def carrier_trip(shipment_id: UUID, user: Carrier, db: Database, request: Request):
     trip = service.records(db, user, fleet=True, shipment_id=shipment_id)

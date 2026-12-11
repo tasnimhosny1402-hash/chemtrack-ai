@@ -32,6 +32,9 @@ def verify_transport(admin, public, clients, shipment, draft, password, sql):
     peer, _ = account("fleet-peer-driver", "driver", org)
     other, _ = account("other-carrier", "transport", clients["driver"][2])
     public.call("GET", "transport/trips", 401)
+    summary = "transport/fleet/active-trip"
+    public.call("GET", summary, 401)
+    driver.call("GET", summary, 403)
     clients["owner"][0].call("GET", "transport/fleet", 403)
     driver.call("GET", "transport/fleet", 403)
     fleet.call("GET", "admin/fleet-links", 403)
@@ -65,7 +68,13 @@ def verify_transport(admin, public, clients, shipment, draft, password, sql):
     phone_fix = {"message_id": str(uuid4()), "captured_at": "2026-01-10T00:00:00Z", "lat": 24, "lng": 56}
     driver.call("POST", trip_path + "/phone-location", 409, phone_fix)
     driver.call("POST", events, 409, {"version": 1, "kind": "completed"})
+    assert fleet.call("GET", summary) is None
     driver.call("POST", events, 204, {"version": 1, "kind": "started"})
+    assert fleet.call("GET", summary) == {
+        "id": shipment["id"], "registration_number": shipment["registration_number"],
+        "status": "started", "last_location_at": None,
+    }
+    assert other.call("GET", summary) is None
     driver.call("POST", events, 422, {"version": 2, "kind": "checkpoint"})
     point = {"version": 2, "kind": "checkpoint", "checkpoint": "Sohar",
              "location": {"latitude": 24.35, "longitude": 56.74}}
@@ -79,6 +88,8 @@ def verify_transport(admin, public, clients, shipment, draft, password, sql):
     recorded = fleet.call("GET", fleet_path)["events"][-1]
     assert (recorded["latitude"], recorded["longitude"]) == (24.35, 56.74)
     verify_gps(driver, fleet, peer, other, public, shipment, sql)
+    fix = fleet.call("GET", fleet_path + "/gps")["position"]
+    assert datetime.fromisoformat(fleet.call("GET", summary)["last_location_at"]) == datetime.fromisoformat(fix["captured_at"])
     verify_incidents(admin, public, clients, driver, peer, shipment, sql)
     staff, staff_id, _ = clients["warehouse"]
     scope = "admin/accounts/" + staff_id + "/warehouse"
@@ -87,6 +98,7 @@ def verify_transport(admin, public, clients, shipment, draft, password, sql):
     staff.call("POST", "warehouse/inbound/" + shipment["id"] + "/receive", 404)
     admin.call("PUT", scope, 204, {"previous": "WH-01", "warehouse_id": None})
     driver.call("POST", events, 204, {"version": 3, "kind": "completed"})
+    assert fleet.call("GET", summary) is None
     driver.call("POST", trip_path + "/phone-location", 409, phone_fix)
     driver.call("POST", events, 409, {**point, "version": 4})
     driver.call("POST", trip_path + "/incidents", 409, example)

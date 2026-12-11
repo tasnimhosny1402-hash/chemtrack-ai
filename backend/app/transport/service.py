@@ -19,6 +19,19 @@ FLEET_SCOPE = "COALESCE(t.organization_id,l.organization_id)=%s"
 DRIVER_SCOPE = "t.driver_account_id=%s"
 
 
+def active_trip(db, user):
+    return db.execute(
+        """SELECT t.shipment_id AS id, s.registration_number, t.status,
+                  (SELECT max(p.captured_at) FROM trip_gps_observations p
+                   WHERE p.shipment_id=t.shipment_id AND p.fix AND NOT p.simulated) AS last_location_at
+           FROM trips t JOIN shipments s ON s.id=t.shipment_id
+           JOIN trip_events e ON e.shipment_id=t.shipment_id AND e.kind='started'
+           WHERE t.organization_id=%s AND t.status='started'
+           ORDER BY e.recorded_at DESC, t.shipment_id LIMIT 1""",
+        (user.organization_id,),
+    ).fetchone()
+
+
 def records(db, user, *, fleet, shipment_id=None):
     query = SUMMARY + (FLEET_SCOPE if fleet else DRIVER_SCOPE)
     scope = user.organization_id if fleet else user.id

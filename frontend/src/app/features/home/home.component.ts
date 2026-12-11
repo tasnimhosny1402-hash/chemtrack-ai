@@ -2,12 +2,13 @@ import { ThemePickerComponent } from '../../shared/theme-picker.component';
 import { Component, HostListener, input, OnInit, signal } from '@angular/core';
 import { LocalizedPage, FragmentDirective, IconComponent } from '../../shared/presentation';
 import type { HomeModel } from '@chemtrack/demo';
-import { workspaceApi, ApiError, sessionChangeKey } from '../workspace/workspace-api';
+import { workspaceApi, ApiError, sessionChangeKey, type Identity } from '../workspace/workspace-api';
+import { CarrierTripCardComponent } from './carrier-trip-card.component';
 import { localVerificationPath } from '../verification/verification-link';
 
 @Component({
   selector: 'ct-home',
-  imports: [ThemePickerComponent, FragmentDirective, IconComponent],
+  imports: [ThemePickerComponent, FragmentDirective, IconComponent, CarrierTripCardComponent],
   templateUrl: './home.component.html',
   styleUrl: './home.component.css',
 })
@@ -28,6 +29,7 @@ export class HomeComponent extends LocalizedPage implements OnInit {
     { icon: 'pkgcheck', action: 'Confirm receipt', role: 'Final recipient' },
   ];
   readonly sessionLabel = signal('Open platform');
+  readonly carrier = signal<Identity | null | undefined>(undefined);
   readonly signingOut = signal(false);
   readonly logoutFailed = signal(false);
   readonly invalidLink = signal(false);
@@ -45,12 +47,16 @@ export class HomeComponent extends LocalizedPage implements OnInit {
   @HostListener('window:pageshow')
   @HostListener('document:visibilitychange')
   async refreshSession() {
-    if (document.hidden || this.signingOut()) return;
+    if (this.signingOut()) return;
     const check = ++this.sessionCheck;
+    this.carrier.set(undefined);
+    if (document.hidden) return;
     let label = 'Workspace';
     try {
-      await workspaceApi.me();
+      const user = await workspaceApi.me();
+      if (check === this.sessionCheck) this.carrier.set(user.permissions.includes('fleet.dispatch') ? user : null);
     } catch (error) {
+      if (check === this.sessionCheck) this.carrier.set(null);
       label = error instanceof ApiError && error.status === 401 ? 'Sign in' : 'Open platform';
     }
     if (check === this.sessionCheck) this.sessionLabel.set(label);

@@ -82,6 +82,7 @@ test('home shows operational features and handoffs in both languages', async ({ 
   await page.goto('/#home');
   for (const arabic of [false, true]) {
     if (arabic) await page.locator('.l-head [data-a="lang"]').click();
+    await expect(page.locator('ct-home a[href="/#roles"]')).toHaveCount(0);
     const features = page.getByRole('region', { name: arabic ? 'المزايا' : 'Features', exact: true });
     const lifecycle = page.getByRole('region', { name: arabic ? 'دورة حياة الشحنة' : 'Shipment lifecycle' });
     await expect(features.getByRole('heading', { level: 3 })).toHaveCount(4);
@@ -96,21 +97,6 @@ test('home shows operational features and handoffs in both languages', async ({ 
   expect(await page.locator('html').evaluate(el => el.scrollWidth <= el.clientWidth)).toBe(true);
 });
 
-test('home exploration opens role selection and a dashboard without starting the walkthrough', async ({ page }) => {
-  await page.goto('/#home');
-  for (const arabic of [false, true]) {
-    if (arabic) await page.locator('.l-head [data-a="lang"]').click();
-    await page.getByRole('link', { name: arabic ? 'استكشف المنصة' : 'Explore the platform' }).click();
-    await expect(page).toHaveURL(/#roles$/);
-    await page.locator('[data-a="pick-role"][data-x="admin"]').click();
-    await expect(page.locator('ct-dashboard .role-band')).toBeVisible();
-    await expect(page.locator('.demo[role="region"]')).toHaveCount(0);
-    await page.goBack();
-    await page.goBack();
-    await expect(page.locator('ct-home')).toBeVisible();
-  }
-});
-
 test('shared demo link opens the first step in Arabic', async ({ page }) => {
   await page.goto('/');
   await page.locator('.l-head [data-a="lang"]').click();
@@ -119,4 +105,24 @@ test('shared demo link opens the first step in Arabic', async ({ page }) => {
   await page.goto(href!);
   await expect(page.locator('.demo [data-a="demo-go"]').first()).toHaveClass(/cur/);
   await expect(page.locator('html')).toHaveAttribute('lang', 'ar');
+});
+
+test('carrier homepage distinguishes missing location, empty fleet and a failed request', async ({ page }) => {
+  await page.route('**/api/me', route => route.fulfill({ json: { permissions: ['fleet.dispatch'] } }));
+  const path = '**/api/transport/fleet/active-trip';
+  await page.route(path, route => route.fulfill({ status: 503, json: {} }));
+  await page.goto('/#home');
+  const card = page.getByRole('region', { name: 'Current fleet trip' });
+  await expect(card.getByRole('alert')).toBeVisible();
+  await page.unroute(path);
+  await page.route(path, route => route.fulfill({ contentType: 'application/json', body: 'null' }));
+  await card.getByRole('button', { name: 'Try again' }).click();
+  await expect(card).toContainText('Your fleet has no trips in progress.');
+  await expect(card.getByRole('link')).toHaveCount(0);
+  await page.unroute(path);
+  const id = '00000000-0000-4000-8000-000000000123';
+  await page.route(path, route => route.fulfill({ json: { id, registration_number: 'CT-TEST', status: 'started', last_location_at: null } }));
+  await page.reload();
+  await expect(card).toContainText('No location reading yet');
+  await expect(card.getByRole('link', { name: 'Open trip' })).toHaveAttribute('href', '/workspace/fleet/' + id);
 });
