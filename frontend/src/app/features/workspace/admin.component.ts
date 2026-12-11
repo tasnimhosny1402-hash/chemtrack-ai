@@ -1,3 +1,4 @@
+import { customsApi, origins, originKeys } from '../customs-review/customs-api';
 import { Component, computed, input, output, signal } from '@angular/core';
 import { type Account, type Directory, submitted, workspaceApi } from './workspace-api';
 import { kindName, roleName } from './labels';
@@ -21,6 +22,10 @@ export class AdminComponent {
   readonly licenseOrg = signal('');
   readonly importers = computed(() => this.directory().organizations.filter((o) => o.kind === 'importer'));
   readonly licenseHolder = computed(() => this.importers().find((o) => o.id === this.licenseOrg()));
+  readonly origins = origins;
+  readonly originKeys = originKeys;
+  readonly officerId = signal('');
+  readonly officers = computed(() => this.directory().accounts.filter(a => a.active && a.roles.includes('customs')));
   readonly kinds = computed(() => Object.keys(this.directory().allowed_roles));
   readonly organization = computed(() => this.directory().organizations.find((o) => o.id === this.orgId()));
   readonly kindName = kindName;
@@ -43,6 +48,7 @@ export class AdminComponent {
     try {
       await work(data);
       form.reset();
+      if (form.elements.namedItem('officer')) this.officerId.set('');
       if (form.elements.namedItem('importer')) this.licenseOrg.set('');
       this.orgId.set('');
       this.editing.set('');
@@ -52,6 +58,9 @@ export class AdminComponent {
     } finally {
       this.saving.set(false);
     }
+  }
+  saveJurisdiction(e: SubmitEvent) {
+    return this.save(e, d => customsApi.assign(String(d.get('officer')), d.getAll('origin').map(String)));
   }
   async saveLicense(e: SubmitEvent) {
     await this.save(e, (d) =>

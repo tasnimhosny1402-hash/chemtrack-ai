@@ -10,6 +10,7 @@ from ..access.accounts import create_account, set_roles, validate_roles
 from ..access.catalog import features_for
 from ..access.identity import Identity, Input, NewPassword, Username, record_event
 from ..access.policy import ORGANIZATION_ROLES, Permission, Role
+from ..registration.service import Origin
 from .dependencies import Database, require
 
 router = APIRouter(prefix="/admin", tags=["Access administration"])
@@ -42,6 +43,7 @@ def directory(user: Administrator, db: Database):
         "organizations": db.execute("""SELECT o.id, o.name, o.kind, l.number AS license_number, l.expires_on
             FROM organizations o LEFT JOIN importer_licenses l ON l.organization_id=o.id ORDER BY o.name""").fetchall(),
         "accounts": db.execute("""SELECT a.id, username, organization_id, active,
+                                  ARRAY(SELECT origin FROM customs_jurisdictions WHERE account_id=a.id ORDER BY origin) AS origins,
                                   ARRAY(SELECT role FROM account_roles WHERE account_id = a.id ORDER BY role) AS roles
                                   FROM accounts a ORDER BY username""").fetchall(),
     }
@@ -102,6 +104,8 @@ def update_access(account_id: UUID, data: AccessChange, user: Administrator, db:
         raise HTTPException(422, str(error)) from None
     db.execute("UPDATE accounts SET active = %s WHERE id = %s", (data.active, account_id))
     set_roles(db, account_id, data.roles)
+    if not data.active or Role.CUSTOMS not in data.roles:
+        db.execute("DELETE FROM customs_jurisdictions WHERE account_id=%s", (account_id,))
     db.execute("DELETE FROM access_sessions WHERE account_id = %s", (account_id,))
     record_event(
         db,
@@ -142,3 +146,23 @@ def set_importer_license(organization_id: UUID, data: ImporterLicense, user: Adm
         organization_id,
         data.model_dump(mode="json"),
     )
+
+
+class Jurisdiction(Input):
+    origins: set[Origin]
+
+
+@router.put("/accounts/{account_id}/customs-jurisdiction", status_code=204)
+def set_jurisdiction(account_id: UUID, data: Jurisdiction, user: Administrator, db: Database):
+    officer = db.execute(
+        """SELECT a.id FROM accounts a JOIN account_roles r ON r.account_id=a.id
+           WHERE a.id=%s AND a.active AND r.role='customs' FOR UPDATE OF a""", (account_id,),
+    ).fetchone()
+    if not officer:
+        raise HTTPException(404, "Active customs officer not found")
+    previous = db.execute("DELETE FROM customs_jurisdictions WHERE account_id=%s RETURNING origin",
+                          (account_id,)).fetchall()
+    for origin in sorted(data.origins):
+        db.execute("INSERT INTO customs_jurisdictions(account_id, origin) VALUES (%s,%s)", (account_id, origin))
+    record_event(db, user.id, user.organization_id, "account.customs_jurisdiction", account_id,
+                 {"previous": sorted(r["origin"] for r in previous), "current": sorted(data.origins)})

@@ -26,6 +26,9 @@ class Revision(Input):
     version: Annotated[int, Field(ge=1)]
 
 
+Origin = Literal["sohar_port", "sohar_free_zone"]
+
+
 class Registration(Revision):
     """Replacement of the editable draft fields. Missing values remain unfilled."""
 
@@ -35,7 +38,7 @@ class Registration(Revision):
     vehicle_id: Key | None = None
     driver_id: Key | None = None
     warehouse_id: Key | None = None
-    origin: Literal["sohar_port", "sohar_free_zone"] | None = None
+    origin: Origin | None = None
 
 
 COLUMNS = """id, reference, status, created_at, version, material_id, quantity_kg, origin,
@@ -147,8 +150,15 @@ def save(db, user: Identity, shipment_id: UUID, data: Registration):
 
 def submit(db, user: Identity, shipment_id: UUID, data: Revision):
     row = lookup(db, user.organization_id, shipment_id, lock=True)
-    if row["status"] == "pending_customs" and row["version"] == data.version + 1:
-        return row  # Replay of a successful submission of the same saved revision.
+    if row["status"] != "draft":
+        # A customs decision can advance the shipment before the importer retries submission.
+        replay = db.execute(
+            """SELECT 1 FROM access_events WHERE target_id=%s AND action='shipment.submitted'
+               AND details->>'revision'=%s""",
+            (shipment_id, str(data.version)),
+        ).fetchone()
+        if replay:
+            return row
     editable(row, data.version)
     selected = check(db, row, user.organization_id, submitting=True)
     result = db.execute(

@@ -6,7 +6,7 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 
-from .api import admin, auth, shipments
+from .api import admin, auth, customs, shipments
 from .api.health import health_router
 from .core.config import Settings
 from .db.migrate import migrate
@@ -55,7 +55,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         )
 
     probe = partial(database_is_ready, settings.database_password_file)
-    for router in (health_router(probe), auth.router, admin.router, shipments.router):
+    for router in (health_router(probe), auth.router, admin.router, shipments.router, customs.router):
         app.include_router(router, prefix="/api")
 
     if settings.frontend_directory.is_dir():

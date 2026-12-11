@@ -1,3 +1,4 @@
+import { CustomsReviewComponent } from '../customs-review/customs-review.component';
 import { Component, computed, OnInit, signal } from '@angular/core';
 import { ShipmentRegistrationComponent } from '../shipment-registration/shipment-registration.component';
 import { AdminComponent } from './admin.component';
@@ -8,7 +9,7 @@ import { roleName } from './labels';
 
 @Component({
   selector: 'chemtrack-root',
-  imports: [AdminComponent, FeatureAccessComponent, ShipmentRegistrationComponent, SignInComponent],
+  imports: [CustomsReviewComponent, AdminComponent, FeatureAccessComponent, ShipmentRegistrationComponent, SignInComponent],
   templateUrl: './workspace.component.html',
   styleUrl: './workspace.component.css',
 })

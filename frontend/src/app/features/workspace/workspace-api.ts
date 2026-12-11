@@ -30,6 +30,7 @@ export interface Account {
   organization_id: string;
   roles: string[];
   active: boolean;
+  origins: string[];
 }
 export interface Directory {
   features: FeatureAccess[];

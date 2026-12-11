@@ -7,7 +7,7 @@ The team maintains the bilingual prototype in the root `index.html`. Angular and
 | 0 · Foundation and demo | Docker Compose, Swarm manifest, PostgreSQL, FastAPI, bilingual Angular demo | Stack healthy and migrated UI workflows pass | Local gate passed · [PR #3](https://github.com/tasnimhosny1402-hash/chemtrack-ai/pull/3) |
 | 1 · Identity and record access | Protected workspace, local accounts, organization membership, role grants, session revocation, administration, audit events, private importer drafts | Anonymous writes denied, importer A and B isolated in list and detail, other roles denied business writes, access changes invalidate sessions, records survive restart | Local gate passed · [PR #4](https://github.com/tasnimhosny1402-hash/chemtrack-ai/pull/4) |
 | 2 · Shipment registration | Migrate the existing form to the draft API, add material, party and license references, server validation, status transitions, and submission | A valid draft submits exactly once for customs review. Invalid or stale submissions leave the draft intact. English and Arabic show the same record | Local gate passed · [PR #5](https://github.com/tasnimhosny1402-hash/chemtrack-ai/pull/5) |
-| 3 · Customs and transport | Jurisdiction assignments, customs review and permits, carrier and driver assignment, checkpoints and authorized tracking | Only assigned customs staff can approve. Carriers see their fleet and drivers see their own trips. All decisions have an audit trail | Next |
+| 3 · Customs and transport | Jurisdiction assignments, customs review and permits, carrier and driver assignment, checkpoints and authorized tracking | Only assigned customs staff can approve. Carriers see their fleet and drivers see their own trips. All decisions have an audit trail | In progress · customs review queue |
 | 4 · Receipt and final delivery | Facility assignments, warehouse receipt, inventory movement, recipient confirmation and public QR verification | Cross-facility and cross-recipient tests pass. Public verification exposes only agreed fields | Planned |
 | 5 · Oversight and intelligence | Incident triage, environmental assessments, reporting, role-scoped AI and SDS processing | Scope enforced on queries, exports and assistant tools. Escalation and regulated decisions require authorized human action | Planned |
 | 6 · Hermes release | HTTPS reverse proxy, deployment secrets, production identity and recovery decision, database backup and restore, monitoring and operational acceptance | Restore rehearsal and deployment rollback verified. Secure sessions, approved permissions and access audit reviewed on the target | Planned |
@@ -34,7 +34,15 @@ An administrator records the importer organization’s license number and expiry
 
 Submission checks the saved revision, current credentials (including the importer license), warehouse hazard classes, vehicle capacity and carrier assignments. Expiry dates are inclusive in Oman time. A successful submission sets `pending_customs`, assigns a unique `CT-YYYY-…` number and records the actor and registry evidence in the same transaction. Retrying the same revision returns the original registration. Older edits receive HTTP 409. Existing Phase 1 drafts remain editable.
 
-Docker Compose loads the prototype’s fictional reference directory for local testing. The seed runs only with `CHEMTRACK_SAMPLE_REGISTER=1` and preserves existing rows and expiry dates on restart. Use a separate database populated with verified reference records for production. The review queue, permits and authority assignments belong to Phase 3.
+Docker Compose loads the prototype’s fictional reference directory for local testing. The seed runs only with `CHEMTRACK_SAMPLE_REGISTER=1` and preserves existing rows and expiry dates on restart. Use a separate database populated with verified reference records for production. The authenticated customs review queue receives submitted registrations.
+
+## Phase 3 · Customs review queue
+
+For the local pilot, the shipment origin defines the customs jurisdiction. Administrators assign individual officers to Sohar Port, Sohar Free Zone or both in **Customs jurisdictions**. A new officer starts with no origins. Changes take effect on the next API request. Approving a shipment requires current access to its origin.
+
+The bilingual workspace lists pending registrations oldest first. An officer opens a registration number to inspect the registry evidence saved on submission. Approval records the actor, jurisdiction and case revision, removes the case from the queue, and shows the decision to its importer. Existing Phase 2 submissions appear when their origin is assigned.
+
+Return for correction, permit issuance, carrier and driver operations, checkpoints and tracking are subsequent Phase 3 work. Confirm jurisdiction boundaries with stakeholders before production.
 
 ## Keeping the matrix current
 

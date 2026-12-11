@@ -43,6 +43,9 @@
     @if (u.permissions.includes('shipment.read')) {
       <ct-shipment-registration [user]="u" [ar]="ar()" (failed)="failure($event)" />
     }
+    @if (u.permissions.includes('customs.review')) {
+      <ct-customs-review [ar]="ar()" [mayApprove]="u.permissions.includes('customs.approve')" (failed)="failure($event)" />
+    }
     <ct-feature-access [features]="directory()?.features ?? u.features" [ar]="ar()" />
     <details class="card card-b">
       <summary>{{ t('Change password', 'تغيير كلمة المرور') }}</summary>

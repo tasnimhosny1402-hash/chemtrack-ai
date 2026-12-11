@@ -11,6 +11,7 @@ from pathlib import Path
 from urllib import error, request
 from uuid import uuid4
 
+from customs_checks import verify_customs
 from registration_checks import verify_registration
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -42,6 +43,8 @@ class Client:
         except error.HTTPError as exc:
             response = exc
         with response:
+            if isinstance(status, tuple) and response.status in status:
+                return response.status
             if response.status != status:
                 raise AssertionError(f"{method} {path}: expected {status}, received {response.status}")
             body = response.read()
@@ -122,8 +125,8 @@ def verify():
             "safety": "safety",
         }
         clients = {}
-        for name, kind in [*types.items(), ("second-owner", "importer")]:
-            role = "owner" if name == "second-owner" else name
+        for name, kind in [*types.items(), ("second-owner", "importer"), ("second-customs", "customs")]:
+            role = name.removeprefix("second-")
             org = admin.call("POST", "admin/organizations", 201, {"name": name, "kind": kind})
             login = "user-" + name
             data = {"username": login, "roles": [role], "password": password, "organization_id": org["id"]}
@@ -182,8 +185,9 @@ def verify():
             client.base = base
         wait_ready(owner)
         assert owner.call("GET", path) == draft
-        assert sql("SELECT version_num FROM alembic_version") == "0003_shipment_registration"
+        assert sql("SELECT version_num FROM alembic_version") == "0004_customs_queue"
         assert owner.call("GET", "shipments/" + registered["id"]) == registered
+        verify_customs(admin, public, clients, registered, draft, sql)
         admin.call("PATCH", "admin/accounts/" + uid, 204, {"roles": ["owner"], "active": False})
         owner.call("GET", path, 401)
         owner.call("POST", "auth/login", 401, {"username": "user-owner", "password": password})
