@@ -11,6 +11,8 @@ from pathlib import Path
 from urllib import error, request
 from uuid import uuid4
 
+from registration_checks import verify_registration
+
 ROOT = Path(__file__).resolve().parents[2]
 os.chdir(ROOT)
 
@@ -167,6 +169,11 @@ def verify():
         assert sql(
             "SELECT actor_id || '/' || organization_id || '/' || target_id FROM access_events WHERE action='shipment.draft_created'"
         ) == "/".join([uid, org_id, draft["id"]])
+        peer = Client(base)
+        peer.login("user-owner", password)
+        registered = verify_registration(
+            admin, owner, peer, second, public, clients["driver"][0], org_id, sql
+        )
         command("docker", "restart", container)
         # Docker Desktop can allocate another host port on restart.
         port = command("docker", "port", container, "8000/tcp").split(":")[-1]
@@ -175,7 +182,8 @@ def verify():
             client.base = base
         wait_ready(owner)
         assert owner.call("GET", path) == draft
-        assert sql("SELECT version_num FROM alembic_version") == "0002_access_event_details"
+        assert sql("SELECT version_num FROM alembic_version") == "0003_shipment_registration"
+        assert owner.call("GET", "shipments/" + registered["id"]) == registered
         admin.call("PATCH", "admin/accounts/" + uid, 204, {"roles": ["owner"], "active": False})
         owner.call("GET", path, 401)
         owner.call("POST", "auth/login", 401, {"username": "user-owner", "password": password})

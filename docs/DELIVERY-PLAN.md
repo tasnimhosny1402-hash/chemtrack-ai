@@ -6,8 +6,8 @@ The team maintains the bilingual prototype in the root `index.html`. Angular and
 |---|---|---|---|
 | 0 · Foundation and demo | Docker Compose, Swarm manifest, PostgreSQL, FastAPI, bilingual Angular demo | Stack healthy and migrated UI workflows pass | Local gate passed · [PR #3](https://github.com/tasnimhosny1402-hash/chemtrack-ai/pull/3) |
 | 1 · Identity and record access | Protected workspace, local accounts, organization membership, role grants, session revocation, administration, audit events, private importer drafts | Anonymous writes denied, importer A and B isolated in list and detail, other roles denied business writes, access changes invalidate sessions, records survive restart | Local gate passed · [PR #4](https://github.com/tasnimhosny1402-hash/chemtrack-ai/pull/4) |
-| 2 · Shipment registration | Migrate the existing form to the draft API, add material, party and license references, server validation, status transitions, and submission | A valid draft submits exactly once for customs review. Invalid or stale submissions leave the draft intact. English and Arabic show the same record | Next |
-| 3 · Customs and transport | Jurisdiction assignments, customs review and permits, carrier and driver assignment, checkpoints and authorized tracking | Only assigned customs staff can approve. Carriers see their fleet and drivers see their own trips. All decisions have an audit trail | Planned |
+| 2 · Shipment registration | Migrate the existing form to the draft API, add material, party and license references, server validation, status transitions, and submission | A valid draft submits exactly once for customs review. Invalid or stale submissions leave the draft intact. English and Arabic show the same record | Local gate passed |
+| 3 · Customs and transport | Jurisdiction assignments, customs review and permits, carrier and driver assignment, checkpoints and authorized tracking | Only assigned customs staff can approve. Carriers see their fleet and drivers see their own trips. All decisions have an audit trail | Next |
 | 4 · Receipt and final delivery | Facility assignments, warehouse receipt, inventory movement, recipient confirmation and public QR verification | Cross-facility and cross-recipient tests pass. Public verification exposes only agreed fields | Planned |
 | 5 · Oversight and intelligence | Incident triage, environmental assessments, reporting, role-scoped AI and SDS processing | Scope enforced on queries, exports and assistant tools. Escalation and regulated decisions require authorized human action | Planned |
 | 6 · Hermes release | HTTPS reverse proxy, deployment secrets, production identity and recovery decision, database backup and restore, monitoring and operational acceptance | Restore rehearsal and deployment rollback verified. Secure sessions, approved permissions and access audit reviewed on the target | Planned |
@@ -27,6 +27,14 @@ The importer can create a private draft with a reference. This establishes owner
 Local authentication uses Argon2id password hashes and eight-hour, opaque HttpOnly sessions. Session digests are stored in PostgreSQL. Password changes, access edits and disabling an account revoke its sessions. Audited changes include actor, organization, action, target and time. API mutations require the same-origin request header `X-ChemTrack-Request: 1`. Production defaults to Secure cookies. Compose enables HTTP cookies for loopback development.
 
 The first administrator is created through the trusted container console. Further accounts are created in the workspace. Account recovery, external identity, production audit retention and fine-grained driver, facility and jurisdiction assignments have gates above. No public registration is enabled.
+
+## Phase 2 registration workflow
+
+An administrator records the importer organization’s license number and expiry. An importer creates a private draft, selects the material, quantity in kilograms, origin, warehouse, carrier, vehicle and driver, then saves the changes. The material register supplies the UN number and hazard class. The warehouse supplies the destination. The authenticated account supplies the importer organization.
+
+Submission checks the saved revision, current credentials (including the importer license), warehouse hazard classes, vehicle capacity and carrier assignments. Expiry dates are inclusive in Oman time. A successful submission sets `pending_customs`, assigns a unique `CT-YYYY-…` number and records the actor and registry evidence in the same transaction. Retrying the same revision returns the original registration. Older edits receive HTTP 409. Existing Phase 1 drafts remain editable.
+
+Docker Compose loads the prototype’s fictional reference directory for local testing. The seed runs only with `CHEMTRACK_SAMPLE_REGISTER=1` and preserves existing rows and expiry dates on restart. Use a separate database populated with verified reference records for production. The review queue, permits and authority assignments belong to Phase 3.
 
 ## Keeping the matrix current
 

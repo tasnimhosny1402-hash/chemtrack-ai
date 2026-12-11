@@ -101,7 +101,7 @@ Swarm mounts passwords as Docker secrets and publishes the API on `CHEMTRACK_POR
 
 ## Notes
 
-- The public demo uses sample data. The authenticated workspace stores real account records and private shipment drafts locally. Government integrations are planned.
+- The public demo uses sample data. The authenticated workspace stores account records, private shipment drafts and submitted registrations locally. Government integrations are planned.
 - Storage rules and chemical information are simplified and must be reviewed by a chemical engineer before real use.
 - The AI features are simulated in this version. Never put API keys in this repository.
 
@@ -113,6 +113,6 @@ Open the [team workspace](http://localhost:8000/workspace). On a new installatio
 docker compose exec api python -m app.access.bootstrap chemtrack-admin
 ```
 
-Sign in to create an organization, provision its accounts and assign roles. The importer workspace saves drafts to PostgreSQL. The demo on the home page uses browser storage. See the [delivery phases and acceptance gates](docs/DELIVERY-PLAN.md) and the [role-by-feature access matrix](docs/ACCESS-MATRIX.md).
+Sign in to create an organization, provision its accounts and assign roles. For an importer, record the license under **Importer license**. The importer can then create a draft, save its transport details and submit it for customs review. PostgreSQL retains the registration number, status and audit event. Local Compose uses sample materials, warehouses and fleets. The demo on the home page uses browser storage. See the [delivery phases and acceptance gates](docs/DELIVERY-PLAN.md) and the [role-by-feature access matrix](docs/ACCESS-MATRIX.md).
 
-To verify the access phase, run `python3 backend/tests/verify_access.py --browser` with the Compose stack built and running, the frontend dependencies installed and Playwright Chromium available. The verifier uses a disposable PostgreSQL database and a separate API container, checks all nine roles, then removes its test resources. Omit `--browser` for the API checks alone.
+To verify the access phase, run `python3 backend/tests/verify_access.py --browser` with the Compose stack built and running, the frontend dependencies installed and Playwright Chromium available. The verifier uses a disposable PostgreSQL database and a separate API container, checks all nine roles, registration rules, organization isolation, concurrent submission and bilingual workflows, then removes its test resources. Omit `--browser` for the API checks alone.

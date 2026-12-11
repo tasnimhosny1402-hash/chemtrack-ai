@@ -4,6 +4,7 @@ services:
       file: stack.yaml
       service: api
     environment:
+      CHEMTRACK_SAMPLE_REGISTER: "1"
       CHEMTRACK_SECURE_COOKIES: "false"  # Local loopback HTTP. Swarm defaults to secure cookies.
     build:
       context: .

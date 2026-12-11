@@ -18,7 +18,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
 
     @asynccontextmanager
     async def lifespan(app):
-        migrate(settings.database_password_file)
+        migrate(settings.database_password_file, settings.sample_registration)
         yield
 
     app = FastAPI(

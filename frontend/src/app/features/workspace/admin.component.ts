@@ -18,6 +18,9 @@ export class AdminComponent {
   readonly saving = signal(false);
   readonly orgId = signal('');
   readonly editing = signal('');
+  readonly licenseOrg = signal('');
+  readonly importers = computed(() => this.directory().organizations.filter((o) => o.kind === 'importer'));
+  readonly licenseHolder = computed(() => this.importers().find((o) => o.id === this.licenseOrg()));
   readonly kinds = computed(() => Object.keys(this.directory().allowed_roles));
   readonly organization = computed(() => this.directory().organizations.find((o) => o.id === this.orgId()));
   readonly kindName = kindName;
@@ -40,6 +43,7 @@ export class AdminComponent {
     try {
       await work(data);
       form.reset();
+      if (form.elements.namedItem('importer')) this.licenseOrg.set('');
       this.orgId.set('');
       this.editing.set('');
       this.changed.emit();
@@ -48,6 +52,15 @@ export class AdminComponent {
     } finally {
       this.saving.set(false);
     }
+  }
+  async saveLicense(e: SubmitEvent) {
+    await this.save(e, (d) =>
+      workspaceApi.importerLicense(
+        String(d.get('importer')),
+        String(d.get('number')),
+        String(d.get('expiry')),
+      ),
+    );
   }
   createOrg(e: SubmitEvent) {
     return this.save(e, (d) => workspaceApi.organization(String(d.get('name')), String(d.get('kind'))));

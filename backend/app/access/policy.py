@@ -29,3 +29,5 @@ class Permission(StrEnum):
     MANAGE_ACCESS = "access.manage"
     READ_SHIPMENTS = "shipment.read"
     CREATE_SHIPMENTS = "shipment.create"
+    EDIT_SHIPMENTS = "shipment.edit"
+    SUBMIT_SHIPMENTS = "shipment.submit"
