@@ -11,31 +11,40 @@ import type { Detail, TransportView } from './transport-api';
   imports: [TruckPosition],
   template: `
     <section class="card">
-      <h2>{{ ar() ? 'مسار الرحلة ونقاط المرور' : 'Trip route and checkpoints' }}</h2>
-      <p>{{ ar() ? 'من' : 'From' }} <strong>{{ origins[trip().origin][ar() ? 1 : 0] }}</strong>
-        {{ ar() ? 'إلى' : 'to' }} <strong>{{ ar() ? trip().destination_ar : trip().destination_en }}</strong></p>
-      @if (route(); as road) {
-        <p>{{ ar() ? 'مسار قيادة استرشادي إلى منطقة المستودع' : 'Suggested driving route to the warehouse area' }}
-          @if (road.distanceMeters !== undefined) { · <bdi>{{ km(road.distanceMeters) }}</bdi> {{ ar() ? 'كم' : 'km' }} }</p>
-      } @else if (routeFailed()) {
-        <p role="status">{{ ar() ? 'تعذّر تحديد مسار القيادة بين الموقعين.' : 'Driving route unavailable for these locations.' }}</p>
-      }
-      @if (!trip().events.some(hasPosition)) {
-        <p>{{ ar() ? 'لم يسجّل السائق نقاط مرور بإحداثيات بعد.' : 'No checkpoints with coordinates yet.' }}</p>
+      <h2>{{ ar() ? 'خريطة الرحلة' : 'Trip map' }}</h2>
+      <div class="route-summary">
+        <span class="endpoints">
+          <span>{{ origins[trip().origin][ar() ? 1 : 0] }}</span>
+          <span class="direction">{{ ar() ? 'إلى' : 'to' }}</span>
+          <span>{{ ar() ? trip().destination_ar : trip().destination_en }}</span>
+        </span>
+        @if (route(); as road) {
+          @if (road.distanceMeters !== undefined) {
+            <span class="distance">{{ ar() ? 'نحو' : 'About' }} <bdi>{{ km(road.distanceMeters) }}</bdi> {{ ar() ? 'كم' : 'km' }}</span>
+          }
+        }
+      </div>
+      @if (routeFailed()) {
+        <p role="status">{{ ar() ? 'تعذّر عرض مسار القيادة.' : 'Driving route unavailable.' }}</p>
       }
       @if (failed()) { <p role="alert">{{ ar() ? 'تعذّر تحميل خرائط Google.' : 'Google Maps could not load.' }}</p> }
+      <div #canvas class="canvas" [hidden]="failed()"></div>
       @if (map(); as openMap) {
         @if (trip().status === 'started' || trip().status === 'completed') {
           <ct-truck-position [map]="openMap" [tripId]="trip().id" [view]="view()" [ar]="ar()"
             (hasPosition)="truckVisible.set($event)" />
         }
       }
-      <div #canvas class="canvas" [hidden]="failed()"></div>
     </section>`,
   styles: [`
     :host { display: block; margin-block-start: 1rem; }
     section { padding: clamp(1rem, 2vw, 1.5rem); }
     h2 { font-size: 1.15rem; }
+    .route-summary, .endpoints { display: flex; align-items: baseline; flex-wrap: wrap; gap: .25rem .55rem; }
+    .route-summary { margin-block-start: .35rem; gap: .35rem .85rem; }
+    .endpoints { min-width: 0; }
+    .direction { color: var(--ink-2); }
+    .distance { padding-inline-start: .85rem; border-inline-start: 1px solid var(--line-2); color: var(--ink-2); white-space: nowrap; font-variant-numeric: tabular-nums; }
     p { margin-block-start: .6rem; color: var(--ink-2); }
     .canvas { margin-block-start: .75rem; height: clamp(17rem, 45vh, 30rem); border-radius: var(--r-sm); }
   `],
@@ -51,7 +60,6 @@ export class TripMap {
   readonly map = signal<google.maps.Map | null>(null);
   readonly truckVisible = signal(false);
   readonly failed = signal(false);
-  readonly hasPosition = (e: Detail['events'][number]) => e.latitude !== null && e.longitude !== null;
   private readonly canvas = viewChild.required<ElementRef<HTMLDivElement>>('canvas');
   private readonly destroy = inject(DestroyRef);
 

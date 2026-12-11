@@ -6,23 +6,51 @@ import { transportApi, type GPSState, type TransportView } from './transport-api
 @Component({
   selector: 'ct-truck-position',
   template: `
-    <div class="tracking">
-      <strong>{{ ar() ? 'موقع الشاحنة' : 'Truck location' }}</strong>
-      @if (failed()) { <span>{{ ar() ? 'تعذّر تحديث الموقع' : 'Location update unavailable' }}</span> }
-      @else if (state(); as gps) {
-        @if (gps.position; as p) {
-          <span>{{ p.simulated ? (ar() ? 'قراءة تجريبية' : 'Simulated GPS') : (ar() ? 'جهاز المركبة' : 'Vehicle GPS') }}</span>
-          <bdi dir="ltr">{{ p.lat.toFixed(5) }}, {{ p.lng.toFixed(5) }}</bdi>
-          <time [attr.datetime]="p.captured_at">{{ time(p.captured_at, ar()) }}</time>
-          @if (p.stale) { <span>{{ ar() ? 'آخر موقع معروف' : 'Last known position' }}</span> }
-          @if (hasMovement()) {
-            <span class="track-key">{{ ar() ? 'أثر GPS' : 'GPS track' }}</span>
-          }
-        } @else if (!gps.latest) { <span>{{ ar() ? 'بانتظار أول قراءة' : 'Waiting for the first reading' }}</span> }
-        @if (gps.latest && !gps.latest.fix) { <span>{{ ar() ? 'آخر قراءة بدون إشارة GPS' : 'Latest reading has no GPS fix' }}</span> }
+    @if (failed()) {
+      <p role="status">{{ ar() ? 'تعذّر تحديث موقع الشاحنة.' : 'Truck location update unavailable.' }}</p>
+    } @else if (state(); as gps) {
+      @if (gps.position; as p) {
+        <details>
+          <summary>
+            <span class="status">
+              <strong>{{ p.stale || !gps.latest?.fix ? (ar() ? 'آخر موقع معروف' : 'Last known location') : (ar() ? 'موقع الشاحنة' : 'Truck location') }}</strong>
+              @if (p.simulated) { <span class="source">{{ ar() ? 'تجريبي' : 'Simulated' }}</span> }
+              <time [attr.datetime]="p.captured_at">{{ time(p.captured_at, ar()) }}</time>
+            </span>
+            <span class="disclosure">{{ ar() ? 'تفاصيل الموقع' : 'Location details' }}<i aria-hidden="true"></i></span>
+          </summary>
+          <dl>
+            <div><dt>{{ ar() ? 'الإحداثيات' : 'Coordinates' }}</dt><dd><bdi dir="ltr">{{ p.lat.toFixed(5) }}, {{ p.lng.toFixed(5) }}</bdi></dd></div>
+            @if (hasMovement()) {
+              <div><dt>{{ ar() ? 'الخط الأخضر' : 'Green line' }}</dt><dd>{{ ar() ? 'أثر الشاحنة بين قراءات GPS' : 'Truck track between GPS readings' }}</dd></div>
+            }
+          </dl>
+        </details>
+      } @else if (!gps.latest) {
+        <p>{{ ar() ? 'بانتظار أول قراءة لموقع الشاحنة.' : 'Waiting for the first truck location.' }}</p>
       }
-    </div>`,
-  styles: ['.tracking {display:flex;align-items:center;gap:.5rem 1rem;flex-wrap:wrap;margin-block:.75rem;color:var(--ink-2)}.track-key::before{content:"";display:inline-block;width:1.5em;border-top:4px solid #00786b;vertical-align:middle;margin-inline-end:.4em}'],
+      @if (gps.latest && !gps.latest.fix) {
+        <p>{{ ar() ? 'آخر قراءة بدون إشارة GPS.' : 'Latest reading has no GPS fix.' }}</p>
+      }
+    }`,
+  styles: [`
+    :host { display: block; }
+    details, p { margin-block-start: .85rem; }
+    p, time, dt { color: var(--ink-2); }
+    summary, .status, .disclosure { display: flex; align-items: center; }
+    summary { justify-content: space-between; flex-wrap: wrap; gap: .4rem 1rem; cursor: pointer; list-style: none; }
+    summary::-webkit-details-marker { display: none; }
+    .status { flex-wrap: wrap; gap: .25rem .7rem; }
+    .status strong { font-size: .9rem; }
+    .source { color: var(--ink-2); background: var(--surface-2); padding: .1rem .5rem; border-radius: var(--r-sm); }
+    .source, time, .disclosure, dl { font-size: .8125rem; }
+    time, bdi { font-variant-numeric: tabular-nums; }
+    .disclosure { gap: .5rem; color: var(--ink-2); }
+    i { width: .45rem; height: .45rem; border: solid currentColor; border-width: 0 1.5px 1.5px 0; transform: rotate(45deg); }
+    details[open] i { transform: rotate(225deg); }
+    dl { display: flex; flex-wrap: wrap; gap: .75rem 2rem; padding-block-start: .65rem; margin-block: .65rem 0; border-block-start: 1px solid var(--line); }
+    dd { margin: .15rem 0 0; }
+  `],
 })
 export class TruckPosition {
   readonly map = input.required<google.maps.Map>();
