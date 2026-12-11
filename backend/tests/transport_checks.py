@@ -1,6 +1,7 @@
 from concurrent.futures import ThreadPoolExecutor
 from uuid import uuid4
 
+from gps_checks import verify_gps
 from incident_checks import verify_incidents
 
 
@@ -74,6 +75,7 @@ def verify_transport(admin, public, clients, shipment, draft, password, sql):
     driver.call("POST", events, 409, {**point, "location": None})
     recorded = fleet.call("GET", fleet_path)["events"][-1]
     assert (recorded["latitude"], recorded["longitude"]) == (24.35, 56.74)
+    verify_gps(driver, fleet, peer, other, public, shipment, sql)
     verify_incidents(admin, public, clients, driver, peer, shipment, sql)
     staff, staff_id, _ = clients["warehouse"]
     scope = "admin/accounts/" + staff_id + "/warehouse"

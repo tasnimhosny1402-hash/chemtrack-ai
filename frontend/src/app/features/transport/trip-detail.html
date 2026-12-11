@@ -83,7 +83,7 @@
         </section>
       }
     </div>
-    @if (r.maps_browser_key) { <ct-trip-map [trip]="r" [ar]="ar()" /> }
+    @if (r.maps_browser_key) { <ct-trip-map [view]="view" [trip]="r" [ar]="ar()" /> }
   } @else if (busy()) {
     <p role="status">{{ t('Loading trip…', 'جارٍ تحميل الرحلة…') }}</p>
   }

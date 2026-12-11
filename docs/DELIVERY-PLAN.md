@@ -60,11 +60,11 @@ After approval, **Transport permits** lists approved shipments within the office
 
 Under **Fleet links**, the administrator links a registered carrier to its workspace organization. Its designated manager creates and links driver accounts under **My team**. The platform administrator can correct the fleet mapping. Under **Fleet shipments**, the carrier opens a permitted shipment and assigns it to its registered driver. Dispatch revalidates carrier, vehicle and driver credentials and vehicle capacity. It records the assigned organization and driver account so that later directory edits cannot transfer an existing trip.
 
-Under **My trips**, the assigned driver can start the trip, record named checkpoints and end the trip. The carrier and driver see the same event history in Oman time. This pilot uses driver-reported progress. GPS tracking and automatic telemetry remain planned. Confirm jurisdiction boundaries with stakeholders before production.
+Under **My trips**, the assigned driver can start the trip, record named checkpoints and end the trip. The carrier and driver see the same event history in Oman time. Trip milestones are entered by the driver. Vehicle GPS updates are recorded separately. Confirm jurisdiction boundaries with stakeholders before production.
 
 ### Driver mobile client (planned)
 
-The dashboard is the current driver client. A dedicated mobile app will use the authenticated identity and the same driver API for the personal trip list, trip details, start, checkpoints and completion. FastAPI enforces assignment scope and records progress for both clients. Native authentication and secure session storage will be designed in the mobile phase.
+The dashboard is the current driver client. The dedicated Android and iOS app will use Kotlin Multiplatform (KMP). It will use the same authenticated driver API for assigned trips, trip details, start, checkpoints and completion. FastAPI enforces assignment scope and records progress for both clients. Start the mobile pilot after verifying GPS ingestion and the carrier map with two simulated fixes. Its first slice covers sign-in, the assigned trip and relaying GPS messages. Agree the phone-to-device link with the hardware team and verify offline retries, secure credential storage and background delivery on physical devices.
 
 ## Phase 4 · Warehouse receiving
 
@@ -94,11 +94,23 @@ Drivers can select an optional checkpoint location using Google Places search in
 
 For local Compose, configure a website-restricted browser key for the Maps JavaScript, Places (New) and Routes APIs in `.secrets/maps-local.env` as `CHEMTRACK_MAPS_BROWSER_KEY=...`. The map is optional. Use the same browser key and runtime variable for the Hermes API service at deployment. The shared key allows the Maps JavaScript, Places (New) and Routes APIs from `http://127.0.0.1:8000/*`, `http://localhost:8000/*` and `https://chemtrack.optimistgm.xyz/*`. Confirm quotas and billing for production. DNS and HTTPS are part of the Hermes release.
 
-### Planned truck tracking and map symbols
+### Vehicle GPS via the driver app
 
-Use distinct shapes and accessible names for the origin, destination and recorded checkpoints, with a small map legend. Reserve a truck icon for the assigned vehicle. For live tracking, place it at the latest reported GPS fix and show its source and capture time. Indicate when a reading is stale or the device has stopped reporting. A manually selected checkpoint and a calculated driving route do not establish the current vehicle position.
+The vehicle device supplies GPS. The signed-in driver app relays JSON to FastAPI over HTTPS. The server resolves the trip using the device’s registered vehicle, driver assignment and capture time. Carrier and driver trip maps refresh the truck marker every 5 seconds while open. The marker shows the last valid fix and labels simulated or older readings (over 2 minutes). A lost fix retains the previous position. Distinct checkpoint symbols and a full map legend are planned separately.
 
-The first location source is the team’s onboard IoT device, currently in development. The prototype device panel already reads JSON state over Web Serial, including gps.lat, gps.lng, fix validity and fix age. Use that vocabulary when agreeing the network transport and an example GPS message with the device team. Each fix needs a stable message identifier, UTC capture time, latitude and longitude. Authenticate the device, resolve its assigned vehicle and active trip on the server, and handle duplicate or delayed messages without moving the truck icon back in time. Display the live location within the existing driver assignment and fleet scope. Use synthetic test messages during development and label them as simulated in demonstrations.
+Provision each device once from the trusted server console. Provide the resulting random token to the authorized relay through secure provisioning. Use a separate device registration with `--simulated` for development. Capture the token in a protected file, for example:
+
+```sh
+(umask 077 && docker compose exec -T api python -m app.telemetry.provision CT-IOT-DEMO VH-3317 --simulated > .secrets/gps-demo-token)
+```
+
+Sign in with the assigned driver’s account via `POST /api/auth/login` and retain the session cookie. Send the following payload to `POST /api/telemetry/gps` with the cookie, `Content-Type: application/json`, `X-ChemTrack-Request: 1` and `X-ChemTrack-Device-Token`. Generate one UUID per observation and retain it with the original timestamp across offline retries.
+
+```json
+{"schema_version":1,"type":"gps.fix","device_id":"CT-IOT-DEMO","message_id":"cf552b0c-20e8-41f2-b0ff-2f126baaa005","captured_at":"2026-12-11T12:05:00Z","gps":{"fix":true,"lat":24.35,"lng":56.74,"speed_kmh":36.5,"course_deg":128}}
+```
+
+Speed (km/h) and course (degrees clockwise from north) are optional. For signal loss send `{"fix":false}` in `gps`. A successful write or identical retry returns HTTP 200 with `message_id` and `duplicate`. A conflicting ID, future capture or ambiguous assignment returns 409. Retain delayed fixes within their original trip interval. Reauthenticate on 401. Autonomous device uploads and the native hardware link are future work.
 
 ## Planned review of the public homepage
 

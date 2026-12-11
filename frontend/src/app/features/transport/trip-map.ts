@@ -3,10 +3,12 @@ import { Component, DestroyRef, ElementRef, effect, inject, input, signal, viewC
 import { loadTripMap } from './maps-loader';
 import { importLibrary } from '@googlemaps/js-api-loader';
 import { origins } from '../customs-review/customs-api';
-import type { Detail } from './transport-api';
+import { TruckPosition } from './truck-position';
+import type { Detail, TransportView } from './transport-api';
 
 @Component({
   selector: 'ct-trip-map',
+  imports: [TruckPosition],
   template: `
     <section class="card">
       <header>
@@ -26,9 +28,14 @@ import type { Detail } from './transport-api';
         <p role="status">{{ ar() ? 'تعذّر تحديد مسار القيادة بين الموقعين.' : 'Driving route unavailable for these locations.' }}</p>
       }
       @if (!trip().events.some(hasPosition)) {
-        <p>{{ ar() ? 'لم يسجّل السائق إحداثيات لهذه الرحلة بعد.' : 'No coordinates have been recorded for this trip yet.' }}</p>
+        <p>{{ ar() ? 'لم يسجّل السائق نقاط مرور بإحداثيات بعد.' : 'No checkpoints with coordinates yet.' }}</p>
       }
       @if (failed()) { <p role="alert">{{ ar() ? 'تعذّر تحميل خرائط Google.' : 'Google Maps could not load.' }}</p> }
+      @if (map(); as openMap) {
+        @if (trip().status === 'started' || trip().status === 'completed') {
+          <ct-truck-position [map]="openMap" [tripId]="trip().id" [view]="view()" [ar]="ar()" />
+        }
+      }
       <div #canvas class="canvas" [hidden]="!loading() && !map()"></div>
     </section>`,
   styles: [`
@@ -43,6 +50,7 @@ import type { Detail } from './transport-api';
 export class TripMap {
   readonly trip = input.required<Detail>();
   readonly ar = input.required<boolean>();
+  readonly view = input.required<TransportView>();
   readonly origins = origins;
   readonly route = signal<google.maps.routes.Route | null>(null);
   readonly routeFailed = signal(false);

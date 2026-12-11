@@ -1,0 +1,45 @@
+from datetime import datetime, timedelta, timezone
+from hashlib import sha256
+from secrets import token_urlsafe
+from uuid import uuid4
+
+
+def verify_gps(driver, fleet, peer, other, public, shipment, sql):
+    token = token_urlsafe(32)
+    sql(f"""INSERT INTO gps_devices(id,vehicle_id,token_hash,simulated)
+            VALUES ('test','VH-3317',decode('{sha256(token.encode()).hexdigest()}','hex'),true)""")
+    gps = "telemetry/gps"
+    fleet_view = "transport/fleet/" + shipment["id"] + "/gps"
+    driver_view = "transport/trips/" + shipment["id"] + "/gps"
+    assert fleet.call("GET", fleet_view) == {"latest": None, "position": None}
+    other.call("GET", fleet_view, 404)
+    peer.call("GET", driver_view, 404)
+    public.call("GET", fleet_view, 401)
+    first_time = datetime.now(timezone.utc)
+    first = {"schema_version": 1, "type": "gps.fix", "device_id": "test", "message_id": str(uuid4()),
+             "captured_at": first_time.isoformat(), "gps": {"fix": True, "lat": 24.35, "lng": 56.74}}
+
+    def send(client, data, status, credential=token):
+        return client.call("POST", gps, status, data, extra_headers={"X-ChemTrack-Device-Token": credential})
+
+    send(public, first, 401)
+    send(fleet, first, 403)
+    send(driver, first, 403, "unregistered")
+    send(peer, first, 409)
+    send(driver, {**first, "captured_at": (first_time - timedelta(days=1)).isoformat()}, 409)
+    send(driver, {**first, "gps": {"fix": True, "lat": 24}}, 422)
+    send(driver, {**first, "gps": {"fix": False, "lng": 56}}, 422)
+    second = {**first, "message_id": str(uuid4()), "captured_at": datetime.now(timezone.utc).isoformat(),
+              "gps": {"fix": True, "lat": 24.34, "lng": 56.75}}
+    assert send(driver, second, 200)["duplicate"] is False
+    assert send(driver, first, 200)["duplicate"] is False
+    assert send(driver, second, 200)["duplicate"] is True
+    send(driver, {**first, "gps": second["gps"]}, 409)
+    lost = {**first, "message_id": str(uuid4()), "gps": {"fix": False},
+            "captured_at": datetime.now(timezone.utc).isoformat()}
+    send(driver, lost, 200)
+    observed = driver.call("GET", driver_view)
+    assert observed == fleet.call("GET", fleet_view)
+    assert observed["latest"]["fix"] is False
+    assert observed["position"]["lat"] == 24.34 and observed["position"]["simulated"]
+    print("Passed: GPS relay authentication, trip scope, retry, delayed fix and signal loss.", flush=True)
