@@ -29,6 +29,8 @@ export const arabicCopy: Record<string, string> = {
   'Guided demo': 'العرض التجريبي',
   'Explore simulated truck sensor readings and AI incident analysis.': 'جرّب محاكاة قراءات حساسات الشاحنة وتحليل البلاغ بالذكاء الاصطناعي.',
   'ChemTrack AI home': 'الصفحة الرئيسية لـ ChemTrack AI',
+  'Sign out': 'تسجيل الخروج',
+  'Could not sign out. Please try again.': 'تعذّر تسجيل الخروج. حاول مرة أخرى.',
   'Sign in': 'تسجيل الدخول',
   Workspace: 'مساحة العمل',
   'Open platform': 'الدخول إلى المنصة',

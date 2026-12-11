@@ -831,6 +831,14 @@ button.rs:hover{border-color:var(--line-2)}
 .btn.lang-btn{font-weight:700;background:var(--blue-soft);border-color:var(--blue);color:var(--blue-ink)}
 .btn.lang-btn:hover{background:color-mix(in srgb,var(--blue) 12%,var(--blue-soft))}
 .btn.session-action{min-block-size:2.75rem;padding-inline:.8rem;white-space:nowrap;text-decoration:none}
+.btn.sign-out {
+  background: var(--red-soft);
+  border-color: var(--red);
+  color: var(--red-ink);
+}
+.btn.sign-out:enabled:hover {
+  background: color-mix(in srgb, var(--red) 12%, var(--red-soft));
+}
 .session-action:dir(rtl){flex-direction:row-reverse}
 .session-action:dir(rtl) .ic{transform:scaleX(-1)}
 html[lang="ar"] .lang-btn{font-family:"IBM Plex Sans",system-ui,sans-serif}
