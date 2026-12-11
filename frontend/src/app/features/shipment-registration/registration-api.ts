@@ -37,6 +37,8 @@ export interface Shipment extends Fields {
   version: number;
   registration_number: string | null;
   submitted_at: string | null;
+  permit_number: string | null;
+  permit_issued_at: string | null;
 }
 const path = (id: string) => 'shipments/' + encodeURIComponent(id);
 export const registrationApi = {

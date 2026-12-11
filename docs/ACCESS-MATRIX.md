@@ -2,7 +2,7 @@
 
 The backend catalog defines this matrix. An empty cell denies access. Each grant applies only within the role scope listed below. The bilingual demo contains simulated data and can illustrate workflows for any role.
 
-**Available in the authenticated workspace** — platform account administration and organization-scoped importer registration, draft editing and submission, origin assignment for customs officers, review, approval or return of pending cases in assigned origins, and importer correction and resubmission under the original registration number. All other business actions below are planned. Every active account can sign in, sign out and change its password. Only platform administrators can view the read-only access matrix. Role permissions are fixed in the backend catalog.
+**Available in the authenticated workspace** — platform account administration and organization-scoped importer registration, draft editing and submission, origin assignment for customs officers, review, approval or return of pending cases in assigned origins, and importer correction and resubmission under the original registration number. Customs officers can issue a transport permit for an approved shipment in their jurisdiction. Importers can view their own permits. All other business actions below are planned. Every active account can sign in, sign out and change its password. Only platform administrators can view the read-only access matrix. Role permissions are fixed in the backend catalog.
 
 | App feature | System admin | Importer | Carrier | Driver | Warehouse manager | Recipient | Customs officer | Environmental reviewer | Safety officer |
 |---|---|---|---|---|---|---|---|---|---|
@@ -11,7 +11,7 @@ The backend catalog defines this matrix. An empty cell denies access. Each grant
 | Material and party registry | — | View linked entries | View linked fleet | — | View facility materials | — | Verify case records | Review regulated materials | View incident material data |
 | Shipment registration | — | Create draft, List shipments, Read shipment, Edit draft, Edit returned request, Submit for review | — | — | — | — | — | — | — |
 | Internal shipment lookup | — | Look up | Look up | Look up | Look up inbound | Look up delivery | Look up case | Look up case | Look up incident shipment |
-| Customs and permits | — | View decision | — | — | — | — | Review, Approve, Return for correction, Issue permit | — | — |
+| Customs and permits | — | View decision, View permit | — | — | — | — | Review, Approve, Return for correction, Issue permit | — | — |
 | Route planning | — | View route | Plan approved trip, Assign vehicle and driver | View assigned route | — | — | Review case route | — | — |
 | Live tracking | — | View | Monitor | View own trip | — | — | View case | — | View incident location |
 | Device telemetry | — | — | Read assigned fleet telemetry | Read assigned vehicle telemetry | — | — | — | — | Read incident telemetry |

@@ -33,4 +33,5 @@ class Permission(StrEnum):
     SUBMIT_SHIPMENTS = "shipment.submit"
     REVIEW_CUSTOMS = "customs.review"
     APPROVE_CUSTOMS = "customs.approve"
+    ISSUE_PERMIT = "customs.permit.issue"
     RETURN_CUSTOMS = "customs.return"

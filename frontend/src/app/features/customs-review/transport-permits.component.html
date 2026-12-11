@@ -1,0 +1,44 @@
+<section class="card workspace-sheet">
+  <header class="sheet-heading">
+    <h1>{{ t('Transport permits', 'تصاريح النقل') }}</h1>
+    <button type="button" class="btn btn-outline" (click)="refresh()" [disabled]="busy()">{{ t('Refresh', 'تحديث') }}</button>
+  </header>
+  @if (rows(); as cases) {
+    @if (cases.length) {
+      <div class="tbl-wrap">
+        <table class="tbl">
+          <thead>
+            <tr>
+              <th scope="col">{{ t('Registration number', 'رقم التسجيل') }}</th>
+              <th scope="col">{{ t('Importer', 'المستورد') }}</th>
+              <th scope="col">{{ t('Origin', 'نقطة الانطلاق') }}</th>
+              <th scope="col">{{ t('Transport permit', 'تصريح النقل') }}</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (row of cases; track row.id) {
+              <tr>
+                <th scope="row"><bdi>{{ row.registration_number }}</bdi></th>
+                <td><bdi>{{ row.importer }}</bdi></td>
+                <td>{{ origins[row.origin][ar() ? 1 : 0] }}</td>
+                <td>
+                  @if (row.permit_number) {
+                    <bdi>{{ row.permit_number }}</bdi>
+                  } @else {
+                    <button type="button" class="btn btn-primary" (click)="issue(row)" [disabled]="busy()">
+                      {{ t('Issue permit', 'إصدار تصريح') }}
+                    </button>
+                  }
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    } @else {
+      <p>{{ t('No approved shipments in your jurisdiction.', 'لا توجد شحنات معتمدة ضمن اختصاصك.') }}</p>
+    }
+  } @else if (busy()) {
+    <p role="status">{{ t('Loading permits…', 'جارٍ تحميل التصاريح…') }}</p>
+  }
+</section>

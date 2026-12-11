@@ -6,6 +6,11 @@
         <p>
           <bdi>{{ row.registration_number }}</bdi> <ct-shipment-status [status]="row.status" [ar]="ar()" />
         </p>
+        @if (row.status === 'customs_approved') {
+          <p>{{ t('Transport permit', 'تصريح النقل') }} ·
+            <bdi>{{ row.permit_number ?? t('Awaiting issuance', 'بانتظار الإصدار') }}</bdi>
+          </p>
+        }
         @if (row.return_reason) {
           <div class="return-note">
             <strong>{{ t('Reason for return', 'سبب الإرجاع') }}</strong>

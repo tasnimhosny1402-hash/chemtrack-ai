@@ -26,7 +26,19 @@ export interface CustomsCase {
     driver_id: RegistrationDirectory['drivers'][number];
   };
 }
+export interface PermitCase {
+  id: string;
+  version: number;
+  registration_number: string;
+  importer: string;
+  origin: Origin;
+  permit_number: string | null;
+  permit_issued_at: string | null;
+}
 export const customsApi = {
+  permits: () => request<PermitCase[]>('customs/permits'),
+  issuePermit: (row: PermitCase) =>
+    request<{ permit_number: string }>('customs/permits/' + encodeURIComponent(row.id), 'POST', { version: row.version }),
   read: (id: string) => request<CustomsCase>('customs/queue/' + encodeURIComponent(id)),
   queue: () => request<CustomsCase[]>('customs/queue'),
   approve: (item: CustomsCase) =>
