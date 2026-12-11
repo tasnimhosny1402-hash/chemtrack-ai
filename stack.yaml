@@ -1,0 +1,44 @@
+version: "3.8"
+services:
+  api:
+    image: ${CHEMTRACK_API_IMAGE:-chemtrack-api:local}
+    ports:
+      - "${CHEMTRACK_PORT:-8000}:8000"
+    secrets:
+      - app_password
+
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_DB: chemtrack
+      POSTGRES_PASSWORD_FILE: /run/secrets/db_admin_password
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    secrets:
+      - db_admin_password
+      - app_password
+    configs:
+      - source: init_app
+        target: /docker-entrypoint-initdb.d/10-init-app.sh
+        mode: 0555
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "postgres", "-d", "chemtrack"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    deploy:
+      placement:
+        constraints:
+          - node.labels.chemtrack_db == true
+
+volumes:
+  pgdata:
+secrets:
+  app_password:
+    file: ./.secrets/app_password
+  db_admin_password:
+    file: ./.secrets/db_admin_password
+configs:
+  init_app:
+    file: ./infra/postgres/init-app.sh

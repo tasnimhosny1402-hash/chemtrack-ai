@@ -17,18 +17,90 @@ A smart national platform for tracking and managing hazardous chemicals in Oman,
 - Per-material safe temperature limits and an offline store-and-forward note on the tracking page
 - Arabic and English interface, with a calmer, smoother look
 
-## Run it
+## Run locally
 
-Open `index.html` in any modern browser. No build step and no server needed.
+For the team’s standalone bilingual prototype, open [the root index.html](index.html) in a browser. The [Arabic v1 prototype](v1-arabic-prototype/index.html) is an earlier reference.
 
-## Files
+For the full stack, use Docker Compose 2.24.4 or newer and OpenSSL. From the repository root, run
 
-- `index.html` - the full bilingual prototype (Arabic / English)
+```sh
+./infra/init-secrets.sh
+docker compose up --build --wait
+```
+
+Open [the Angular application](http://localhost:8000/) or [the FastAPI docs](http://localhost:8000/api/docs). To use a different port, set `CHEMTRACK_PORT` before starting Compose. The API binds to loopback on the host. PostgreSQL 17 is reachable on the Docker network as `db:5432`.
+
+`GET /api/health/live` checks the API process. `GET /api/health/ready` runs a query as the application database user and returns HTTP 503 if PostgreSQL is unavailable. The prototype still uses browser storage for demo data.
+
+`docker compose down` stops the stack and preserves the database volume. The initialization script generates credentials once in `.secrets/`. Keep these files with the local installation so subsequent starts can authenticate to the same database.
+
+## Frontend development
+
+The frontend is an Angular 22 application written in TypeScript. Each feature has a standalone component and a template under `frontend/src/app/features/`. The application shell selects a feature, and shared presentation components handle common fields, headings and icons. The UI supports English and Arabic, including RTL layout.
+
+The `frontend/src/demo/` modules implement the current demo behavior. Shared operations handle shipment, trip and delivery changes. A browser-storage adapter persists the demo, and bilingual fixtures provide sample records. The two language-specific presenters still supply some rich widgets and dialog markup through a sanitized Angular directive. Angular components and templates use strict type checking. The ported demo modules have their own TypeScript configuration to allow gradual typing of the original code.
+
+For live development, use Node 24.15 or newer in the 24.x line. Open [the Angular dev server](http://localhost:4200/). It proxies `/api/` requests to FastAPI on port 8000.
+
+```sh
+cd frontend
+npm ci
+npm start
+```
+
+Run `npm run build` for a production bundle. To exercise navigation in both languages, shipment creation and reload, the device simulator and the guided demo, start the local Docker stack and run these commands in `frontend/`.
+
+```sh
+npx playwright install chromium
+npm run test:e2e
+```
+
+## Migrating team updates
+
+The team edits the bilingual `index.html` at the repository root. The last prototype revision used for the Angular migration is `3155b9f3afd74472e76cd951e101ce0018435ed2`. To see changes since that revision, run
+
+```sh
+git fetch origin
+git diff 3155b9f3afd74472e76cd951e101ce0018435ed2..origin/main -- index.html
+```
+
+Port each accepted change into its Angular feature. Put shared behavior in the demo application layer while a workflow is simulated. When a workflow needs server-side persistence or authorization, add it to FastAPI and connect its Angular feature to that API. Compare the affected flows in English and Arabic, then update the recorded revision once all changes through it have been accounted for.
+
+## Deploy on Docker Swarm
+
+The planned deployment target is the Hermes server. ChemTrack runs as an independent stack with its own credentials and database volume. At deployment time, confirm the server's Docker mode, CPU architecture, available port, and HTTPS reverse proxy.
+
+For Swarm, use a manager and label one node for PostgreSQL so its local volume stays on the same host across service updates. Set `DATABASE_NODE` to that node's name and `CHEMTRACK_API_IMAGE` to a registry image with a release tag. Build the image for the target nodes' architecture. From the repository root, run
+
+```sh
+./infra/init-secrets.sh
+docker node update --label-add chemtrack_db=true "${DATABASE_NODE:?set the database node}"
+export CHEMTRACK_API_IMAGE="${CHEMTRACK_API_IMAGE:?set the registry image and release tag}"
+docker build -f backend/Dockerfile -t "$CHEMTRACK_API_IMAGE" .
+docker push "$CHEMTRACK_API_IMAGE"
+docker stack deploy --with-registry-auth -c stack.yaml chemtrack
+docker stack services chemtrack
+```
+
+Swarm mounts passwords as Docker secrets and publishes the API on `CHEMTRACK_PORT` (default 8000). PostgreSQL uses a named volume on the labeled node. Back up that volume's data before relying on it for project records.
+
+## Project structure
+
+- `frontend/src/app/` - Angular shell, feature components and shared UI
+- `frontend/src/demo/` - demo workflows, fixtures, localized presenters, device integration and browser storage
+- `frontend/e2e/` - browser regression tests
+- `index.html` - browser entry point for running the prototype directly
 - `v1-arabic-prototype/index.html` - the first Arabic-only prototype
-- `ChemTrack_Handoff.md` - project context and decisions (Arabic)
+- `backend/app/main.py` - FastAPI application factory and static Angular bundle mount
+- `backend/app/api/`, `core/` and `db/` - HTTP routes, settings and PostgreSQL access respectively
+- `backend/Dockerfile` - builds Angular and packages the compiled UI with FastAPI
+- `backend/requirements.in` and `requirements.txt` - direct and locked Python dependencies
+- `infra/` - local secret setup and initial PostgreSQL application role
+- `compose.yaml` and `stack.yaml` - local development and Docker Swarm deployments
+- `ChemTrack_Handoff.md` and `ChemTrack_Handoff_AR.md` - project context in English and Arabic
 
 ## Notes
 
-- All data is sample data for demonstration. No real government integration exists.
+- The public demo uses sample data. Government integrations are planned.
 - Storage rules and chemical information are simplified and must be reviewed by a chemical engineer before real use.
 - The AI features are simulated in this version. Never put API keys in this repository.

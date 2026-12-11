@@ -1,0 +1,264 @@
+@let page = model();
+@if (page.kind === 'tracking-empty') {
+  <ct-page-heading [heading]="page.heading" /><ng-template [ctFragment]="page.chips"></ng-template
+  ><div class="card"
+    ><div class="empty">{{ t('No active trips. Start a trip from the Route Planning page.') }}</div></div
+  >
+}
+@if (page.kind === 'tracking') {
+  <ct-page-heading [heading]="page.heading" />
+  <ng-template [ctFragment]="page.chips"></ng-template>
+  @if (page.tHeatSection; as section) {
+    <div class="crit-banner"
+      ><ct-icon [icon]="section.alertIcon" /><div style="flex: 1; min-width: 220px"
+        ><b><ng-template [ctFragment]="section.tGas"></ng-template></b
+        ><p>{{
+          t(
+            'AI Safety Agent analysed the indicator automatically and the alert was sent to the responsible users within the platform.'
+          )
+        }}</p></div
+      ><button class="btn btn-light" data-a="go" data-x="agent"
+        ><ct-icon [icon]="section.sparkIcon" /> {{ t('View agent analysis') }}</button
+      ></div
+    >
+  }
+  @if (page.tDeviatedSection; as section) {
+    <div class="crit-banner"
+      ><ct-icon [icon]="section.alertIcon" /><div style="flex: 1; min-width: 220px"
+        ><b><ng-template [ctFragment]="section.tDeviated"></ng-template></b
+        ><p
+          >{{ section.cName }} (UN <ng-template [ctFragment]="section.cUn"></ng-template
+          >{{ t(') — Vehicle') }} <ng-template [ctFragment]="section.vId"></ng-template
+          >{{ t('. The alert was added to the dashboard and event log.') }}</p
+        ></div
+      ><button
+        class="btn btn-light"
+        data-a="open-incident-for"
+        [attr.data-x]="section.buttonOpenIncidentForDataX"
+        ><ct-icon [icon]="section.qrIcon" /> {{ t('Report an incident') }}</button
+      ></div
+    >
+  }
+  <div class="grid g-map">
+    <div class="card"
+      ><div class="card-h"
+        ><div
+          ><h3><ng-template [ctFragment]="page.bid"></ng-template> · {{ page.rName }}</h3
+          ><span class="sub"><ng-template [ctFragment]="page.livePill"></ng-template></span></div
+        ><ng-template [ctFragment]="page.stBadge"></ng-template></div
+      ><div class="card-b stack">
+        <div class="map-wrap"
+          ><ng-template [ctFragment]="page.mapSvg"></ng-template
+          ><ng-template [ctFragment]="page.banner"></ng-template
+          ><span class="map-tag">{{ t('Simulated location') }}</span
+          ><ng-template [ctFragment]="page.mapLegend"></ng-template
+        ></div>
+        <div
+          ><div class="row between small" style="margin-bottom: 6px"
+            ><span>{{ t('Progress along route') }}</span
+            ><b class="num"><ng-template [ctFragment]="page.round"></ng-template>%</b></div
+          ><div [attr.class]="page.divClass"><i [attr.style]="page.iStyle"></i></div
+        ></div>
+        <div
+          ><div class="sec-title"><ct-icon [icon]="page.playIcon" /> {{ t('Simulation controls') }}</div
+          ><div class="ctrls">
+            <button
+              class="btn btn-primary btn-sm"
+              data-a="trk"
+              data-x="auto"
+              [attr.disabled]="page.disabled || null"
+              ><ct-icon [icon]="page.icon" /> <ng-template [ctFragment]="page.sUiAuto"></ng-template
+            ></button>
+            <button class="btn btn-sm" data-a="trk" data-x="move" [attr.disabled]="page.disabled2 || null"
+              ><ct-icon [icon]="page.truckIcon" /> {{ t('Move truck') }}</button
+            >
+            <button class="btn btn-sm" data-a="trk" data-x="cp" [attr.disabled]="page.disabled3 || null"
+              ><ct-icon [icon]="page.shieldIcon" /> {{ t('Pass a checkpoint') }}</button
+            >
+            <button
+              class="btn btn-sm btn-warn"
+              data-a="trk"
+              data-x="delay"
+              [attr.disabled]="page.disabled4 || null"
+              ><ct-icon [icon]="page.clockIcon" /> {{ t('Simulate delay') }}</button
+            >
+            <ng-template [ctFragment]="page.tDeviated"></ng-template>
+            <button
+              class="btn btn-sm btn-crit-o"
+              data-a="trk"
+              data-x="door"
+              [attr.disabled]="page.disabled5 || null"
+              ><ct-icon [icon]="page.doorIcon" />
+              {{ t('Simulate door opened outside authorized location') }}</button
+            >
+            <button
+              class="btn btn-sm btn-ok"
+              data-a="trk"
+              data-x="end"
+              [attr.disabled]="page.disabled6 || null"
+              ><ct-icon [icon]="page.flagIcon" /> {{ t('End trip') }}</button
+            > </div
+          ><div class="sec-title" style="margin-top: 12px"
+            ><ct-icon [icon]="page.signalIcon" /> {{ t('Sensor simulation') }}</div
+          ><div class="ctrls">
+            <button
+              class="btn btn-sm btn-warn"
+              data-a="trk"
+              data-x="heat"
+              [attr.disabled]="page.disabled7 || null"
+              ><ct-icon [icon]="page.flaskIcon" /> {{ t('Simulate temperature rise') }}</button
+            >
+            <button
+              class="btn btn-sm btn-crit-o"
+              data-a="trk"
+              data-x="gas"
+              [attr.disabled]="page.disabled8 || null"
+              ><ct-icon [icon]="page.alertIcon" /> {{ t('Simulate gas leak indicator') }}</button
+            >
+            <button class="btn btn-sm" data-a="trk" data-x="stop" [attr.disabled]="page.disabled9 || null"
+              ><ct-icon [icon]="page.pauseIcon" /> {{ t('Simulate unusual stop') }}</button
+            >
+            @if (page.tHeatSection2; as section) {
+              <button
+                class="btn btn-sm btn-ok"
+                data-a="trk"
+                data-x="sensors"
+                [attr.disabled]="section.disabled || null"
+                ><ct-icon [icon]="section.refreshIcon" /> {{ t('Return readings to normal') }}</button
+              >
+            }
+          </div>
+          @if (page.selStatusIncidentSection; as section) {
+            <p class="small muted" style="margin-top: 8px"
+              >{{ t('Trip stopped pending containment of the incident') }}
+              <ng-template [ctFragment]="section.selIncidentId"></ng-template>.
+              <button class="linklike" data-a="open-inc" [attr.data-x]="section.buttonOpenIncDataX">{{
+                t('Open report')
+              }}</button></p
+            >
+          }
+          @if (page.arrivedSection; as section) {
+            <p class="small muted" style="margin-top: 8px"
+              >{{ t('Arrived:.') }}
+              <button class="linklike" data-a="open-wh" [attr.data-x]="section.buttonOpenWhDataX">{{
+                t('Approve receipt at the warehouse')
+              }}</button></p
+            >
+          }
+        </div>
+      </div></div
+    >
+    <div class="stack">
+      <div class="card"
+        ><div class="card-b stack">
+          <div class="stats">
+            <div [attr.class]="page.divClass2"
+              ><small><ct-icon [icon]="page.signalIcon2" /> {{ t('GPS signal (simulated)') }}</small
+              ><b class="row" style="gap: 8px"
+                ><span [attr.class]="page.spanClass"><i></i><i></i><i></i><i></i></span
+                ><ng-template [ctFragment]="page.arrived"></ng-template></b
+            ></div>
+            <div class="stat"
+              ><small><ct-icon [icon]="page.gaugeIcon" /> {{ t('Speed') }}</small
+              ><b
+                ><ng-template [ctFragment]="page.spd"></ng-template> <small>{{ t('km/h') }}</small></b
+              ></div
+            >
+            <div [attr.class]="page.divClass3"
+              ><small><ct-icon [icon]="page.clockIcon2" /> ETA</small
+              ><b
+                ><ng-template [ctFragment]="page.arrived2"></ng-template>
+                @if (page.arrivedSection2; as section) {
+                  <small
+                    >(<ng-template [ctFragment]="section.floor"></ng-template> {{ t('h') }}
+                    <ng-template [ctFragment]="section.pad"></ng-template> {{ t('min)') }}</small
+                  >
+                }
+              </b></div
+            >
+            <div [attr.class]="page.divClass4"
+              ><small><ct-icon [icon]="page.routeIcon" /> {{ t('Route compliance') }}</small
+              ><b><ng-template [ctFragment]="page.comp0"></ng-template></b
+            ></div>
+            <div class="stat"
+              ><small><ct-icon [icon]="page.pinIcon" /> {{ t('Remaining') }}</small
+              ><b
+                ><ng-template [ctFragment]="page.round2"></ng-template> <small>{{ t('km') }}</small></b
+              ></div
+            >
+            <div [attr.class]="page.divClass5"
+              ><small><ct-icon [icon]="page.doorIcon2" /> {{ t('Door sensor') }}</small
+              ><b><ng-template [ctFragment]="page.tDoor"></ng-template></b
+            ></div>
+          </div>
+          <div class="small muted"
+            ><ct-icon [icon]="page.pinIcon2" /> {{ page.locTextSel }} ·
+            <bdi class="mono"><ng-template [ctFragment]="page.latLon"></ng-template></bdi>
+            {{ t('(approx.)') }}</div
+          >
+        </div></div
+      >
+      <ng-template [ctFragment]="page.telemetryCard"></ng-template>
+      <div class="card"
+        ><div class="card-h"
+          ><h3>{{ t('Checkpoints') }}</h3
+          ><span class="sub">{{ page.tPassedLength }} {{ t('of') }} {{ page.rCpsLength }}</span></div
+        ><div class="card-b"
+          ><ul class="cps">
+            @for (row of page.rCpsRows; track $index) {
+              <li [attr.class]="row.liClass"
+                ><span class="dot"><ng-template [ctFragment]="row.tPassedIncludesI"></ng-template></span
+                ><span
+                  ><ng-template [ctFragment]="row.cp1"></ng-template>
+                  <span class="small muted"><ng-template [ctFragment]="row.bid"></ng-template></span></span
+                ><span class="km num"
+                  ><ng-template [ctFragment]="row.round"></ng-template> {{ t('km') }}</span
+                ></li
+              >
+            }
+          </ul></div
+        ></div
+      >
+      <div class="card"
+        ><div class="card-h"
+          ><h3>{{ t('Driver & vehicle') }}</h3></div
+        ><div class="card-b"
+          ><dl class="dl"
+            ><div
+              ><dt>{{ t('Driver') }}</dt
+              ><dd
+                >{{ page.dName
+                }}<small><ng-template [ctFragment]="page.bid2"></ng-template> · {{ page.dPhone }}</small></dd
+              ></div
+            ><div
+              ><dt>{{ t('Vehicle') }}</dt
+              ><dd
+                ><ng-template [ctFragment]="page.bid3"></ng-template
+                ><small>{{ page.vType }} · {{ page.vPlate }}</small></dd
+              ></div
+            ><div
+              ><dt>{{ t('Cargo') }}</dt
+              ><dd
+                >{{ page.cName
+                }}<small>UN <ng-template [ctFragment]="page.bid4"></ng-template> · {{ page.kg }}</small></dd
+              ></div
+            ><div
+              ><dt>{{ t('Tracking device') }}</dt
+              ><dd
+                ><ng-template [ctFragment]="page.bid5"></ng-template
+                ><small>{{ t('Virtual device') }}</small></dd
+              ></div
+            ></dl
+          ></div
+        ></div
+      >
+      <div class="card"
+        ><div class="card-h"
+          ><h3>{{ t('Trip log') }}</h3></div
+        ><div class="card-b"
+          ><ul class="feed"
+            ><ng-template [ctFragment]="page.tEvents"></ng-template></ul></div
+      ></div>
+    </div>
+  </div>
+}

@@ -1,0 +1,90 @@
+@let page = model();
+<ct-page-heading [heading]="page.heading" />
+<div class="notice warn"
+  ><ct-icon [icon]="page.alertIcon" /><span
+    ><b>{{ t('Demo simulation:') }}</b>
+    {{
+      t(
+        'The agent here is based on simple rules and demo data. It does not actually analyse photos and does not represent official emergency procedures. Real operation requires an AI model via a server (backend) and specialist review.'
+      )
+    }}</span
+  ></div
+>
+<div class="risk-strip">
+  @for (row of page.lowMedHighCritRows; track $index) {
+    <div [attr.class]="row.divClass"
+      ><small>{{ t('') }}<ng-template [ctFragment]="row.riskLv0"></ng-template> {{ t('risk') }}</small
+      ><b><ng-template [ctFragment]="row.cnt"></ng-template></b
+      ><span>{{ t('Shipments on the road') }}</span></div
+    >
+  }
+</div>
+<ng-template [ctFragment]="page.sensorLinkCard"></ng-template>
+<div class="grid g2">
+  <div class="stack">
+    <ng-template [ctFragment]="page.chatBox"></ng-template>
+    <div class="card"
+      ><div class="card-h"
+        ><div
+          ><h3><ct-icon [icon]="page.uploadIcon" /> {{ t('Upload incident photo') }}</h3
+          ><span class="sub">{{ t('Uploaded by the driver or courier from the site') }}</span></div
+        ></div
+      ><div class="card-b stack">
+        <div class="fld"
+          ><label class="lab" for="ag-ship">{{ t('Affected shipment') }}</label
+          ><select id="ag-ship" data-ch="agentShip">
+            @for (row of page.sShipmentsFilterXXTrip; track $index) {
+              <option [attr.value]="row.optionValue" [attr.selected]="row.selected || null"
+                ><ng-template [ctFragment]="row.xId"></ng-template> —
+                <ng-template [ctFragment]="row.rChemXChemIdName"></ng-template
+              ></option>
+            }</select
+        ></div>
+        <label class="upl" for="ag-file"
+          ><ng-template [ctFragment]="page.agentImg"></ng-template
+          ><input type="file" id="ag-file" accept="image/*" data-file="agent" hidden=""
+        /></label>
+        <ng-template [ctFragment]="page.agentImg2"></ng-template>
+        <div
+          ><div class="sec-title">{{ t('What is visible at the site? (set by the reporter)') }}</div
+          ><div class="checks">
+            @for (row of page.leakLeakingLiquidFireSmokeOr; track $index) {
+              <label [attr.class]="row.labelClass" [attr.for]="row.labelFor"
+                ><input
+                  type="checkbox"
+                  [attr.id]="row.inputId"
+                  [attr.data-imgf]="row.inputDataImgf"
+                  [attr.checked]="row.checked || null" /><ng-template [ctFragment]="row.l"></ng-template
+              ></label>
+            }</div
+        ></div>
+        <button class="btn btn-primary" data-a="agent-img" [attr.disabled]="page.disabled || null"
+          ><ng-template [ctFragment]="page.sUiAnalyzing"></ng-template
+        ></button>
+        <p class="small muted">{{
+          t(
+            'The model does not actually read the photo; the classification relies on shipment data and the indicators selected by the reporter, and the photo is attached to the report for human review.'
+          )
+        }}</p>
+      </div></div
+    >
+  </div>
+  <div class="stack">
+    <div class="card"
+      ><div class="card-h"
+        ><div
+          ><h3>{{ t('Real-time monitoring') }}</h3
+          ><span class="sub">{{ t('Agent assessment of every truck on the road') }}</span></div
+        ></div
+      ><div class="card-b"><ng-template [ctFragment]="page.liveLength"></ng-template></div
+    ></div>
+    <div class="card"
+      ><div class="card-h"
+        ><div
+          ><h3>{{ t('Analysis & alert log') }}</h3
+          ><span class="sub">{{ page.logLength }} {{ t('analyses — click for details') }}</span></div
+        ></div
+      ><div class="ag-l"><ng-template [ctFragment]="page.logLength2"></ng-template></div
+    ></div>
+  </div>
+</div>

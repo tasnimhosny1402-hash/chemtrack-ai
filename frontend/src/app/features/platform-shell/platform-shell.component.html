@@ -1,0 +1,111 @@
+@let page = model();
+<div [attr.class]="page.divClass">
+  <aside class="side" [attr.aria-label]="t('Main menu')"
+    ><div class="side-in">
+      <button class="brand" data-a="go" data-x="home"
+        ><img
+          class="logo-img"
+          src="images/chemtrack-mark.png"
+          [alt]="t('ChemTrack logo')"
+          width="26"
+          height="34"
+        /><span
+          ><b>ChemTrack AI</b><small>{{ t('Hazardous materials tracking') }}</small></span
+        ></button
+      >
+      <div class="role-chip"
+        ><span class="role-ic"><ct-icon [icon]="page.icon" /></span
+        ><span
+          ><small>{{ t('Working as') }}</small
+          ><b>{{ page.rName }}</b></span
+        ><button
+          class="role-sw"
+          data-a="go"
+          data-x="roles"
+          [attr.title]="t('Switch role')"
+          [attr.aria-label]="t('Switch role')"
+          ><ct-icon [icon]="page.swapIcon" /></button
+      ></div>
+      <nav class="stack-s" style="gap: 6px"><ng-template [ctFragment]="page.nav"></ng-template></nav>
+      <div class="side-foot"
+        ><button data-a="demo-start"><ct-icon [icon]="page.playIcon" /> {{ t('Start guided demo') }}</button
+        ><button data-a="ask-reset"><ct-icon [icon]="page.refreshIcon" /> {{ t('Reset demo data') }}</button
+        ><p>{{ t('Competition prototype — all data is simulated') }}</p></div
+      >
+    </div></aside
+  >
+  <div class="scrim" data-a="nav-close"></div>
+  <div class="main">
+    <header class="top"
+      ><div class="top-in">
+        <button class="icon-btn only-m" data-a="nav-toggle" [attr.aria-label]="t('Open menu')"
+          ><ct-icon [icon]="page.menuIcon"
+        /></button>
+        <button class="btn btn-sm back-btn" data-a="back" [attr.title]="t('Back')"
+          ><ct-icon [icon]="page.arrowLIcon" /><span>{{ t('Back') }}</span></button
+        >
+        <button
+          class="icon-btn"
+          data-a="go"
+          data-x="dashboard"
+          [attr.title]="t('Home — Dashboard')"
+          [attr.aria-label]="t('Home')"
+          ><ct-icon [icon]="page.dashboardIcon"
+        /></button>
+        <div class="crumb"
+          ><nav class="bc" [attr.aria-label]="t('Breadcrumb')"
+            ><button data-a="go" data-x="dashboard">{{ t('Home') }}</button
+            ><span>›</span><span><ng-template [ctFragment]="page.viewsV"></ng-template></span>
+            @if (page.vDashboardSection; as section) {
+              <span>›</span><span><ng-template [ctFragment]="section.navLabelV"></ng-template></span>
+            }</nav
+          ><h1><ng-template [ctFragment]="page.viewsV2"></ng-template></h1
+        ></div>
+        <div class="top-act">
+          <div class="search gsearch"
+            ><ct-icon [icon]="page.searchIcon" /><input
+              class="inp"
+              id="gq"
+              data-q="gq"
+              data-enter="gsearch"
+              [attr.value]="page.inputValue"
+              [attr.placeholder]="t('Search by shipment number…')"
+              autocomplete="off"
+              [attr.aria-label]="t('Shipment Lookup')"
+          /></div>
+          <ng-template [ctFragment]="page.langBtn"></ng-template>
+          <span class="sim-pill"><ct-icon [icon]="page.infoIcon" /> {{ t('Simulated data') }}</span>
+          <span class="role-lbl">{{ t('Role') }}</span><select
+            class="role-select"
+            id="role-quick"
+            data-ch="role"
+            [attr.aria-label]="t('Quick role switch')"
+          >
+            @for (row of page.roleListRows; track $index) {
+              <option [attr.value]="row.optionValue" [attr.selected]="row.selected || null"
+                ><ng-template [ctFragment]="row.rolesKName"></ng-template
+              ></option>
+            }
+            @if (page.rolesSRoleHiddenSection; as section) {
+              <option [attr.value]="section.optionValue" selected=""
+                ><ng-template [ctFragment]="section.rolesSRoleName"></ng-template
+              ></option>
+            }
+          </select>
+          <div class="bell-wrap"
+            ><button
+              [attr.class]="page.buttonNotifToggleClass"
+              data-a="notif-toggle"
+              [attr.title]="t('Notification Center')"
+              [attr.aria-label]="t('Notification Center')"
+              [attr.aria-expanded]="page.buttonNotifToggleAriaExpanded"
+              ><ct-icon [icon]="page.bellIcon" />
+              @if (page.unreadCountSection; as section) {
+                <span class="dot"><ng-template [ctFragment]="section.unreadCount"></ng-template></span>
+              }</button
+            ><ng-template [ctFragment]="page.sUiNotifOpen"></ng-template
+          ></div>
+          <ng-template [ctFragment]="page.sDemoActive"></ng-template> </div></div
+    ></header>
+    <main class="content" id="main"><ng-content></ng-content></main> </div
+></div>

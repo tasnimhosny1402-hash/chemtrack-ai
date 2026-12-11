@@ -1,0 +1,30 @@
+@let page = model();
+<div class="card" id="ctdev-sim"
+  ><div class="card-h"
+    ><div
+      ><h3><ct-icon [icon]="page.playIcon" /> {{ page.lSimT }}</h3
+      ><span class="sub">{{ page.lSimSub }}</span></div
+    ></div
+  ><div class="card-b stack">
+    <div class="ctrls"
+      ><ng-template [ctFragment]="page.b"></ng-template><ng-template [ctFragment]="page.b2"></ng-template
+      ><ng-template [ctFragment]="page.b3"></ng-template><ng-template [ctFragment]="page.b4"></ng-template
+      ><ng-template [ctFragment]="page.b5"></ng-template><ng-template [ctFragment]="page.b6"></ng-template
+    ></div>
+    <div class="row-wrap small"
+      ><span class="lab">{{ page.lSimSpeed }}</span>
+      @for (row of page.ows; track $index) {
+        <button [attr.class]="row.buttonClass" data-dev="simk" [attr.data-k]="row.buttonDataK"
+          >×<ng-template [ctFragment]="row.k"></ng-template
+        ></button>
+      }
+      <span class="muted">{{ page.lSimSpeedNote }}</span></div
+    >
+    <details class="dev-sci"
+      ><summary>{{ page.lSciT }}</summary
+      ><ul>
+        @for (row of page.lSciRows; track $index) {
+          <li><ng-template [ctFragment]="row.x"></ng-template></li>
+        }</ul
+    ></details> </div
+></div>

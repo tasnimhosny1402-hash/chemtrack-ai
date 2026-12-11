@@ -1,0 +1,66 @@
+@let page = model();
+<ct-page-heading [heading]="page.heading" />
+<div class="grid g2">
+  <div class="card"
+    ><div class="card-h"
+      ><h3>{{ t('1. New delivery order') }}</h3
+      ><button class="btn btn-sm" data-a="prefill-dlv"
+        ><ct-icon [icon]="page.sparkIcon" /> {{ t('Demo data') }}</button
+      ></div
+    ><div class="card-b"
+      ><div class="fgrid">
+        <ct-form-field [field]="page.dlvRecipientIdField" />
+        <ct-form-field [field]="page.dlvWhIdField" />
+        <ct-form-field [field]="page.dlvChemIdField" />
+        <ct-form-field [field]="page.dlvQtyField" />
+        <ct-form-field [field]="page.dlvDateField" />
+        <ct-form-field [field]="page.dlvTimeField" />
+        <ct-form-field [field]="page.dlvDestField" /> </div></div
+    ><div class="card-f"
+      ><button class="btn btn-primary" data-a="create-dlv"
+        ><ct-icon [icon]="page.shieldIcon" />
+        {{ t('Verify authorization and create the delivery trip') }}</button
+      ></div
+    ></div
+  >
+  <div class="card"
+    ><div class="card-h"
+      ><h3>{{ t('Authorization check result') }}</h3
+      ><ng-template [ctFragment]="page.auth"></ng-template></div
+    ><div class="card-b stack">
+      <ng-template [ctFragment]="page.auth2"></ng-template> </div
+  ></div>
+</div>
+<div class="card"
+  ><div class="card-h"
+    ><div
+      ><h3>{{ t('Delivery orders') }}</h3
+      ><span class="sub">{{ t('Select an order to perform verification at delivery') }}</span></div
+    ></div
+  ><div class="tbl-wrap"
+    ><table class="tbl"
+      ><thead
+        ><tr
+          ><th>{{ t('Delivery order') }}</th
+          ><th>{{ t('Recipient') }}</th
+          ><th>{{ t('Substance') }}</th
+          ><th>{{ t('Quantity') }}</th
+          ><th>{{ t('Scheduled') }}</th
+          ><th>{{ t('Status') }}</th></tr
+        ></thead
+      ><tbody>
+        @for (row of page.listRows; track $index) {
+          <tr [attr.class]="row.trDlvSelClass" data-a="dlv-sel" [attr.data-x]="row.trDlvSelDataX"
+            ><td><ng-template [ctFragment]="row.bid"></ng-template></td
+            ><td
+              ><div class="cellmain">{{ row.rRcpDRecipientIdName }}</div
+              ><div class="cellsub">{{ row.dDest }}</div></td
+            ><td>{{ row.rChemDChemIdName }}</td
+            ><td class="num">{{ row.kg }}</td
+            ><td class="cellsub nowrap"
+              >{{ row.fmtD }} · <ng-template [ctFragment]="row.dTime"></ng-template></td
+            ><td><ng-template [ctFragment]="row.badge"></ng-template></td
+          ></tr>
+        }</tbody></table></div
+></div>
+<ng-template [ctFragment]="page.sel"></ng-template>

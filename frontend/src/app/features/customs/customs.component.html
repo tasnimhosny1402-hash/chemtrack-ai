@@ -1,0 +1,18 @@
+@let page = model();
+<ct-page-heading [heading]="page.heading" />
+<div class="grid g-side">
+  <div class="stack">
+    <div class="card"
+      ><div class="card-h"
+        ><h3>{{ t('Review queue') }}</h3
+        ><span class="badge b-info">{{ page.queueLength }}</span></div
+      ><div class="qlist"><ng-template [ctFragment]="page.queue"></ng-template></div
+    ></div>
+    <div class="card"
+      ><div class="card-h"
+        ><h3>{{ t('Recent decisions') }}</h3></div
+      ><div class="qlist"><ng-template [ctFragment]="page.done"></ng-template></div
+    ></div>
+  </div>
+  <div class="stack"><ng-template [ctFragment]="page.main"></ng-template></div>
+</div>

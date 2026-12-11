@@ -1,0 +1,20 @@
+@let page = model();
+<ct-page-heading [heading]="page.heading" />
+<div class="notice warn"
+  ><ct-icon [icon]="page.alertIcon" /><span
+    ><b>{{ t('Limits of this tool:') }}</b>
+    {{
+      t(
+        'The system does not detect pollution in real time, does not certify any substance as environmentally safe, and does not determine a safe or optimal dose. All records and measurements shown are simulated; final decisions rest with scientific evaluation and authorized competent bodies.'
+      )
+    }}</span
+  ></div
+>
+<div class="tabs">
+  @for (row of page.tRows; track $index) {
+    <button [attr.class]="row.buttonEnvTabClass" data-a="env-tab" [attr.data-x]="row.buttonEnvTabDataX"
+      ><ct-icon [icon]="row.iIcon" /> <ng-template [ctFragment]="row.l"></ng-template
+    ></button>
+  }
+</div>
+<ng-template [ctFragment]="page.body"></ng-template>

@@ -1,0 +1,84 @@
+@let page = model();
+<ng-template [ctFragment]="page.weekly"></ng-template>
+<ct-page-heading [heading]="page.heading" />
+@if (page.refSection; as section) {
+  <div class="card" style="border-color: var(--blue)"
+    ><div class="card-h"
+      ><div class="row-wrap"
+        ><h3>{{ t('Shipment lifecycle report') }} <ng-template [ctFragment]="section.bid"></ng-template></h3
+        ><ng-template [ctFragment]="section.stBadge"></ng-template></div
+      ><div class="row-wrap"
+        ><button
+          class="btn btn-sm btn-primary"
+          data-a="ship-report"
+          [attr.data-x]="section.buttonShipReportDataX"
+          ><ct-icon [icon]="section.docIcon" /> {{ t('View full report') }}</button
+        ><button class="btn btn-sm btn-ghost" data-a="rep-ref-clear"
+          ><ct-icon [icon]="section.xIcon" /></button></div></div
+    ><div class="card-b grid g2"
+      ><ng-template [ctFragment]="section.shipDl"></ng-template
+      ><div><ng-template [ctFragment]="section.shipTimeline"></ng-template></div></div
+  ></div>
+}
+<div class="card"
+  ><div class="tabs" style="padding-inline: 10px">
+    @for (row of page.objectEntriesRepRows; track $index) {
+      <button [attr.class]="row.buttonRepTypeClass" data-a="rep-type" [attr.data-x]="row.buttonRepTypeDataX"
+        ><ct-icon [icon]="row.iIcon" /> <ng-template [ctFragment]="row.l"></ng-template
+      ></button>
+    }
+  </div>
+  <div class="card-b"
+    ><div class="grid g4" style="align-items: end">
+      <div class="fld"
+        ><label class="lab" for="rep-q">{{ t('Search') }}</label
+        ><div class="search"
+          ><ct-icon [icon]="page.searchIcon" /><input
+            class="inp"
+            id="rep-q"
+            data-q="repQ"
+            [attr.value]="page.inputValue"
+            [attr.placeholder]="t('Number, substance, party…')" /></div
+      ></div>
+      <div class="fld"
+        ><label class="lab" for="rep-st"><ng-template [ctFragment]="page.tAudit"></ng-template></label
+        ><select id="rep-st" data-ch="repStatus"
+          ><option value="all">{{ t('All') }}</option>
+          @for (row of page.dStatusesRows; track $index) {
+            <option [attr.value]="row.optionValue" [attr.selected]="row.selected || null"
+              ><ng-template [ctFragment]="row.l"></ng-template
+            ></option>
+          }</select
+      ></div>
+      <div class="fld"
+        ><label class="lab" for="rep-from">{{ t('From date') }}</label
+        ><input type="date" id="rep-from" data-q="repFrom" [attr.value]="page.inputValue2" dir="ltr"
+      /></div>
+      <div class="fld"
+        ><label class="lab" for="rep-to">{{ t('To date') }}</label
+        ><input type="date" id="rep-to" data-q="repTo" [attr.value]="page.inputValue3" dir="ltr"
+      /></div> </div
+  ></div>
+  <div class="grid g-main" style="padding: 0 18px 18px"
+    ><div class="card" style="box-shadow: none"
+      ><div class="tbl-wrap" style="max-height: 520px; overflow-y: auto"
+        ><table class="tbl"
+          ><thead
+            ><tr>
+              @for (row of page.dColsRows; track $index) {
+                <th><ng-template [ctFragment]="row.c"></ng-template></th>
+              }</tr></thead
+          ><tbody><ng-template [ctFragment]="page.dRows"></ng-template></tbody></table></div
+    ></div>
+    <div class="card" style="box-shadow: none"
+      ><div class="card-h"
+        ><h3>{{ t('Distribution') }}</h3
+        ><span class="sub">{{ page.dRowsLength }} {{ t('records') }}</span></div
+      ><div class="card-b"
+        ><div class="chart-box sm"
+          ><canvas
+            data-chart="report"
+            [attr.aria-label]="t('Report records distribution')"
+          ></canvas></div></div></div
+  ></div>
+</div>

@@ -1,0 +1,84 @@
+@let page = screen();
+@switch (page.kind) {
+  @case ('home') {
+    <ct-home [model]="page" [language]="language()" />
+  }
+  @case ('roles') {
+    <ct-roles [model]="page" [language]="language()" />
+  }
+  @case ('restricted') {
+    <ct-restricted [model]="page" [language]="language()" />
+  }
+  @case ('dashboard') {
+    <ct-dashboard [model]="page" [language]="language()" />
+  }
+  @case ('registry') {
+    <ct-registry [model]="page" [language]="language()" />
+  }
+  @case ('new-shipment') {
+    <ct-new-shipment [model]="page" [language]="language()" />
+  }
+  @case ('customs') {
+    <ct-customs [model]="page" [language]="language()" />
+  }
+  @case ('route-empty') {
+    <ct-route [model]="page" [language]="language()" />
+  }
+  @case ('route') {
+    <ct-route [model]="page" [language]="language()" />
+  }
+  @case ('tracking-empty') {
+    <ct-tracking [model]="page" [language]="language()" />
+  }
+  @case ('tracking') {
+    <ct-tracking [model]="page" [language]="language()" />
+  }
+  @case ('incident') {
+    <ct-incident [model]="page" [language]="language()" />
+  }
+  @case ('warehouse') {
+    <ct-warehouse [model]="page" [language]="language()" />
+  }
+  @case ('delivery') {
+    <ct-delivery [model]="page" [language]="language()" />
+  }
+  @case ('environment') {
+    <ct-environment [model]="page" [language]="language()" />
+  }
+  @case ('reports') {
+    <ct-reports [model]="page" [language]="language()" />
+  }
+  @case ('lookup') {
+    <ct-lookup [model]="page" [language]="language()" />
+  }
+  @case ('public-tracking') {
+    <ct-public-tracking [model]="page" [language]="language()" />
+  }
+  @case ('alerts') {
+    <ct-alerts [model]="page" [language]="language()" />
+  }
+  @case ('agent') {
+    <ct-agent [model]="page" [language]="language()" />
+  }
+  @case ('driver') {
+    <ct-driver [model]="page" [language]="language()" />
+  }
+  @case ('integrations') {
+    <ct-integrations [model]="page" [language]="language()" />
+  }
+  @case ('roadmap') {
+    <ct-roadmap [model]="page" [language]="language()" />
+  }
+  @case ('advisor') {
+    <ct-advisor [model]="page" [language]="language()" />
+  }
+  @case ('documents') {
+    <ct-documents [model]="page" [language]="language()" />
+  }
+  @case ('device') {
+    <ct-device [model]="page" [language]="language()" />
+  }
+  @case ('error') {
+    <ng-template [ctFragment]="page.content"></ng-template>
+  }
+}

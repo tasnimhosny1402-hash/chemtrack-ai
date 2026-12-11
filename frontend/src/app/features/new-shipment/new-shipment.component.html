@@ -1,0 +1,115 @@
+@let page = model();
+<ct-page-heading [heading]="page.heading" />
+@if (page.createdSection; as section) {
+  <div class="card" style="border-color: var(--teal)"
+    ><div class="card-b row-wrap" style="gap: 18px; align-items: flex-start"
+      ><ng-template [ctFragment]="section.qrBox"></ng-template
+      ><div class="stack-s" style="flex: 1; min-width: 240px"
+        ><div class="row-wrap"
+          ><ct-icon [icon]="section.checkIcon" /><h3 style="color: var(--teal-ink)"
+            >{{ t('Transport request created') }}
+            <ng-template [ctFragment]="section.bid"></ng-template></h3></div
+        ><p class="muted"
+          >{{ section.rChemCreatedChemIdName }} — {{ section.kg }} {{ t('· of') }} {{ section.createdOrigin }}
+          {{ t('to') }} {{ section.rWhCreatedWhIdName }}</p
+        ><div class="row-wrap"
+          ><ng-template [ctFragment]="section.stBadge"></ng-template
+          ><span class="badge b-sim">{{ t('Simulated QR code') }}</span></div
+        ><p class="small muted">{{
+          t(
+            'The shipment was added to the shipments table and sent to the customs review queue. The driver uses this code at customs verification and checkpoints.'
+          )
+        }}</p></div
+      ><div class="stack-s"
+        ><button class="btn btn-primary" data-a="ship" [attr.data-x]="section.buttonShipDataX"
+          ><ct-icon [icon]="section.eyeIcon" /> {{ t('View shipment') }}</button
+        ><button class="btn" data-a="open-customs" [attr.data-x]="section.buttonOpenCustomsDataX"
+          ><ct-icon [icon]="section.shieldIcon" /> {{ t('Go to customs') }}</button
+        ><button class="btn btn-ghost" data-a="dismiss-created">{{
+          t('Register another shipment')
+        }}</button></div
+      ></div
+    ></div
+  >
+}
+@if (page.editListLengthSection; as section) {
+  <div class="notice warn"
+    ><ct-icon [icon]="section.alertIcon" /><span
+      ><b>{{ section.editListLength }} {{ t('Shipment needing changes:') }}</b>
+      <ng-template [ctFragment]="section.editListList"></ng-template></span
+  ></div>
+}
+<div class="grid g-main">
+  <div class="card"
+    ><div class="card-h"
+      ><h3>{{ t('Transport request data') }}</h3
+      ><span class="badge b-info">{{ t('Fields marked with * are required') }}</span></div
+    ><div class="card-b">
+      <div class="fsec"
+        ><h4><ct-icon [icon]="page.flaskIcon" /> {{ t('Substance & quantity') }}</h4
+        ><div class="fgrid">
+          <ct-form-field [field]="page.shipIdField" />
+          <ct-form-field [field]="page.shipChemIdField" />
+          <ct-form-field [field]="page.shipUnField" />
+          <ct-form-field [field]="page.shipQtyField" /> </div
+      ></div>
+      <div class="fsec"
+        ><h4><ct-icon [icon]="page.usersIcon" /> {{ t('Parties') }}</h4
+        ><div class="fgrid">
+          <ct-form-field [field]="page.shipImpIdField" />
+          <ct-form-field [field]="page.shipWhIdField" />
+          <ct-form-field [field]="page.shipTrnIdField" />
+          <ct-form-field [field]="page.shipVehIdField" />
+          <ct-form-field [field]="page.shipDrvIdField" /> </div
+      ></div>
+      <div class="fsec"
+        ><h4><ct-icon [icon]="page.routeIcon" /> {{ t('Route') }}</h4
+        ><div class="fgrid">
+          <ct-form-field [field]="page.shipOriginField" />
+          <ct-form-field [field]="page.shipDestField" /> </div
+      ></div> </div
+    ><div class="card-f"
+      ><button class="btn btn-primary btn-lg" data-a="create-ship"
+        ><ct-icon [icon]="page.sendIcon" /> {{ t('Create transport request') }}</button
+      ><button class="btn btn-ghost" data-a="clear-ship">{{ t('Clear form') }}</button></div
+    ></div
+  >
+  <div class="stack">
+    <div class="card"
+      ><div class="card-h"
+        ><h3>{{ t('Request preview') }}</h3></div
+      ><div class="card-b stack-s">
+        <ng-template [ctFragment]="page.c"></ng-template>
+        @if (page.wSection; as section) {
+          <div class="small"
+            ><b>{{ t('Expected route:') }}</b> {{ section.routesWRouteName }} —
+            <ng-template [ctFragment]="section.routesWRouteKm"></ng-template> {{ t('km approx.') }}</div
+          >
+        }
+        <div class="qr-box" style="align-self: flex-start; opacity: 0.55"
+          ><ng-template [ctFragment]="page.qrSvg"></ng-template
+          ><small>{{ t('Generated after creation') }}</small></div
+        >
+      </div></div
+    >
+    <ng-template [ctFragment]="page.simNote"></ng-template>
+  </div>
+</div>
+<div class="card"
+  ><div class="card-h"
+    ><div
+      ><h3>{{ t('Shipments table') }}</h3
+      ><span class="sub">{{ page.sShipmentsLength }} {{ t('shipments registered') }}</span></div
+    ><div class="search" style="min-width: 240px"
+      ><ct-icon [icon]="page.searchIcon" /><input
+        class="inp"
+        id="ship-q"
+        data-q="shipQ"
+        [attr.value]="page.inputValue"
+        [attr.placeholder]="t('Search by shipment number, substance or status…')" /></div
+  ></div>
+  <div class="tbl-wrap"
+    ><table class="tbl"
+      ><ng-template [ctFragment]="page.shipTh"></ng-template
+      ><tbody><ng-template [ctFragment]="page.list"></ng-template></tbody></table></div
+></div>

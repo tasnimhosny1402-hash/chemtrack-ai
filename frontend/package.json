@@ -1,0 +1,32 @@
+{
+  "name": "chemtrack-frontend",
+  "private": true,
+  "scripts": {
+    "start": "concurrently --kill-others \"tsc -p tsconfig.demo.json --watch --preserveWatchOutput\" \"ng serve\"",
+    "build": "ng build",
+    "build:demo": "tsc -p tsconfig.demo.json",
+    "prebuild": "npm run build:demo",
+    "prestart": "npm run build:demo",
+    "test:e2e": "playwright test"
+  },
+  "dependencies": {
+    "@angular/common": "22.3.3",
+    "@angular/core": "22.3.3",
+    "@angular/platform-browser": "22.3.3",
+    "chart.js": "4.4.1",
+    "dompurify": "3.5.1",
+    "qrcode-generator": "1.4.4",
+    "rxjs": "^7.8.0",
+    "tslib": "^2.8.0"
+  },
+  "devDependencies": {
+    "@angular/build": "22.3.1",
+    "@angular/cli": "22.3.1",
+    "@angular/compiler": "22.3.3",
+    "@angular/compiler-cli": "22.3.3",
+    "@playwright/test": "^1.66.0",
+    "@types/w3c-web-serial": "1.0.6",
+    "concurrently": "^10.1.0",
+    "typescript": "~6.0.0"
+  }
+}

@@ -1,0 +1,208 @@
+@let page = model();
+<div class="landing">
+  <header class="l-head"
+    ><div class="wrap l-head-in">
+      <div class="brand-l"
+        ><img
+          class="logo-img"
+          src="images/chemtrack-mark.png"
+          [alt]="t('ChemTrack logo')"
+          width="26"
+          height="34"
+        /><span>ChemTrack AI</span></div
+      >
+      <nav class="l-nav" [attr.aria-label]="t('Page sections')"
+        ><button class="l-ai" data-a="go" data-x="agent">{{ t('AI Agent') }}</button
+        ><button data-a="go" data-x="track">{{ t('Track Shipment') }}</button
+        ><button data-a="scroll" data-x="features">{{ t('Features') }}</button
+        ><button data-a="scroll" data-x="lifecycle">{{ t('Shipment lifecycle') }}</button
+        ><button data-a="scroll" data-x="benefits">{{ t('Expected Impact') }}</button></nav
+      >
+      <div class="row"
+        ><ng-template [ctFragment]="page.langBtn"></ng-template
+        ><button class="btn btn-ghost" data-a="go" data-x="roles">{{ t('Choose role') }}</button
+        ><button class="btn btn-primary" data-a="go" data-x="dashboard">{{ t('Enter Platform') }}</button></div
+      >
+    </div></header
+  >
+  <section class="hero"
+    ><div class="wrap hero-in">
+      <div>
+        <div class="row-wrap" style="gap: 16px; margin-bottom: 6px"
+          ><ng-template [ctFragment]="page.logoBig"></ng-template
+          ><span class="eyebrow" style="margin: 0"
+            ><ct-icon [icon]="page.shieldIcon" />
+            {{ t('Proposed national platform — Sultanate of Oman') }}</span
+          ></div
+        >
+        <h1>{{ t('A smart platform for managing and tracking chemicals and hazardous materials') }}</h1>
+        <p class="lead">{{
+          t(
+            'ChemTrack AI connects shipment owners, customs, carriers, drivers, warehouses, recipients, the Environment Authority and emergency teams in one unified digital record: from registration and QR Code verification, to GPS tracking and electronic checkpoints, through final delivery and environmental analysis.'
+          )
+        }}</p>
+        <div class="row-wrap"
+          ><button class="btn btn-primary btn-lg" data-a="go" data-x="dashboard"
+            ><ct-icon [icon]="page.dashboardIcon" /> {{ t('Explore the Platform') }}</button
+          ><button class="btn btn-outline btn-lg" data-a="demo-start"
+            ><ct-icon [icon]="page.playIcon" /> {{ t('Watch demo scenario') }}</button
+          ><button class="btn btn-ai btn-lg" data-a="go" data-x="agent"
+            ><ct-icon [icon]="page.sparkIcon" /> {{ t('Try the AI Agent') }}</button
+          ></div
+        >
+        <div class="hero-track"
+          ><span class="small" style="font-weight: 700">{{ t('Track a shipment now') }}</span
+          ><div class="row" style="gap: 8px"
+            ><div class="search" style="flex: 1; min-width: 0"
+              ><ct-icon [icon]="page.searchIcon" /><input
+                class="inp"
+                id="hero-q"
+                data-q="lookQ"
+                data-enter="look-go"
+                [attr.value]="page.inputValue"
+                [attr.placeholder]="t('Shipment number, e.g. CT-2026-0425')"
+                dir="ltr"
+                autocomplete="off" /></div
+            ><button class="btn btn-primary" data-a="look-go">{{ t('Track') }}</button></div
+          ></div
+        >
+        <p class="fine"
+          ><ct-icon [icon]="page.infoIcon" /><span>{{
+            t(
+              'Prototype for an entrepreneurship competition. All data, approvals, routes and AI outputs are simulated for demonstration purposes, and all names and companies are fictional.'
+            )
+          }}</span></p
+        >
+      </div>
+      <div><ng-template [ctFragment]="page.heroPanel"></ng-template></div> </div
+  ></section>
+  <section id="ai-agent" class="l-sec ai-sec"
+    ><div class="wrap"
+      ><span class="eyebrow"><ct-icon [icon]="page.sparkIcon2" /> {{ t('AI Agent') }}</span
+      ><h2>{{ t('Ask the agent before you decide') }}</h2
+      ><p class="sec-lead">{{
+        t(
+          'One agent tells logistics teams how hot each material can get, reads the truck sensors, triages incidents and recommends the right action. People approve every critical decision.'
+        )
+      }}</p>
+      <div class="ai-q"
+        ><span>{{ t('What temperature can sulfuric acid tolerate?') }}</span
+        ><span>{{ t('Does ammonia need cooling?') }}</span
+        ><span>{{ t('Which shipments need cooling now?') }}</span></div
+      >
+      <div class="row-wrap"
+        ><button class="btn btn-ai btn-lg" data-a="go" data-x="agent"
+          ><ct-icon [icon]="page.sparkIcon3" /> {{ t('Open the agent') }}</button
+        ><button class="btn btn-outline btn-lg" data-a="demo-start"
+          ><ct-icon [icon]="page.playIcon2" /> {{ t('See the agent in the demo') }}</button
+        ></div
+      >
+    </div></section
+  >
+  <section id="features" class="l-sec"
+    ><div class="wrap"
+      ><h2>{{ t('One system for every stage') }}</h2
+      ><p class="sec-lead">{{
+        t(
+          'Instead of paper documents and scattered correspondence, every party gets what concerns it from the same shipment data, at the same time, with an audit log that cannot be altered.'
+        )
+      }}</p>
+      <div class="feat-grid">
+        @for (row of page.featsRows; track $index) {
+          <div class="feat"
+            ><span class="f-ic"><ct-icon [icon]="row.icon" /></span
+            ><h3><ng-template [ctFragment]="row.f1"></ng-template></h3
+            ><p><ng-template [ctFragment]="row.f2"></ng-template></p
+          ></div>
+        }</div></div
+  ></section>
+  <section id="lifecycle" class="l-sec alt"
+    ><div class="wrap"
+      ><h2>{{ t('Hazardous shipment lifecycle') }}</h2
+      ><p class="sec-lead">{{
+        t(
+          'Seven sequential stages, each with a responsible party and a QR code that proves the handover of responsibility.'
+        )
+      }}</p>
+      <ol class="flow">
+        @for (row of page.flowRows; track $index) {
+          <li
+            ><span class="fl-ic"><ct-icon [icon]="row.icon" /></span
+            ><b><ng-template [ctFragment]="row.f1"></ng-template></b
+            ><small><ng-template [ctFragment]="row.f2"></ng-template></small
+          ></li>
+        }
+      </ol>
+      <div class="flow-branch"
+        ><ct-icon [icon]="page.sirenIcon" />
+        {{
+          t(
+            'If an incident occurs in transit: scan the truck QR → Preliminary analysis via AI Agent → Human review → escalation to Civil Defence and the relevant authorities'
+          )
+        }}</div
+      >
+    </div></section
+  >
+  <section id="benefits" class="l-sec"
+    ><div class="wrap"
+      ><h2>{{ t('Expected Impact') }}</h2
+      ><p class="sec-lead">{{ t('Direct value for regulators, the private sector and the community.') }}</p>
+      <div class="ben-grid">
+        <div class="ben t-crit" style="border-color: var(--red)"
+          ><h3>{{ t('Public safety') }}</h3
+          ><ul
+            ><li>{{ t('Real-time detection of route deviation and cargo opening') }}</li
+            ><li>{{ t('Substance data instantly available to response teams') }}</li
+            ><li>{{ t('Unified, sequential incident escalation') }}</li></ul
+          ></div
+        >
+        <div class="ben"
+          ><h3>{{ t('Logistics efficiency') }}</h3
+          ><ul
+            ><li>{{ t('Shorter clearance times through digital verification') }}</li
+            ><li>{{ t('Estimated arrival time and checkpoint monitoring') }}</li
+            ><li>{{ t('Automatically updated inventory') }}</li></ul
+          ></div
+        >
+        <div class="ben t-navy"
+          ><h3>{{ t('Regulatory compliance') }}</h3
+          ><ul
+            ><li>{{ t('Automatic verification of licenses and their expiry dates') }}</li
+            ><li>{{ t('Verifiable electronic transport permits') }}</li
+            ><li>{{ t('Full audit log for every movement') }}</li></ul
+          ></div
+        >
+        <div class="ben t-ok"
+          ><h3>{{ t('Environmental protection') }}</h3
+          ><ul
+            ><li>{{ t('Documenting oil dispersant operations') }}</li
+            ><li>{{ t('Comparing results while highlighting data limitations') }}</li
+            ><li>{{ t('Supports specialists’ decisions, not replaces them') }}</li></ul
+          ></div
+        >
+      </div></div
+    ></section
+  >
+  <section class="l-cta"
+    ><div class="wrap cta-in"
+      ><div
+        ><h2>{{ t('See the full scenario in minutes') }}</h2
+        ><p>{{
+          t('15 guided steps from shipment registration to the final report, with preloaded data.')
+        }}</p></div
+      ><button class="btn btn-light btn-lg" data-a="demo-start"
+        ><ct-icon [icon]="page.playIcon3" /> {{ t('Start guided demo') }}</button
+      ></div
+    ></section
+  >
+  <footer class="l-foot"
+    ><div class="wrap row-wrap" style="gap: 16px"
+      ><ng-template [ctFragment]="page.logoBig2"></ng-template
+      ><span>{{
+        t(
+          '© 2026 ChemTrack AI — Competition prototype. Not an operational government platform; all names, companies and numbers are fictional.'
+        )
+      }}</span></div
+    ></footer
+  >
+</div>

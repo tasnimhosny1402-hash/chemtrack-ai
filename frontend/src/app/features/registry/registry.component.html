@@ -1,0 +1,50 @@
+@let page = model();
+<ct-page-heading [heading]="page.heading" />
+<div class="card"
+  ><div class="tabs" role="tablist" style="padding-inline: 10px">
+    @for (row of page.objectEntriesEntRows; track $index) {
+      <button
+        [attr.class]="row.buttonRegTabClass"
+        role="tab"
+        [attr.aria-selected]="row.buttonRegTabAriaSelected"
+        data-a="reg-tab"
+        [attr.data-x]="row.buttonRegTabDataX"
+        ><ct-icon [icon]="row.icon" /> <ng-template [ctFragment]="row.eLabel"></ng-template>
+        <span class="cnt">{{ row.sRegKLength }}</span></button
+      >
+    }
+  </div>
+  <div class="card-b row-wrap" style="border-bottom: 1px solid var(--line)"
+    ><div class="search" style="flex: 1; min-width: 200px"
+      ><ct-icon [icon]="page.searchIcon" /><input
+        class="inp"
+        id="reg-q"
+        data-q="regQ"
+        [attr.value]="page.inputValue"
+        [attr.placeholder]="t('Search by name, ID or license number…')"
+    /></div>
+    @if (page.tabChemicalsSection; as section) {
+      <div class="seg" role="group" [attr.aria-label]="t('Filter by license status')">
+        @for (row1 of section.allAllValidValidSoonExpiring; track $index) {
+          <button [attr.class]="row1.buttonRegFClass" data-a="reg-f" [attr.data-x]="row1.buttonRegFDataX"
+            ><ng-template [ctFragment]="row1.l"></ng-template
+          ></button>
+        }
+      </div>
+    }
+  </div>
+  <div class="tbl-wrap"
+    ><table class="tbl"
+      ><thead
+        ><tr>
+          @for (row of page.colsRows; track $index) {
+            <th><ng-template [ctFragment]="row.c0"></ng-template></th>
+          }
+          <th></th></tr></thead
+      ><tbody><ng-template [ctFragment]="page.rows"></ng-template></tbody></table
+  ></div>
+  <div class="card-f small muted"
+    >{{ page.rowsLength }} {{ t('of') }} {{ page.allLength }}
+    {{ t('records · Records and licenses are fictional, for demonstration purposes') }}</div
+  ></div
+>

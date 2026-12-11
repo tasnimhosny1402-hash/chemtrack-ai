@@ -1,0 +1,23 @@
+@let page = model();
+<div class="card locked"
+  ><ct-icon [icon]="page.lockIcon" /><h2
+    >{{ t('Page “') }}<ng-template [ctFragment]="page.navLabelV"></ng-template
+    >{{ t('” is not available for role “') }}<ng-template [ctFragment]="page.rolesSRoleName"></ng-template
+    >{{ t('”') }}</h2
+  ><p>{{
+    t(
+      'This prototype demonstrates role-based access control. Choose one of the authorized roles to view this page:'
+    )
+  }}</p
+  ><div class="row-wrap" style="justify-content: center">
+    @for (row of page.needRows; track $index) {
+      <button
+        class="btn"
+        data-a="role-go"
+        [attr.data-x]="row.buttonRoleGoDataX"
+        [attr.data-y]="row.buttonRoleGoDataY"
+        ><ct-icon [icon]="row.icon" /> {{ row.rName }}</button
+      >
+    }
+  </div></div
+>

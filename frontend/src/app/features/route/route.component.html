@@ -1,0 +1,116 @@
+@let page = model();
+@if (page.kind === 'route-empty') {
+  <ct-page-heading [heading]="page.heading" /><div class="card"
+    ><div class="empty">{{ t('No approved shipments at the moment.') }}</div></div
+  >
+}
+@if (page.kind === 'route') {
+  <ct-page-heading [heading]="page.heading" />
+  <div class="chips">
+    @for (row of page.candRows; track $index) {
+      <button
+        [attr.class]="row.buttonRouteSelClass"
+        data-a="route-sel"
+        [attr.data-x]="row.buttonRouteSelDataX"
+        ><ng-template [ctFragment]="row.bid"></ng-template>
+        <ng-template [ctFragment]="row.stBadge"></ng-template
+      ></button>
+    }
+    @if (page.pendLengthSection; as section) {
+      <span class="small muted"
+        >{{ section.pendLength }}
+        {{ t('shipments awaiting customs — their route activates after approval') }}</span
+      >
+    }
+  </div>
+  <div class="grid g-map">
+    <div class="card"
+      ><div class="card-h"
+        ><div
+          ><h3>{{ page.rName }}</h3
+          ><span class="sub">{{ t('via') }} {{ page.rVia }}</span></div
+        ><ng-template [ctFragment]="page.approved"></ng-template></div
+      ><div class="card-b">
+        <div class="map-wrap"
+          ><ng-template [ctFragment]="page.mapSvg"></ng-template
+          ><span class="map-tag">{{ t('Illustrative map — simulated route') }}</span
+          ><ng-template [ctFragment]="page.mapLegend"></ng-template
+        ></div> </div
+    ></div>
+    <div class="stack">
+      <div class="card"
+        ><div class="card-h"
+          ><h3>{{ t('Trip summary') }}</h3
+          ><ng-template [ctFragment]="page.stBadge"></ng-template></div
+        ><div class="card-b stack">
+          <div class="stats"
+            ><div class="stat"
+              ><small><ct-icon [icon]="page.routeIcon" /> {{ t('Distance') }}</small
+              ><b
+                ><ng-template [ctFragment]="page.rKm"></ng-template> <small>{{ t('km') }}</small></b
+              ></div
+            ><div class="stat"
+              ><small><ct-icon [icon]="page.clockIcon" /> {{ t('Expected duration') }}</small
+              ><b
+                ><ng-template [ctFragment]="page.floor"></ng-template> {{ t('h') }}
+                <ng-template [ctFragment]="page.pad"></ng-template> {{ t('min') }}</b
+              ></div
+            ><div class="stat"
+              ><small><ct-icon [icon]="page.flagIcon" /> {{ t('ETA if started now') }}</small
+              ><b>{{ page.fmtT }}</b></div
+            ><div class="stat"
+              ><small><ct-icon [icon]="page.shieldIcon" /> {{ t('Checkpoints') }}</small
+              ><b>{{ page.rCpsLength }}</b></div
+            ></div
+          >
+          <dl class="dl"
+            ><div
+              ><dt>{{ t('Departure port') }}</dt
+              ><dd>{{ page.selOrigin }}</dd></div
+            ><div
+              ><dt>{{ t('Destination warehouse') }}</dt
+              ><dd>{{ page.rWhSelWhIdName }}</dd></div
+            ><div
+              ><dt>{{ t('Driver') }}</dt
+              ><dd
+                >{{ page.dName }}<small><ng-template [ctFragment]="page.bid"></ng-template></small></dd></div
+            ><div
+              ><dt>{{ t('Vehicle') }}</dt
+              ><dd
+                ><ng-template [ctFragment]="page.bid2"></ng-template><small>{{ page.vPlate }}</small></dd
+              ></div
+            ><div
+              ><dt>{{ t('Substance') }}</dt
+              ><dd
+                >{{ page.rChemSelChemIdName
+                }}<small>UN <ng-template [ctFragment]="page.bid3"></ng-template> · {{ page.kg }}</small></dd
+              ></div
+            ><div
+              ><dt>{{ t('Permit') }}</dt
+              ><dd><ng-template [ctFragment]="page.selPermit"></ng-template></dd></div
+          ></dl> </div
+        ><div class="card-f"><ng-template [ctFragment]="page.selStatusApproved"></ng-template></div
+      ></div>
+      <ng-template [ctFragment]="page.approvedMovingIncludesSelStatus"></ng-template>
+      <div class="card"
+        ><div class="card-h"
+          ><h3>{{ t('Electronic checkpoints') }}</h3></div
+        ><div class="card-b"
+          ><ul class="cps">
+            @for (row of page.rCpsRows; track $index) {
+              <li [attr.class]="row.liClass"
+                ><span class="dot"><ng-template [ctFragment]="row.done"></ng-template></span
+                ><span
+                  ><b><ng-template [ctFragment]="row.c1"></ng-template></b>
+                  <span class="small muted"><ng-template [ctFragment]="row.bid"></ng-template></span></span
+                ><span class="km num"
+                  ><ng-template [ctFragment]="row.round"></ng-template> {{ t('km') }}</span
+                ></li
+              >
+            }
+          </ul></div
+        ></div
+      >
+    </div>
+  </div>
+}

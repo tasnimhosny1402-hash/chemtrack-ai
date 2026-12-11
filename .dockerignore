@@ -1,0 +1,15 @@
+**
+!frontend/
+!frontend/package*.json
+!frontend/angular.json
+!frontend/tsconfig*.json
+!frontend/public/
+!frontend/public/**
+!frontend/src/
+!frontend/src/**
+!backend/
+!backend/requirements.txt
+!backend/app/
+!backend/app/**
+**/__pycache__/
+**/*.pyc

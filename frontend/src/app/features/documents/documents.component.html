@@ -1,0 +1,30 @@
+@let page = model();
+<ct-page-heading [heading]="page.heading" />
+<div class="grid g2">
+  <div class="card"
+    ><div class="card-b stack">
+      <div class="fld"
+        ><label class="lab" for="sds-file">{{ t('Document') }}</label
+        ><input type="file" id="sds-file" data-file="sds" accept=".pdf,.png,.jpg,.jpeg"
+      /></div>
+      <div
+        ><button class="btn" data-a="sds-sample"
+          ><ct-icon [icon]="page.docIcon" /> {{ t('Use a sample document') }}</button
+        ></div
+      >
+      @if (page.sUiSdsNameSection; as section) {
+        <ul class="sds-steps"
+          ><li class="on"><ct-icon [icon]="section.docIcon" /> {{ section.sUiSdsName }}</li>
+          @for (row1 of section.sdsStepsRows; track $index) {
+            <li [attr.class]="row1.liClass"><ng-template [ctFragment]="row1.s"></ng-template></li>
+          }
+        </ul>
+      }</div
+  ></div>
+  <div class="card"
+    ><div class="card-h"
+      ><h3>{{ t('Extracted data') }}</h3></div
+    ><div class="card-b"><ng-template [ctFragment]="page.sUiSdsDone"></ng-template></div
+  ></div>
+</div>
+<ng-template [ctFragment]="page.simNote"></ng-template>

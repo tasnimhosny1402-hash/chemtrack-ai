@@ -1,0 +1,8 @@
+@let page = model();
+<ct-page-heading [heading]="page.heading" />
+<div class="grid g-side"
+  ><div class="stack"
+    ><ng-template [ctFragment]="page.side"></ng-template
+    ><ng-template [ctFragment]="page.simNote"></ng-template></div
+  ><div class="stack"><ng-template [ctFragment]="page.main"></ng-template></div
+></div>
