@@ -13,8 +13,10 @@
             [attr.lang]="ar() ? 'en' : 'ar'" [attr.aria-label]="ar() ? 'English' : 'العربية'"
             [attr.title]="ar() ? 'English' : 'العربية'">{{ ar() ? 'EN' : 'ع' }}</button>
     @if (session.user()) {
-      <button class="btn" [disabled]="session.busy()" (click)="session.logout()">
-        {{ t('Sign out', 'تسجيل الخروج') }}
+      @let signOutLabel = t('Sign out', 'تسجيل الخروج');
+      <button type="button" class="btn session-action" [disabled]="session.busy()" (click)="session.logout()"
+              [attr.aria-label]="signOutLabel" [attr.title]="signOutLabel">
+        <ct-icon [icon]="{ name: 'signOut', size: 20 }" />
       </button>
     }
   </nav>
