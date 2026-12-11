@@ -230,3 +230,30 @@ test('sign-in icon stays left of the label on the bilingual landing page', async
   await page.setViewportSize({ width: 375, height: 800 });
   await expectSessionActionStyle(signIn);
 });
+
+test('the public hero leads to sign-in with a separate demo role selector', async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 800 });
+  await page.goto('/#home');
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Track hazardous chemical shipments across Oman');
+  await expect(page.getByLabel('Track a shipment now')).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Choose role' })).toHaveCount(0);
+  expect(await page.locator('html').evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(true);
+  await page.getByRole('link', { name: 'Sign in' }).click();
+  await page.getByText('Try a demo role', { exact: true }).click();
+  const roles = page.getByLabel('Demo role', { exact: true });
+  await expect(roles.locator('option')).toHaveCount(8);
+  await roles.selectOption('driver');
+  await page.getByRole('button', { name: 'Open demo' }).click();
+  await expect(page).toHaveURL(/\/#driver-app$/);
+  await expect(page.locator('.role-chip b')).toHaveText('Driver / Courier');
+  await page.reload();
+  await expect(page.locator('.role-chip b')).toHaveText('Driver / Courier');
+  await page.goto('/workspace');
+  await expect(page.getByRole('heading', { name: 'Sign in', exact: true })).toBeVisible();
+  await page.getByRole('button', { name: 'العربية', exact: true }).click();
+  await page.getByText('اختيار دور تجريبي', { exact: true }).click();
+  await page.getByLabel('الدور التجريبي', { exact: true }).selectOption('owner');
+  await page.getByRole('button', { name: 'فتح العرض' }).click();
+  await expect(page).toHaveURL(/\/#dashboard$/);
+  await expect(page.locator('.role-chip b')).toHaveText('الشركة المستوردة');
+});

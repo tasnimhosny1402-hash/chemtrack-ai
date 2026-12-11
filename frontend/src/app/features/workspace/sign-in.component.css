@@ -28,7 +28,7 @@
   margin-block-start: .5rem;
   font-size: 1.05rem;
 }
-.sign-in-form {
+.sign-in-panel {
   align-self: center;
   min-width: 0;
   padding: clamp(1.5rem, 4.5vw, 4rem);
@@ -74,9 +74,7 @@
   font-size: 1rem;
 }
 .sign-in-form .access-help {
-  padding-block-start: 1.25rem;
-  margin-block: 1.5rem 0;
-  border-block-start: 1px solid var(--line);
+  margin-block: .9rem 0;
 }
 .feedback {
   padding: .75rem 1rem;
@@ -102,4 +100,17 @@
     background-position: center, center 48%;
     background-image: linear-gradient(to top, rgba(6, 43, 57, .98), rgba(6, 43, 57, .5)), url('/images/workspace-port.webp');
   }
+}
+
+.demo-entry {
+  margin-block-start: 1rem;
+  padding-block-start: 1rem;
+  border-block-start: 1px solid var(--line);
+}
+.demo-entry summary { width: fit-content; color: var(--blue-ink); cursor: pointer; font-weight: 650; }
+.demo-role-form { margin-block-start: .75rem; display: grid; gap: .35rem; }
+.demo-role-form > div { display: flex; flex-wrap: wrap; gap: .5rem; }
+.demo-role-form select {
+  min-width: 0; flex: 1 1 9rem; padding: .5rem; border: 1px solid var(--line-2);
+  border-radius: var(--r-sm); color: var(--ink); background: var(--surface-2); font: inherit;
 }

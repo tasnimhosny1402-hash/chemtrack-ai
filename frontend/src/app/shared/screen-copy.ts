@@ -1,4 +1,8 @@
 export const arabicCopy: Record<string, string> = {
+  'Track hazardous chemical shipments across Oman': 'تتبّع شحنات المواد الكيميائية الخطرة في عُمان',
+  'Follow each shipment from registration and customs review through transport and delivery.': 'تابع كل شحنة من التسجيل والمراجعة الجمركية حتى النقل والتسليم.',
+  'Demo shipment · All shipment data and approvals shown here are simulated.': 'معاينة تجريبية · بيانات الشحنة والموافقات المعروضة هنا محاكاة.',
+
   'ChemTrack logo': 'شعار ChemTrack',
   'Main menu': 'القائمة الرئيسية',
   'Hazardous materials tracking': 'منصة إدارة وتتبع المواد الخطرة',

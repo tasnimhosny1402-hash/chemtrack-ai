@@ -1,6 +1,8 @@
 import {
   createArabicRenderer,
   createDevicePanel,
+  demoRoles,
+  demoStartView,
   createEnglishRenderer,
   type DevicePanel,
   type DemoFrame,
@@ -50,7 +52,18 @@ export class DemoSession {
     };
     window.addEventListener('hashchange', () => this.active.onHashchange(), { signal });
     this.setLanguage(this.language.current);
-    this.renderers[this.language.current].boot();
+    const requestedRole = new URLSearchParams(location.search).get('demoRole');
+    const role = demoRoles.find((option) => option.key === requestedRole);
+    if (role) {
+      const view = demoStartView(role.key);
+      const url = new URL(location.href);
+      url.searchParams.delete('demoRole');
+      url.hash = view;
+      history.replaceState(history.state, '', url);
+      this.active.boot({ role: role.key, view, demo: null, demoMin: false });
+    } else {
+      this.active.boot();
+    }
   }
 
   private get active(): PrototypeRenderer {
