@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 42 74">
+  <!-- North-facing tractor and tank trailer, viewed from above. -->
+  <defs>
+    <linearGradient id="tank"><stop stop-color="#859ca5"/><stop offset=".25" stop-color="#e7eff1"/><stop offset=".48" stop-color="#fff"/><stop offset=".75" stop-color="#d7e2e6"/><stop offset="1" stop-color="#788f99"/></linearGradient>
+  </defs>
+  <g stroke-linejoin="round">
+    <path fill="#25323c" stroke="#fff" stroke-width="3" d="M9 4Q21 0 33 4L35 11V24L32 27V34L35 39V62L33 69Q21 74 9 69L7 62V39L10 34V27L7 24V11Z"/>
+    <path fill="#00766d" stroke="#103d43" stroke-width="1.5" d="M10 5Q21 1 32 5L33 10V24Q21 27 9 24V10Z"/>
+    <path fill="#183547" d="M11 9Q21 5 31 9L30 14Q21 12 12 14Z"/>
+    <path fill="#5ad1c1" d="M12 16Q21 13 30 16V22H12Z"/>
+    <path stroke="#fff4ad" stroke-width="2.4" d="m10 6 4-1m14 0 4 1"/>
+    <path stroke="#142c36" stroke-width="2.5" d="M6 12v6m30-6v6"/>
+    <rect x="9" y="29" width="24" height="40" rx="10" fill="url(#tank)" stroke="#405864" stroke-width="1.5"/>
+    <path stroke="#477a7c" stroke-width="3" d="M10 39h22M10 59h22"/>
+    <circle cx="21" cy="49" r="3.3" fill="#9aaeb5" stroke="#587580"/>
+    <path stroke="#ff725f" stroke-width="2" d="M11 68h4m12 0h4"/>
+  </g>
+</svg>

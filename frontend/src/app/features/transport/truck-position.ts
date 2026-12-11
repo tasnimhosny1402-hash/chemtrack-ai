@@ -1,4 +1,5 @@
-import { Component, effect, input, signal, inject, DestroyRef } from '@angular/core';
+import { Component, effect, input, signal, computed } from '@angular/core';
+import { TruckTrack, hasRecordedMovement } from './truck-track';
 import { omanTime } from '../../shared/oman-time';
 import { transportApi, type GPSState, type TransportView } from './transport-api';
 
@@ -15,11 +16,17 @@ import { transportApi, type GPSState, type TransportView } from './transport-api
           <time [attr.datetime]="p.captured_at">{{ time(p.captured_at, ar()) }}</time>
           @if (p.stale) { <span>{{ ar() ? 'آخر موقع معروف' : 'Last known position' }}</span> }
           <button type="button" class="btn btn-outline" (click)="center(p)">{{ ar() ? 'عرض الشاحنة' : 'Locate truck' }}</button>
+          @if (hasMovement()) {
+            <span class="track-key">{{ ar() ? 'أثر GPS' : 'GPS track' }}</span>
+            @if (p.simulated) {
+              <button type="button" class="btn btn-outline" (click)="overlay()?.replay(gps.track)">{{ ar() ? 'إعادة عرض الحركة' : 'Replay movement' }}</button>
+            }
+          }
         } @else if (!gps.latest) { <span>{{ ar() ? 'بانتظار أول قراءة' : 'Waiting for the first reading' }}</span> }
         @if (gps.latest && !gps.latest.fix) { <span>{{ ar() ? 'آخر قراءة بدون إشارة GPS' : 'Latest reading has no GPS fix' }}</span> }
       }
     </div>`,
-  styles: ['.tracking {display:flex;align-items:center;gap:.5rem 1rem;flex-wrap:wrap;margin-block:.75rem;color:var(--ink-2)}'],
+  styles: ['.tracking {display:flex;align-items:center;gap:.5rem 1rem;flex-wrap:wrap;margin-block:.75rem;color:var(--ink-2)}.track-key::before{content:"";display:inline-block;width:1.5em;border-top:4px solid #00786b;vertical-align:middle;margin-inline-end:.4em}'],
 })
 export class TruckPosition {
   readonly map = input.required<google.maps.Map>();
@@ -28,6 +35,8 @@ export class TruckPosition {
   readonly ar = input.required<boolean>();
   readonly state = signal<GPSState | null>(null);
   readonly failed = signal(false);
+  readonly overlay = signal<TruckTrack | null>(null);
+  readonly hasMovement = computed(() => hasRecordedMovement(this.state()?.track ?? []));
   readonly time = omanTime;
 
   constructor() {
@@ -51,20 +60,12 @@ export class TruckPosition {
       onCleanup(() => { active = false; clearTimeout(timer); });
     });
 
-    const badge = document.createElement('span');
-    badge.textContent = '🚚';
-    badge.style.cssText = 'display:grid;place-items:center;width:38px;height:38px;font-size:23px;background:#096b65;border:3px solid white;border-radius:50%;box-shadow:0 2px 7px #0006;';
-    const marker = new google.maps.marker.AdvancedMarkerElement({zIndex: 5});
-    marker.append(badge);
-    effect(() => {
-      const p = this.state()?.position;
-      if (p) {
-        marker.position = {lat: p.lat, lng: p.lng};
-        marker.title = (this.ar() ? 'موقع الشاحنة' : 'Truck location') + ' · ' + p.lat + ', ' + p.lng;
-        marker.map = this.map();
-      } else { marker.map = null; }
+    effect(onCleanup => {
+      const track = new TruckTrack(this.map());
+      this.overlay.set(track);
+      onCleanup(() => track.destroy());
     });
-    inject(DestroyRef).onDestroy(() => { marker.map = null; });
+    effect(() => this.overlay()?.update(this.state(), this.ar() ? 'موقع الشاحنة' : 'Truck location'));
   }
 
   center(p: {lat: number; lng: number}) {
