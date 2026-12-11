@@ -4,6 +4,7 @@ from ..access.identity import record_event
 
 SUMMARY = """SELECT s.id,s.reference,s.registration_number,s.permit_number,s.origin,
                     w.name_ar AS warehouse_ar,w.name_en AS warehouse_en,
+                    w.location_en AS destination_en,w.location_ar AS destination_ar,
                     v.name_ar AS vehicle_ar,v.name_en AS vehicle_en,
                     d.name_ar AS driver_ar,d.name_en AS driver_en,
                     t.status,t.version

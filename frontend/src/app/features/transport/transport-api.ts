@@ -20,6 +20,8 @@ export interface Trip {
   permit_number: string;
   reference: string;
   origin: Origin;
+  destination_ar: string;
+  destination_en: string;
   warehouse_ar: string;
   warehouse_en: string;
   driver_en: string;
