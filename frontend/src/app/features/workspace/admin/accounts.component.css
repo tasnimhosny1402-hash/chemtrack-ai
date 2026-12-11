@@ -31,15 +31,32 @@
 }
 .account-editor {
   display: grid;
-  justify-items: start;
-  gap: .85rem;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+  gap: 1rem 1.5rem;
   padding: 1rem;
   margin-block-end: .85rem;
   border-inline-start: 3px solid var(--blue);
   background: var(--surface-2);
   border-radius: var(--r-sm);
 }
+.account-editor .sheet-actions {
+  grid-column: 1 / -1;
+}
+.account-enabled {
+  display: flex;
+  align-items: center;
+  gap: .65rem;
+  min-block-size: 2.75rem;
+  cursor: pointer;
+}
+.account-enabled input {
+  inline-size: 1.1rem;
+  block-size: 1.1rem;
+  margin: 0;
+  accent-color: var(--blue);
+}
 @media (max-width: 52rem) {
+  .account-editor { grid-template-columns: minmax(0, 1fr); }
   .account-row { grid-template-columns: 1fr auto; }
   .account-tags { grid-column: 1; }
   .account-row button { grid-column: 2; grid-row: 1 / 3; }

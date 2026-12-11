@@ -60,6 +60,43 @@
   flex-wrap: wrap;
   gap: .5rem;
 }
+.role-options {
+  display: grid;
+  border: 1px solid var(--line-2);
+  border-radius: var(--r-sm);
+  overflow: hidden;
+}
+.role-option {
+  display: flex;
+  align-items: center;
+  gap: .75rem;
+  min-block-size: 2.75rem;
+  padding: .55rem .85rem;
+  background: var(--surface);
+  cursor: pointer;
+}
+.role-option + .role-option {
+  border-block-start: 1px solid var(--line-2);
+}
+.role-option:has(input:checked) {
+  background: var(--blue-soft);
+  color: var(--blue-ink);
+  font-weight: 600;
+}
+.role-option:hover {
+  background: var(--surface-3);
+}
+.role-option:has(input:focus-visible) {
+  outline: 2px solid var(--blue);
+  outline-offset: -2px;
+}
+.role-option input {
+  flex: none;
+  inline-size: 1.1rem;
+  block-size: 1.1rem;
+  margin: 0;
+  accent-color: var(--blue);
+}
 .sheet-actions {
   border-block-start: 1px solid var(--line);
   padding-block-start: 1rem;

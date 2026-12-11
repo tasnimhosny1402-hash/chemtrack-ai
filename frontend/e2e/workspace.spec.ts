@@ -307,9 +307,23 @@ test('admin pages fit the viewport and button links retain their styling', async
         expect(buttonBox.y + buttonBox.height).toBeLessThanOrEqual(listBox.y);
       }
       if (path === 'accounts') {
-        const edit = main.getByRole('button', { name: mobile ? 'تعديل الصلاحيات' : 'Edit access' }).first();
+        const account = main.getByRole('listitem').filter({ has: page.getByText('user-transport', { exact: true }) });
+        const edit = account.getByRole('button', { name: mobile ? 'تعديل الصلاحيات' : 'Edit access' });
         await edit.click();
         await expect(main.getByRole('button', { name: mobile ? 'إلغاء' : 'Cancel' })).toHaveAttribute('aria-expanded', 'true');
+        const roles = account.getByRole('group', { name: mobile ? 'الأدوار المعيّنة' : 'Assigned roles' });
+        const carrier = roles.getByRole('checkbox', { name: mobile ? 'شركة النقل' : 'Carrier' });
+        const driver = roles.getByRole('checkbox', { name: mobile ? 'السائق' : 'Driver' });
+        await expect(carrier).toBeChecked();
+        await expect(driver).not.toBeChecked();
+        const first = (await carrier.boundingBox())!;
+        const second = (await driver.boundingBox())!;
+        expect(first.x).toBeCloseTo(second.x, 0);
+        expect(Math.abs(first.y - second.y)).toBeGreaterThan(first.height);
+        await driver.focus();
+        await driver.press('Space');
+        await expect(driver).toBeChecked();
+        await expect(carrier).toBeChecked();
       }
       if (path === 'licenses' || path === 'jurisdictions') {
         await main.getByRole('combobox').selectOption({ index: 1 });

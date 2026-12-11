@@ -19,9 +19,12 @@
   @if (organization(); as o) {
     <fieldset class="choice-group">
       <legend>{{ t('Roles', 'الأدوار') }}</legend>
-      <div class="choices">
+      <div class="role-options">
         @for (r of allowed(o.id); track r) {
-          <label class="chk"><input name="role" type="checkbox" [value]="r" [checked]="allowed(o.id).length === 1" />{{ roleName(r, ar()) }}</label>
+          <label class="role-option">
+            <input name="role" type="checkbox" [value]="r" [checked]="allowed(o.id).length === 1" />
+            <span>{{ roleName(r, ar()) }}</span>
+          </label>
         }
       </div>
     </fieldset>
