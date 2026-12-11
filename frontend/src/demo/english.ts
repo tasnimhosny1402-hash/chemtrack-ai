@@ -18,7 +18,7 @@ export function createEnglishRenderer(CT_DEVICE: DevicePanel, languageState: Lan
 const KEY = 'chemtrack_ai_demo_en_v1';
 const snapshots = new DemoSnapshotStore(KEY);
 const LANG = 'en', LANG_LABEL = 'العربية';
-const langBtn = (cls = 'btn btn-outline btn-sm') => `<button class="${cls} lang-btn" data-a="lang" title="Language" lang="ar">${ic('globe', 16)} ${LANG_LABEL}</button>`;
+const langBtn = (cls = 'btn btn-outline btn-sm') => `<button class="${cls} lang-btn" data-a="lang" title="${LANG_LABEL}" aria-label="${LANG_LABEL}" lang="ar">ع</button>`;
 const clone = o => JSON.parse(JSON.stringify(o));
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const fmtN = n => Number(n || 0).toLocaleString('en-US');

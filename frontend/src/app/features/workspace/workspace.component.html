@@ -9,7 +9,9 @@
       <a href="/">{{ t('Bilingual demo', 'العرض التجريبي') }}</a>
     }
     <ct-theme-picker [ar]="ar()" />
-    <button class="btn btn-outline" (click)="session.setLanguage(!ar())">{{ ar() ? 'English' : 'العربية' }}</button>
+    <button class="btn btn-outline lang-btn" type="button" (click)="session.setLanguage(!ar())"
+            [attr.lang]="ar() ? 'en' : 'ar'" [attr.aria-label]="ar() ? 'English' : 'العربية'"
+            [attr.title]="ar() ? 'English' : 'العربية'">{{ ar() ? 'EN' : 'ع' }}</button>
     @if (session.user()) {
       <button class="btn" [disabled]="session.busy()" (click)="session.logout()">
         {{ t('Sign out', 'تسجيل الخروج') }}
