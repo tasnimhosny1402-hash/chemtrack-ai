@@ -4,7 +4,8 @@ import { LocalizedPage, FragmentDirective, IconComponent } from '../../shared/pr
 import type { HomeModel } from '@chemtrack/demo';
 import { workspaceApi, ApiError, sessionChangeKey, type Identity } from '../workspace/workspace-api';
 import { CarrierTripCardComponent } from './carrier-trip-card.component';
-import { localVerificationPath } from '../verification/verification-link';
+import { localVerificationToken } from '../verification/verification-link';
+import { verifyShipment, type VerificationResult } from '../verification/verification-api';
 
 @Component({
   selector: 'ct-home',
@@ -33,6 +34,8 @@ export class HomeComponent extends LocalizedPage implements OnInit {
   readonly signingOut = signal(false);
   readonly logoutFailed = signal(false);
   readonly invalidLink = signal(false);
+  readonly verification = signal<VerificationResult | null>(null);
+  private verificationCheck = 0;
   private sessionCheck = 0;
 
   ngOnInit() {
@@ -77,14 +80,24 @@ export class HomeComponent extends LocalizedPage implements OnInit {
     }
   }
 
-  verify(event: SubmitEvent, input: HTMLInputElement) {
+  resetVerification() {
+    ++this.verificationCheck;
+    this.invalidLink.set(false);
+    this.verification.set(null);
+  }
+
+  async verify(event: SubmitEvent, input: HTMLInputElement) {
     event.preventDefault();
-    const path = localVerificationPath(input.value);
-    if (path) {
-      location.assign(path);
-    } else {
+    this.resetVerification();
+    const token = localVerificationToken(input.value);
+    if (!token) {
       this.invalidLink.set(true);
       input.focus();
+      return;
     }
+    const check = this.verificationCheck;
+    this.verification.set({ state: 'loading' });
+    const result = await verifyShipment(token);
+    if (check === this.verificationCheck) this.verification.set(result);
   }
 }

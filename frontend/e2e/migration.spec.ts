@@ -144,3 +144,37 @@ test('carrier homepage distinguishes missing location, empty fleet and a failed 
   await expect(arabicCard).toContainText('مستودع الرسيل');
   expect(await arabicCard.evaluate(el => el.scrollWidth <= el.clientWidth)).toBe(true);
 });
+
+test('inline verification drops stale results and allows a retry after an error', async ({ page }) => {
+  const token = '00000000-0000-4000-8000-000000000001';
+  const path = '/api/public/verification/' + token;
+  await page.goto('/#home');
+  const form = page.locator('.hero-track');
+  const input = form.getByRole('textbox');
+  const verify = form.getByRole('button', { name: 'Verify', exact: true });
+  let release!: () => void;
+  const delayed = new Promise<void>(resolve => { release = resolve; });
+  let response = 200;
+  await page.route('**' + path, async route => {
+    await delayed;
+    await route.fulfill({ status: response, json: { registration_number: 'CT-TEST', status: 'registered' } });
+  });
+  await input.fill('/verify/' + token);
+  const pendingResponse = page.waitForResponse(r => new URL(r.url()).pathname === path);
+  await verify.click();
+  await expect(form).toContainText('Checking the shipment');
+  await input.fill('');
+  release();
+  await pendingResponse;
+  await expect(form).not.toContainText('CT-TEST');
+  await input.fill('/verify/' + token);
+  response = 404;
+  await verify.click();
+  await expect(form).toContainText('No registered shipment matches');
+  response = 503;
+  await verify.click();
+  await expect(form).toContainText('Unable to verify');
+  response = 200;
+  await verify.click();
+  await expect(form).toContainText('Registered in ChemTrack');
+});
