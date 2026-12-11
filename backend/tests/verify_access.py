@@ -33,8 +33,8 @@ class Client:
         self.cookies = http.cookiejar.CookieJar()
         self.http = request.build_opener(request.HTTPCookieProcessor(self.cookies))
 
-    def call(self, method, path, status=200, data=None, header=True):
-        headers = {"Content-Type": "application/json"}
+    def call(self, method, path, status=200, data=None, header=True, extra_headers=None):
+        headers = {"Content-Type": "application/json", **(extra_headers or {})}
         if header:
             headers["X-ChemTrack-Request"] = "1"
         req = request.Request(
@@ -199,7 +199,7 @@ def verify():
             client.base = base
         wait_ready(owner)
         assert owner.call("GET", path) == draft
-        assert sql("SELECT version_num FROM alembic_version") == "0017_checkpoint_locations"
+        assert sql("SELECT version_num FROM alembic_version") == "0018_vehicle_gps"
         assert owner.call("GET", "shipments/" + registered["id"]) == registered
         assert public.call("GET", public_path + token) == verified
         verify_customs(admin, public, clients, registered, draft, sql)

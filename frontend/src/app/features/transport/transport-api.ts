@@ -39,12 +39,17 @@ export interface Detail extends Trip {
   events: { kind: ProgressKind | 'assigned'; checkpoint: string | null; latitude: number | null; longitude: number | null; recorded_at: string }[];
 }
 export type TransportView = 'fleet' | 'trips';
+export interface GPSState {
+  latest: { captured_at: string; fix: boolean } | null;
+  position: { lat: number; lng: number; captured_at: string; simulated: boolean; stale: boolean } | null;
+}
 export const transportApi = {
   links: () => request<FleetDirectory>('admin/fleet-links'),
   configure: (id: string, version: number, organization_id: string | null, drivers: Record<string, string>) =>
     request<void>('admin/fleet-links/' + encodeURIComponent(id), 'PUT', { version, organization_id, drivers }),
   list: (view: TransportView) => request<Trip[]>('transport/' + view),
   detail: (view: TransportView, id: string) => request<Detail>('transport/' + view + '/' + encodeURIComponent(id)),
+  gps: (view: TransportView, id: string) => request<GPSState>('transport/' + view + '/' + encodeURIComponent(id) + '/gps'),
   assign: (id: string) => request<void>('transport/fleet/' + encodeURIComponent(id) + '/assign', 'POST'),
   advance: (id: string, version: number, kind: ProgressKind, checkpoint?: string, location?: CheckpointLocation) =>
     request<void>('transport/trips/' + encodeURIComponent(id) + '/events', 'POST', { version, kind, checkpoint, location }),
