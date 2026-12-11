@@ -65,6 +65,7 @@ export class TruckTrack {
     const latest = paths.at(-1) ?? [];
     const previousIndex = latest.findIndex(point => Date.parse(point.captured_at) === Date.parse(this.captured));
     const movement = previousIndex >= 0 ? latest.slice(previousIndex) : [];
+    if (!this.captured) this.frameLocation(latest, p);
     this.captured = p.captured_at;
     this.marker.map = this.map;
     if (movement.length > 1) {
@@ -78,13 +79,15 @@ export class TruckTrack {
     }
   }
 
-  replay(readings: TrackReading[]) {
-    const path = segments(readings).at(-1);
-    if (!path || path.length < 2) return;
-    const bounds = new google.maps.LatLngBounds();
-    path.forEach(point => bounds.extend(point));
-    this.map.fitBounds(bounds, 58);
-    this.animate(path);
+  private frameLocation(path: Point[], position: google.maps.LatLngLiteral) {
+    const bounds = new google.maps.LatLngBounds(position);
+    for (const point of path) bounds.extend(point);
+    if (bounds.getNorthEast().equals(bounds.getSouthWest())) {
+      this.map.setCenter(position);
+      this.map.setZoom(14);
+    } else {
+      this.map.fitBounds(bounds, 58);
+    }
   }
 
   private animate(path: Point[]) {

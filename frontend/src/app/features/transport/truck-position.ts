@@ -1,4 +1,4 @@
-import { Component, effect, input, signal, computed } from '@angular/core';
+import { Component, effect, input, output, signal, computed } from '@angular/core';
 import { TruckTrack, hasRecordedMovement } from './truck-track';
 import { omanTime } from '../../shared/oman-time';
 import { transportApi, type GPSState, type TransportView } from './transport-api';
@@ -15,12 +15,8 @@ import { transportApi, type GPSState, type TransportView } from './transport-api
           <bdi dir="ltr">{{ p.lat.toFixed(5) }}, {{ p.lng.toFixed(5) }}</bdi>
           <time [attr.datetime]="p.captured_at">{{ time(p.captured_at, ar()) }}</time>
           @if (p.stale) { <span>{{ ar() ? 'آخر موقع معروف' : 'Last known position' }}</span> }
-          <button type="button" class="btn btn-outline" (click)="center(p)">{{ ar() ? 'عرض الشاحنة' : 'Locate truck' }}</button>
           @if (hasMovement()) {
             <span class="track-key">{{ ar() ? 'أثر GPS' : 'GPS track' }}</span>
-            @if (p.simulated) {
-              <button type="button" class="btn btn-outline" (click)="overlay()?.replay(gps.track)">{{ ar() ? 'إعادة عرض الحركة' : 'Replay movement' }}</button>
-            }
           }
         } @else if (!gps.latest) { <span>{{ ar() ? 'بانتظار أول قراءة' : 'Waiting for the first reading' }}</span> }
         @if (gps.latest && !gps.latest.fix) { <span>{{ ar() ? 'آخر قراءة بدون إشارة GPS' : 'Latest reading has no GPS fix' }}</span> }
@@ -35,7 +31,9 @@ export class TruckPosition {
   readonly ar = input.required<boolean>();
   readonly state = signal<GPSState | null>(null);
   readonly failed = signal(false);
-  readonly overlay = signal<TruckTrack | null>(null);
+  readonly hasPosition = output<boolean>();
+  private readonly located = computed(() => !!this.state()?.position);
+  private readonly overlay = signal<TruckTrack | null>(null);
   readonly hasMovement = computed(() => hasRecordedMovement(this.state()?.track ?? []));
   readonly time = omanTime;
 
@@ -65,11 +63,7 @@ export class TruckPosition {
       this.overlay.set(track);
       onCleanup(() => track.destroy());
     });
+    effect(() => this.hasPosition.emit(this.located()));
     effect(() => this.overlay()?.update(this.state(), this.ar() ? 'موقع الشاحنة' : 'Truck location'));
-  }
-
-  center(p: {lat: number; lng: number}) {
-    this.map().setCenter({lat: p.lat, lng: p.lng});
-    this.map().setZoom(13);
   }
 }
