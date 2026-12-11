@@ -15,7 +15,7 @@
             "browser": "src/main.ts",
             "tsConfig": "tsconfig.json",
             "assets": [{ "glob": "**/*", "input": "public" }],
-            "styles": ["src/demo/styles.css", "src/app/features/workspace/workspace-controls.css"],
+            "styles": ["src/demo/styles.css", "src/app/features/workspace/workspace-controls.css", "src/app/features/workspace/workspace-sheet.css"],
             "optimization": {
               "scripts": true,
               "styles": { "minify": true, "inlineCritical": false },

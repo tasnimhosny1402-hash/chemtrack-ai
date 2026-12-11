@@ -59,7 +59,7 @@ small,.small{font-size:var(--text-caption)}
 [hidden]{display:none!important}
 
 /* ---------- buttons ---------- */
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:38px;padding:7px 14px;border-radius:9px;border:1px solid var(--line-2);background:var(--surface);color:var(--ink);font-weight:600;font-size:0.84375rem;white-space:nowrap;transition:background .15s,border-color .15s}
+.btn{display:inline-flex;text-decoration:none;align-items:center;justify-content:center;gap:8px;min-height:38px;padding:7px 14px;border-radius:9px;border:1px solid var(--line-2);background:var(--surface);color:var(--ink);font-weight:600;font-size:0.84375rem;white-space:nowrap;transition:background .15s,border-color .15s}
 .btn:hover{background:var(--surface-3)}
 .btn:disabled,.btn[aria-disabled="true"]{opacity:.45;cursor:not-allowed}
 .btn-primary{background:var(--blue);border-color:var(--blue);color:var(--on-accent)}
@@ -790,7 +790,8 @@ button.rs:hover{border-color:var(--line-2)}
 .btn{max-width:100%}
 @media (max-width:640px){.btn{white-space:normal;text-align:center}}
 .btn.lang-btn{inline-size:2.75rem;block-size:2.75rem;flex:none;padding:0}
-.btn.lang-btn{font-weight:700}
+.btn.lang-btn{font-weight:700;background:var(--blue-soft);border-color:var(--blue);color:var(--blue-ink)}
+.btn.lang-btn:hover{background:color-mix(in srgb,var(--blue) 12%,var(--blue-soft))}
 .btn.session-action{min-block-size:2.75rem;padding-inline:.8rem;white-space:nowrap;text-decoration:none}
 .session-action:dir(rtl){flex-direction:row-reverse}
 .session-action:dir(rtl) .ic{transform:scaleX(-1)}

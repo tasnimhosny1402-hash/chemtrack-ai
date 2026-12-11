@@ -1,32 +1,28 @@
-@if (importers().length) {
-  <form class="card card-b stack" (submit)="saveLicense($event)">
-    <h1>{{ t('Importer license', 'ترخيص الاستيراد') }}</h1>
-    <label class="fld"
-      >{{ t('License holder', 'الجهة المرخّصة') }}
-      <select name="importer" required #holder (change)="licenseOrg.set(holder.value)">
-        <option value="">{{ t('Select importer', 'اختر المستورد') }}</option>
-        @for (o of importers(); track o.id) {
-          <option [value]="o.id">{{ o.name }}</option>
-        }
-      </select>
-    </label>
-    @if (licenseHolder(); as o) {
-      <label class="fld"
-        >{{ t('License number', 'رقم الترخيص')
-        }}<input name="number" maxlength="80" [value]="o.license_number ?? ''" required
-      /></label>
-      <label class="fld"
-        >{{ t('License expiry', 'انتهاء الترخيص')
-        }}<input name="expiry" type="date" [value]="o.expires_on ?? ''" required
-      /></label>
-      <button class="btn btn-primary" [disabled]="saving()">{{ t('Record license', 'تسجيل الترخيص') }}</button>
-    }
-  </form>
-} @else {
-  <section class="card card-b stack">
-    <h1>{{ t('Importer license', 'ترخيص الاستيراد') }}</h1>
-    <p>
-      {{ t('Create an importing organization to record its license.', 'أضف جهة مستوردة لتسجيل ترخيصها.') }}
-    </p>
-  </section>
-}
+<section class="card workspace-sheet sheet-form">
+  <header class="sheet-heading"><h1>{{ t('Importer licenses', 'تراخيص المستوردين') }}</h1></header>
+  @if (importers().length) {
+    <form class="sheet-body" (submit)="saveLicense($event)">
+      <label class="fld">{{ t('License holder', 'الجهة المرخّصة') }}
+        <select name="importer" required #holder (change)="licenseOrg.set(holder.value)">
+          <option value="">{{ t('Select importer', 'اختر المستورد') }}</option>
+          @for (o of importers(); track o.id) {
+            <option [value]="o.id">{{ o.name }}</option>
+          }
+        </select>
+      </label>
+      @if (licenseHolder(); as o) {
+        <div class="sheet-fields">
+          <label class="fld">{{ t('License number', 'رقم الترخيص') }}
+            <input name="number" dir="auto" maxlength="80" [value]="o.license_number ?? ''" required />
+          </label>
+          <label class="fld">{{ t('License expiry', 'انتهاء الترخيص') }}
+            <input name="expiry" type="date" [value]="o.expires_on ?? ''" required />
+          </label>
+        </div>
+        <footer class="sheet-actions"><button class="btn btn-primary" [disabled]="saving()">{{ t('Record license', 'تسجيل الترخيص') }}</button></footer>
+      }
+    </form>
+  } @else {
+    <p>{{ t('Create an importing organization to record its license.', 'أضف جهة مستوردة لتسجيل ترخيصها.') }}</p>
+  }
+</section>

@@ -1,0 +1,90 @@
+.workspace-sheet {
+  display: grid;
+  min-width: 0;
+  gap: 1.25rem;
+  padding: clamp(1rem, 2.5vw, 2rem);
+}
+.workspace-sheet.sheet-form {
+  max-inline-size: 48rem;
+}
+.sheet-heading,
+.sheet-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: .75rem;
+}
+.sheet-heading {
+  justify-content: space-between;
+  padding-block-end: 1rem;
+  border-block-end: 1px solid var(--line);
+}
+.sheet-heading h1 {
+  font-size: clamp(1.4rem, 2.5vw, 1.85rem);
+}
+.sheet-heading h2 {
+  font-size: 1.2rem;
+}
+.sheet-body,
+.sheet-fields {
+  display: grid;
+  gap: 1.25rem;
+  min-width: 0;
+}
+.sheet-fields {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: end;
+}
+.workspace-sheet .fld {
+  font-weight: 600;
+  gap: .4rem;
+}
+.workspace-sheet .fld :is(select, input) {
+  min-height: 2.75rem;
+  min-width: 0;
+  font-weight: 400;
+}
+.choice-group {
+  min-inline-size: 0;
+  padding: 0;
+  border: 0;
+  margin: 0;
+}
+.choice-group legend {
+  margin-block-end: .5rem;
+  font-weight: 600;
+  padding: 0;
+}
+.choice-group .choices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .5rem;
+}
+.sheet-actions {
+  border-block-start: 1px solid var(--line);
+  padding-block-start: 1rem;
+}
+.workspace-sheet .tbl-wrap {
+  min-width: 0;
+  border: 1px solid var(--line);
+  border-radius: var(--r-sm);
+}
+.workspace-sheet .tbl {
+  table-layout: fixed;
+  overflow-wrap: anywhere;
+}
+.workspace-sheet .tbl th {
+  white-space: normal;
+}
+.workspace-sheet .tbl tbody th {
+  color: var(--ink);
+  font-size: inherit;
+  background: transparent;
+}
+.workspace-sheet .tbl tbody tr:last-child th {
+  border-bottom: 0;
+}
+@media (max-width: 42rem) {
+  .sheet-fields { grid-template-columns: minmax(0, 1fr); }
+  .workspace-sheet .tbl :is(th, td) { padding: .65rem .45rem; }
+}

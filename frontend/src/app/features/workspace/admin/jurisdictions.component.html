@@ -1,40 +1,32 @@
-@if (officers().length) {
-  <form class="card card-b stack" (submit)="saveJurisdiction($event)">
-    <h1>{{ t('Customs jurisdictions', 'نطاقات الاختصاص الجمركي') }}</h1>
-    <label class="fld"
-      >{{ t('Customs officer', 'موظف الجمارك') }}
-      <select name="officer" required #account (change)="officerId.set(account.value)">
-        <option value="">{{ t('Select officer', 'اختر الموظف') }}</option>
-        @for (a of officers(); track a.id) {
-          <option [value]="a.id">{{ a.username }} · {{ orgName(a.organization_id) }}</option>
-        }
-      </select>
-    </label>
-    @for (a of officers(); track a.id) {
-      @if (a.id === officerId()) {
-        <fieldset>
-          <legend>{{ t('Assigned shipment origins', 'منافذ انطلاق الشحنات المعيّنة') }}</legend>
-          @for (origin of originKeys; track origin) {
-            <label class="chk"
-              ><input type="checkbox" name="origin" [value]="origin" [checked]="a.origins.includes(origin)" />
-              {{ origins[origin][ar() ? 1 : 0] }}
-            </label>
+<section class="card workspace-sheet sheet-form">
+  <header class="sheet-heading"><h1>{{ t('Customs jurisdictions', 'الاختصاص الجمركي') }}</h1></header>
+  @if (officers().length) {
+    <form class="sheet-body" (submit)="saveJurisdiction($event)">
+      <label class="fld">{{ t('Customs officer', 'موظف الجمارك') }}
+        <select name="officer" required #account (change)="officerId.set(account.value)">
+          <option value="">{{ t('Select officer', 'اختر الموظف') }}</option>
+          @for (a of officers(); track a.id) {
+            <option [value]="a.id">{{ a.username }} · {{ orgName(a.organization_id) }}</option>
           }
-        </fieldset>
-        <button class="btn btn-primary" [disabled]="saving()">{{ t('Save jurisdiction', 'حفظ نطاق الاختصاص') }}</button>
+        </select>
+      </label>
+      @for (a of officers(); track a.id) {
+        @if (a.id === officerId()) {
+          <fieldset class="choice-group">
+            <legend>{{ t('Assigned shipment origins', 'منافذ انطلاق الشحنات المعيّنة') }}</legend>
+            <div class="choices">
+              @for (origin of originKeys; track origin) {
+                <label class="chk"><input type="checkbox" name="origin" [value]="origin" [checked]="a.origins.includes(origin)" />
+                  {{ origins[origin][ar() ? 1 : 0] }}
+                </label>
+              }
+            </div>
+          </fieldset>
+          <footer class="sheet-actions"><button class="btn btn-primary" [disabled]="saving()">{{ t('Save jurisdiction', 'حفظ نطاق الاختصاص') }}</button></footer>
+        }
       }
-    }
-  </form>
-} @else {
-  <section class="card card-b stack">
-    <h1>{{ t('Customs jurisdictions', 'نطاقات الاختصاص الجمركي') }}</h1>
-    <p>
-      {{
-        t(
-          'Create a customs officer account to assign a jurisdiction.',
-          'أضف حساب موظف جمارك لتعيين نطاق اختصاصه.'
-        )
-      }}
-    </p>
-  </section>
-}
+    </form>
+  } @else {
+    <p>{{ t('Create a customs officer account to assign a jurisdiction.', 'أضف حساب موظف جمارك لتعيين نطاق اختصاصه.') }}</p>
+  }
+</section>

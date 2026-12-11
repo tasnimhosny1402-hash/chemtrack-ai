@@ -4,10 +4,10 @@ import { WorkspacePage } from './workspace-page';
 
 @Component({
   selector: 'ct-feature-access',
-  template: ` <section class="card card-b stack">
-    <h1>{{ ar() ? 'صلاحيات الميزات' : 'Feature access' }}</h1>
+  template: ` <section class="card workspace-sheet">
+    <header class="sheet-heading"><h1>{{ ar() ? 'الصلاحيات' : 'Permissions' }}</h1></header>
     @if (roles().length > 1) {
-      <label class="fld"
+      <label class="fld role-filter"
         >{{ ar() ? 'عرض الصلاحيات حسب الدور' : 'View permissions by role' }}
         <select #role [value]="activeRole()" (change)="selected.set(role.value)">
           @for (key of roles(); track key) {
@@ -17,8 +17,7 @@ import { WorkspacePage } from './workspace-page';
       </label>
     }
     @if (rows().length) {
-      <p>
-        <strong>{{ roleName(activeRole(), ar()) }}</strong> ·
+      <p class="scope-note">
         {{ ar() ? scopeArabic[activeRole()] : rows()[0].scope }}
       </p>
     }
@@ -43,7 +42,7 @@ import { WorkspacePage } from './workspace-page';
       </table>
     </div>
   </section>`,
-  styles: ['.tbl th { white-space:normal } .tbl td { min-width:8rem }'],
+  styles: ['.role-filter { max-width: 28rem } .scope-note { color: var(--ink-2); border-inline-start: 3px solid var(--teal); padding-inline-start: .75rem }'],
 })
 export class FeatureAccessComponent extends WorkspacePage {
   readonly features = computed(() => this.session.directory()?.features ?? []);

@@ -20,7 +20,7 @@ export const pages = {
     path: 'jurisdictions',
     icon: 'pin',
     en: 'Customs jurisdictions',
-    ar: 'نطاقات الاختصاص الجمركي',
+    ar: 'الاختصاص الجمركي',
     permission: 'access.manage',
   },
   shipments: {

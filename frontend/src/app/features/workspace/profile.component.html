@@ -1,5 +1,5 @@
-<section class="card card-b stack">
-  <h1>{{ t('Profile', 'الملف الشخصي') }}</h1>
+<section class="card workspace-sheet sheet-form">
+  <header class="sheet-heading"><h1>{{ t('Profile', 'الملف الشخصي') }}</h1></header>
   @if (session.user(); as user) {
     <dl>
       <dt>{{ t('Username', 'اسم المستخدم') }}</dt>
@@ -17,17 +17,17 @@
     </dl>
   }
 </section>
-<section class="card card-b stack">
-  <h2>{{ t('Change password', 'تغيير كلمة المرور') }}</h2>
-  <form class="stack credentials" (submit)="session.password($event)">
-    <label class="fld"
-      >{{ t('Current password', 'كلمة المرور الحالية')
-      }}<input name="current" type="password" autocomplete="current-password" required
-    /></label>
-    <label class="fld"
-      >{{ t('New password (8 or more characters)', 'كلمة المرور الجديدة (٨ أحرف على الأقل)')
-      }}<input name="new" type="password" autocomplete="new-password" minlength="8" maxlength="128" required
-    /></label>
-    <button class="btn btn-primary" [disabled]="session.busy()">{{ t('Change password', 'تغيير كلمة المرور') }}</button>
+<section class="card workspace-sheet sheet-form">
+  <header class="sheet-heading"><h2>{{ t('Change password', 'تغيير كلمة المرور') }}</h2></header>
+  <form class="sheet-body" (submit)="session.password($event)">
+    <div class="sheet-fields">
+      <label class="fld">{{ t('Current password', 'كلمة المرور الحالية') }}
+        <input name="current" type="password" autocomplete="current-password" required />
+      </label>
+      <label class="fld">{{ t('New password (8 or more characters)', 'كلمة المرور الجديدة (٨ أحرف على الأقل)') }}
+        <input name="new" type="password" autocomplete="new-password" minlength="8" maxlength="128" required />
+      </label>
+    </div>
+    <footer class="sheet-actions"><button class="btn btn-primary" [disabled]="session.busy()">{{ t('Change password', 'تغيير كلمة المرور') }}</button></footer>
   </form>
 </section>

@@ -33,14 +33,14 @@ import { selectTheme, themePreference } from './theme-preference';
     :host { display: inline-flex; }
     label {
       display: grid; place-items: center; position: relative; box-sizing: border-box;
-      inline-size: 2.75rem; block-size: 2.75rem; border: 1px solid var(--line-2);
-      border-radius: .75rem; background: var(--surface); color: var(--blue-ink);
+      inline-size: 2.75rem; block-size: 2.75rem; border: 1px solid var(--teal);
+      border-radius: .75rem; background: var(--teal-soft); color: var(--teal-ink);
     }
     select {
       position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer;
       font: inherit;
     }
-    label:hover { border-color: var(--blue); background: var(--blue-soft); }
+    label:hover { background: color-mix(in srgb, var(--teal) 12%, var(--teal-soft)); }
     label:has(select:focus-visible) { outline: 2px solid var(--blue); outline-offset: 2px; }
     @media (forced-colors: active) { label:has(select:focus-visible) { outline-color: Highlight; } }
   `],

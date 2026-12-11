@@ -1,50 +1,46 @@
-<section class="card card-b stack">
-  <div class="row-wrap">
+<section class="card workspace-sheet">
+  <header class="sheet-heading">
     <h1>{{ t('Accounts', 'الحسابات') }}</h1>
-    <a class="btn btn-primary" routerLink="/workspace/accounts/new">{{
-      t('Create account', 'إضافة حساب')
-    }}</a>
-  </div>
-  @for (a of directory().accounts; track a.id) {
-    <div class="account-row">
-      <div>
-        <strong>{{ a.username }}</strong> · {{ orgName(a.organization_id) }}
-        <p>
-          @for (r of a.roles; track r) {
-            <span class="tag">{{ roleName(r, ar()) }}</span>
+    <a class="btn btn-primary" routerLink="/workspace/accounts/new">{{ t('Create account', 'إضافة حساب') }}</a>
+  </header>
+  <ul class="account-list">
+    @for (a of directory().accounts; track a.id) {
+      <li>
+        <div class="account-row">
+          <div class="account-identity">
+            <strong><bdi>{{ a.username }}</bdi></strong>
+            <span><bdi>{{ orgName(a.organization_id) }}</bdi></span>
+          </div>
+          <div class="account-tags">
+            @for (r of a.roles; track r) {
+              <span class="tag">{{ roleName(r, ar()) }}</span>
+            }
+            <span class="badge" [class.b-ok]="a.active" [class.b-muted]="!a.active">
+              {{ a.active ? t('Active', 'نشط') : t('Disabled', 'معطّل') }}
+            </span>
+          </div>
+          @if (a.id !== session.user()?.id) {
+            <button class="btn btn-outline" type="button" [attr.aria-expanded]="editing() === a.id"
+                    (click)="editing.set(editing() === a.id ? '' : a.id)">
+              {{ editing() === a.id ? t('Cancel', 'إلغاء') : t('Edit access', 'تعديل الصلاحيات') }}
+            </button>
           }
-          <span class="badge" [class.b-ok]="a.active" [class.b-muted]="!a.active">
-            {{ a.active ? t('Active', 'نشط') : t('Disabled', 'معطّل') }}
-          </span>
-        </p>
-      </div>
-      @if (a.id !== session.user()?.id) {
-        <button class="btn btn-outline" (click)="editing.set(editing() === a.id ? '' : a.id)">
-          {{ t('Edit access', 'تعديل الصلاحيات') }}
-        </button>
-      }
-    </div>
-    @if (editing() === a.id) {
-      <form class="stack-s" (submit)="update($event, a)">
-        <fieldset>
-          <legend>{{ t('Assigned roles', 'الأدوار المعيّنة') }}</legend>
-          @for (r of allowed(a.organization_id); track r) {
-            <label class="chk"
-              ><input name="role" type="checkbox" [value]="r" [checked]="a.roles.includes(r)" />{{
-                roleName(r, ar())
-              }}</label
-            >
-          }
-        </fieldset>
-        <label class="chk"
-          ><input name="active" type="checkbox" [checked]="a.active" />{{
-            t('Account enabled', 'الحساب مفعّل')
-          }}</label
-        >
-        <button class="btn btn-warn" [disabled]="saving()">
-          {{ t('Save access and revoke sessions', 'حفظ التغييرات وإنهاء الجلسات') }}
-        </button>
-      </form>
+        </div>
+        @if (editing() === a.id) {
+          <form class="account-editor" (submit)="update($event, a)">
+            <fieldset class="choice-group">
+              <legend>{{ t('Assigned roles', 'الأدوار المعيّنة') }}</legend>
+              <div class="choices">
+                @for (r of allowed(a.organization_id); track r) {
+                  <label class="chk"><input name="role" type="checkbox" [value]="r" [checked]="a.roles.includes(r)" />{{ roleName(r, ar()) }}</label>
+                }
+              </div>
+            </fieldset>
+            <label class="chk"><input name="active" type="checkbox" [checked]="a.active" />{{ t('Account enabled', 'الحساب مفعّل') }}</label>
+            <button class="btn btn-warn" [disabled]="saving()">{{ t('Save access and revoke sessions', 'حفظ التغييرات وإنهاء الجلسات') }}</button>
+          </form>
+        }
+      </li>
     }
-  }
+  </ul>
 </section>
