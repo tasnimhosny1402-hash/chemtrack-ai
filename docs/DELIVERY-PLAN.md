@@ -96,7 +96,7 @@ For local Compose, configure a website-restricted browser key for the Maps JavaS
 
 ### Vehicle GPS via the driver app
 
-The vehicle device supplies GPS. The signed-in driver app relays JSON to FastAPI over HTTPS. The server resolves the trip using the device’s registered vehicle, driver assignment and capture time. Carrier and driver trip maps refresh the truck marker every 5 seconds while open. The marker shows the last valid fix and labels simulated or older readings (over 2 minutes). A lost fix retains the previous position. Distinct checkpoint symbols and a full map legend are planned separately.
+The vehicle device supplies GPS. The signed-in driver app relays JSON to FastAPI over HTTPS. The server resolves the trip using the device’s registered vehicle, driver assignment and capture time. Carrier and driver trip maps refresh the truck marker every 5 seconds while open. A top-down tanker follows the GPS track and turns with the reported course or direction between fixes. The map connects the most recent 60 observations and breaks the line across missing fixes or gaps over 2 minutes. The simulated track supports a local replay of its latest segment. The marker shows the last valid fix and labels simulated or older readings (over 2 minutes). A lost fix retains the previous position. Distinct checkpoint symbols and a full map legend are planned separately.
 
 Provision each device once from the trusted server console. Provide the resulting random token to the authorized relay through secure provisioning. Use a separate device registration with `--simulated` for development. Capture the token in a protected file, for example:
 

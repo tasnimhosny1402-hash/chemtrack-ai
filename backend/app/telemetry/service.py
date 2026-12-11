@@ -41,7 +41,12 @@ def position(db, user, shipment_id, *, fleet):
     scope = "organization_id" if fleet else "driver_account_id"
     owner = user.organization_id if fleet else user.id
     row = db.execute(f"""
-        SELECT to_jsonb(latest) AS latest, to_jsonb(position) AS position FROM trips t
+        SELECT to_jsonb(latest) AS latest, to_jsonb(position) AS position,
+               ARRAY(SELECT to_jsonb(r) - 'received_at' FROM (
+                   SELECT lat,lng,captured_at,course_deg,received_at FROM gps_messages
+                   WHERE shipment_id=t.shipment_id ORDER BY captured_at DESC,received_at DESC LIMIT 60
+               ) r ORDER BY r.captured_at,r.received_at) AS track
+        FROM trips t
         LEFT JOIN LATERAL (
             SELECT m.captured_at,m.fix FROM gps_messages m WHERE m.shipment_id=t.shipment_id
             ORDER BY m.captured_at DESC,m.received_at DESC LIMIT 1

@@ -39,7 +39,14 @@ export interface Detail extends Trip {
   events: { kind: ProgressKind | 'assigned'; checkpoint: string | null; latitude: number | null; longitude: number | null; recorded_at: string }[];
 }
 export type TransportView = 'fleet' | 'trips';
+export interface TrackReading {
+  lat: number | null;
+  lng: number | null;
+  captured_at: string;
+  course_deg: number | null;
+}
 export interface GPSState {
+  track: TrackReading[];
   latest: { captured_at: string; fix: boolean } | null;
   position: { lat: number; lng: number; captured_at: string; simulated: boolean; stale: boolean } | null;
 }

@@ -11,7 +11,7 @@ def verify_gps(driver, fleet, peer, other, public, shipment, sql):
     gps = "telemetry/gps"
     fleet_view = "transport/fleet/" + shipment["id"] + "/gps"
     driver_view = "transport/trips/" + shipment["id"] + "/gps"
-    assert fleet.call("GET", fleet_view) == {"latest": None, "position": None}
+    assert fleet.call("GET", fleet_view) == {"latest": None, "position": None, "track": []}
     other.call("GET", fleet_view, 404)
     peer.call("GET", driver_view, 404)
     public.call("GET", fleet_view, 401)
@@ -40,6 +40,7 @@ def verify_gps(driver, fleet, peer, other, public, shipment, sql):
     send(driver, lost, 200)
     observed = driver.call("GET", driver_view)
     assert observed == fleet.call("GET", fleet_view)
+    assert [p["lat"] for p in observed["track"]] == [24.35, 24.34, None]
     assert observed["latest"]["fix"] is False
     assert observed["position"]["lat"] == 24.34 and observed["position"]["simulated"]
     print("Passed: GPS relay authentication, trip scope, retry, delayed fix and signal loss.", flush=True)
