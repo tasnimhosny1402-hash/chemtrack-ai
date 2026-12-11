@@ -90,9 +90,9 @@ Safety officers open the current material sheet from an incident in their assign
 
 ### Checkpoint maps
 
-Drivers can attach an optional latitude and longitude when recording a named checkpoint. Fleet and assigned-driver trip details show the recorded positions. Opening the map loads Google Maps in the browser. Historical points without coordinates stay in the timeline. The map displays reported checkpoints without inferring a route between them.
+Drivers can select an optional checkpoint location using Google Places search in Oman, a map click or a draggable pin, then confirm it before recording the event. Fleet and assigned-driver trip details show the recorded positions. Opening the map loads Google Maps in the browser. Historical points without coordinates stay in the timeline. The trip map overlays reported checkpoints on a suggested driving route between the shipment origin and the registered warehouse area. A and B mark the endpoints. The road line is a planning reference, not evidence of vehicle movement or hazmat route approval.
 
-For local Compose, configure a website-restricted Maps JavaScript API key in `.secrets/maps-local.env` as `CHEMTRACK_MAPS_BROWSER_KEY=...`. The map is optional. Set the same runtime variable for the Hermes API service at deployment using a separate browser key restricted to `https://chemtrack.optimistgm.xyz/*` and Maps JavaScript API. Confirm quotas and billing for production. DNS and HTTPS are part of the Hermes release.
+For local Compose, configure a website-restricted browser key for the Maps JavaScript, Places (New) and Routes APIs in `.secrets/maps-local.env` as `CHEMTRACK_MAPS_BROWSER_KEY=...`. The map is optional. Set the same runtime variable for the Hermes API service at deployment using a separate browser key restricted to `https://chemtrack.optimistgm.xyz/*` and the Maps JavaScript, Places (New) and Routes APIs. Confirm quotas and billing for production. DNS and HTTPS are part of the Hermes release.
 
 ## Planned review of the public homepage
 

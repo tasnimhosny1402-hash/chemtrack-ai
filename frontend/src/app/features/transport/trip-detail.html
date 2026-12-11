@@ -30,20 +30,25 @@
           <button class="btn btn-primary" [disabled]="busy()" (click)="act('started')">{{ t('Start trip', 'بدء الرحلة') }}</button>
         }
         @if (view === 'trips' && r.status === 'started') {
+          @if (picking()) {
+            <ct-checkpoint-picker [key]="r.maps_browser_key" [ar]="ar()" [center]="lastPosition()" [initial]="location()"
+              (picked)="usePoint($event)" (cancelled)="picking.set(false)" />
+          }
           <form class="checkpoint-form" (submit)="$event.preventDefault(); act('checkpoint')">
             <label class="fld">{{ t('Checkpoint name', 'اسم نقطة المرور') }}
               <input #cp required maxlength="120" [value]="point()" (input)="point.set(cp.value)" />
             </label>
-            <fieldset class="coordinates">
-              <legend>{{ t('Coordinates (optional)', 'الإحداثيات (اختياري)') }}</legend>
-              <label class="fld">{{ t('Latitude', 'خط العرض') }}
-                <input #lat type="number" dir="ltr" step="any" min="-90" max="90" [required]="!!longitude()" [value]="latitude()" (input)="latitude.set(lat.value)" />
-              </label>
-              <label class="fld">{{ t('Longitude', 'خط الطول') }}
-                <input #lng type="number" dir="ltr" step="any" min="-180" max="180" [required]="!!latitude()" [value]="longitude()" (input)="longitude.set(lng.value)" />
-              </label>
-            </fieldset>
-            <button class="btn btn-primary" [disabled]="busy() || !point().trim()">{{ t('Record checkpoint', 'تسجيل نقطة مرور') }}</button>
+            @if (r.maps_browser_key && !picking()) {
+              <div class="location-actions">
+                <button type="button" class="btn btn-outline" (click)="picking.set(true)" [disabled]="busy()">
+                  {{ location() ? t('Change location', 'تغيير الموقع') : t('Choose location', 'اختيار الموقع') }}
+                </button>
+                @if (location()) {
+                  <button type="button" class="btn btn-ghost" (click)="location.set(undefined)" [disabled]="busy()">{{ t('Remove location', 'إزالة الموقع') }}</button>
+                }
+              </div>
+            }
+            <button class="btn btn-primary" [disabled]="busy() || picking() || !point().trim()">{{ t('Record checkpoint', 'تسجيل نقطة مرور') }}</button>
           </form>
           <div class="finish-trip">
             <a class="btn btn-outline" [routerLink]="['/workspace/trips', r.id, 'report']">{{ t('Report an incident', 'إبلاغ عن حادث') }}</a>
