@@ -50,8 +50,8 @@ fun DriverApp(origin: String, localPilot: Boolean) {
                             .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal))
                             .verticalScroll(rememberScrollState()).padding(horizontal = 18.dp, vertical = 16.dp),
                             verticalArrangement = Arrangement.spacedBy(14.dp)) {
-                            if (page != Page.Trips && page != Page.Profile) {
-                                TextButton(back, enabled = !state.busy) { Text(if (page == Page.Detail) t("الرجوع إلى رحلاتي", "Back to my trips") else t("تفاصيل الرحلة", "Trip details")) }
+                            if (page == Page.Checkpoint || page == Page.Incident || page == Page.Sample) {
+                                TextButton(back, enabled = !state.busy) { Text(t("تفاصيل الرحلة", "Trip details")) }
                             }
                             when (page) {
                                 Page.Trips -> TripList(state, ar, t) { id ->
@@ -60,7 +60,7 @@ fun DriverApp(origin: String, localPilot: Boolean) {
                                 Page.Profile -> ProfileScreen(state, t)
                                 else -> state.selected?.let { trip ->
                                     when (page) {
-                                        Page.Detail -> TripDetail(state, trip, ar, dark, localPilot, t, go)
+                                        Page.Detail -> TripDetail(state, trip, ar, dark, localPilot, t, go, back)
                                         Page.Checkpoint -> CheckpointScreen(state, trip, ar, dark, localPilot, t) { page = Page.Detail }
                                         Page.Incident -> IncidentScreen(state, t) { page = Page.Detail }
                                         Page.Sample -> SampleScreen(state, t)
