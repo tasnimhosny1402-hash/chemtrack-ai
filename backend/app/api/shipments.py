@@ -1,14 +1,15 @@
 from typing import Annotated
 from uuid import UUID
 
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends, Request
 from pydantic import StringConstraints
 
 from ..access.identity import Identity, Input, record_event
 from ..access.policy import Permission
+from ..registration import service
 from .dependencies import Database, require
 
-router = APIRouter(prefix="/shipments", tags=["Shipment drafts"])
+router = APIRouter(prefix="/shipments", tags=["Shipment registration"])
 Reader = Annotated[Identity, Depends(require(Permission.READ_SHIPMENTS))]
 Creator = Annotated[Identity, Depends(require(Permission.CREATE_SHIPMENTS))]
 
@@ -20,30 +21,51 @@ class Draft(Input):
 @router.get("")
 def list_shipments(user: Reader, db: Database):
     return db.execute(
-        """SELECT id, reference, status, created_at FROM shipments
+        f"""SELECT {service.COLUMNS} FROM shipments
                          WHERE organization_id = %s ORDER BY created_at DESC, id""",
         (user.organization_id,),
     ).fetchall()
 
 
+@router.get("/directory")
+def registration_directory(user: Reader, db: Database, request: Request):
+    return {
+        **service.directory(db, user.organization_id),
+        "sample_data": request.app.state.settings.sample_registration,
+    }
+
+
 @router.get("/{shipment_id}")
 def read_shipment(shipment_id: UUID, user: Reader, db: Database):
-    row = db.execute(
-        """SELECT id, reference, status, created_at FROM shipments
-                        WHERE id = %s AND organization_id = %s""",
-        (shipment_id, user.organization_id),
-    ).fetchone()
-    if row is None:
-        raise HTTPException(404, "Shipment not found")
-    return row
+    return service.lookup(db, user.organization_id, shipment_id)
 
 
 @router.post("", status_code=201)
 def create_shipment(data: Draft, user: Creator, db: Database):
     row = db.execute(
-        """INSERT INTO shipments(reference, organization_id, created_by)
-                        VALUES (%s, %s, %s) RETURNING id, reference, status, created_at""",
+        f"""INSERT INTO shipments(reference, organization_id, created_by)
+                        VALUES (%s, %s, %s) RETURNING {service.COLUMNS}""",
         (data.reference, user.organization_id, user.id),
     ).fetchone()
     record_event(db, user.id, user.organization_id, "shipment.draft_created", row["id"])
     return row
+
+
+@router.put("/{shipment_id}/registration")
+def save_registration(
+    shipment_id: UUID,
+    data: service.Registration,
+    user: Annotated[Identity, Depends(require(Permission.EDIT_SHIPMENTS))],
+    db: Database,
+):
+    return service.save(db, user, shipment_id, data)
+
+
+@router.post("/{shipment_id}/submit")
+def submit_registration(
+    shipment_id: UUID,
+    data: service.Revision,
+    user: Annotated[Identity, Depends(require(Permission.SUBMIT_SHIPMENTS))],
+    db: Database,
+):
+    return service.submit(db, user, shipment_id, data)

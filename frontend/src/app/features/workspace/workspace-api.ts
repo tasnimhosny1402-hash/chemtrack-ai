@@ -21,6 +21,8 @@ export interface Organization {
   id: string;
   name: string;
   kind: string;
+  license_number?: string | null;
+  expires_on?: string | null;
 }
 export interface Account {
   id: string;
@@ -35,23 +37,17 @@ export interface Directory {
   accounts: Account[];
   allowed_roles: Record<string, string[]>;
 }
-export interface Draft {
-  id: string;
-  reference: string;
-  status: string;
-  created_at: string;
-}
-
 export class ApiError extends Error {
   constructor(
     readonly status: number,
     message: string,
+    readonly fields: Record<string, string> = {},
   ) {
     super(message);
   }
 }
 
-async function request<T>(path: string, method = 'GET', body?: unknown): Promise<T> {
+export async function request<T>(path: string, method = 'GET', body?: unknown): Promise<T> {
   const response = await fetch('/api/' + path, {
     method,
     credentials: 'same-origin',
@@ -68,7 +64,11 @@ async function request<T>(path: string, method = 'GET', body?: unknown): Promise
         : Array.isArray(detail)
           ? detail.map((item) => item.loc.slice(1).join('.') + ' ' + item.msg).join(', ')
           : response.statusText;
-    throw new ApiError(response.status, message);
+    const fields: Record<string, string> = detail?.fields ?? {};
+    if (Array.isArray(detail)) {
+      for (const item of detail) fields[item.loc.at(-1)] = 'invalid';
+    }
+    throw new ApiError(response.status, message, fields);
   }
   return response.status === 204 ? (undefined as T) : response.json();
 }
@@ -86,8 +86,11 @@ export const workspaceApi = {
     request<{ id: string }>('admin/accounts', 'POST', { username, password, organization_id, roles }),
   access: (id: string, roles: string[], active: boolean) =>
     request<void>('admin/accounts/' + encodeURIComponent(id), 'PATCH', { roles, active }),
-  drafts: () => request<Draft[]>('shipments'),
-  createDraft: (reference: string) => request<Draft>('shipments', 'POST', { reference }),
+  importerLicense: (id: string, number: string, expires_on: string) =>
+    request<void>('admin/organizations/' + encodeURIComponent(id) + '/importer-license', 'PUT', {
+      number,
+      expires_on,
+    }),
 };
 
 export function submitted(event: SubmitEvent): FormData {

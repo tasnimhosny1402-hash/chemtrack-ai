@@ -1,3 +1,4 @@
+from datetime import date
 from typing import Annotated
 from uuid import UUID
 
@@ -38,7 +39,8 @@ def directory(user: Administrator, db: Database):
     return {
         "features": features_for(list(Role)),
         "allowed_roles": {k: sorted(v) for k, v in ORGANIZATION_ROLES.items()},
-        "organizations": db.execute("SELECT id, name, kind FROM organizations ORDER BY name").fetchall(),
+        "organizations": db.execute("""SELECT o.id, o.name, o.kind, l.number AS license_number, l.expires_on
+            FROM organizations o LEFT JOIN importer_licenses l ON l.organization_id=o.id ORDER BY o.name""").fetchall(),
         "accounts": db.execute("""SELECT a.id, username, organization_id, active,
                                   ARRAY(SELECT role FROM account_roles WHERE account_id = a.id ORDER BY role) AS roles
                                   FROM accounts a ORDER BY username""").fetchall(),
@@ -111,4 +113,32 @@ def update_access(account_id: UUID, data: AccessChange, user: Administrator, db:
             "previous": {"roles": row["roles"], "active": row["active"]},
             "current": {"roles": sorted(data.roles), "active": data.active},
         },
+    )
+
+
+class ImporterLicense(Input):
+    number: Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=80)]
+    expires_on: date
+
+
+@router.put("/organizations/{organization_id}/importer-license", status_code=204)
+def set_importer_license(organization_id: UUID, data: ImporterLicense, user: Administrator, db: Database):
+    org = db.execute("SELECT kind FROM organizations WHERE id=%s FOR UPDATE", (organization_id,)).fetchone()
+    if not org or org["kind"] != "importer":
+        raise HTTPException(404, "Importer organization not found")
+    try:
+        db.execute(
+            """INSERT INTO importer_licenses (organization_id, number, expires_on) VALUES (%s,%s,%s)
+                      ON CONFLICT (organization_id) DO UPDATE SET number=excluded.number, expires_on=excluded.expires_on""",
+            (organization_id, data.number, data.expires_on),
+        )
+    except UniqueViolation:
+        raise HTTPException(409, "License already assigned to another organization") from None
+    record_event(
+        db,
+        user.id,
+        user.organization_id,
+        "organization.license_recorded",
+        organization_id,
+        data.model_dump(mode="json"),
     )

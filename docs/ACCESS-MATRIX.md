@@ -2,14 +2,14 @@
 
 The backend catalog defines this matrix. An empty cell denies access. Each grant applies only within the role scope listed below. The bilingual demo contains simulated data and can illustrate workflows for any role.
 
-**Available in the authenticated workspace** — platform account administration and importer shipment draft creation, listing and detail. All other business actions below are planned. Sign-in, sign-out, password change and viewing one’s own access are available to every active account.
+**Available in the authenticated workspace** — platform account administration and organization-scoped importer registration, draft editing and submission for customs review. All other business actions below are planned. Sign-in, sign-out, password change and viewing one’s own access are available to every active account.
 
 | App feature | System admin | Importer | Carrier | Driver | Warehouse manager | Recipient | Customs officer | Environmental reviewer | Safety officer |
 |---|---|---|---|---|---|---|---|---|---|
 | Accounts and organizations | Manage access | — | — | — | — | — | — | — | — |
 | Operations dashboard | — | View | View | View trip summary | View | View deliveries | View cases | View oversight | View incidents |
 | Material and party registry | — | View linked entries | View linked fleet | — | View facility materials | — | Verify case records | Review regulated materials | View incident material data |
-| Shipment registration | — | Create draft, List drafts, Read draft, Edit returned request, Submit for review | — | — | — | — | — | — | — |
+| Shipment registration | — | Create draft, List shipments, Read shipment, Edit draft, Edit returned request, Submit for review | — | — | — | — | — | — | — |
 | Internal shipment lookup | — | Look up | Look up | Look up | Look up inbound | Look up delivery | Look up case | Look up case | Look up incident shipment |
 | Customs and permits | — | View decision | — | — | — | — | Review, Approve, Return for correction, Issue permit | — | — |
 | Route planning | — | View route | Plan approved trip, Assign vehicle and driver | View assigned route | — | — | Review case route | — | — |

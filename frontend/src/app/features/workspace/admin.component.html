@@ -101,3 +101,29 @@
     }
   }
 </section>
+
+@if (importers().length) {
+  <form class="card card-b stack" (submit)="saveLicense($event)">
+    <h2>{{ t('Importer license', 'ترخيص الاستيراد') }}</h2>
+    <label class="fld"
+      >{{ t('License holder', 'الجهة المرخّصة') }}
+      <select name="importer" required #holder (change)="licenseOrg.set(holder.value)">
+        <option value="">{{ t('Select importer', 'اختر المستورد') }}</option>
+        @for (o of importers(); track o.id) {
+          <option [value]="o.id">{{ o.name }}</option>
+        }
+      </select>
+    </label>
+    @if (licenseHolder(); as o) {
+      <label class="fld"
+        >{{ t('License number', 'رقم الترخيص')
+        }}<input name="number" maxlength="80" [value]="o.license_number ?? ''" required
+      /></label>
+      <label class="fld"
+        >{{ t('License expiry', 'انتهاء الترخيص')
+        }}<input name="expiry" type="date" [value]="o.expires_on ?? ''" required
+      /></label>
+      <button class="btn" [disabled]="saving()">{{ t('Record license', 'تسجيل الترخيص') }}</button>
+    }
+  </form>
+}

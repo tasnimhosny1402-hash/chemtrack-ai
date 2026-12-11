@@ -1,19 +1,13 @@
 import { Component, OnInit, signal } from '@angular/core';
+import { ShipmentRegistrationComponent } from '../shipment-registration/shipment-registration.component';
 import { AdminComponent } from './admin.component';
-import {
-  ApiError,
-  type Directory,
-  type Draft,
-  type Identity,
-  submitted,
-  workspaceApi,
-} from './workspace-api';
+import { ApiError, type Directory, type Identity, submitted, workspaceApi } from './workspace-api';
 import { FeatureAccessComponent } from './feature-access.component';
 import { roleName } from './labels';
 
 @Component({
   selector: 'chemtrack-root',
-  imports: [AdminComponent, FeatureAccessComponent],
+  imports: [AdminComponent, FeatureAccessComponent, ShipmentRegistrationComponent],
   templateUrl: './workspace.component.html',
   styleUrl: './workspace.component.css',
 })
@@ -21,7 +15,6 @@ export class WorkspaceComponent implements OnInit {
   readonly ar = signal(false);
   readonly user = signal<Identity | null>(null);
   readonly directory = signal<Directory | null>(null);
-  readonly drafts = signal<Draft[]>([]);
   readonly loading = signal(true);
   readonly busy = signal(false);
   readonly error = signal('');
@@ -57,7 +50,6 @@ export class WorkspaceComponent implements OnInit {
   private clear() {
     this.user.set(null);
     this.directory.set(null);
-    this.drafts.set([]);
   }
   failure(e: unknown) {
     this.message.set('');
@@ -81,7 +73,6 @@ export class WorkspaceComponent implements OnInit {
     const user = await workspaceApi.me();
     this.user.set(user);
     if (user.permissions.includes('access.manage')) this.directory.set(await workspaceApi.directory());
-    if (user.permissions.includes('shipment.read')) this.drafts.set(await workspaceApi.drafts());
   }
   private async run(fn: () => Promise<void>) {
     if (this.busy()) return;
@@ -113,16 +104,6 @@ export class WorkspaceComponent implements OnInit {
     return this.run(async () => {
       this.directory.set(await workspaceApi.directory());
       this.message.set(this.t('Access directory updated.', 'تم تحديث دليل الصلاحيات.'));
-    });
-  }
-  saveDraft(e: SubmitEvent) {
-    const form = e.currentTarget as HTMLFormElement;
-    const data = submitted(e);
-    return this.run(async () => {
-      const draft = await workspaceApi.createDraft(String(data.get('reference')));
-      this.drafts.update((rows) => [draft, ...rows]);
-      form.reset();
-      this.message.set(this.t('Draft saved.', 'تم حفظ المسودة.'));
     });
   }
   password(e: SubmitEvent) {
