@@ -1,0 +1,21 @@
+<section class="workspace-sheet card">
+  <header class="sheet-heading"><h1>{{ title() }}</h1>
+    <button class="btn btn-outline" [disabled]="busy()" (click)="refresh()">{{ t('Refresh', 'تحديث') }}</button>
+  </header>
+  @if (loaded()) {
+    @if (rows().length) {
+      <div class="tbl-wrap"><table class="tbl"><thead><tr>
+        <th scope="col">{{ t('Shipment', 'الشحنة') }}</th><th scope="col">{{ t('Destination', 'الوجهة') }}</th>
+        <th scope="col">{{ t('Vehicle', 'المركبة') }}</th><th scope="col">{{ t('Trip status', 'حالة الرحلة') }}</th>
+      </tr></thead><tbody>
+        @for (r of rows(); track r.id) {
+          <tr><th scope="row"><a [routerLink]="['/workspace',view,r.id]"><bdi>{{ r.registration_number }}</bdi></a></th>
+            <td>{{ ar() ? r.warehouse_ar : r.warehouse_en }}</td><td>{{ ar() ? r.vehicle_ar : r.vehicle_en }}</td>
+            <td>{{ states[r.status ?? 'ready'][ar() ? 1 : 0] }}</td></tr>
+        }
+      </tbody></table></div>
+    } @else {
+      <p>{{ view === 'fleet' ? t('No permitted shipments for this fleet.', 'لا توجد شحنات مصرّحة لهذا الأسطول.') : t('No trips assigned to you.', 'لا توجد رحلات مسندة إليك.') }}</p>
+    }
+  }
+</section>

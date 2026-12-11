@@ -1,0 +1,62 @@
+import { Component, inject, OnInit, signal } from '@angular/core';
+import { ActivatedRoute, RouterLink } from '@angular/router';
+import { WorkspacePage } from '../workspace/workspace-page';
+import { origins } from '../customs-review/customs-api';
+import { states, transportApi, type Detail, type ProgressKind, type Trip, type TransportView } from './transport-api';
+
+abstract class TransportPage extends WorkspacePage {
+  readonly route = inject(ActivatedRoute);
+  readonly view: TransportView = this.route.snapshot.data['permission'] === 'fleet.dispatch' ? 'fleet' : 'trips';
+  readonly states = states;
+  readonly origins = origins;
+  readonly busy = signal(false);
+  title() { return this.view === 'fleet' ? this.t('Fleet shipments', 'شحنات الأسطول') : this.t('My trips', 'رحلاتي'); }
+}
+@Component({ templateUrl: './trip-list.html', imports: [RouterLink] })
+export class TransportListPage extends TransportPage implements OnInit {
+  readonly rows = signal<Trip[]>([]);
+  readonly loaded = signal(false);
+  ngOnInit() { void this.refresh(); }
+  async refresh() {
+    this.busy.set(true);
+    this.loaded.set(false);
+    this.session.clearFeedback();
+    try { this.rows.set(await transportApi.list(this.view)); this.loaded.set(true); }
+    catch (error) { this.session.failure(error); }
+    finally { this.busy.set(false); }
+  }
+}
+@Component({ templateUrl: './trip-detail.html', imports: [RouterLink] })
+export class TripDetailPage extends TransportPage implements OnInit {
+  readonly row = signal<Detail | null>(null);
+  readonly point = signal('');
+  private readonly id = this.route.snapshot.paramMap.get('id')!;
+  ngOnInit() { void this.refresh(); }
+
+  async refresh() {
+    this.busy.set(true);
+    this.session.clearFeedback();
+    try { this.row.set(await transportApi.detail(this.view, this.id)); }
+    catch (error) { this.row.set(null); this.session.failure(error); }
+    finally { this.busy.set(false); }
+  }
+  async act(kind: 'assign' | ProgressKind) {
+    const row = this.row();
+    if (!row || this.busy()) return;
+    this.busy.set(true);
+    this.session.clearFeedback();
+    try {
+      if (kind === 'assign') await transportApi.assign(row.id);
+      else if (row.version !== null) {
+        await transportApi.advance(row.id, row.version, kind, kind === 'checkpoint' ? this.point().trim() : undefined);
+      }
+      this.point.set('');
+      this.row.set(await transportApi.detail(this.view, row.id));
+    } catch (error) { this.session.failure(error); }
+    finally { this.busy.set(false); }
+  }
+  time(value: string) {
+    return new Intl.DateTimeFormat(this.ar() ? 'ar-OM' : 'en-GB',
+      { dateStyle: 'short', timeStyle: 'short', timeZone: 'Asia/Muscat' }).format(new Date(value));
+  }
+}

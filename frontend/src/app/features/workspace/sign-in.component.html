@@ -16,6 +16,18 @@
         <p class="feedback success" role="status">{{ message() }}</p>
       }
       <div class="fld">
+        <label for="demo-role">{{ t('Demo role', 'الدور التجريبي') }}</label>
+        <select id="demo-role" #role (change)="demoRole.set(role.value)">
+          <option value="">{{ t('Choose a demo role', 'اختر دورًا تجريبيًا') }}</option>
+          @for (role of demoRoles; track role.key) {
+            <option [value]="role.key">{{ ar() ? role.ar : role.en }}</option>
+          }
+        </select>
+        @if (demoRole()) {
+          <a class="btn btn-outline demo-open" [href]="'/?demoRole=' + demoRole()">{{ t('Open demo', 'فتح العرض') }}</a>
+        }
+      </div>
+      <div class="fld">
         <label for="sign-in-user">{{ t('Username', 'اسم المستخدم') }}</label>
         <input id="sign-in-user" name="username" autocomplete="username" autocapitalize="none" spellcheck="false" dir="ltr" required />
       </div>
@@ -25,7 +37,7 @@
           <input id="sign-in-password" name="password" [type]="passwordVisible() ? 'text' : 'password'" autocomplete="current-password" autocapitalize="none" spellcheck="false" required />
           <button type="button" class="reveal" aria-controls="sign-in-password" (click)="passwordVisible.set(!passwordVisible())"
             [attr.aria-label]="passwordVisible() ? t('Hide password', 'إخفاء كلمة المرور') : t('Show password', 'إظهار كلمة المرور')">
-            {{ passwordVisible() ? t('Hide', 'إخفاء') : t('Show', 'إظهار') }}
+            <ct-icon aria-hidden="true" [icon]="{ name: passwordVisible() ? 'eyeOff' : 'eye', size: 20 }" />
           </button>
         </div>
       </div>
@@ -34,20 +46,5 @@
       </button>
       <p class="access-help">{{ t('Need access? Contact your workspace administrator.', 'للحصول على حساب، تواصل مع مسؤول مساحة العمل.') }}</p>
     </form>
-    <details class="demo-entry">
-      <summary>{{ t('Try a demo role', 'اختيار دور تجريبي') }}</summary>
-      <form action="/" method="get" class="demo-role-form">
-        <label for="demo-role">{{ t('Demo role', 'الدور التجريبي') }}</label>
-        <div>
-          <select name="demoRole" id="demo-role" required>
-            <option value="">{{ t('Choose a role', 'اختر الدور') }}</option>
-            @for (role of demoRoles; track role.key) {
-              <option [value]="role.key">{{ ar() ? role.ar : role.en }}</option>
-            }
-          </select>
-          <button type="submit" class="btn btn-outline">{{ t('Open demo', 'فتح العرض') }}</button>
-        </div>
-      </form>
-    </details>
   </div>
 </div>

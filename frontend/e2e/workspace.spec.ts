@@ -29,10 +29,20 @@ test('administration, role catalog and persistent importer sign-in work in both 
   await page.getByRole('button', { name: 'Sign in', exact: true }).click();
   const link = (name: string) => page.getByRole('link', { name, exact: true });
   await expect(page).toHaveURL(/workspace\/accounts$/);
+  await link('ChemTrack AI home').click();
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Track hazardous chemical shipments across Oman');
+  await page.goto('/workspace');
+  await expect(page).toHaveURL(/workspace\/accounts$/);
   await expect(link('My shipments')).toHaveCount(0);
   await link('Permissions').click();
   await page.getByLabel('View permissions by role').selectOption('customs');
   await expect(page.getByRole('cell', { name: /Issue permit/ })).toBeVisible();
+  await link('Fleet links').click();
+  await page.getByLabel('Registered carrier').selectOption('TRN-201');
+  await expect(page.getByLabel('Workspace organization').locator('option:checked')).toHaveText('transport');
+  await expect(page.getByRole('group', { name: 'Driver accounts' }).locator('option:checked').filter({ hasText: 'trip-driver' })).toHaveCount(1);
+  await page.getByRole('button', { name: 'Save links' }).click();
+  await expect(page.getByRole('status')).toHaveText('Fleet links saved.');
   await link('Customs jurisdictions').click();
   await page
     .getByRole('combobox', { name: 'Customs officer', exact: true })
@@ -169,10 +179,19 @@ test('administration, role catalog and persistent importer sign-in work in both 
   await expect(permitRow.getByText(permit, { exact: true })).toBeVisible();
   await page.reload();
   await expect(permitRow.getByText(permit, { exact: true })).toBeVisible();
-  await page.getByRole('button', { name: 'تسجيل الخروج' }).click();
-  await page.getByLabel('اسم المستخدم', { exact: true }).fill(username);
-  await page.getByLabel('كلمة المرور', { exact: true }).fill(userPassword);
-  await page.getByRole('button', { name: 'تسجيل الدخول', exact: true }).click();
+  await switchAccount('user-transport', password!);
+  await link(number).click();
+  await page.getByRole('button', { name: 'إسناد الرحلة للسائق المسجّل' }).click();
+  await expect(page.getByRole('heading', { name: 'سجل الرحلة' })).toBeVisible();
+  await switchAccount('trip-driver', password!);
+  await link(number).click();
+  await page.getByRole('button', { name: 'بدء الرحلة' }).click();
+  await page.getByLabel('اسم نقطة المرور').fill('صحار');
+  await page.getByRole('button', { name: 'تسجيل نقطة مرور' }).click();
+  await expect(page.getByRole('cell', { name: /نقطة مرور · صحار/ })).toBeVisible();
+  await page.getByRole('button', { name: 'إنهاء الرحلة' }).click();
+  await expect(page.getByRole('cell', { name: 'مكتملة' })).toBeVisible();
+  await switchAccount(username, userPassword);
   await expect(page.getByRole('cell', { name: 'معتمدة جمركيًا' })).toBeVisible();
   await expect(link('تصاريح النقل')).toHaveCount(0);
   await link('Browser draft').click();
@@ -194,13 +213,13 @@ test('administration, role catalog and persistent importer sign-in work in both 
   await page.getByRole('button', { name: 'تسجيل الدخول', exact: true }).click();
   await expect(page).toHaveURL(/workspace\/profile$/);
   await switchAccount('user-driver', password!);
-  await expect(page).toHaveURL(/workspace\/profile$/);
+  await expect(page).toHaveURL(/workspace\/fleet$/);
   await page.getByRole('button', { name: 'القائمة', exact: true }).click();
   const nav = page.getByRole('navigation', { name: 'تنقل مساحة العمل' });
-  await expect(nav.getByRole('link')).toHaveCount(1);
+  await expect(nav.getByRole('link')).toHaveCount(2);
   await expect(nav.getByRole('link', { name: 'الصلاحيات' })).toHaveCount(0);
   await page.goto('/workspace/customs');
-  await expect(page).toHaveURL(/workspace\/profile$/);
+  await expect(page).toHaveURL(/workspace\/fleet$/);
 });
 
 test('appearance overrides the system across the demo, sign-in and page reloads', async ({ page }) => {
@@ -249,11 +268,14 @@ test('the public hero leads to sign-in with a separate demo role selector', asyn
   await expect(page.getByRole('button', { name: 'Choose role' })).toHaveCount(0);
   expect(await page.locator('html').evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(true);
   await page.getByRole('link', { name: 'Sign in' }).click();
-  await page.getByText('Try a demo role', { exact: true }).click();
   const roles = page.getByLabel('Demo role', { exact: true });
+  await expect(roles).toBeVisible();
+  const username = page.getByLabel('Username', { exact: true });
+  expect((await roles.boundingBox())!.y).toBeLessThan((await username.boundingBox())!.y);
   await expect(roles.locator('option')).toHaveCount(8);
+  await expect(page.getByRole('link', { name: 'Open demo' })).toHaveCount(0);
   await roles.selectOption('driver');
-  await page.getByRole('button', { name: 'Open demo' }).click();
+  await page.getByRole('link', { name: 'Open demo' }).click();
   await expect(page).toHaveURL(/\/#driver-app$/);
   await expect(page.locator('.role-chip b')).toHaveText('Driver / Courier');
   await page.reload();
@@ -261,9 +283,8 @@ test('the public hero leads to sign-in with a separate demo role selector', asyn
   await page.goto('/workspace');
   await expect(page.getByRole('heading', { name: 'Sign in', exact: true })).toBeVisible();
   await page.getByRole('button', { name: 'العربية', exact: true }).click();
-  await page.getByText('اختيار دور تجريبي', { exact: true }).click();
   await page.getByLabel('الدور التجريبي', { exact: true }).selectOption('owner');
-  await page.getByRole('button', { name: 'فتح العرض' }).click();
+  await page.getByRole('link', { name: 'فتح العرض' }).click();
   await expect(page).toHaveURL(/\/#dashboard$/);
   await expect(page.locator('.role-chip b')).toHaveText('الشركة المستوردة');
 });
@@ -285,6 +306,7 @@ test('admin pages fit the viewport and button links retain their styling', async
     ['organizations/new', 'Create organization', 'إضافة جهة'],
     ['licenses', 'Importer licenses', 'تراخيص المستوردين'],
     ['jurisdictions', 'Customs jurisdictions', 'الاختصاص الجمركي'],
+    ['fleet-links', 'Fleet links', 'ربط الأسطول'],
     ['permissions', 'Permissions', 'الصلاحيات'],
     ['profile', 'Profile', 'الملف الشخصي'],
   ];
@@ -367,5 +389,25 @@ test('admin pages fit the viewport and button links retain their styling', async
         await expect(action).toHaveCSS('text-decoration-line', 'none');
       }
     }
+  }
+});
+
+test('password visibility and the home logo work in both languages', async ({ page }) => {
+  for (const arabic of [false, true]) {
+    await page.goto('/workspace');
+    if (arabic) await page.getByRole('button', { name: 'العربية', exact: true }).click();
+    const password = page.getByLabel(arabic ? 'كلمة المرور' : 'Password', { exact: true });
+    const show = page.getByRole('button', { name: arabic ? 'إظهار كلمة المرور' : 'Show password' });
+    await expect(show).toHaveText('');
+    await expect(show.locator('svg')).toBeVisible();
+    await password.fill('sample');
+    await show.press('Space');
+    await expect(password).toHaveAttribute('type', 'text');
+    await page.getByRole('button', { name: arabic ? 'إخفاء كلمة المرور' : 'Hide password' }).click();
+    await expect(password).toHaveAttribute('type', 'password');
+    await expect(password).toHaveValue('sample');
+    await page.getByRole('link', { name: arabic ? 'الصفحة الرئيسية لـ ChemTrack AI' : 'ChemTrack AI home' }).press('Enter');
+    await expect(page).toHaveURL(/\/(#home)?$/);
+    await expect(page.locator('.l-head')).toBeVisible();
   }
 });
