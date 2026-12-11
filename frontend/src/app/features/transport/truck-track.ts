@@ -34,7 +34,7 @@ export class TruckTrack {
   private captured = '';
   private signature = '';
 
-  constructor(private readonly map: google.maps.Map) {
+  constructor(private readonly map: google.maps.Map, private readonly initialExtent: (bounds: google.maps.LatLngBoundsLiteral) => void) {
     this.image.src = '/images/truck-top.svg';
     this.image.alt = '';
     this.image.style.cssText = 'max-width:none;filter:drop-shadow(0 1px 2px #142e3b88);';
@@ -56,7 +56,7 @@ export class TruckTrack {
       this.clearTrails();
       for (const path of paths.filter(s => s.length > 1)) {
         this.trails.push(new google.maps.Polyline({
-          map: this.map, path, strokeColor: '#00786b', strokeOpacity: 1, strokeWeight: 5, zIndex: 3,
+          map: this.map, path, strokeColor: '#00786b', strokeOpacity: 1, strokeWeight: 6, zIndex: 3,
           clickable: false,
         }));
       }
@@ -82,12 +82,7 @@ export class TruckTrack {
   private frameLocation(path: Point[], position: google.maps.LatLngLiteral) {
     const bounds = new google.maps.LatLngBounds(position);
     for (const point of path) bounds.extend(point);
-    if (bounds.getNorthEast().equals(bounds.getSouthWest())) {
-      this.map.setCenter(position);
-      this.map.setZoom(14);
-    } else {
-      this.map.fitBounds(bounds, 58);
-    }
+    this.initialExtent(bounds.toJSON());
   }
 
   private animate(path: Point[]) {
@@ -129,8 +124,4 @@ export class TruckTrack {
     this.clear();
     this.headingListener.remove();
   }
-}
-
-export function hasRecordedMovement(readings: TrackReading[]) {
-  return (segments(readings).at(-1)?.length ?? 0) > 1;
 }

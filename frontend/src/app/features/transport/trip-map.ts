@@ -32,9 +32,17 @@ export type MapTrip = Pick<Detail, 'id' | 'origin' | 'destination_ar' | 'destina
       @if (failed()) { <p role="alert">{{ ar() ? 'تعذّر تحميل خرائط Google.' : 'Google Maps could not load.' }}</p> }
       <div #canvas class="canvas" [hidden]="failed()"></div>
       @if (map(); as openMap) {
+        <ul class="map-key" [attr.aria-label]="ar() ? 'مفتاح الخريطة' : 'Map legend'">
+          <li><img src="/images/truck-top.svg" alt="">{{ ar() ? 'الشاحنة' : 'Truck' }}</li>
+          <li><img src="/images/map-checkpoint.svg" alt="">{{ ar() ? 'نقطة مرور' : 'Checkpoint' }}</li>
+          <li><img src="/images/map-start.svg" alt="">{{ ar() ? 'البداية' : 'Start' }}</li>
+          <li><img src="/images/map-finish.svg" alt="">{{ ar() ? 'النهاية' : 'Finish' }}</li>
+          <li><i class="proposed" aria-hidden="true"></i>{{ ar() ? 'المسار المقترح' : 'Suggested route' }}</li>
+          <li><i class="recorded" aria-hidden="true"></i>{{ ar() ? 'المسار الفعلي' : 'GPS track' }}</li>
+        </ul>
         @if (trip().status === 'started' || trip().status === 'completed') {
           <ct-truck-position [map]="openMap" [tripId]="trip().id" [view]="view()" [ar]="ar()"
-            [supplied]="suppliedGps()" (hasPosition)="truckVisible.set($event)" />
+            [supplied]="suppliedGps()" (initialExtent)="truckExtent.set($event)" />
         }
       }
     </section>`,
@@ -53,6 +61,13 @@ export type MapTrip = Pick<Detail, 'id' | 'origin' | 'destination_ar' | 'destina
     .direction { color: var(--ink-2); }
     .distance { padding-inline-start: .85rem; border-inline-start: 1px solid var(--line-2); color: var(--ink-2); white-space: nowrap; font-variant-numeric: tabular-nums; }
     p { margin-block-start: .6rem; color: var(--ink-2); }
+    .map-key { display: flex; flex-wrap: wrap; gap: .4rem 1rem; align-items: center; margin: .6rem 0 0;
+      padding: 0; list-style: none; color: var(--ink-2); font-size: .8125rem; }
+    .map-key li { display: inline-flex; align-items: center; gap: .35rem; white-space: nowrap; }
+    .map-key img { width: 1.15rem; height: 1.3rem; object-fit: contain; }
+    .map-key i { width: 1.6rem; border-top: 3px solid; }
+    .map-key .proposed { border-color: var(--blue-ink); border-top-style: dashed; }
+    .map-key .recorded { border-color: var(--teal-ink); }
     .canvas { margin-block-start: .75rem; height: clamp(17rem, 45vh, 30rem); border-radius: var(--r-sm); }
   `],
 })
@@ -67,7 +82,7 @@ export class TripMap {
   readonly routeFailed = signal(false);
   readonly km = (meters: number) => Math.round(meters / 1000);
   readonly map = signal<google.maps.Map | null>(null);
-  readonly truckVisible = signal(false);
+  readonly truckExtent = signal<google.maps.LatLngBoundsLiteral | null>(null);
   readonly failed = signal(false);
   private readonly canvas = viewChild.required<ElementRef<HTMLDivElement>>('canvas');
   private readonly destroy = inject(DestroyRef);
@@ -79,40 +94,52 @@ export class TripMap {
       if (!map) return;
       const bounds = new google.maps.LatLngBounds();
       const markers: google.maps.marker.AdvancedMarkerElement[] = [];
-      for (const event of this.trip().events) {
-        if (event.latitude === null || event.longitude === null) continue;
-        const position = {lat: event.latitude, lng: event.longitude};
-        markers.push(new google.maps.marker.AdvancedMarkerElement({map, position, title: event.checkpoint ?? ''}));
+      const addMarker = (position: google.maps.LatLngLiteral, symbol: 'start' | 'finish' | 'checkpoint', title: string) => {
+        const flag = symbol === 'finish';
+        const marker = new google.maps.marker.AdvancedMarkerElement({
+          map, position, title, zIndex: symbol === 'checkpoint' ? 2 : 1,
+          anchorLeft: flag ? '-16%' : '-50%', anchorTop: flag ? '-90%' : '-50%',
+        });
+        const size = symbol === 'checkpoint' ? 22 : 28;
+        const image = new Image(size, size);
+        image.src = '/images/map-' + symbol + '.svg';
+        image.alt = '';
+        image.style.filter = 'drop-shadow(0 1px 2px #13223d80)';
+        marker.append(image);
+        markers.push(marker);
         bounds.extend(position);
+      };
+      for (const event of this.trip().events) {
+        if (event.kind !== 'checkpoint' || event.latitude === null || event.longitude === null) continue;
+        const title = this.ar() ? 'نقطة مرور' : 'Checkpoint';
+        addMarker({lat: event.latitude, lng: event.longitude}, 'checkpoint', [title, event.checkpoint].filter(Boolean).join(' · '));
       }
-      const route = this.route();
-      const path = route?.path;
-      const lines = route?.createPolylines({polylineOptions: {strokeColor: '#1862bc', strokeWeight: 5}}) ?? [];
-      for (const line of lines) line.setMap(map);
+      const path = this.route()?.path;
+      let suggested: google.maps.Polyline | undefined;
       if (path?.length) {
-        for (const point of path) bounds.extend({lat: point.lat, lng: point.lng});
-        for (const [index, glyph, title] of [
-          [0, 'A', this.origins[this.trip().origin][this.ar() ? 1 : 0]],
-          [path.length - 1, 'B', this.ar() ? this.trip().destination_ar : this.trip().destination_en],
-        ] as const) {
-          const position = {lat: path[index].lat, lng: path[index].lng};
-          const marker = new google.maps.marker.AdvancedMarkerElement({map, position, title, zIndex: 1});
-          const pin = new google.maps.marker.PinElement({glyphText: glyph, background: '#2368ae', glyphColor: 'white'});
-          marker.append(pin);
-          markers.push(marker);
-        }
+        suggested = new google.maps.Polyline({
+          map, path, clickable: false, strokeOpacity: 0, zIndex: 4,
+          icons: [{ icon: {path: 'M 0,-1 0,1', scale: 3, strokeOpacity: 1, strokeWeight: 3, strokeColor: '#1862bc'},
+            offset: '0', repeat: '14px' }],
+        });
+        for (const point of path) bounds.extend(point);
+        addMarker(path[0], 'start', (this.ar() ? 'البداية · ' : 'Start · ') + this.origins[this.trip().origin][this.ar() ? 1 : 0]);
+        addMarker(path[path.length - 1], 'finish', (this.ar() ? 'النهاية · ' : 'Finish · ') +
+          (this.ar() ? this.trip().destination_ar : this.trip().destination_en));
       }
-      if (!this.truckVisible() && markers.length) {
+      const truck = this.truckExtent();
+      if (truck) bounds.union(new google.maps.LatLngBounds(truck));
+      if (!bounds.isEmpty()) {
         if (bounds.getNorthEast().equals(bounds.getSouthWest())) {
           map.setCenter(bounds.getCenter());
-          map.setZoom(13);
+          map.setZoom(truck ? 14 : 13);
         } else {
-          map.fitBounds(bounds, 48);
+          map.fitBounds(bounds, this.embedded() ? 28 : 45);
         }
       }
       onCleanup(() => {
         for (const marker of markers) marker.map = null;
-        for (const line of lines) line.setMap(null);
+        suggested?.setMap(null);
       });
     });
   }
