@@ -1,5 +1,8 @@
-import { Component, computed, input, OnInit, output, signal } from '@angular/core';
-import { ApiError, type Identity, submitted } from '../workspace/workspace-api';
+import { ActivatedRoute } from '@angular/router';
+import { WorkspacePage } from '../workspace/workspace-page';
+import { ShipmentStatusComponent } from './shipment-status.component';
+import { Component, computed, inject, OnInit, signal } from '@angular/core';
+import { ApiError } from '../workspace/workspace-api';
 import {
   registrationApi,
   type Entry,
@@ -32,17 +35,21 @@ const FIELD_ERRORS: Record<string, [string, string]> = {
   invalid: ['Enter a valid value.', 'أدخل قيمة صحيحة.'],
 };
 
-@Component({ selector: 'ct-shipment-registration', templateUrl: './shipment-registration.component.html', styleUrl: './shipment-registration.component.css' })
-export class ShipmentRegistrationComponent implements OnInit {
-  readonly user = input.required<Identity>();
-  readonly ar = input(false);
-  readonly failed = output<unknown>();
+@Component({
+  selector: 'ct-shipment-registration',
+  imports: [ShipmentStatusComponent],
+  templateUrl: './shipment-registration.component.html',
+  styleUrl: './shipment-registration.component.css',
+})
+export class ShipmentRegistrationComponent extends WorkspacePage implements OnInit {
+  readonly route = inject(ActivatedRoute);
   readonly directory = signal<RegistrationDirectory | null>(null);
-  readonly rows = signal<Shipment[]>([]);
+
   readonly current = signal<Shipment | null>(null);
   readonly fields = signal<Fields | null>(null);
   readonly dirty = signal(false);
   readonly busy = signal(false);
+  readonly showDetails = signal(false);
   readonly conflict = signal(false);
   readonly errors = signal<[string, string][]>([]);
   readonly material = computed(() =>
@@ -57,19 +64,8 @@ export class ShipmentRegistrationComponent implements OnInit {
   readonly drivers = computed(
     () => this.directory()?.drivers.filter((x) => x.carrier_id === this.fields()?.carrier_id) ?? [],
   );
-  t(en: string, ar: string) {
-    return this.ar() ? ar : en;
-  }
   editable(row: Shipment) {
     return row.status === 'draft' || row.status === 'returned';
-  }
-  statusLabel(status: Shipment['status']) {
-    switch (status) {
-      case 'draft': return this.t('Draft', 'مسودة');
-      case 'returned': return this.t('Returned for correction', 'معادة للتعديل');
-      case 'customs_approved': return this.t('Customs approved', 'معتمدة جمركيًا');
-      case 'pending_customs': return this.t('Awaiting customs review', 'بانتظار المراجعة الجمركية');
-    }
   }
   label(key: string) {
     const pair = FIELD_LABELS[key as keyof typeof FIELD_LABELS];
@@ -82,7 +78,7 @@ export class ShipmentRegistrationComponent implements OnInit {
     return this.ar() ? option.name_ar : option.name_en;
   }
   permitted(permission: string) {
-    return this.user().permissions.includes('shipment.' + permission);
+    return this.session.user()?.permissions.includes('shipment.' + permission);
   }
   ngOnInit() {
     void this.refresh();
@@ -97,17 +93,17 @@ export class ShipmentRegistrationComponent implements OnInit {
       if (e instanceof ApiError && e.status === 409) this.conflict.set(true);
       else if (e instanceof ApiError && Object.keys(e.fields).length)
         this.errors.set(Object.entries(e.fields));
-      else this.failed.emit(e);
+      else this.session.failure(e);
     } finally {
       this.busy.set(false);
     }
   }
   refresh() {
     return this.run(async () => {
-      const [rows, directory] = await Promise.all([registrationApi.list(), registrationApi.directory()]);
-      this.rows.set(rows);
+      const id = this.route.snapshot.paramMap.get('id')!;
+      const [record, directory] = await Promise.all([registrationApi.read(id), registrationApi.directory()]);
       this.directory.set(directory);
-      this.open(rows.find((r) => r.id === this.current()?.id) ?? null);
+      this.open(record);
     });
   }
   open(row: Shipment | null) {
@@ -141,29 +137,15 @@ export class ShipmentRegistrationComponent implements OnInit {
     this.dirty.set(true);
     this.errors.set([]);
   }
-  create(e: SubmitEvent) {
-    const form = e.currentTarget as HTMLFormElement;
-    const data = submitted(e);
-    return this.run(async () => {
-      const row = await registrationApi.create(String(data.get('reference')));
-      this.rows.update((rows) => [row, ...rows]);
-      this.open(row);
-      form.reset();
-    });
-  }
   save() {
     const row = this.current(),
       fields = this.fields();
     if (!row || !fields) return;
-    return this.run(async () => this.replace(await registrationApi.save(row.id, row.version, fields)));
+    return this.run(async () => this.open(await registrationApi.save(row.id, row.version, fields)));
   }
   submit() {
     const row = this.current();
     if (!row || this.dirty()) return;
-    return this.run(async () => this.replace(await registrationApi.submit(row.id, row.version)));
-  }
-  private replace(row: Shipment) {
-    this.rows.update((rows) => rows.map((r) => (r.id === row.id ? row : r)));
-    this.open(row);
+    return this.run(async () => this.open(await registrationApi.submit(row.id, row.version)));
   }
 }

@@ -1,0 +1,67 @@
+<section class="card card-b stack">
+  @if (selected(); as item) {
+    <section class="stack-s">
+      <h1>
+        <bdi>{{ item.registration_number }}</bdi> · {{ item.reference }}
+      </h1>
+      <p>
+        {{ t('Importer license', 'ترخيص المستورد') }} ·
+        <bdi>{{ item.evidence.importer_license.number }}</bdi> · {{ t('Expires', 'ينتهي في') }}
+        <bdi>{{ item.evidence.importer_license.expires_on }}</bdi>
+      </p>
+      <p>
+        {{ t('Material', 'المادة') }} · {{ name(item.evidence.material_id) }} · UN
+        {{ item.evidence.material_id.un_number }} · {{ item.quantity_kg }} {{ t('kg', 'كغ') }}
+      </p>
+      <p>{{ t('Warehouse', 'المستودع') }} · {{ name(item.evidence.warehouse_id) }}</p>
+      <p>{{ t('Carrier', 'شركة النقل') }} · {{ name(item.evidence.carrier_id) }}</p>
+      <p>
+        {{ t('Vehicle', 'المركبة') }} · {{ name(item.evidence.vehicle_id) }} ·
+        <bdi>{{ item.evidence.vehicle_id.id }}</bdi>
+      </p>
+      <p>{{ t('Driver', 'السائق') }} · {{ name(item.evidence.driver_id) }}</p>
+      @if (returning()) {
+        <form class="stack-s" (submit)="$event.preventDefault(); decide(item, reason())">
+          <label class="fld">
+            {{ t('Reason for return', 'سبب الإرجاع') }}
+            <textarea
+              #reasonInput
+              required
+              maxlength="1000"
+              rows="3"
+              [value]="reason()"
+              (input)="reason.set(reasonInput.value)"
+              [disabled]="busy()"
+            ></textarea>
+          </label>
+          <div class="row-wrap">
+            <button class="btn btn-warn" [disabled]="busy() || !reason().trim()">
+              {{ t('Send back to importer', 'إرجاع إلى المستورد') }}
+            </button>
+            <button
+              type="button"
+              class="btn"
+              [disabled]="busy()"
+              (click)="returning.set(false); reason.set('')"
+            >
+              {{ t('Cancel', 'إلغاء') }}
+            </button>
+          </div>
+        </form>
+      } @else {
+        <div class="row-wrap">
+          @if (mayApprove()) {
+            <button class="btn btn-ok" [disabled]="busy()" (click)="decide(item)">
+              {{ t('Approve shipment', 'اعتماد الشحنة') }}
+            </button>
+          }
+          @if (mayReturn()) {
+            <button class="btn btn-warn" [disabled]="busy()" (click)="returning.set(true)">
+              {{ t('Return for correction', 'إرجاع للتعديل') }}
+            </button>
+          }
+        </div>
+      }
+    </section>
+  }
+</section>

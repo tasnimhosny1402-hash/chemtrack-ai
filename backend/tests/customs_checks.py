@@ -26,7 +26,12 @@ def verify_customs(admin, public, clients, shipment, draft, sql):
     admin.call("PUT", peer_grant, 204, {"origins": ["sohar_free_zone"]})
     assert peer.call("GET", queue) == []
     peer.call("POST", approve, 404, revision)
+    detail = f"{queue}/{shipment['id']}"
+    peer.call("GET", detail, 404)
+    owner.call("GET", detail, 403)
+    public.call("GET", detail, 401)
     rows = officer.call("GET", queue)
+    assert officer.call("GET", detail) == rows[0]
     assert [r["id"] for r in rows] == [shipment["id"]]
     assert rows[0]["evidence"]["importer_license"]["number"] == "LOCAL-REGISTRATION-TEST"
     officer.call("POST", f"{queue}/{draft['id']}/approve", 404, revision)
@@ -85,6 +90,7 @@ def verify_customs(admin, public, clients, shipment, draft, sql):
     for client in (officer, peer):
         assert client.call("GET", queue) == []
     path = f"shipments/{shipment['id']}"
+    peer.call("GET", detail, 404)
     approved = owner.call("GET", path)
     assert approved["status"] == "customs_approved"
     assert owner.call("POST", path + "/submit", 200, {"version": shipment["version"] - 1}) == approved

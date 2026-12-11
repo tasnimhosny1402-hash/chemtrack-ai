@@ -1,0 +1,38 @@
+/* Shared form states across routed workspace pages and the sign-in form. */
+:is(.workspace-layout, .login-page) .fld :is(input, select, textarea) {
+  background-color: var(--surface-2);
+  border-color: color-mix(in srgb, var(--ink-3) 75%, var(--surface));
+}
+:is(.workspace-layout, .login-page) .fld :is(input, select, textarea):enabled:hover {
+  border-color: var(--blue);
+}
+:is(.workspace-layout, .login-page) .fld :is(input, select, textarea):focus-visible {
+  border-color: var(--blue);
+  outline: 2px solid var(--blue);
+  outline-offset: 2px;
+}
+:is(.workspace-layout, .login-page) .fld :is(input, select, textarea):user-invalid {
+  border-color: var(--red);
+  background-color: var(--red-soft);
+}
+.workspace-layout .fld :is(input, select, textarea):disabled,
+.workspace-layout .btn:disabled {
+  background-color: var(--muted-soft);
+  border-color: var(--line-2);
+  color: var(--ink-3);
+  opacity: 1;
+  cursor: not-allowed;
+}
+.workspace-layout .chk:has(input:checked) {
+  border-color: var(--blue);
+  background: var(--blue-soft);
+  color: var(--blue-ink);
+}
+.workspace-layout .validation-errors {
+  padding-block: .65rem;
+  padding-inline: 2rem 1rem;
+  border-inline-start: 3px solid var(--red);
+  border-radius: var(--r-sm);
+  background-color: var(--red-soft);
+  color: var(--red-ink);
+}

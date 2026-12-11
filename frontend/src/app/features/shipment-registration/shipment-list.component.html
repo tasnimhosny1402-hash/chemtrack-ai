@@ -1,0 +1,38 @@
+<section class="card card-b stack">
+  <h1>{{ t('My shipments', 'شحناتي') }}</h1>
+  @if (rows().length) {
+    <div class="tbl-wrap">
+      <table class="tbl">
+        <thead>
+          <tr>
+            <th>{{ t('Reference', 'المرجع') }}</th>
+            <th>{{ t('Registration number', 'رقم التسجيل') }}</th>
+            <th>{{ t('Status', 'الحالة') }}</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (row of rows(); track row.id) {
+            <tr>
+              <td>
+                <a class="linklike" [routerLink]="['/workspace/shipments', row.id]">
+                  {{ row.reference }}
+                </a>
+              </td>
+              <td>
+                <bdi>{{ row.registration_number ?? '—' }}</bdi>
+              </td>
+              <td>
+                <ct-shipment-status [status]="row.status" [ar]="ar()" />
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  } @else if (loaded()) {
+    <p>{{ t('Your organization has no shipments yet.', 'لا توجد شحنات لجهتك حتى الآن.') }}</p>
+  }
+  @if (!busy()) {
+    <button class="btn btn-outline reload" (click)="refresh()">{{ t('Reload shipments', 'إعادة تحميل الشحنات') }}</button>
+  }
+</section>

@@ -1,74 +1,92 @@
 <header class="workspace-header">
-  <div>
-    <img src="images/chemtrack-mark.png" alt="" width="26" height="34" /><strong>ChemTrack AI</strong>
+  <div class="brand">
+    <img src="/images/chemtrack-mark.png" alt="" width="26" height="34" /><strong dir="ltr"
+      >ChemTrack AI</strong
+    >
   </div>
   <nav class="row-wrap">
-    <a href="/">{{ t('Bilingual demo', 'العرض التجريبي') }}</a>
-    <button class="btn" (click)="setLanguage(!ar())">{{ ar() ? 'English' : 'العربية' }}</button>
-    @if (user()) {
-      <button class="btn" [disabled]="busy()" (click)="logout()">{{ t('Sign out', 'تسجيل الخروج') }}</button>
+    @if (!session.user()) {
+      <a href="/">{{ t('Bilingual demo', 'العرض التجريبي') }}</a>
+    }
+    <ct-theme-picker [ar]="ar()" />
+    <button class="btn btn-outline lang-btn" type="button" (click)="session.setLanguage(!ar())"
+            [attr.lang]="ar() ? 'en' : 'ar'" [attr.aria-label]="ar() ? 'English' : 'العربية'"
+            [attr.title]="ar() ? 'English' : 'العربية'">{{ ar() ? 'EN' : 'ع' }}</button>
+    @if (session.user()) {
+      @let signOutLabel = t('Sign out', 'تسجيل الخروج');
+      <button type="button" class="btn session-action" [disabled]="session.busy()" (click)="session.logout()"
+              [attr.aria-label]="signOutLabel" [attr.title]="signOutLabel">
+        <ct-icon [icon]="{ name: 'signOut', size: 20 }" />
+      </button>
     }
   </nav>
 </header>
-<main class="workspace stack">
-  @if (loading() || user()) {
-    <h1>{{ t('Team workspace', 'مساحة عمل الفريق') }}</h1>
-    @if (error()) {
-      <p role="alert" class="notice">{{ error() }}</p>
-    }
-    @if (message()) {
-      <p role="status" class="notice">{{ message() }}</p>
-    }
-  }
-  @if (loading()) {
-    <p>{{ t('Loading…', 'جارٍ التحميل…') }}</p>
-  } @else if (user(); as u) {
-    <div class="card card-b">
-      <strong>{{ u.username }}</strong> · {{ u.organization }}
-      <p>
-        @for (r of u.roles; track r) {
-          <span class="chip">{{ roleName(r, ar()) }}</span>
+@if (session.user(); as u) {
+  <div class="workspace-layout">
+    <aside>
+      <div class="side-head">
+        <span class="identity-icon" aria-hidden="true"><ct-icon [icon]="{ name: 'id', size: 23 }" /></span>
+        <div class="identity-text">
+          <strong>
+            @for (r of u.roles; track r; let last = $last) {
+              {{ roleName(r, ar()) }}{{ last ? '' : ' · ' }}
+            }
+          </strong>
+          <small>{{ u.organization }}</small>
+        </div>
+        <button
+          type="button"
+          class="menu-toggle"
+          aria-controls="workspace-nav"
+          [attr.aria-expanded]="menuOpen()"
+          (click)="menuOpen.set(!menuOpen())"
+        >
+          <ct-icon aria-hidden="true" [icon]="{ name: menuOpen() ? 'x' : 'menu', size: 17 }" />
+          {{ t('Menu', 'القائمة') }}
+        </button>
+      </div>
+      <nav
+        id="workspace-nav"
+        [class.expanded]="menuOpen()"
+        [attr.aria-label]="t('Workspace navigation', 'تنقل مساحة العمل')"
+      >
+        @for (group of groups(); track group.en) {
+          <div class="nav-group" role="group" [attr.aria-label]="t(group.en, group.ar)">
+            <span class="group-title" aria-hidden="true">{{ t(group.en, group.ar) }}</span>
+            @for (link of group.links; track link.path) {
+              <a
+                [routerLink]="'/workspace/' + link.path"
+                (click)="menuOpen.set(false)"
+                [attr.aria-current]="active() === link ? 'page' : null"
+              >
+                <span class="nav-icon" aria-hidden="true"
+                  ><ct-icon [icon]="{ name: link.icon, size: 19 }"
+                /></span>
+                <span>{{ t(link.en, link.ar) }}</span>
+              </a>
+            }
+          </div>
         }
-      </p>
-    </div>
-    @if (directory(); as d) {
-      <ct-access-admin
-        [directory]="d"
-        [userId]="u.id"
-        [ar]="ar()"
-        (changed)="refreshDirectory()"
-        (failed)="failure($event)"
-      />
-    }
-    @if (u.permissions.includes('shipment.read')) {
-      <ct-shipment-registration [user]="u" [ar]="ar()" (failed)="failure($event)" />
-    }
-    @if (u.permissions.includes('customs.review')) {
-      <ct-customs-review [ar]="ar()" [mayApprove]="u.permissions.includes('customs.approve')"
-        [mayReturn]="u.permissions.includes('customs.return')" (failed)="failure($event)" />
-    }
-    <ct-feature-access [features]="directory()?.features ?? u.features" [ar]="ar()" />
-    <details class="card card-b">
-      <summary>{{ t('Change password', 'تغيير كلمة المرور') }}</summary>
-      <form class="stack credentials" (submit)="password($event)">
-        <label class="fld"
-          >{{ t('Current password', 'كلمة المرور الحالية')
-          }}<input name="current" type="password" autocomplete="current-password" required
-        /></label>
-        <label class="fld"
-          >{{ t('New password (8 or more characters)', 'كلمة المرور الجديدة (٨ أحرف على الأقل)')
-          }}<input
-            name="new"
-            type="password"
-            autocomplete="new-password"
-            minlength="8"
-            maxlength="128"
-            required
-        /></label>
-        <button class="btn" [disabled]="busy()">{{ t('Change password', 'تغيير كلمة المرور') }}</button>
-      </form>
-    </details>
-  } @else {
-    <ct-sign-in [ar]="ar()" [busy]="busy()" [error]="error()" [message]="message()" (credentials)="login($event)" />
-  }
-</main>
+      </nav>
+    </aside>
+    <main class="workspace-content">
+      @if (session.error()) {
+        <p class="notice crit" role="alert">{{ session.error() }}</p>
+      }
+      @if (session.message()) {
+        <p class="notice info" role="status">{{ session.message() }}</p>
+      }
+      <router-outlet />
+    </main>
+  </div>
+} @else {
+  <main class="login-page">
+    <ct-sign-in
+      [ar]="ar()"
+      [busy]="session.busy()"
+      [error]="session.error()"
+      [message]="session.message()"
+      (credentials)="session.login($event)"
+    />
+  </main>
+}

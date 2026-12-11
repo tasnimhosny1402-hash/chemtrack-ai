@@ -1,57 +1,11 @@
-<section class="card card-b stack">
-  <h2>{{ t('Shipment registration', 'تسجيل الشحنات') }}</h2>
-  @if (permitted('create')) {
-    <form class="reference-form" (submit)="create($event)">
-      <label class="fld"
-        >{{ t('Shipment reference', 'مرجع الشحنة') }}<input name="reference" maxlength="80" required
-      /></label>
-      <button class="btn btn-primary" [disabled]="busy() || dirty()">
-        {{ t('Create draft', 'إنشاء مسودة') }}
-      </button>
-    </form>
-  }
-  @if (rows().length) {
-    <div class="tbl-wrap">
-      <table class="tbl">
-        <thead>
-          <tr>
-            <th>{{ t('Reference', 'المرجع') }}</th>
-            <th>{{ t('Registration number', 'رقم التسجيل') }}</th>
-            <th>{{ t('Status', 'الحالة') }}</th>
-          </tr>
-        </thead>
-        <tbody>
-          @for (row of rows(); track row.id) {
-            <tr>
-              <td>
-                <button type="button" class="linklike" [disabled]="busy() || dirty()" (click)="open(row)">
-                  {{ row.reference }}
-                </button>
-              </td>
-              <td>
-                <bdi>{{ row.registration_number ?? '—' }}</bdi>
-              </td>
-              <td>
-                {{ statusLabel(row.status) }}
-              </td>
-            </tr>
-          }
-        </tbody>
-      </table>
-    </div>
-  } @else if (directory()) {
-    <p>{{ t('Your organization has no shipments yet.', 'لا توجد شحنات لجهتك حتى الآن.') }}</p>
-  }
-  @if (!busy()) {
-    <button class="btn reload" [disabled]="dirty()" (click)="refresh()">{{ t('Reload shipments', 'إعادة تحميل الشحنات') }}</button>
-  }
-</section>
-
 @if (current(); as row) {
   @if (directory(); as dir) {
     @if (fields(); as f) {
       <section class="card card-b stack">
-        <h3>{{ row.reference }}</h3>
+        <h1>{{ row.reference }}</h1>
+        <p>
+          <bdi>{{ row.registration_number }}</bdi> <ct-shipment-status [status]="row.status" [ar]="ar()" />
+        </p>
         @if (row.return_reason) {
           <div class="return-note">
             <strong>{{ t('Reason for return', 'سبب الإرجاع') }}</strong>
@@ -59,7 +13,7 @@
           </div>
         }
         <p>
-          {{ t('Importer', 'المستورد') }} · {{ user().organization }}
+          {{ t('Importer', 'المستورد') }} · {{ session.user()?.organization }}
           @if (dir.importer_license; as license) {
             · <bdi>{{ license.number }} · {{ license.expires_on }}</bdi>
           } @else {
@@ -76,105 +30,120 @@
             }}
           </p>
         }
-        <fieldset
-          class="fgrid"
-          [disabled]="busy() || conflict() || !editable(row) || !permitted('edit')"
-        >
-          <legend>{{ t('Transport request', 'طلب النقل') }}</legend>
-          <label class="fld"
-            >{{ label('material_id') }}
-            <select #materialInput (change)="change('material_id', materialInput.value || null)">
-              <option value="" [selected]="!f.material_id">—</option>
-              @for (o of dir.materials; track o.id) {
-                <option [value]="o.id" [selected]="o.id === f.material_id">
-                  {{ name(o) }} · UN {{ o.un_number }}
-                </option>
+        @if (!editable(row)) {
+          <p>
+            {{ label('quantity_kg') }} · <bdi>{{ row.quantity_kg }}</bdi>
+          </p>
+          <button
+            class="btn btn-outline reload"
+            (click)="showDetails.set(!showDetails())"
+            [attr.aria-expanded]="showDetails()"
+          >
+            {{
+              showDetails()
+                ? t('Hide transport details', 'إخفاء تفاصيل النقل')
+                : t('View transport details', 'عرض تفاصيل النقل')
+            }}
+          </button>
+        }
+        @if (editable(row) || showDetails()) {
+          <fieldset class="fgrid" [disabled]="busy() || conflict() || !editable(row) || !permitted('edit')">
+            <legend>{{ t('Transport request', 'طلب النقل') }}</legend>
+            <label class="fld"
+              >{{ label('material_id') }}
+              <select #materialInput (change)="change('material_id', materialInput.value || null)">
+                <option value="" [selected]="!f.material_id">—</option>
+                @for (o of dir.materials; track o.id) {
+                  <option [value]="o.id" [selected]="o.id === f.material_id">
+                    {{ name(o) }} · UN {{ o.un_number }}
+                  </option>
+                }
+              </select>
+              @if (material(); as m) {
+                <small
+                  >{{ t('Hazard class', 'فئة الخطر') }} {{ m.hazard_class }} · PG {{ m.packing_group }}</small
+                >
               }
-            </select>
-            @if (material(); as m) {
-              <small
-                >{{ t('Hazard class', 'فئة الخطر') }} {{ m.hazard_class }} · PG {{ m.packing_group }}</small
+            </label>
+            <label class="fld"
+              >{{ label('quantity_kg')
+              }}<input
+                #qty
+                type="number"
+                min="1"
+                step="0.001"
+                max="30000"
+                [value]="f.quantity_kg ?? ''"
+                (input)="change('quantity_kg', qty.value ? qty.valueAsNumber : null)"
+            /></label>
+            <label class="fld"
+              >{{ label('origin') }}
+              <select #origin (change)="change('origin', origin.value || null)">
+                <option value="" [selected]="!f.origin">—</option>
+                <option value="sohar_port" [selected]="f.origin === 'sohar_port'">
+                  {{ t('Sohar Port', 'ميناء صحار') }}
+                </option>
+                <option value="sohar_free_zone" [selected]="f.origin === 'sohar_free_zone'">
+                  {{ t('Sohar Free Zone', 'المنطقة الحرة بصحار') }}
+                </option>
+              </select>
+            </label>
+            <label class="fld"
+              >{{ label('warehouse_id') }}
+              <select #wh (change)="change('warehouse_id', wh.value || null)">
+                <option value="" [selected]="!f.warehouse_id">—</option>
+                @for (o of dir.warehouses; track o.id) {
+                  <option [value]="o.id" [selected]="o.id === f.warehouse_id">{{ name(o) }}</option>
+                }
+              </select>
+              @if (warehouse(); as w) {
+                <small>{{ t('Destination', 'الوجهة') }} · {{ ar() ? w.location_ar : w.location_en }}</small>
+              }
+            </label>
+            <label class="fld"
+              >{{ label('carrier_id') }}
+              <select #carrier (change)="change('carrier_id', carrier.value || null)">
+                <option value="" [selected]="!f.carrier_id">—</option>
+                @for (o of dir.carriers; track o.id) {
+                  <option [value]="o.id" [selected]="o.id === f.carrier_id">{{ name(o) }}</option>
+                }
+              </select>
+            </label>
+            <label class="fld"
+              >{{ label('vehicle_id') }}
+              <select
+                #vehicle
+                [disabled]="!f.carrier_id"
+                (change)="change('vehicle_id', vehicle.value || null)"
               >
-            }
-          </label>
-          <label class="fld"
-            >{{ label('quantity_kg')
-            }}<input
-              #qty
-              type="number"
-              min="1"
-              step="0.001"
-              max="30000"
-              [value]="f.quantity_kg ?? ''"
-              (input)="change('quantity_kg', qty.value ? qty.valueAsNumber : null)"
-          /></label>
-          <label class="fld"
-            >{{ label('origin') }}
-            <select #origin (change)="change('origin', origin.value || null)">
-              <option value="" [selected]="!f.origin">—</option>
-              <option value="sohar_port" [selected]="f.origin === 'sohar_port'">
-                {{ t('Sohar Port', 'ميناء صحار') }}
-              </option>
-              <option value="sohar_free_zone" [selected]="f.origin === 'sohar_free_zone'">
-                {{ t('Sohar Free Zone', 'المنطقة الحرة بصحار') }}
-              </option>
-            </select>
-          </label>
-          <label class="fld"
-            >{{ label('warehouse_id') }}
-            <select #wh (change)="change('warehouse_id', wh.value || null)">
-              <option value="" [selected]="!f.warehouse_id">—</option>
-              @for (o of dir.warehouses; track o.id) {
-                <option [value]="o.id" [selected]="o.id === f.warehouse_id">{{ name(o) }}</option>
-              }
-            </select>
-            @if (warehouse(); as w) {
-              <small>{{ t('Destination', 'الوجهة') }} · {{ ar() ? w.location_ar : w.location_en }}</small>
-            }
-          </label>
-          <label class="fld"
-            >{{ label('carrier_id') }}
-            <select #carrier (change)="change('carrier_id', carrier.value || null)">
-              <option value="" [selected]="!f.carrier_id">—</option>
-              @for (o of dir.carriers; track o.id) {
-                <option [value]="o.id" [selected]="o.id === f.carrier_id">{{ name(o) }}</option>
-              }
-            </select>
-          </label>
-          <label class="fld"
-            >{{ label('vehicle_id') }}
-            <select
-              #vehicle
-              [disabled]="!f.carrier_id"
-              (change)="change('vehicle_id', vehicle.value || null)"
-            >
-              <option value="" [selected]="!f.vehicle_id">—</option>
-              @for (o of vehicles(); track o.id) {
-                <option [value]="o.id" [selected]="o.id === f.vehicle_id">
-                  {{ name(o) }} · {{ o.capacity_kg }} {{ t('kg', 'كغ') }}
-                </option>
-              }
-            </select>
-          </label>
-          <label class="fld"
-            >{{ label('driver_id') }}
-            <select #driver [disabled]="!f.carrier_id" (change)="change('driver_id', driver.value || null)">
-              <option value="" [selected]="!f.driver_id">—</option>
-              @for (o of drivers(); track o.id) {
-                <option [value]="o.id" [selected]="o.id === f.driver_id">{{ name(o) }}</option>
-              }
-            </select>
-          </label>
-        </fieldset>
+                <option value="" [selected]="!f.vehicle_id">—</option>
+                @for (o of vehicles(); track o.id) {
+                  <option [value]="o.id" [selected]="o.id === f.vehicle_id">
+                    {{ name(o) }} · {{ o.capacity_kg }} {{ t('kg', 'كغ') }}
+                  </option>
+                }
+              </select>
+            </label>
+            <label class="fld"
+              >{{ label('driver_id') }}
+              <select #driver [disabled]="!f.carrier_id" (change)="change('driver_id', driver.value || null)">
+                <option value="" [selected]="!f.driver_id">—</option>
+                @for (o of drivers(); track o.id) {
+                  <option [value]="o.id" [selected]="o.id === f.driver_id">{{ name(o) }}</option>
+                }
+              </select>
+            </label>
+          </fieldset>
+        }
         @if (errors().length) {
-          <ul role="alert">
+          <ul class="validation-errors" role="alert">
             @for (error of errors(); track error[0]) {
               <li>{{ label(error[0]) }} · {{ explain(error[1]) }}</li>
             }
           </ul>
         }
         @if (conflict()) {
-          <p role="alert">
+          <p class="notice warn" role="alert">
             {{
               t(
                 'This shipment changed. Reload its latest revision to continue.',
@@ -182,24 +151,28 @@
               )
             }}
           </p>
-          <button class="btn" [disabled]="busy()" (click)="refresh()">
+          <button class="btn btn-outline" [disabled]="busy()" (click)="refresh()">
             {{ t('Reload current record', 'تحميل أحدث نسخة') }}
           </button>
         } @else if (editable(row)) {
           <div class="row-wrap">
             @if (permitted('edit')) {
-              <button class="btn" [disabled]="busy() || !dirty()" (click)="save()">
+              <button class="btn btn-primary" [disabled]="busy() || !dirty()" (click)="save()">
                 {{ t('Save changes', 'حفظ التغييرات') }}
               </button>
               @if (dirty()) {
-                <button class="btn" [disabled]="busy()" (click)="open(row)">
+                <button class="btn btn-warn" [disabled]="busy()" (click)="open(row)">
                   {{ t('Discard edits', 'تجاهل التعديلات') }}
                 </button>
               }
             }
             @if (permitted('submit')) {
               <button class="btn btn-primary" [disabled]="busy() || dirty()" (click)="submit()">
-                {{ row.status === 'returned' ? t('Resubmit for customs review', 'إعادة الإرسال للمراجعة الجمركية') : t('Submit for customs review', 'إرسال للمراجعة الجمركية') }}
+                {{
+                  row.status === 'returned'
+                    ? t('Resubmit for customs review', 'إعادة الإرسال للمراجعة الجمركية')
+                    : t('Submit for customs review', 'إرسال للمراجعة الجمركية')
+                }}
               </button>
             }
           </div>

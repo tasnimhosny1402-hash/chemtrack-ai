@@ -27,6 +27,7 @@ export interface CustomsCase {
   };
 }
 export const customsApi = {
+  read: (id: string) => request<CustomsCase>('customs/queue/' + encodeURIComponent(id)),
   queue: () => request<CustomsCase[]>('customs/queue'),
   approve: (item: CustomsCase) =>
     request<void>('customs/queue/' + encodeURIComponent(item.id) + '/approve', 'POST', { version: item.version }),

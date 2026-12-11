@@ -1,0 +1,41 @@
+<form class="card card-b stack" (submit)="createUser($event)">
+  <h1>{{ t('Create account', 'إضافة حساب') }}</h1>
+  <label class="fld"
+    >{{ t('Username', 'اسم المستخدم')
+    }}<input name="username" autocomplete="off" minlength="3" maxlength="80" required
+  /></label>
+  <label class="fld"
+    >{{ t('Initial password (8 or more characters)', 'كلمة المرور الأولية (٨ أحرف على الأقل)')
+    }}<input
+      name="password"
+      type="password"
+      minlength="8"
+      maxlength="128"
+      autocomplete="new-password"
+      required
+  /></label>
+  <label class="fld"
+    >{{ t('Organization', 'الجهة')
+    }}<select name="organization" required #org (change)="orgId.set(org.value)">
+      <option value="">{{ t('Select organization', 'اختر الجهة') }}</option>
+      @for (o of directory().organizations; track o.id) {
+        <option [value]="o.id">{{ o.name }}</option>
+      }
+    </select></label
+  >
+  @if (organization(); as o) {
+    <fieldset>
+      <legend>{{ t('Roles', 'الأدوار') }}</legend>
+      @for (r of allowed(o.id); track r) {
+        <label class="chk"
+          ><input name="role" type="checkbox" [value]="r" [checked]="allowed(o.id).length === 1" />{{
+            roleName(r, ar())
+          }}</label
+        >
+      }
+    </fieldset>
+  }
+  <button class="btn btn-primary" [disabled]="saving() || !organization()">
+    {{ t('Create account', 'إنشاء الحساب') }}
+  </button>
+</form>

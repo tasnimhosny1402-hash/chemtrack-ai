@@ -1,11 +1,11 @@
-import { Component, computed, input, signal } from '@angular/core';
+import { Component, computed, signal } from '@angular/core';
 import { actionArabic, featureArabic, roleName, scopeArabic } from './labels';
-import type { FeatureAccess } from './workspace-api';
+import { WorkspacePage } from './workspace-page';
 
 @Component({
   selector: 'ct-feature-access',
   template: ` <section class="card card-b stack">
-    <h2>{{ ar() ? 'صلاحيات الميزات' : 'Feature access' }}</h2>
+    <h1>{{ ar() ? 'صلاحيات الميزات' : 'Feature access' }}</h1>
     @if (roles().length > 1) {
       <label class="fld"
         >{{ ar() ? 'عرض الصلاحيات حسب الدور' : 'View permissions by role' }}
@@ -45,9 +45,11 @@ import type { FeatureAccess } from './workspace-api';
   </section>`,
   styles: ['.tbl th { white-space:normal } .tbl td { min-width:8rem }'],
 })
-export class FeatureAccessComponent {
-  readonly features = input.required<FeatureAccess[]>();
-  readonly ar = input(false);
+export class FeatureAccessComponent extends WorkspacePage {
+  readonly features = computed(
+    () => this.session.directory()?.features ?? this.session.user()?.features ?? [],
+  );
+
   readonly selected = signal('');
   readonly roles = computed(() => [...new Set(this.features().map((f) => f.role))]);
   readonly activeRole = computed(() =>

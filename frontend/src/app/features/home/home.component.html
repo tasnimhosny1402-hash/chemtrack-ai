@@ -19,9 +19,14 @@
         ><button data-a="scroll" data-x="benefits">{{ t('Expected Impact') }}</button></nav
       >
       <div class="row"
-        ><ng-template [ctFragment]="page.langBtn"></ng-template
+        ><ct-theme-picker [ar]="language() === 'ar'" />
+        <ng-template [ctFragment]="page.langBtn"></ng-template
         ><button class="btn btn-ghost" data-a="go" data-x="roles">{{ t('Choose role') }}</button
-        ><a class="btn btn-primary" href="/workspace">{{language() === 'ar' ? 'تسجيل الدخول' : 'Sign in'}}</a></div
+        >
+        @let signInLabel = language() === 'ar' ? 'تسجيل الدخول' : 'Sign in';
+        <a class="btn btn-primary session-action" href="/workspace" [attr.aria-label]="signInLabel" [attr.title]="signInLabel">
+          <ct-icon [icon]="{ name: 'signIn', size: 20 }" />
+        </a></div
       >
     </div></header
   >

@@ -18,7 +18,7 @@ export function createArabicRenderer(CT_DEVICE: DevicePanel, languageState: Lang
 const KEY = 'chemtrack_ai_demo_v4';
 const snapshots = new DemoSnapshotStore(KEY);
 const LANG = 'ar', LANG_LABEL = 'English';
-const langBtn = (cls = 'btn btn-outline btn-sm') => `<button class="${cls} lang-btn" data-a="lang" title="Language" lang="en">${ic('globe', 16)} ${LANG_LABEL}</button>`;
+const langBtn = (cls = 'btn btn-outline btn-sm') => `<button class="${cls} lang-btn" data-a="lang" title="${LANG_LABEL}" aria-label="${LANG_LABEL}" lang="en">EN</button>`;
 const clone = o => JSON.parse(JSON.stringify(o));
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const fmtN = n => Number(n || 0).toLocaleString('en-US');

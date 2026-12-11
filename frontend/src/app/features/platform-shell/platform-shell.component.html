@@ -73,6 +73,7 @@
               autocomplete="off"
               [attr.aria-label]="t('Shipment Lookup')"
           /></div>
+          <ct-theme-picker [ar]="language() === 'ar'" />
           <ng-template [ctFragment]="page.langBtn"></ng-template>
           <span class="sim-pill"><ct-icon [icon]="page.infoIcon" /> {{ t('Simulated data') }}</span>
           <span class="role-lbl">{{ t('Role') }}</span><select

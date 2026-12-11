@@ -1,0 +1,26 @@
+<section class="card card-b stack">
+  <div class="row-wrap">
+    <h1>{{ t('Organizations', 'الجهات') }}</h1>
+    <a class="btn btn-primary" routerLink="/workspace/organizations/new">{{
+      t('Create organization', 'إضافة جهة')
+    }}</a>
+  </div>
+  <div class="tbl-wrap">
+    <table class="tbl">
+      <thead>
+        <tr>
+          <th>{{ t('Organization', 'الجهة') }}</th>
+          <th>{{ t('Organization type', 'نوع الجهة') }}</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (org of directory().organizations; track org.id) {
+          <tr>
+            <td>{{ org.name }}</td>
+            <td>{{ kindName(org.kind, ar()) }}</td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+</section>

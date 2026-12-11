@@ -1,0 +1,17 @@
+<form class="card card-b stack" (submit)="createOrg($event)">
+  <h1>{{ t('Create organization', 'إضافة جهة') }}</h1>
+  <label class="fld"
+    >{{ t('Organization name', 'اسم الجهة') }}<input name="name" required maxlength="100"
+  /></label>
+  <label class="fld"
+    >{{ t('Organization type', 'نوع الجهة')
+    }}<select name="kind" required>
+      @for (kind of kinds(); track kind) {
+        <option [value]="kind">{{ kindName(kind, ar()) }}</option>
+      }
+    </select></label
+  >
+  <button class="btn btn-primary" [disabled]="saving()">
+    {{ t('Create organization', 'إنشاء الجهة') }}
+  </button>
+</form>

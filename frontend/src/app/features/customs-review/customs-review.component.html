@@ -1,68 +1,47 @@
 <section class="card card-b stack">
   <div class="row-wrap">
-    <h2>{{ t('Customs review queue', 'قائمة المراجعة الجمركية') }}</h2>
-    <button class="btn" (click)="refresh()" [disabled]="busy()">{{ t('Refresh queue', 'تحديث القائمة') }}</button>
+    <h1>{{ t('Customs review queue', 'قائمة المراجعة الجمركية') }}</h1>
+    <button class="btn btn-outline" (click)="refresh()" [disabled]="busy()">
+      {{ t('Refresh queue', 'تحديث القائمة') }}
+    </button>
   </div>
-  @if (result(); as decision) {
-    <p role="status">{{ decision.returned ? t('Returned for correction', 'أُعيدت للتعديل') : t('Customs approved shipment', 'تم الاعتماد الجمركي للشحنة') }} <bdi>{{ decision.number }}</bdi></p>
-  }
-  @if (stale()) {
-    <p role="alert">{{ t('This case is no longer available for this review. Refresh the queue.', 'لم يعد الملف متاحًا لهذه المراجعة. حدّث القائمة.') }}</p>
-  }
   @if (cases(); as rows) {
     @if (!rows.length) {
-      <p>{{ t('No shipments awaiting review in your assigned jurisdictions.', 'لا توجد شحنات بانتظار المراجعة ضمن نطاق اختصاصك.') }}</p>
+      <p>
+        {{
+          t(
+            'No shipments awaiting review in your assigned jurisdictions.',
+            'لا توجد شحنات بانتظار المراجعة ضمن نطاق اختصاصك.'
+          )
+        }}
+      </p>
     } @else {
-      <div class="tbl-wrap"><table class="tbl">
-        <thead><tr>
-          <th>{{ t('Registration number', 'رقم التسجيل') }}</th>
-          <th>{{ t('Importer', 'المستورد') }}</th>
-          <th>{{ t('Origin', 'نقطة الانطلاق') }}</th>
-        </tr></thead>
-        <tbody>
-          @for (item of rows; track item.id) {
-            <tr><td><button class="linklike" [disabled]="busy()" (click)="select(item)"><bdi>{{ item.registration_number }}</bdi></button></td>
-              <td>{{ item.importer }}</td><td>{{ origins[item.origin][ar() ? 1 : 0] }}</td></tr>
-          }
-        </tbody>
-      </table></div>
+      <div class="tbl-wrap">
+        <table class="tbl">
+          <thead>
+            <tr>
+              <th>{{ t('Registration number', 'رقم التسجيل') }}</th>
+              <th>{{ t('Importer', 'المستورد') }}</th>
+              <th>{{ t('Origin', 'نقطة الانطلاق') }}</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (item of rows; track item.id) {
+              <tr>
+                <td>
+                  <a class="linklike" [routerLink]="['/workspace/customs', item.id]"
+                    ><bdi>{{ item.registration_number }}</bdi></a
+                  >
+                </td>
+                <td>{{ item.importer }}</td>
+                <td>{{ origins[item.origin][ar() ? 1 : 0] }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
     }
   } @else if (busy()) {
     <p role="status">{{ t('Loading queue…', 'جارٍ تحميل القائمة…') }}</p>
-  }
-  @if (selected(); as item) {
-    <section class="stack-s">
-      <h3><bdi>{{ item.registration_number }}</bdi> · {{ item.reference }}</h3>
-      <p>{{ t('Importer license', 'ترخيص المستورد') }} · <bdi>{{ item.evidence.importer_license.number }}</bdi> · {{ t('Expires', 'ينتهي في') }} <bdi>{{ item.evidence.importer_license.expires_on }}</bdi></p>
-      <p>{{ t('Material', 'المادة') }} · {{ name(item.evidence.material_id) }} · UN {{ item.evidence.material_id.un_number }} · {{ item.quantity_kg }} {{ t('kg', 'كغ') }}</p>
-      <p>{{ t('Warehouse', 'المستودع') }} · {{ name(item.evidence.warehouse_id) }}</p>
-      <p>{{ t('Carrier', 'شركة النقل') }} · {{ name(item.evidence.carrier_id) }}</p>
-      <p>{{ t('Vehicle', 'المركبة') }} · {{ name(item.evidence.vehicle_id) }} · <bdi>{{ item.evidence.vehicle_id.id }}</bdi></p>
-      <p>{{ t('Driver', 'السائق') }} · {{ name(item.evidence.driver_id) }}</p>
-      @if (returning()) {
-        <form class="stack-s" (submit)="$event.preventDefault(); decide(item, reason())">
-          <label class="fld">
-            {{ t('Reason for return', 'سبب الإرجاع') }}
-            <textarea #reasonInput required maxlength="1000" rows="3" [value]="reason()"
-              (input)="reason.set(reasonInput.value)" [disabled]="busy()"></textarea>
-          </label>
-          <div class="row-wrap">
-            <button class="btn btn-primary" [disabled]="busy() || !reason().trim()">
-              {{ t('Send back to importer', 'إرجاع إلى المستورد') }}
-            </button>
-            <button type="button" class="btn" [disabled]="busy()" (click)="select(item)">{{ t('Cancel', 'إلغاء') }}</button>
-          </div>
-        </form>
-      } @else {
-        <div class="row-wrap">
-          @if (mayApprove()) {
-            <button class="btn btn-primary" [disabled]="busy()" (click)="decide(item)">{{ t('Approve shipment', 'اعتماد الشحنة') }}</button>
-          }
-          @if (mayReturn()) {
-            <button class="btn" [disabled]="busy()" (click)="returning.set(true)">{{ t('Return for correction', 'إرجاع للتعديل') }}</button>
-          }
-        </div>
-      }
-    </section>
   }
 </section>

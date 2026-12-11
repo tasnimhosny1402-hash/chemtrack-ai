@@ -1,4 +1,5 @@
 :root{
+  color-scheme:light;
   /* Layout: RTL operations console. Navy rail on the right, light work canvas, cards only for discrete objects; ADR placards and UN panels as the subject's own marks */
   --bg:#F2F5F9;--surface:#FFFFFF;--surface-2:#F7F9FC;--surface-3:#EDF1F6;
   --line:#E1E6EE;--line-2:#CDD5E1;
@@ -788,7 +789,9 @@ button.rs:hover{border-color:var(--line-2)}
 
 .btn{max-width:100%}
 @media (max-width:640px){.btn{white-space:normal;text-align:center}}
-.lang-btn{font-weight:700}
+.btn.lang-btn,.btn.session-action{inline-size:2.75rem;block-size:2.75rem;flex:none;padding:0}
+.btn.lang-btn{font-weight:700}
+[dir="rtl"] .session-action .ic{transform:scaleX(-1)}
 html[lang="ar"] .lang-btn{font-family:"IBM Plex Sans",system-ui,sans-serif}
 html[lang="en"] .lang-btn{font-family:"Cairo",system-ui,sans-serif}
 @media (max-width:560px){.top-act .lang-btn{padding-inline:8px}}
