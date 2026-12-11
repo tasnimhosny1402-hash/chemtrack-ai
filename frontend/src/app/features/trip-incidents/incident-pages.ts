@@ -1,6 +1,6 @@
 import { Component, inject, OnInit, signal } from '@angular/core';
 import { ActivatedRoute, RouterLink } from '@angular/router';
-import { AssessmentSummary } from '../environmental-assessments/assessment-summary';
+import { outcomes } from '../environmental-assessments/environment-api';
 import { IconComponent } from '../../shared/presentation';
 import { omanTime } from '../../shared/oman-time';
 import { origins } from '../customs-review/customs-api';
@@ -49,8 +49,9 @@ export class SafetyQueuePage extends WorkspacePage implements OnInit {
   }
 }
 
-@Component({templateUrl: './review.html', styleUrl: './review.css', imports: [RouterLink, IconComponent, AssessmentSummary]})
+@Component({templateUrl: './review.html', styleUrl: './incident-detail.css', imports: [RouterLink, IconComponent]})
 export class IncidentDetailPage extends WorkspacePage implements OnInit {
+  readonly outcomes = outcomes;
   readonly id = inject(ActivatedRoute).snapshot.paramMap.get('id')!;
   readonly states = incidentStates;
   readonly time = omanTime;

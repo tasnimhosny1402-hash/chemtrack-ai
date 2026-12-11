@@ -1,53 +1,69 @@
-<article class="review-page">
+<article class="case-file">
   <a class="back-link" routerLink="/workspace/incidents">
     <ct-icon aria-hidden="true" [icon]="{name: ar() ? 'arrowR' : 'arrowL', size: 16}" />
     {{ t('Incident reports', 'بلاغات الحوادث') }}
   </a>
-  <header class="review-header">
+  <header class="case-header">
     <h1>{{ t('Incident review', 'مراجعة البلاغ') }}</h1>
     @if (row(); as r) {
-      <span class="review-state" [attr.data-state]="r.status">
-        <ct-icon aria-hidden="true" [icon]="{name: r.status === 'open' ? 'clock' : r.status === 'closed' ? 'check' : 'flag', size: 15}" />
-        {{ states[r.status][ar() ? 1 : 0] }}
-      </span>
+      <span class="case-state" [attr.data-state]="r.status">{{ states[r.status][ar() ? 1 : 0] }}</span>
+      <div class="case-context">
+        <span><ct-icon aria-hidden="true" [icon]="{name: 'pkg', size: 16}" />{{ t('Shipment', 'الشحنة') }} <bdi>{{ r.registration_number }}</bdi></span>
+        <span><ct-icon aria-hidden="true" [icon]="{name: 'pin', size: 16}" />{{ origins[r.origin][ar() ? 1 : 0] }}</span>
+      </div>
     }
   </header>
+
   @if (row(); as r) {
-    <div class="review-panels">
-      <section class="card review-panel" aria-labelledby="statement-title">
-        <h2 id="statement-title"><ct-icon aria-hidden="true" [icon]="{name: 'report', size: 19}" />{{ t('Driver report', 'إفادة السائق') }}</h2>
-        <p class="statement" dir="auto">{{ r.description }}</p>
-        <dl class="review-facts">
-          <div><dt>{{ t('Shipment', 'الشحنة') }}</dt><dd><bdi>{{ r.registration_number }}</bdi></dd></div>
-          <div><dt>{{ t('Origin', 'المنفذ') }}</dt><dd>{{ origins[r.origin][ar() ? 1 : 0] }}</dd></div>
-          <div><dt>{{ t('Reported by', 'مقدّم البلاغ') }}</dt><dd><bdi>{{ r.reporter }}</bdi></dd></div>
-          <div><dt>{{ t('Reported at · Oman', 'وقت البلاغ بتوقيت عُمان') }}</dt><dd><time [attr.datetime]="r.reported_at">{{ time(r.reported_at, ar()) }}</time></dd></div>
-        </dl>
+    <div class="card case-history">
+      <section class="case-entry" aria-labelledby="statement-title">
+        <span class="entry-icon" aria-hidden="true"><ct-icon [icon]="{name: 'report', size: 19}" /></span>
+        <div class="entry-content">
+          <header><h2 id="statement-title">{{ t('Driver report', 'إفادة السائق') }}</h2>
+            <p class="entry-meta"><bdi>{{ r.reporter }}</bdi><time [attr.datetime]="r.reported_at">{{ time(r.reported_at, ar()) }}</time></p></header>
+          <p class="entry-note" dir="auto">{{ r.description }}</p>
+        </div>
       </section>
-      <section class="card review-panel" aria-labelledby="decision-title">
-        <h2 id="decision-title"><ct-icon aria-hidden="true" [icon]="{name: 'shield', size: 19}" />{{ t('Safety decision', 'قرار مسؤول السلامة') }}</h2>
-        @if (r.status === 'open') {
-          <label class="fld">{{ t('Decision reason', 'سبب القرار') }}
-            <textarea #field rows="3" maxlength="1000" required dir="auto" (input)="note.set(field.value)"></textarea>
-          </label>
-          <div class="decision-actions">
-            <button class="btn btn-ok" [disabled]="busy() || !note().trim()" (click)="decide('closed')">{{ t('Close report', 'إغلاق البلاغ') }}</button>
-            <button class="btn btn-warn" [disabled]="busy() || !note().trim()" (click)="decide('escalated')">{{ t('Approve escalation', 'اعتماد التصعيد') }}</button>
-          </div>
-        } @else {
-          <div><h3>{{ t('Decision reason', 'سبب القرار') }}</h3><p class="decision-note" dir="auto">{{ r.note }}</p></div>
-          <dl class="review-facts">
-            <div><dt>{{ t('Reviewed by', 'المراجع') }}</dt><dd><bdi>{{ r.reviewer }}</bdi></dd></div>
-            <div><dt>{{ t('Decision time · Oman', 'وقت القرار بتوقيت عُمان') }}</dt><dd><time [attr.datetime]="r.reviewed_at">{{ time(r.reviewed_at!, ar()) }}</time></dd></div>
-          </dl>
-        }
+
+      <section class="case-entry" aria-labelledby="decision-title">
+        <span class="entry-icon safety" aria-hidden="true"><ct-icon [icon]="{name: 'shield', size: 19}" /></span>
+        <div class="entry-content">
+          <header><h2 id="decision-title">{{ t('Safety decision', 'قرار مسؤول السلامة') }}</h2>
+            @if (r.reviewed_at; as at) {
+              <p class="entry-meta"><bdi>{{ r.reviewer }}</bdi><time [attr.datetime]="at">{{ time(at, ar()) }}</time></p>
+            }
+          </header>
+          @if (r.status === 'open') {
+            <label class="fld">{{ t('Decision reason', 'سبب القرار') }}
+              <textarea #field rows="3" maxlength="1000" required dir="auto" (input)="note.set(field.value)"></textarea>
+            </label>
+            <div class="decision-actions">
+              <button class="btn btn-ok" [disabled]="busy() || !note().trim()" (click)="decide('closed')">{{ t('Close report', 'إغلاق البلاغ') }}</button>
+              <button class="btn btn-warn" [disabled]="busy() || !note().trim()" (click)="decide('escalated')">{{ t('Approve escalation', 'اعتماد التصعيد') }}</button>
+            </div>
+          } @else {
+            <p class="entry-note" dir="auto">{{ r.note }}</p>
+          }
+        </div>
       </section>
+
       @if (r.status === 'escalated') {
-        <section class="card review-panel"><h2>{{ t('Environmental assessment', 'التقييم البيئي') }}</h2>
-          @if (r.assessment; as assessment) { <ct-assessment-summary [assessment]="assessment" /> }
-          @else { <p>{{ t('Awaiting environmental assessment', 'بانتظار التقييم البيئي') }}</p> }
+        <section class="case-entry" aria-labelledby="environment-title">
+          <span class="entry-icon environment" aria-hidden="true"><ct-icon [icon]="{name: 'waves', size: 19}" /></span>
+          <div class="entry-content">
+            <header><h2 id="environment-title">{{ t('Environmental assessment', 'التقييم البيئي') }}</h2>
+              @if (r.assessment; as assessment) {
+                <p class="entry-meta"><bdi>{{ assessment.reviewer }}</bdi><time [attr.datetime]="assessment.recorded_at">{{ time(assessment.recorded_at, ar()) }}</time></p>
+              }
+            </header>
+            @if (r.assessment; as assessment) {
+              <strong class="outcome" [attr.data-outcome]="assessment.outcome">{{ outcomes[assessment.outcome][ar() ? 1 : 0] }}</strong>
+              <p class="entry-note" dir="auto">{{ assessment.findings }}</p>
+            } @else { <p class="pending">{{ t('Awaiting environmental assessment', 'بانتظار التقييم البيئي') }}</p> }
+          </div>
         </section>
       }
     </div>
+    <small class="time-zone">{{ t('All times in Oman time', 'جميع الأوقات بتوقيت عُمان') }}</small>
   }
 </article>
