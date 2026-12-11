@@ -301,13 +301,16 @@ test('admin pages fit the viewport and button links retain their styling', async
           return [css.backgroundColor, css.color, css.padding, css.fontSize, css.textAlign, css.borderBottom];
         });
         if (mobile && path === 'accounts') {
-          await expect(header).toHaveCSS('font-family', /Noto Sans Arabic Variable/);
+          await expect(header).toHaveCSS('font-family', /IBM Plex Sans Arabic/);
           const faces = await header.evaluate(async cell => {
             const font = getComputedStyle(cell);
             return (await document.fonts.load(font.fontWeight + ' ' + font.fontSize + ' ' + font.fontFamily, 'الحساب'))
               .map(face => [face.family, face.status]);
           });
-          expect(faces).toContainEqual(['Noto Sans Arabic Variable', 'loaded']);
+          expect(faces).toContainEqual(['IBM Plex Sans Arabic', 'loaded']);
+          await expect(header).toHaveCSS('font-weight', '600');
+          await expect(main.getByRole('rowheader').first()).toHaveCSS('font-weight', '400');
+          await expect(main.getByRole('button').first()).toHaveCSS('font-weight', '500');
         }
         if (directoryHeaderStyle) expect(style).toEqual(directoryHeaderStyle);
         else directoryHeaderStyle = style;

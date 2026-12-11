@@ -1,4 +1,7 @@
-@import "@fontsource-variable/noto-sans-arabic";
+@import "@fontsource/ibm-plex-sans-arabic/400.css";
+@import "@fontsource/ibm-plex-sans-arabic/500.css";
+@import "@fontsource/ibm-plex-sans-arabic/600.css";
+@import "@fontsource/ibm-plex-sans-arabic/700.css";
 
 :root{
   color-scheme:light;
@@ -18,7 +21,7 @@
   --scan-bg:#0B1830;--scan-ink:#CFE0FA;
   --shadow:0 1px 2px rgba(13,27,51,.06),0 2px 8px rgba(13,27,51,.04);
   --shadow-lg:0 24px 60px rgba(9,22,45,.24);
-  --f-arabic:"Noto Sans Arabic Variable",system-ui,"Segoe UI",Tahoma,sans-serif;
+  --f-arabic:"IBM Plex Sans Arabic",system-ui,"Segoe UI",Tahoma,sans-serif;
   --f-display:var(--f-arabic);
   --f-body:var(--f-arabic);
   --f-mono:"IBM Plex Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
@@ -833,6 +836,9 @@ button.rs:hover{border-color:var(--line-2)}
 .btn.session-action{min-block-size:2.75rem;padding-inline:.8rem;white-space:nowrap;text-decoration:none}
 .session-action:dir(rtl){flex-direction:row-reverse}
 .session-action:dir(rtl) .ic{transform:scaleX(-1)}
+html[lang="ar"] .tbl thead th { font-weight: 600; }
+html[lang="ar"] .tbl tbody th { font-weight: 400; }
+html[lang="ar"] .btn { font-weight: 500; }
 html[lang="ar"] .lang-btn{font-family:"IBM Plex Sans",system-ui,sans-serif}
 html[lang="en"] .lang-btn{font-family:var(--f-arabic)}
 @media (max-width:560px){.top-act .lang-btn{padding-inline:8px}}
