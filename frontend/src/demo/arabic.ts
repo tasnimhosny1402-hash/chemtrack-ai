@@ -290,10 +290,7 @@ function viewHome() {
   return ({
     kind: "home" as const,
     langBtn: toText(langBtn()),
-    dashboardIcon: ({ name: 'dashboard', size: 18 }),
     playIcon: ({ name: 'play', size: 16 }),
-    searchIcon: ({ name: 'search', size: 16 }),
-    inputValue: toText(S.ui.lookQ || ''),
     heroPanel: toText(heroPanel()),
     sparkIcon2: ({ name: 'spark', size: 14 }),
     sparkIcon3: ({ name: 'spark', size: 17 }),

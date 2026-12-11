@@ -62,6 +62,7 @@ export class DemoSession {
       history.replaceState(history.state, '', url);
       this.active.boot({ role: role.key, view, demo: null, demoMin: false });
     } else {
+      if (!location.hash) history.replaceState(history.state, '', location.pathname + location.search + '#home');
       this.active.boot();
     }
   }

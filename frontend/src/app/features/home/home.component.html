@@ -1,60 +1,53 @@
 @let page = model();
-<div class="landing">
-  <header class="l-head"
-    ><div class="wrap l-head-in">
-      <div class="brand-l"
-        ><img
-          class="logo-img"
-          src="images/chemtrack-mark.png"
-          [alt]="t('ChemTrack logo')"
-          width="26"
-          height="34"
-        /><span>ChemTrack AI</span></div
-      >
-      <nav class="l-nav" [attr.aria-label]="t('Page sections')"
-        ><button class="l-ai" data-a="go" data-x="agent">{{ t('AI Agent') }}</button
-        ><button data-a="go" data-x="track">{{ t('Track Shipment') }}</button
-        ><button data-a="scroll" data-x="features">{{ t('Features') }}</button
-        ><button data-a="scroll" data-x="lifecycle">{{ t('Shipment lifecycle') }}</button
-        ><button data-a="scroll" data-x="benefits">{{ t('Expected Impact') }}</button></nav
-      >
-      <div class="row"
-        ><ct-theme-picker [ar]="language() === 'ar'" />
+<div class="landing" id="home">
+  <header class="l-head">
+    <div class="wrap l-head-in">
+      <a class="brand-l" href="/#home" [attr.aria-label]="t('ChemTrack AI home')">
+        <img class="logo-img" src="images/chemtrack-mark.png" alt="" width="26" height="34" />
+        <span dir="ltr">ChemTrack AI</span>
+      </a>
+      <nav class="l-nav" [attr.aria-label]="t('Page sections')">
+        <button type="button" (click)="qrInput.focus()">{{ t('Verify a shipment') }}</button>
+        <button data-a="scroll" data-x="features">{{ t('Features') }}</button>
+        <button data-a="scroll" data-x="lifecycle">{{ t('Shipment lifecycle') }}</button>
+      </nav>
+      <div class="row">
+        <ct-theme-picker [ar]="language() === 'ar'" />
         <ng-template [ctFragment]="page.langBtn"></ng-template>
-        @let signInLabel = language() === 'ar' ? 'تسجيل الدخول' : 'Sign in';
-        <a class="btn btn-primary session-action" href="/workspace" [attr.title]="signInLabel">
-          <ct-icon [icon]="{ name: 'signIn', size: 20 }" /> <span>{{ signInLabel }}</span>
-        </a></div
-      >
-    </div></header
-  >
+        <a class="btn btn-primary session-action" href="/workspace">
+          <ct-icon [icon]="{ name: sessionLabel() === 'Workspace' ? 'dashboard' : 'signIn', size: 20 }" />
+          <span>{{ t(sessionLabel()) }}</span>
+        </a>
+      </div>
+    </div>
+  </header>
   <section class="hero" aria-labelledby="hero-title">
     <div class="wrap hero-in">
       <div class="hero-copy">
         <h1 id="hero-title">{{ t('Track hazardous chemical shipments across Oman') }}</h1>
         <p class="lead">{{ t('Follow each shipment from registration and customs review through transport and delivery.') }}</p>
-        <div class="row-wrap hero-actions">
-          <button class="btn btn-primary" data-a="go" data-x="dashboard">
-            <ct-icon [icon]="page.dashboardIcon" />{{ t('Explore the Platform') }}
-          </button>
-          <button class="btn btn-outline" data-a="demo-start">
-            <ct-icon [icon]="page.playIcon" />{{ t('Watch demo scenario') }}
-          </button>
-        </div>
-        <div class="hero-track">
-          <label for="hero-q">{{ t('Track a shipment now') }}</label>
+        <form class="hero-track" (submit)="verify($event, qrInput)" novalidate>
+          <label for="verification-link">{{ t('Verify a shipment') }}</label>
           <div class="tracking-controls">
-            <div class="search"><ct-icon [icon]="page.searchIcon" />
-              <input class="inp" id="hero-q" data-q="lookQ" data-enter="look-go"
-                     [attr.value]="page.inputValue" placeholder="CT-2026-0425" dir="ltr" autocomplete="off" />
-            </div>
-            <button class="btn btn-outline" data-a="look-go">{{ t('Track') }}</button>
+            <input #qrInput class="inp" id="verification-link" type="text" inputmode="url" dir="auto"
+                   autocomplete="off" spellcheck="false" [placeholder]="t('Paste the link from the QR code')"
+                   [attr.aria-invalid]="invalidLink()" [attr.aria-describedby]="invalidLink() ? 'qr-error' : null"
+                   (input)="invalidLink.set(false)" />
+            <button class="btn btn-primary" type="submit">{{ t('Verify') }}</button>
           </div>
-        </div>
+          @if (invalidLink()) {
+            <p class="link-error" id="qr-error" role="alert">{{ t('Enter a shipment QR link issued by this platform.') }}</p>
+          }
+        </form>
       </div>
       <figure class="shipment-preview">
         <ng-template [ctFragment]="page.heroPanel"></ng-template>
-        <figcaption>{{ t('Demo shipment · All shipment data and approvals shown here are simulated.') }}</figcaption>
+        <figcaption>
+          <span>{{ t('Demo shipment · All shipment data and approvals shown here are simulated.') }}</span>
+          <button class="btn btn-outline" data-a="demo-start">
+            <ct-icon [icon]="page.playIcon" />{{ t('Watch demo scenario') }}
+          </button>
+        </figcaption>
       </figure>
     </div>
   </section>
