@@ -1,0 +1,36 @@
+<div class="sign-in">
+  <section class="workspace-intro" aria-labelledby="workspace-title">
+    <h2 id="workspace-title">{{ t('Team workspace', 'مساحة عمل الفريق') }}</h2>
+    <p>{{ t('Chemical shipment management', 'إدارة شحنات المواد الكيميائية') }}</p>
+  </section>
+
+  <form class="sign-in-form" (submit)="submit($event)" aria-labelledby="sign-in-title">
+    <h1 id="sign-in-title">{{ t('Sign in', 'تسجيل الدخول') }}</h1>
+    <p>{{ t('Use the account provided by your organization.', 'استخدم الحساب المخصّص لك من جهتك.') }}</p>
+
+    @if (error()) {
+      <p class="feedback error" role="alert">{{ error() }}</p>
+    }
+    @if (message()) {
+      <p class="feedback success" role="status">{{ message() }}</p>
+    }
+    <div class="fld">
+      <label for="sign-in-user">{{ t('Username', 'اسم المستخدم') }}</label>
+      <input id="sign-in-user" name="username" autocomplete="username" autocapitalize="none" spellcheck="false" dir="ltr" required />
+    </div>
+    <div class="fld">
+      <label for="sign-in-password">{{ t('Password', 'كلمة المرور') }}</label>
+      <div class="password-entry">
+        <input id="sign-in-password" name="password" [type]="passwordVisible() ? 'text' : 'password'" autocomplete="current-password" autocapitalize="none" spellcheck="false" required />
+        <button type="button" class="reveal" aria-controls="sign-in-password" (click)="passwordVisible.set(!passwordVisible())"
+          [attr.aria-label]="passwordVisible() ? t('Hide password', 'إخفاء كلمة المرور') : t('Show password', 'إظهار كلمة المرور')">
+          {{ passwordVisible() ? t('Hide', 'إخفاء') : t('Show', 'إظهار') }}
+        </button>
+      </div>
+    </div>
+    <button class="btn btn-primary submit" type="submit" [disabled]="busy()">
+      {{ busy() ? t('Signing in…', 'جارٍ تسجيل الدخول…') : t('Sign in', 'تسجيل الدخول') }}
+    </button>
+    <p class="access-help">{{ t('Need access? Contact your workspace administrator.', 'للحصول على حساب، تواصل مع مسؤول مساحة العمل.') }}</p>
+  </form>
+</div>
