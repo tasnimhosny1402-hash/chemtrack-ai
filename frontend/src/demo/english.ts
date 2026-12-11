@@ -587,8 +587,8 @@ function modalPermit(id) {
   const s = getShip(id); if (!s || !s.permit) return ''; const c = R.chem(s.chemId); const r = ROUTES[s.route];
   return modalWrap('Electronic transport permit', `<div class="paper" id="print-area"><div class="p-head"><div><div class="row" style="gap:10px;margin-bottom:6px">${LOGO_BIG(40)}<span class="p-meta">ChemTrack AI · Prototype</span></div><h2>Electronic hazardous materials transport permit</h2><div class="p-meta">Permit no. ${bid(s.permit.no)} · Issued ${fmtD(s.permit.issued)} · Valid until ${fmtD(s.permit.valid)}</div></div>${qrBox(`CHEMTRACK|PERMIT|${s.permit.no}|${id}|DEMO`, s.permit.no, 96)}</div>
     <span class="p-stamp">Simulated document — not valid for actual use</span>
-    <h4>Shipment data</h4><table><tbody><tr><th>Shipment number</th><td>${bid(id)}</td><th>Substance</th><td>${esc(c.name)}</td></tr><tr><th>UN Number</th><td>${bid(c.un)} (Class ${c.cls})</td><th>Quantity</th><td>${kg(s.qty)}</td></tr><tr><th>Importer</th><td>${esc(R.imp(s.impId).name)}</td><th>Warehouse</th><td>${esc(R.wh(s.whId).name)}</td></tr><tr><th>Carrier</th><td>${esc(R.trn(s.trnId).name)}</td><th>Driver / vehicle</th><td>${esc(R.drv(s.drvId).name)} · ${bid(s.vehId)}</td></tr></tbody></table>
-    <h4>Approved route and checkpoints</h4><table><tbody><tr><th>Route</th><td colspan="3">${esc(r.name)} — ${esc(r.via)} — ${r.km} km approx.</td></tr>${r.cps.map(cp => `<tr><td>${bid(cp[2])}</td><td colspan="3">${esc(cp[1])}</td></tr>`).join('')}</tbody></table>
+    <h4>Shipment data</h4><div class="tbl-wrap"><table class="tbl"><tbody><tr><th>Shipment number</th><td>${bid(id)}</td><th>Substance</th><td>${esc(c.name)}</td></tr><tr><th>UN Number</th><td>${bid(c.un)} (Class ${c.cls})</td><th>Quantity</th><td>${kg(s.qty)}</td></tr><tr><th>Importer</th><td>${esc(R.imp(s.impId).name)}</td><th>Warehouse</th><td>${esc(R.wh(s.whId).name)}</td></tr><tr><th>Carrier</th><td>${esc(R.trn(s.trnId).name)}</td><th>Driver / vehicle</th><td>${esc(R.drv(s.drvId).name)} · ${bid(s.vehId)}</td></tr></tbody></table></div>
+    <h4>Approved route and checkpoints</h4><div class="tbl-wrap"><table class="tbl"><tbody><tr><th>Route</th><td colspan="3">${esc(r.name)} — ${esc(r.via)} — ${r.km} km approx.</td></tr>${r.cps.map(cp => `<tr><td>${bid(cp[2])}</td><td colspan="3">${esc(cp[1])}</td></tr>`).join('')}</tbody></table></div>
     <div class="p-foot">This permit was issued automatically within a demonstration. It is not an actual government approval.</div></div>`, `${printBtn()}<button class="btn btn-primary" data-a="open-route" data-x="${id}">${ic('route', 16)} View approved route</button><button class="btn" data-a="modal-close">Close</button>`, 'lg');
 }
 function modalReason(type, id) {
@@ -1082,7 +1082,7 @@ function viewReports0() {
 function modalRepPreview() {
   const d = repData(); const t = S.ui.repType;
   return modalWrap('Report preview', `<div class="paper" id="print-area"><div class="p-head"><div><div class="row" style="gap:10px;margin-bottom:6px">${LOGO_BIG(40)}<span class="p-meta">ChemTrack AI · Prototype</span></div><h2>Report ${REP[t][0]}</h2><div class="p-meta">Issue date ${fmtD(nowIso())} · ${d.rows.length} records${S.ui.repFrom || S.ui.repTo ? ` · Period ${S.ui.repFrom || '—'} to ${S.ui.repTo || '—'}` : ''}</div></div><span class="p-stamp">Simulated data</span></div>
-  <div class="tbl-wrap"><table><thead><tr>${d.cols.map(c => `<th>${c}</th>`).join('')}</tr></thead><tbody>${d.rows.map(r => `<tr>${r.raw.map(c => `<td>${esc(c)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>
+  <div class="tbl-wrap"><table class="tbl"><thead><tr>${d.cols.map(c => `<th>${c}</th>`).join('')}</tr></thead><tbody>${d.rows.map(r => `<tr>${r.raw.map(c => `<td>${esc(c)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>
   <div class="p-foot">This report was generated automatically within a competition prototype. Names and numbers are fictional. To print, use the browser’s print command after opening the page directly.</div></div>`, `${printBtn()}<button class="btn" data-a="rep-csv">${ic('copy', 16)} Copy data (CSV)</button><button class="btn" data-a="modal-close">Close</button>`, 'xl');
 }
 function modalShipReport(id) {
@@ -1090,11 +1090,11 @@ function modalShipReport(id) {
   const dl = S.deliveries.filter(d => d.src === id); const tx = S.tx.filter(x => x.ref === id || dl.some(d => d.id === x.ref));
   return modalWrap(`Shipment report ${bid(id)}`, `<div class="paper" id="print-area"><div class="p-head"><div><div class="row" style="gap:10px;margin-bottom:6px">${LOGO_BIG(40)}<span class="p-meta">ChemTrack AI · Shipment lifecycle report</span></div><h2>${esc(c.name)} — ${kg(s.qty)}</h2><div class="p-meta">Shipment number ${bid(id)} · UN ${bid(c.un)} · Class ${c.cls} · Generated ${fmtD(nowIso())}</div></div>${qrBox(`CHEMTRACK|SHIP|${id}|DEMO`, id, 92)}</div>
   <span class="p-stamp">Simulated report — for demonstration purposes</span>
-  <h4>Basic data</h4><table><tbody><tr><th>Importer</th><td>${esc(R.imp(s.impId).name)}</td><th>Carrier</th><td>${esc(R.trn(s.trnId).name)}</td></tr><tr><th>Driver</th><td>${esc(R.drv(s.drvId).name)}</td><th>Vehicle</th><td>${bid(s.vehId)}</td></tr><tr><th>Route</th><td>${esc(ROUTES[s.route].name)}</td><th>Permit</th><td>${s.permit ? bid(s.permit.no) : '—'}</td></tr><tr><th>Status</th><td>${ST[s.status][0]}</td><th>Received at warehouse</th><td>${s.receivedQty ? kg(s.receivedQty) : '—'}</td></tr></tbody></table>
-  ${s.trip ? `<h4>Trip summary</h4><table><tbody><tr><th>Start</th><td>${fmtD(s.trip.startedAt)}</td><th>Arrival</th><td>${s.trip.arrivedAt ? fmtD(s.trip.arrivedAt) : '—'}</td></tr><tr><th>Checkpoints</th><td>${s.trip.passed.length} of ${ROUTES[s.route].cps.length}</td><th>Deviations / delay</th><td>${s.trip.devCount} / ${s.trip.delay} min</td></tr></tbody></table>` : ''}
-  ${inc ? `<h4>Related incident report</h4><table><tbody><tr><th>Incident report</th><td>${bid(inc.id)}</td><th>Type</th><td>${esc(inc.type)}</td></tr><tr><th>Preliminary classification (AI — simulated)</th><td>${inc.analysis.risk}</td><th>Status</th><td>${INC_ST[inc.status][0]}</td></tr></tbody></table>` : ''}
-  ${tx.length ? `<h4>Related inventory movements</h4><table><thead><tr><th>Movement</th><th>Type</th><th>Quantity (kg)</th><th>Reference</th></tr></thead><tbody>${tx.map(x => `<tr><td>${bid(x.id)}</td><td>${TX_T[x.type][0]}</td><td>${fmtN(x.qty)}</td><td>${bid(x.ref)}</td></tr>`).join('')}</tbody></table>` : ''}
-  ${dl.length ? `<h4>Final Delivery</h4><table><tbody>${dl.map(d => `<tr><th>${bid(d.id)}</th><td>${esc(R.rcp(d.recipientId).name)}</td><td>${kg(d.qty)}</td><td>${DLV_ST[d.status][0]}${d.signer ? ' — ' + esc(d.signer) : ''}</td></tr>`).join('')}</tbody></table>` : ''}
+  <h4>Basic data</h4><div class="tbl-wrap"><table class="tbl"><tbody><tr><th>Importer</th><td>${esc(R.imp(s.impId).name)}</td><th>Carrier</th><td>${esc(R.trn(s.trnId).name)}</td></tr><tr><th>Driver</th><td>${esc(R.drv(s.drvId).name)}</td><th>Vehicle</th><td>${bid(s.vehId)}</td></tr><tr><th>Route</th><td>${esc(ROUTES[s.route].name)}</td><th>Permit</th><td>${s.permit ? bid(s.permit.no) : '—'}</td></tr><tr><th>Status</th><td>${ST[s.status][0]}</td><th>Received at warehouse</th><td>${s.receivedQty ? kg(s.receivedQty) : '—'}</td></tr></tbody></table></div>
+  ${s.trip ? `<h4>Trip summary</h4><div class="tbl-wrap"><table class="tbl"><tbody><tr><th>Start</th><td>${fmtD(s.trip.startedAt)}</td><th>Arrival</th><td>${s.trip.arrivedAt ? fmtD(s.trip.arrivedAt) : '—'}</td></tr><tr><th>Checkpoints</th><td>${s.trip.passed.length} of ${ROUTES[s.route].cps.length}</td><th>Deviations / delay</th><td>${s.trip.devCount} / ${s.trip.delay} min</td></tr></tbody></table></div>` : ''}
+  ${inc ? `<h4>Related incident report</h4><div class="tbl-wrap"><table class="tbl"><tbody><tr><th>Incident report</th><td>${bid(inc.id)}</td><th>Type</th><td>${esc(inc.type)}</td></tr><tr><th>Preliminary classification (AI — simulated)</th><td>${inc.analysis.risk}</td><th>Status</th><td>${INC_ST[inc.status][0]}</td></tr></tbody></table></div>` : ''}
+  ${tx.length ? `<h4>Related inventory movements</h4><div class="tbl-wrap"><table class="tbl"><thead><tr><th>Movement</th><th>Type</th><th>Quantity (kg)</th><th>Reference</th></tr></thead><tbody>${tx.map(x => `<tr><td>${bid(x.id)}</td><td>${TX_T[x.type][0]}</td><td>${fmtN(x.qty)}</td><td>${bid(x.ref)}</td></tr>`).join('')}</tbody></table></div>` : ''}
+  ${dl.length ? `<h4>Final Delivery</h4><div class="tbl-wrap"><table class="tbl"><tbody>${dl.map(d => `<tr><th>${bid(d.id)}</th><td>${esc(R.rcp(d.recipientId).name)}</td><td>${kg(d.qty)}</td><td>${DLV_ST[d.status][0]}${d.signer ? ' — ' + esc(d.signer) : ''}</td></tr>`).join('')}</tbody></table></div>` : ''}
   <h4>Audit log</h4>${shipTimeline(id)}
   <div class="p-foot">All data, decisions and analyses in this report are simulated. It is not an official document.</div></div>`, `${printBtn()}<button class="btn" data-a="modal-close">Close</button>`, 'xl');
 }
@@ -1491,7 +1491,7 @@ function modalAgentReport(id) {
   const e = (S.agentLog || []).find(x => x.id === id); if (!e) return '';
   const sh = getShip(e.shipId) || {}; const c = R.chem(sh.chemId);
   return modalWrap('Incident report — AI Safety Agent', `<div class="paper" id="print-area"><div class="p-head"><div><div class="row" style="gap:10px;margin-bottom:6px">${LOGO_BIG(40)}<span class="p-meta">ChemTrack AI · AI Safety Agent</span></div><h2>Preliminary incident report ${bid(e.id)}</h2><div class="p-meta">Date ${fmtD(e.ts)} · Shipment ${bid(e.shipId)}</div></div><span class="p-stamp">Simulated analysis — for human review</span></div>
-  <table><tbody><tr><th>Substance</th><td>${esc(c.name)} (UN ${c.un}, class ${c.cls})</td><th>Quantity</th><td>${kg(sh.qty)}</td></tr><tr><th>Location</th><td colspan="3">${sh.trip ? esc(locText(sh)) + ' — ' + latLon(sh) : '—'}</td></tr><tr><th>Trigger</th><td>${esc(e.trigger)}</td><th>Risk level</th><td>${RISK[e.lv][0]}</td></tr><tr><th>Vehicle / driver</th><td>${bid(sh.vehId)}</td><td colspan="2">${esc(R.drv(sh.drvId).name || '')}</td></tr></tbody></table>
+  <div class="tbl-wrap"><table class="tbl"><tbody><tr><th>Substance</th><td>${esc(c.name)} (UN ${c.un}, class ${c.cls})</td><th>Quantity</th><td>${kg(sh.qty)}</td></tr><tr><th>Location</th><td colspan="3">${sh.trip ? esc(locText(sh)) + ' — ' + latLon(sh) : '—'}</td></tr><tr><th>Trigger</th><td>${esc(e.trigger)}</td><th>Risk level</th><td>${RISK[e.lv][0]}</td></tr><tr><th>Vehicle / driver</th><td>${bid(sh.vehId)}</td><td colspan="2">${esc(R.drv(sh.drvId).name || '')}</td></tr></tbody></table></div>
   <h4>Reason for alert</h4><ul>${e.why.map(w => `<li>${esc(w)}</li>`).join('')}</ul>
   <h4>Suggested initial actions</h4><ul>${e.acts.map(w => `<li>${esc(w)}</li>`).join('')}</ul>
   <div class="p-foot">Automatic report within a prototype. It does not represent official emergency procedures; any decision requires review by an authorized officer and the competent authorities.</div></div>`, `${printBtn()}<button class="btn" data-a="modal-close">Close</button>`, 'xl');
@@ -2199,7 +2199,6 @@ function mountSig() {
 /* ---------- boot ---------- */
 function boot() {
   load();
-  if (Chart) { Chart.defaults.font.family = '"IBM Plex Sans", system-ui, sans-serif'; Chart.defaults.font.size = 12; }
   const h = location.hash.slice(1); if (VIEWS[h] || h === 'home' || h === 'roles' || h === 'track') S.ui.view = h;
   if (S.demo.active) { S.demo.active = false; }
   render();
@@ -2208,6 +2207,10 @@ let booted = false;
 const CT_API: PrototypeRenderer = {
   onClick, onInput, onChange, onKeydown, onHashchange,
   boot(ctx) {
+    if (Chart) {
+      Chart.defaults.font.family = getComputedStyle(document.body).fontFamily;
+      Chart.defaults.font.size = 12;
+    }
     if (!booted) { booted = true; boot(); }
     startLive();
     if (ctx) {

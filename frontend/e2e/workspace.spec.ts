@@ -289,12 +289,31 @@ test('admin pages fit the viewport and button links retain their styling', async
     const colors = await Promise.all([logout, lang, theme].map(action =>
       action.evaluate(el => getComputedStyle(el).backgroundColor)));
     expect(new Set(colors).size).toBe(3);
+    let directoryHeaderStyle: string[] | undefined;
     for (const [path, english, arabic] of pages) {
       await page.goto('/workspace/' + path);
       const main = page.getByRole('main');
       await expect(main.getByRole('heading', { level: 1, name: mobile ? arabic : english, exact: true })).toBeVisible();
+      if (['accounts', 'organizations', 'permissions'].includes(path)) {
+        const header = main.getByRole('columnheader').first();
+        const style = await header.evaluate(el => {
+          const css = getComputedStyle(el);
+          return [css.backgroundColor, css.color, css.padding, css.fontSize, css.textAlign, css.borderBottom];
+        });
+        if (mobile && path === 'accounts') {
+          await expect(header).toHaveCSS('font-family', /Noto Sans Arabic Variable/);
+          const faces = await header.evaluate(async cell => {
+            const font = getComputedStyle(cell);
+            return (await document.fonts.load(font.fontWeight + ' ' + font.fontSize + ' ' + font.fontFamily, 'الحساب'))
+              .map(face => [face.family, face.status]);
+          });
+          expect(faces).toContainEqual(['Noto Sans Arabic Variable', 'loaded']);
+        }
+        if (directoryHeaderStyle) expect(style).toEqual(directoryHeaderStyle);
+        else directoryHeaderStyle = style;
+      }
       if (path === 'accounts' || path === 'organizations') {
-        const list = main.getByRole(path === 'accounts' ? 'list' : 'table');
+        const list = main.getByRole('table');
         const add = main.locator('.sheet-heading').getByRole('link');
         await expect(add).toHaveAccessibleName(path === 'accounts'
           ? (mobile ? 'إضافة حساب' : 'Create account')
@@ -307,11 +326,11 @@ test('admin pages fit the viewport and button links retain their styling', async
         expect(buttonBox.y + buttonBox.height).toBeLessThanOrEqual(listBox.y);
       }
       if (path === 'accounts') {
-        const account = main.getByRole('listitem').filter({ has: page.getByText('user-transport', { exact: true }) });
+        const account = main.getByRole('row').filter({ has: page.getByText('user-transport', { exact: true }) });
         const edit = account.getByRole('button', { name: mobile ? 'تعديل الصلاحيات' : 'Edit access' });
         await edit.click();
         await expect(main.getByRole('button', { name: mobile ? 'إلغاء' : 'Cancel' })).toHaveAttribute('aria-expanded', 'true');
-        const roles = account.getByRole('group', { name: mobile ? 'الأدوار المعيّنة' : 'Assigned roles' });
+        const roles = main.getByRole('group', { name: mobile ? 'الأدوار المعيّنة' : 'Assigned roles' });
         const carrier = roles.getByRole('checkbox', { name: mobile ? 'شركة النقل' : 'Carrier' });
         const driver = roles.getByRole('checkbox', { name: mobile ? 'السائق' : 'Driver' });
         await expect(carrier).toBeChecked();

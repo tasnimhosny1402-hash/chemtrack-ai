@@ -106,27 +106,6 @@
   block-size: 2.75rem;
   padding: 0;
 }
-.workspace-sheet .tbl-wrap {
-  min-width: 0;
-  border: 1px solid var(--line);
-  border-radius: var(--r-sm);
-}
-.workspace-sheet .tbl {
-  table-layout: fixed;
-  overflow-wrap: anywhere;
-}
-.workspace-sheet .tbl th {
-  white-space: normal;
-}
-.workspace-sheet .tbl tbody th {
-  color: var(--ink);
-  font-size: inherit;
-  background: transparent;
-}
-.workspace-sheet .tbl tbody tr:last-child th {
-  border-bottom: 0;
-}
 @media (max-width: 42rem) {
   .sheet-fields { grid-template-columns: minmax(0, 1fr); }
-  .workspace-sheet .tbl :is(th, td) { padding: .65rem .45rem; }
 }

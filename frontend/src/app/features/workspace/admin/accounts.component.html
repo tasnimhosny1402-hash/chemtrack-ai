@@ -7,55 +7,77 @@
       <ct-icon aria-hidden="true" [icon]="{ name: 'plus', size: 22 }" />
     </a>
   </header>
-  <ul class="account-list">
-    @for (a of directory().accounts; track a.id) {
-      <li>
-        <div class="account-row">
-          <div class="account-identity">
-            <strong><bdi>{{ a.username }}</bdi></strong>
-            <span><bdi>{{ orgName(a.organization_id) }}</bdi></span>
-          </div>
-          <div class="account-tags">
-            @for (r of a.roles; track r) {
-              <span class="tag">{{ roleName(r, ar()) }}</span>
-            }
-            <span class="badge" [class.b-ok]="a.active" [class.b-muted]="!a.active">
-              {{ a.active ? t('Active', 'نشط') : t('Disabled', 'معطّل') }}
-            </span>
-          </div>
-          @if (a.id !== session.user()?.id) {
-            <button class="btn btn-outline" type="button" [attr.aria-expanded]="editing() === a.id"
-                    (click)="editing.set(editing() === a.id ? '' : a.id)">
-              {{ editing() === a.id ? t('Cancel', 'إلغاء') : t('Edit access', 'تعديل الصلاحيات') }}
-            </button>
-          }
-        </div>
-        @if (editing() === a.id) {
-          <form class="account-editor" (submit)="update($event, a)">
-            <fieldset class="choice-group">
-              <legend>{{ t('Assigned roles', 'الأدوار المعيّنة') }}</legend>
-              <div class="role-options">
-                @for (r of allowed(a.organization_id); track r) {
-                  <label class="role-option">
-                    <input name="role" type="checkbox" [value]="r" [checked]="a.roles.includes(r)" />
-                    <span>{{ roleName(r, ar()) }}</span>
-                  </label>
+  <div class="tbl-wrap">
+    <table class="tbl" [attr.aria-label]="t('Accounts', 'الحسابات')">
+      <thead>
+        <tr>
+          <th scope="col">{{ t('Account', 'الحساب') }}</th>
+          <th scope="col">{{ t('Roles', 'الأدوار') }}</th>
+          <th scope="col">{{ t('Status', 'الحالة') }}</th>
+          <th scope="col">{{ t('Actions', 'الإجراءات') }}</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (a of directory().accounts; track a.id) {
+          <tr>
+            <th scope="row">
+              <bdi>{{ a.username }}</bdi>
+              <div class="cellsub"><bdi>{{ orgName(a.organization_id) }}</bdi></div>
+            </th>
+            <td>
+              <div class="account-tags">
+                @for (r of a.roles; track r) {
+                  <span class="tag">{{ roleName(r, ar()) }}</span>
                 }
               </div>
-            </fieldset>
-            <fieldset class="choice-group">
-              <legend>{{ t('Account status', 'حالة الحساب') }}</legend>
-              <label class="account-enabled">
-                <input name="active" type="checkbox" [checked]="a.active" />
-                <span>{{ t('Account enabled', 'الحساب مفعّل') }}</span>
-              </label>
-            </fieldset>
-            <footer class="sheet-actions">
-              <button class="btn btn-warn" [disabled]="saving()">{{ t('Save access and revoke sessions', 'حفظ التغييرات وإنهاء الجلسات') }}</button>
-            </footer>
-          </form>
+            </td>
+            <td>
+              <span class="badge" [class.b-ok]="a.active" [class.b-muted]="!a.active">
+                {{ a.active ? t('Active', 'نشط') : t('Disabled', 'معطّل') }}
+              </span>
+            </td>
+            <td>
+              @if (a.id !== session.user()?.id) {
+                @let editLabel = editing() === a.id ? t('Cancel', 'إلغاء') : t('Edit access', 'تعديل الصلاحيات');
+                <button class="btn btn-outline edit-access" type="button" [attr.aria-expanded]="editing() === a.id"
+                        [attr.aria-label]="editLabel" [attr.title]="editLabel" (click)="editing.set(editing() === a.id ? '' : a.id)">
+                  <ct-icon aria-hidden="true" [icon]="{ name: editing() === a.id ? 'x' : 'pen', size: 16 }" />
+                  <span>{{ editLabel }}</span>
+                </button>
+              }
+            </td>
+          </tr>
+          @if (editing() === a.id) {
+            <tr>
+              <td colspan="4">
+                <form class="account-editor" (submit)="update($event, a)">
+                  <fieldset class="choice-group">
+                    <legend>{{ t('Assigned roles', 'الأدوار المعيّنة') }}</legend>
+                    <div class="role-options">
+                      @for (r of allowed(a.organization_id); track r) {
+                        <label class="role-option">
+                          <input name="role" type="checkbox" [value]="r" [checked]="a.roles.includes(r)" />
+                          <span>{{ roleName(r, ar()) }}</span>
+                        </label>
+                      }
+                    </div>
+                  </fieldset>
+                  <fieldset class="choice-group">
+                    <legend>{{ t('Account status', 'حالة الحساب') }}</legend>
+                    <label class="account-enabled">
+                      <input name="active" type="checkbox" [checked]="a.active" />
+                      <span>{{ t('Account enabled', 'الحساب مفعّل') }}</span>
+                    </label>
+                  </fieldset>
+                  <footer class="sheet-actions">
+                    <button class="btn btn-warn" [disabled]="saving()">{{ t('Save access and revoke sessions', 'حفظ التغييرات وإنهاء الجلسات') }}</button>
+                  </footer>
+                </form>
+              </td>
+            </tr>
+          }
         }
-      </li>
-    }
-  </ul>
+      </tbody>
+    </table>
+  </div>
 </section>

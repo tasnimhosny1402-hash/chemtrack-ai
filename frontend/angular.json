@@ -14,7 +14,10 @@
             "index": "src/index.html",
             "browser": "src/main.ts",
             "tsConfig": "tsconfig.json",
-            "assets": [{ "glob": "**/*", "input": "public" }],
+            "assets": [
+              { "glob": "**/*", "input": "public" },
+              { "glob": "LICENSE", "input": "node_modules/@fontsource-variable/noto-sans-arabic", "output": "licenses/noto-sans-arabic" }
+            ],
             "styles": ["src/demo/styles.css", "src/app/features/workspace/workspace-controls.css", "src/app/features/workspace/workspace-sheet.css"],
             "optimization": {
               "scripts": true,
