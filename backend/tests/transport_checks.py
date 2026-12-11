@@ -1,4 +1,7 @@
 from concurrent.futures import ThreadPoolExecutor
+from uuid import uuid4
+
+from incident_checks import verify_incidents
 
 
 def verify_transport(admin, public, clients, shipment, draft, password, sql):
@@ -53,6 +56,8 @@ def verify_transport(admin, public, clients, shipment, draft, password, sql):
     assert peer.call("GET", "transport/trips") == []
     peer.call("GET", trip_path, 404)
     peer.call("POST", trip_path + "/events", 404, {"version": 1, "kind": "started"})
+    example = {"request_id": str(uuid4()), "description": "Example incident"}
+    driver.call("POST", trip_path + "/incidents", 409, example)
     events = trip_path + "/events"
     driver.call("POST", events, 409, {"version": 1, "kind": "completed"})
     driver.call("POST", events, 204, {"version": 1, "kind": "started"})
@@ -61,6 +66,7 @@ def verify_transport(admin, public, clients, shipment, draft, password, sql):
     driver.call("POST", events, 204, point)
     driver.call("POST", events, 204, point)
     driver.call("POST", events, 409, {**point, "checkpoint": "Different checkpoint"})
+    verify_incidents(admin, public, clients, driver, peer, shipment, sql)
     staff, staff_id, _ = clients["warehouse"]
     scope = "admin/accounts/" + staff_id + "/warehouse"
     admin.call("PUT", scope, 204, {"previous": None, "warehouse_id": "WH-01"})
@@ -69,6 +75,7 @@ def verify_transport(admin, public, clients, shipment, draft, password, sql):
     admin.call("PUT", scope, 204, {"previous": "WH-01", "warehouse_id": None})
     driver.call("POST", events, 204, {"version": 3, "kind": "completed"})
     driver.call("POST", events, 409, {**point, "version": 4})
+    driver.call("POST", trip_path + "/incidents", 409, example)
     detail = fleet.call("GET", fleet_path)
     assert detail["status"] == "completed" and detail["version"] == 4
     assert detail["events"] == driver.call("GET", trip_path)["events"]

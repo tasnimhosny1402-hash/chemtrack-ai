@@ -9,6 +9,8 @@ import {
   type Route,
   type Routes,
 } from '@angular/router';
+import { DriverReportPage, SafetyQueuePage, IncidentDetailPage } from '../trip-incidents/incident-pages';
+import { SafetyAreasPage } from '../trip-incidents/safety-areas';
 import { WorkspaceSession } from './workspace-session';
 import { navigationFor, pages } from './workspace-navigation';
 import { InboundDetailPage, InboundListPage } from '../receiving/inbound.component';
@@ -117,6 +119,10 @@ const routes: Routes = [
       page(pages.deliveries, DeliveryDetailPage, 'deliveries/:id'),
       page(pages.inventory, InventoryListPage),
       page(pages.inventory, InventoryMaterialPage, 'inventory/:id'),
+      page({path: 'trips/:id/report', permission: 'incident.report'}, DriverReportPage),
+      page(pages.safetyAreas, SafetyAreasPage),
+      page(pages.incidents, SafetyQueuePage),
+      page(pages.incidents, IncidentDetailPage, 'incidents/:id'),
       page(pages.team, TeamListPage),
       page(pages.team, NewTeamMemberPage, 'team/new'),
       page(pages.profile, ProfilePage),

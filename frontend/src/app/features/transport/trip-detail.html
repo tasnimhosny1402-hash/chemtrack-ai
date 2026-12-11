@@ -39,6 +39,7 @@
             <button class="btn btn-primary" [disabled]="busy() || !point().trim()">{{ t('Record checkpoint', 'تسجيل نقطة مرور') }}</button>
           </form>
           <div class="finish-trip">
+            <a class="btn btn-outline" [routerLink]="['/workspace/trips', r.id, 'report']">{{ t('Report an incident', 'إبلاغ عن حادث') }}</a>
             <button class="btn btn-outline" type="button" [disabled]="busy()" (click)="act('completed')">
               <ct-icon aria-hidden="true" [icon]="{ name: 'flag', size: 16 }" />{{ t('End trip', 'إنهاء الرحلة') }}
             </button>
@@ -58,6 +59,14 @@
               </li>
             }
           </ol>
+        </section>
+      }
+      @if (r.incidents?.length) {
+        <section class="card trip-history"><h2>{{ t('My incident reports', 'بلاغاتي عن الرحلة') }}</h2>
+          <ol class="event-list">@for (item of r.incidents; track item.id) {
+            <li><strong>{{ incidentStates[item.status][ar() ? 1 : 0] }}</strong>
+              <span dir="auto">{{ item.description }}</span><time>{{ time(item.reported_at) }}</time></li>
+          }</ol>
         </section>
       }
     </div>

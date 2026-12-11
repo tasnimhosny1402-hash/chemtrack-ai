@@ -51,7 +51,7 @@
 .trip-facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(9rem, 100%), 1fr)); gap: .75rem 1rem; }
 .checkpoint-form { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: .6rem; border-block-start: 1px solid var(--line); padding-block-start: 1rem; }
 .checkpoint-form input, .checkpoint-form button { min-height: 2.75rem; }
-.finish-trip { border-block-start: 1px solid var(--line); padding-block-start: 1rem; }
+.finish-trip { display: flex; flex-wrap: wrap; gap: .65rem; border-block-start: 1px solid var(--line); padding-block-start: 1rem; }
 .event-list { list-style: none; padding: 1.2rem 0 0; }
 .event-list li { display: grid; gap: .15rem; overflow-wrap: anywhere; }
 .event-list li > span { justify-self: start; }

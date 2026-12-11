@@ -55,6 +55,8 @@ export const pages = {
   inventory: { path: 'inventory', icon: 'pkg', en: 'Inventory', ar: 'المخزون', permission: 'warehouse.inventory.read' },
   releases: { path: 'releases', icon: 'pkg', en: 'Stock releases', ar: 'صرف المخزون', permission: 'delivery.release' },
   deliveries: { path: 'deliveries', icon: 'pkgcheck', en: 'My deliveries', ar: 'شحنات الاستلام', permission: 'delivery.confirm' },
+  safetyAreas: { path: 'safety-areas', icon: 'pin', en: 'Safety response areas', ar: 'نطاقات الاستجابة', permission: 'access.manage' },
+  incidents: { path: 'incidents', icon: 'shield', en: 'Incident reports', ar: 'بلاغات الحوادث', permission: 'incident.review' },
   team: { path: 'team', icon: 'users', en: 'My team', ar: 'فريقي', permission: 'team.create' },
   profile: { path: 'profile', icon: 'user', en: 'Profile', ar: 'الملف الشخصي', permission: '' },
   access: {

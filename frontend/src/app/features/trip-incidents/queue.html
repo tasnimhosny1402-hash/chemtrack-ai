@@ -1,0 +1,18 @@
+<section class="card workspace-sheet">
+  <header class="sheet-heading"><h1>{{ t('Incident reports', 'بلاغات الحوادث') }}</h1>
+    <button class="btn btn-outline" [disabled]="busy()" (click)="refresh()">{{ t('Refresh', 'تحديث') }}</button></header>
+  @if (rows(); as reports) {
+    @if (reports.length) {
+      <div class="tbl-wrap"><table class="tbl"><thead><tr>
+        <th scope="col">{{ t('Shipment', 'الشحنة') }}</th><th scope="col">{{ t('Origin', 'المنفذ') }}</th>
+        <th scope="col">{{ t('Reported at', 'وقت البلاغ') }}</th><th scope="col">{{ t('Status', 'الحالة') }}</th>
+      </tr></thead><tbody>
+        @for (r of reports; track r.id) {
+          <tr><th scope="row"><a [routerLink]="['/workspace/incidents', r.id]"><bdi>{{ r.registration_number }}</bdi></a></th>
+            <td>{{ origins[r.origin][ar() ? 1 : 0] }}</td><td>{{ time(r.reported_at, ar()) }}</td>
+            <td><span class="badge" [class.b-ok]="r.status==='closed'" [class.b-warn]="r.status!=='closed'">{{ states[r.status][ar() ? 1 : 0] }}</span></td></tr>
+        }
+      </tbody></table></div>
+    } @else { <p>{{ t('No reports in your response area.', 'لا توجد بلاغات ضمن نطاق استجابتك.') }}</p> }
+  } @else if (busy()) { <p role="status">{{ t('Loading reports…', 'جارٍ تحميل البلاغات…') }}</p> }
+</section>
