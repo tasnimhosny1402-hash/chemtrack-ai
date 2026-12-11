@@ -31,7 +31,19 @@ def verify_incidents(admin, public, clients, driver, peer, shipment, sql):
     admin.call("PUT", area, 422, {**assignment, "organization_id": clients["transport"][2]})
     admin.call("PUT", area, 204, assignment)
     assert safety.call("GET", queue)[0]["id"] == ids[0]
-    assert safety.call("GET", incident)["description"] == report["description"]
+    detail = safety.call("GET", incident)
+    assert detail["description"] == report["description"]
+    sheet_path = incident + "/sheets/" + detail["sheet_id"]
+    sheet = safety.call("GET", sheet_path)
+    assert sheet["version"] == detail["sheet_version"] == "1.0"
+    assert sheet["training"] and sheet["sections"][0]["body_ar"]
+    assert sheet["registration_number"] == shipment["registration_number"]
+    assert sql("SELECT count(DISTINCT material_id) FROM material_safety_sheets") == "8"
+    other_sheet = sql(f"SELECT id FROM material_safety_sheets WHERE material_id <> '{sheet['material_id']}' LIMIT 1")
+    safety.call("GET", incident + "/sheets/" + other_sheet, 404)
+    outside.call("GET", sheet_path, 404)
+    public.call("GET", sheet_path, 401)
+    driver.call("GET", sheet_path, 403)
     assert outside.call("GET", queue) == []
     outside.call("GET", incident, 404)
     outside.call("POST", incident + "/review", 404, decision)
@@ -46,4 +58,5 @@ def verify_incidents(admin, public, clients, driver, peer, shipment, sql):
     verify_environment(admin, public, clients, driver.call("GET", path)["origin"], another["id"], ids[0], sql)
     admin.call("PUT", area, 204, {"previous": organization, "organization_id": None})
     safety.call("GET", incident, 404)
+    safety.call("GET", sheet_path, 404)
     print("Passed: active-trip reporting, idempotency, safety area isolation, review and audit.", flush=True)

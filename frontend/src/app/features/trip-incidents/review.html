@@ -15,6 +15,19 @@
   </header>
 
   @if (row(); as r) {
+    <section class="card sheet-link" aria-labelledby="sheet-title">
+      <div>
+        <h2 id="sheet-title">{{ t('Safety data sheet', 'نشرة بيانات السلامة') }}</h2>
+        <p>{{ t(r.material_en, r.material_ar) }}
+          @if (r.sheet_version) { · {{ t('Version', 'الإصدار') }} <bdi>{{ r.sheet_version }}</bdi> }
+        </p>
+      </div>
+      @if (r.sheet_id) {
+        <a class="btn btn-ghost" [routerLink]="['/workspace/incidents', id, 'sheets', r.sheet_id]">
+          <ct-icon aria-hidden="true" [icon]="{name: 'doc', size: 16}" />{{ t('Open sheet', 'فتح النشرة') }}
+        </a>
+      } @else { <span>{{ t('No sheet on file', 'لم تُرفق نشرة لهذه المادة') }}</span> }
+    </section>
     <div class="card case-history">
       <section class="case-entry" aria-labelledby="statement-title">
         <span class="entry-icon" aria-hidden="true"><ct-icon [icon]="{name: 'report', size: 19}" /></span>

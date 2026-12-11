@@ -9,7 +9,7 @@ The team maintains the bilingual prototype in the root `index.html`. Angular and
 | 2 · Shipment registration | Migrate the existing form to the draft API, add material, party and license references, server validation, status transitions, and submission | A valid draft submits exactly once for customs review. Invalid or stale submissions leave the draft intact. English and Arabic show the same record | Local gate passed · [PR #5](https://github.com/tasnimhosny1402-hash/chemtrack-ai/pull/5) |
 | 3 · Customs and transport | Jurisdiction assignments, customs review and permits, carrier and driver assignment, checkpoints and authorized tracking | Only assigned customs staff can approve. Carriers see their fleet and drivers see their own trips. All decisions have an audit trail | Local gate passed · customs, permits, carrier dispatch and driver-reported progress |
 | 4 · Receipt and final delivery | Facility assignments, warehouse receipt, inventory movement, recipient confirmation and public QR verification | Cross-facility and cross-recipient tests pass. Public verification exposes only agreed fields | Local gate passed · receiving, inventory, final delivery and public QR verification |
-| 5 · Oversight and intelligence | Incident triage, environmental assessments, reporting, role-scoped AI and SDS processing | Scope enforced on queries, exports and assistant tools. Escalation and regulated decisions require authorized human action | In progress · driver reporting, safety review, environmental assessment and scoped reports |
+| 5 · Oversight and intelligence | Incident triage, environmental assessments, reporting, role-scoped AI and SDS processing | Scope enforced on queries, exports and assistant tools. Escalation and regulated decisions require authorized human action | In progress · driver reporting, safety review, environmental assessment, scoped reports and incident material sheets |
 | 6 · Hermes release | HTTPS reverse proxy, deployment secrets, production identity and recovery decision, database backup and restore, monitoring and operational acceptance | Restore rehearsal and deployment rollback verified. Secure sessions, approved permissions and access audit reviewed on the target | Planned |
 
 ## GitHub handoff for every phase
@@ -83,6 +83,10 @@ An authorized reviewer reads the driver statement and safety rationale, selects 
 The importer sees its own registrations and drafts, the carrier its permitted fleet shipments, and warehouse employees the arrivals and receipts of their assigned facility. Customs reports cover registered shipments in the officer’s assigned origins. Safety reports include every incident in the safety organization’s response areas. Environmental reports include only escalations in the environmental organization’s assigned origins, along with the assessment when recorded. Administrator, driver-only and recipient accounts have no operational report grant.
 
 Report pages show totals by status and paginated records. Filters match shipment numbers (or the reference for an importer draft) and inclusive Oman dates for the event named in the date column. Customs, safety and environmental officers can download the full filtered CSV. Each view and download resolves the caller’s current scope on the server. CSV timestamps include the Oman UTC offset.
+
+### Material safety sheets
+
+Safety officers open the current material sheet from an incident in their assigned response area. The link identifies a specific revision. Each document read rechecks the incident jurisdiction and the shipment material. Local Compose seeds eight bilingual training sheets at version 1.0 from the prototype material directory. Operational deployments require verified supplier documents for the actual products.
 
 ### Future tracking integration
 

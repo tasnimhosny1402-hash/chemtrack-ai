@@ -1,0 +1,21 @@
+<article class="review-page">
+  <a class="back-link" [routerLink]="['/workspace/incidents', id]">{{ t('Back to incident', 'العودة إلى البلاغ') }}</a>
+  <header class="review-header"><h1>{{ t('Safety data sheet', 'نشرة بيانات السلامة') }}</h1></header>
+  @if (sheet(); as doc) {
+    <section class="card review-panel">
+      <h2>{{ t(doc.name_en, doc.name_ar) }}</h2>
+      <dl class="review-facts">
+        <div><dt>{{ t('Sheet version', 'رقم إصدار النشرة') }}</dt><dd><bdi>{{ doc.version }}</bdi></dd></div>
+        <div><dt>{{ t('Publisher', 'الجهة المُصدرة') }}</dt><dd><bdi>{{ doc.publisher }}</bdi></dd></div>
+        <div><dt>{{ t('Shipment', 'الشحنة') }}</dt><dd><bdi>{{ doc.registration_number }}</bdi></dd></div>
+        <div><dt>{{ t('UN number', 'رقم الأمم المتحدة') }}</dt><dd><bdi>UN {{ doc.un_number }}</bdi></dd></div>
+      </dl>
+      @if (doc.training) {
+        <p class="statement">{{ t('Training sheet from the pilot register. For operational use, consult the supplier’s approved SDS.', 'نشرة تدريبية من دليل المشروع. للاستخدام الميداني، ارجع إلى نشرة المورّد المعتمدة.') }}</p>
+      }
+      @for (section of doc.sections; track $index) {
+        <section><h2>{{ t(section.title_en, section.title_ar) }}</h2><p class="decision-note">{{ t(section.body_en, section.body_ar) }}</p></section>
+      }
+    </section>
+  }
+</article>

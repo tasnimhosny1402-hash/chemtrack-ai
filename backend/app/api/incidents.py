@@ -47,6 +47,11 @@ def incident(incident_id: UUID, user: Officer, db: Database):
     return service.detail(db, user, incident_id)
 
 
+@router.get("/safety/incidents/{incident_id}/sheets/{sheet_id}")
+def safety_sheet(incident_id: UUID, sheet_id: UUID, user: Officer, db: Database):
+    return service.safety_sheet(db, user, incident_id, sheet_id)
+
+
 @router.post("/safety/incidents/{incident_id}/review", status_code=204)
 def review(incident_id: UUID, data: Decision, user: Officer, db: Database):
     service.review(db, user, incident_id, data)

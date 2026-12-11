@@ -13,6 +13,7 @@ import {
 } from '@angular/router';
 import { DriverReportPage, SafetyQueuePage, IncidentDetailPage } from '../trip-incidents/incident-pages';
 import { EnvironmentalQueuePage, EnvironmentalCasePage } from '../environmental-assessments/environment-pages';
+import { IncidentSheetPage } from '../trip-incidents/incident-sheet';
 import { SafetyAreasPage } from '../trip-incidents/safety-areas';
 import { WorkspaceSession } from './workspace-session';
 import { navigationFor, pages } from './workspace-navigation';
@@ -128,6 +129,7 @@ const routes: Routes = [
       page(pages.assessments, EnvironmentalQueuePage),
       page(pages.assessments, EnvironmentalCasePage, 'assessments/:id'),
       page(pages.incidents, SafetyQueuePage),
+      page(pages.incidents, IncidentSheetPage, 'incidents/:id/sheets/:sheet'),
       page(pages.incidents, IncidentDetailPage, 'incidents/:id'),
       ...Object.entries(reportPages).map(([reportKind, config]) => ({
         ...page(config, WorkspaceReportPage), data: { permission: config.permission, reportKind },
