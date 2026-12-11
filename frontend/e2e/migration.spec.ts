@@ -87,11 +87,28 @@ test('home shows operational features and handoffs in both languages', async ({ 
     await expect(features.getByRole('heading', { level: 3 })).toHaveCount(4);
     await expect(lifecycle.getByRole('listitem')).toHaveCount(6);
     await expect(lifecycle.getByRole('listitem').last()).toContainText(arabic ? 'المستلم النهائي' : 'Final recipient');
+    const incident = lifecycle.getByRole('complementary', { name: arabic ? 'عند وقوع حادث' : 'If an incident occurs' });
+    await expect(incident).toContainText(arabic ? /السائق.*مسؤول السلامة.*إذا صعّده.*المراجع البيئي/ : /driver.*safety officer.*If escalated.*environmental reviewer/);
     await expect(features).not.toContainText(/sensors|AI Agent|حساسات|الذكاء الاصطناعي/i);
     await expect(page.locator('.l-cta')).toContainText(arabic ? 'حساسات' : 'sensor');
   }
   await page.setViewportSize({ width: 375, height: 800 });
   expect(await page.locator('html').evaluate(el => el.scrollWidth <= el.clientWidth)).toBe(true);
+});
+
+test('home exploration opens role selection and a dashboard without starting the walkthrough', async ({ page }) => {
+  await page.goto('/#home');
+  for (const arabic of [false, true]) {
+    if (arabic) await page.locator('.l-head [data-a="lang"]').click();
+    await page.getByRole('link', { name: arabic ? 'استكشف المنصة' : 'Explore the platform' }).click();
+    await expect(page).toHaveURL(/#roles$/);
+    await page.locator('[data-a="pick-role"][data-x="admin"]').click();
+    await expect(page.locator('ct-dashboard .role-band')).toBeVisible();
+    await expect(page.locator('.demo[role="region"]')).toHaveCount(0);
+    await page.goBack();
+    await page.goBack();
+    await expect(page.locator('ct-home')).toBeVisible();
+  }
 });
 
 test('shared demo link opens the first step in Arabic', async ({ page }) => {

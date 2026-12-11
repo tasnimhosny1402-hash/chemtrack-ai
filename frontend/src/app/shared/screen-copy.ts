@@ -1,6 +1,11 @@
 export const arabicCopy: Record<string, string> = {
   'Track hazardous chemical shipments across Oman': 'تتبّع شحنات المواد الكيميائية الخطرة في عُمان',
   'Follow each shipment from registration and customs review through transport and delivery.': 'تابع كل شحنة من التسجيل والمراجعة الجمركية حتى النقل والتسليم.',
+  'Explore the platform': 'استكشف المنصة',
+  'Choose a role and explore with demo data.': 'اختر دورًا وتصفّح ببيانات تجريبية.',
+  'Watch the guided demo': 'شاهد العرض الموجّه',
+  'If an incident occurs': 'عند وقوع حادث',
+  'The driver reports the incident. The safety officer reviews it. If escalated, the environmental reviewer records an assessment.': 'يبلّغ السائق عن الحادث، ويراجع مسؤول السلامة البلاغ. إذا صعّده، يسجّل المراجع البيئي تقييمه.',
   'Demo shipment · All shipment data and approvals shown here are simulated.': 'معاينة تجريبية · بيانات الشحنة والموافقات المعروضة هنا محاكاة.',
 
   'Trip tracking': 'تتبّع الرحلة',
