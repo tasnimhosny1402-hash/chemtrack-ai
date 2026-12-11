@@ -1,5 +1,6 @@
-import { Component, inject, OnInit, signal } from '@angular/core';
+import { Component, computed, inject, OnInit, signal } from '@angular/core';
 import { ActivatedRoute, RouterLink } from '@angular/router';
+import { IconComponent } from '../../shared/presentation';
 import { WorkspacePage } from '../workspace/workspace-page';
 import { origins } from '../customs-review/customs-api';
 import { states, transportApi, type Detail, type ProgressKind, type Trip, type TransportView } from './transport-api';
@@ -12,7 +13,7 @@ abstract class TransportPage extends WorkspacePage {
   readonly busy = signal(false);
   title() { return this.view === 'fleet' ? this.t('Fleet shipments', 'شحنات الأسطول') : this.t('My trips', 'رحلاتي'); }
 }
-@Component({ templateUrl: './trip-list.html', imports: [RouterLink] })
+@Component({ templateUrl: './trip-list.html', imports: [RouterLink, IconComponent], styleUrl: './transport.css' })
 export class TransportListPage extends TransportPage implements OnInit {
   readonly rows = signal<Trip[]>([]);
   readonly loaded = signal(false);
@@ -26,10 +27,17 @@ export class TransportListPage extends TransportPage implements OnInit {
     finally { this.busy.set(false); }
   }
 }
-@Component({ templateUrl: './trip-detail.html', imports: [RouterLink] })
+@Component({ templateUrl: './trip-detail.html', imports: [RouterLink, IconComponent], styleUrl: './transport.css' })
 export class TripDetailPage extends TransportPage implements OnInit {
   readonly row = signal<Detail | null>(null);
   readonly point = signal('');
+  readonly latestEvents = computed(() => [...(this.row()?.events ?? [])].reverse());
+  readonly events = {
+    assigned: ['Trip assigned', 'إسناد الرحلة'],
+    started: ['Trip started', 'بدء الرحلة'],
+    checkpoint: ['Checkpoint recorded', 'تسجيل نقطة مرور'],
+    completed: ['Trip completed', 'اكتمال الرحلة'],
+  } as const;
   private readonly id = this.route.snapshot.paramMap.get('id')!;
   ngOnInit() { void this.refresh(); }
 
