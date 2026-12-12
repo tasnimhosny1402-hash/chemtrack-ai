@@ -45,34 +45,37 @@ test('administration, role catalog and persistent importer sign-in work in both 
   await page.getByRole('button', { name: 'Sign in', exact: true }).click();
   const link = (name: string) => page.getByRole('link', { name, exact: true });
   await expect(page).toHaveURL(/workspace\/accounts$/);
+  const labels = await page.locator('#workspace-nav a').allInnerTexts();
+  expect(labels).toEqual(expect.arrayContaining(['Fleet Links', 'Customs Jurisdictions', 'AI Risk Prediction']));
+  expect(labels.every(label => !/\b[a-z]/.test(label))).toBe(true);
   await link('ChemTrack AI home').click();
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Track hazardous chemical shipments across Oman');
   await link('Workspace').click();
   await expect(page).toHaveURL(/workspace\/accounts$/);
-  await expect(link('My shipments')).toHaveCount(0);
+  await expect(link('My Shipments')).toHaveCount(0);
   await link('Permissions').click();
   await page.getByLabel('View permissions by role').selectOption('customs');
   await expect(page.getByRole('cell', { name: /Issue permit/ })).toBeVisible();
-  await link('Warehouse assignments').click();
+  await link('Warehouse Links').click();
   await page.getByLabel('Warehouse employee').selectOption({ label: 'user-warehouse · warehouse' });
   await page.getByLabel('Assigned warehouse').selectOption('WH-01');
   await page.getByRole('button', { name: 'Save assignment' }).click();
   await expect(page.getByRole('status')).toHaveText('Changes saved.');
-  await link('Safety response areas').click();
+  await link('Safety Areas').click();
   await page.getByLabel('Responsible safety organization').selectOption({ label: 'safety' });
   await page.getByRole('button', { name: 'Save area' }).click();
   await expect(page.getByRole('status')).toHaveText('Response area saved.');
-  await link('Environmental jurisdictions').click();
+  await link('Environment Areas').click();
   await page.getByLabel('Environmental organization').selectOption({ label: 'env' });
   await page.getByRole('button', { name: 'Save area' }).click();
   await expect(page.getByRole('status')).toHaveText('Response area saved.');
-  await link('Fleet links').click();
+  await link('Fleet Links').click();
   await page.getByLabel('Registered carrier').selectOption('TRN-201');
   await expect(page.getByLabel('Workspace organization').locator('option:checked')).toHaveText('transport');
   await expect(page.getByRole('group', { name: 'Driver accounts' }).locator('option:checked').filter({ hasText: 'trip-driver' })).toHaveCount(1);
   await page.getByRole('button', { name: 'Save links' }).click();
   await expect(page.getByRole('status')).toHaveText('Fleet links saved.');
-  await link('Customs jurisdictions').click();
+  await link('Customs Jurisdictions').click();
   await page
     .getByRole('combobox', { name: 'Customs officer', exact: true })
     .selectOption({ label: 'user-customs · customs' });
@@ -85,7 +88,7 @@ test('administration, role catalog and persistent importer sign-in work in both 
   await page.getByLabel('Organization type').selectOption('importer');
   await page.getByRole('button', { name: 'Create organization' }).click();
   await expect(page.getByRole('rowheader', { name: org, exact: true })).toBeVisible();
-  await link('Importer licenses').click();
+  await link('Importer Licenses').click();
   await page.getByRole('combobox', { name: 'License holder' }).selectOption({ label: org });
   await page.getByLabel('License number').fill('TEST-' + id);
   await page.getByLabel('License expiry').fill('2099-01-01');
@@ -126,7 +129,7 @@ test('administration, role catalog and persistent importer sign-in work in both 
   await expect(page).toHaveURL(/workspace\/shipments$/);
   await page.goto('/workspace/accounts');
   await expect(page).toHaveURL(/workspace\/shipments$/);
-  await link('New shipment').click();
+  await link('New Shipment').click();
   await checkReferenceLayout('Shipment reference', 'Create draft');
   await page.getByLabel('Shipment reference').fill('Browser draft');
   await page.getByRole('button', { name: 'Create draft' }).click();
@@ -143,7 +146,7 @@ test('administration, role catalog and persistent importer sign-in work in both 
   await page.getByRole('button', { name: 'Save changes' }).click();
   await page.getByRole('button', { name: 'Submit for customs review' }).click();
   await expect(page.getByText(/Awaiting customs review/, { exact: false })).toBeVisible();
-  await link('My shipments').click();
+  await link('My Shipments').click();
   const number = await page.getByRole('cell', { name: /CT-\d{4}-\d+/ }).innerText();
   await page.getByRole('button', { name: 'العربية' }).click();
   await expectSessionActionStyle(page.getByRole('button', { name: 'تسجيل الخروج', exact: true }));
@@ -774,4 +777,44 @@ test('guided tour uses the signed-in workspace without changing records', async 
   await page.goto('/#demo');
   await expect(page).toHaveURL(/workspace\/incidents\?tour=1$/);
   expect(writes).toEqual([]);
+});
+
+test('all sidebar labels fit without clipping in English and Arabic', async ({page}, testInfo) => {
+  // A layout-only fixture covers every navigation label without granting server permissions.
+  const permissions = [
+    'access.manage','shipment.read','shipment.create','customs.review','customs.permit.issue','fleet.dispatch',
+    'trip.drive','warehouse.receive','warehouse.inventory.read','delivery.release','delivery.confirm',
+    'environment.assess','incident.review','team.create','fleet.demo.view',
+    'report.importer','report.fleet','report.warehouse','report.customs','report.environment','report.safety',
+  ];
+  await page.route('**/api/me', route => route.fulfill({json:{
+    username:'layout', organization:'ChemTrack', roles:['admin'], permissions,
+  }}));
+  await page.goto('/workspace/profile');
+  const links = page.locator('#workspace-nav a');
+  await expect(links).toHaveCount(33);
+  await expect(page.locator('.identity-text strong')).toHaveText('System Admin');
+  const icons = await links.locator('.nav-icon svg').evaluateAll(nodes => nodes.map(node => node.innerHTML));
+  expect(icons.every(icon => icon.length > 0)).toBe(true);
+  expect(new Set(icons).size).toBe(33);
+  for (const ar of [false,true]) {
+    if (ar) await page.getByRole('button',{name:'العربية'}).click();
+    for (const width of [1280, 769, 320]) {
+      await page.setViewportSize({width,height:850});
+      if (width === 320 && !await links.first().isVisible()) await page.locator('.menu-toggle').click();
+      await expect(links.first()).toBeVisible();
+      await page.evaluate(async () => { await document.fonts.ready; });
+      const clipped = await links.evaluateAll(els => els.filter(el => {
+        const text = el.lastElementChild!;
+        const box = text.getBoundingClientRect();
+        const rail = el.closest('aside')!.getBoundingClientRect();
+        return box.height > parseFloat(getComputedStyle(text).lineHeight) + 1 ||
+          el.scrollWidth > el.clientWidth || box.left < rail.left || box.right > rail.right;
+      }).map(el => el.textContent?.trim()));
+      expect(clipped, 'width ' + width).toEqual([]);
+      if (process.env.CT_VISUAL && width === 769) {
+        await page.locator('aside').screenshot({path:testInfo.outputPath(ar ? 'rail-ar.png' : 'rail-en.png')});
+      }
+    }
+  }
 });

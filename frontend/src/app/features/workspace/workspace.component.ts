@@ -6,7 +6,7 @@ import { IconComponent } from '../../shared/presentation';
 import { SignInComponent } from './sign-in.component';
 import { WorkspaceTour } from './workspace-tour';
 import { WorkspacePage } from './workspace-page';
-import { demoPermission, navigationFor } from './workspace-navigation';
+import { demoPermission, navigationFor, sidebarLabel } from './workspace-navigation';
 import { sessionChangeKey } from './workspace-api';
 import { roleName } from './labels';
 
@@ -17,20 +17,29 @@ import { roleName } from './labels';
   styleUrl: './workspace.component.css',
 })
 export class WorkspaceComponent extends WorkspacePage {
-  readonly roleName = roleName;
+  roleName(role: string, arabic: boolean) {
+    if (arabic) return roleName(role, true);
+    if (role === 'admin') return 'System Admin';
+    if (role === 'env') return 'Env. Reviewer';
+    return roleName(role, false).replace(/\b[a-z]/g, letter => letter.toUpperCase());
+  }
   readonly menuOpen = signal(false);
   readonly url = signal('');
   readonly touring = computed(() => this.session.router.parseUrl(this.url()).queryParams['tour'] === '1');
   readonly links = computed(() => {
     const user = this.session.user();
-    return user ? navigationFor(user) : [];
+    return user ? navigationFor(user).map(link => ({
+      ...link,
+      sidebarEn: sidebarLabel(link),
+      sidebarAr: link.path === 'monitoring' ? 'نظرة على الأسطول' : link.ar,
+    })) : [];
   });
   readonly groups = computed(() => {
     const links = this.links();
     return [
       { en: 'Workspace', ar: 'مساحة العمل', links: links.filter((link) => link.permission && link.permission !== demoPermission) },
-      { en: 'Fleet simulation', ar: 'محاكاة الأسطول', links: links.filter((link) => link.permission === demoPermission) },
-      { en: 'My account', ar: 'حسابي', links: links.filter((link) => !link.permission) },
+      { en: 'Fleet Simulation', ar: 'محاكاة الأسطول', links: links.filter((link) => link.permission === demoPermission) },
+      { en: 'My Account', ar: 'حسابي', links: links.filter((link) => !link.permission) },
     ].filter((group) => group.links.length);
   });
   readonly active = computed(() => {

@@ -5,7 +5,7 @@ export const demoPermission = 'fleet.demo.view';
 export const monitoringPages = {
   overview: { path: 'monitoring', icon: 'dashboard', en: 'Fleet overview', ar: 'نظرة عامة على الأسطول', permission: demoPermission },
   live: { path: 'monitoring/live', icon: 'gauge', en: 'Live monitoring', ar: 'المراقبة المباشرة', permission: demoPermission },
-  risk: { path: 'monitoring/risk', icon: 'chart', en: 'AI risk prediction', ar: 'توقّع المخاطر', permission: demoPermission },
+  risk: { path: 'monitoring/risk', icon: 'trend', en: 'AI risk prediction', ar: 'توقّع المخاطر', permission: demoPermission },
   alerts: { path: 'monitoring/alerts', icon: 'bell', en: 'Alerts', ar: 'التنبيهات', permission: demoPermission },
 } as const;
 
@@ -20,7 +20,7 @@ export const pages = {
   },
   licenses: {
     path: 'licenses',
-    icon: 'id',
+    icon: 'badgeCheck',
     en: 'Importer licenses',
     ar: 'تراخيص المستوردين',
     permission: 'access.manage',
@@ -48,7 +48,7 @@ export const pages = {
   },
   customs: {
     path: 'customs',
-    icon: 'pkgcheck',
+    icon: 'clipboard',
     en: 'Review queue',
     ar: 'قائمة المراجعة',
     permission: 'customs.review',
@@ -56,30 +56,44 @@ export const pages = {
   permits: {
     path: 'permits', icon: 'doc', en: 'Transport permits', ar: 'تصاريح النقل', permission: 'customs.permit.issue',
   },
-  fleetLinks: { path: 'fleet-links', icon: 'users', en: 'Fleet links', ar: 'ربط الأسطول', permission: 'access.manage' },
+  fleetLinks: { path: 'fleet-links', icon: 'link', en: 'Fleet links', ar: 'ربط الأسطول', permission: 'access.manage' },
   fleet: { path: 'fleet', icon: 'truck', en: 'Fleet shipments', ar: 'شحنات الأسطول', permission: 'fleet.dispatch' },
   trips: { path: 'trips', icon: 'route', en: 'My trips', ar: 'رحلاتي', permission: 'trip.drive' },
   warehouseAssignments: { path: 'warehouse-assignments', icon: 'warehouse', en: 'Warehouse assignments', ar: 'تعيين المستودعات', permission: 'access.manage' },
-  inbound: { path: 'inbound', icon: 'warehouse', en: 'Inbound shipments', ar: 'الشحنات الواردة', permission: 'warehouse.receive' },
-  inventory: { path: 'inventory', icon: 'pkg', en: 'Inventory', ar: 'المخزون', permission: 'warehouse.inventory.read' },
-  releases: { path: 'releases', icon: 'pkg', en: 'Stock releases', ar: 'صرف المخزون', permission: 'delivery.release' },
+  inbound: { path: 'inbound', icon: 'inbox', en: 'Inbound shipments', ar: 'الشحنات الواردة', permission: 'warehouse.receive' },
+  inventory: { path: 'inventory', icon: 'layers', en: 'Inventory', ar: 'المخزون', permission: 'warehouse.inventory.read' },
+  releases: { path: 'releases', icon: 'upload', en: 'Stock releases', ar: 'صرف المخزون', permission: 'delivery.release' },
   deliveries: { path: 'deliveries', icon: 'pkgcheck', en: 'My deliveries', ar: 'شحنات الاستلام', permission: 'delivery.confirm' },
-  safetyAreas: { path: 'safety-areas', icon: 'pin', en: 'Safety response areas', ar: 'نطاقات الاستجابة', permission: 'access.manage' },
-  environmentAreas: { path: 'environment-areas', icon: 'pin', en: 'Environmental jurisdictions', ar: 'الاختصاص البيئي', permission: 'access.manage' },
+  safetyAreas: { path: 'safety-areas', icon: 'shield', en: 'Safety response areas', ar: 'نطاقات الاستجابة', permission: 'access.manage' },
+  environmentAreas: { path: 'environment-areas', icon: 'leaf', en: 'Environmental jurisdictions', ar: 'الاختصاص البيئي', permission: 'access.manage' },
   assessments: { path: 'assessments', icon: 'waves', en: 'Environmental assessments', ar: 'التقييمات البيئية', permission: 'environment.assess' },
-  incidents: { path: 'incidents', icon: 'shield', en: 'Incident reports', ar: 'بلاغات الحوادث', permission: 'incident.review' },
-  team: { path: 'team', icon: 'users', en: 'My team', ar: 'فريقي', permission: 'team.create' },
+  incidents: { path: 'incidents', icon: 'siren', en: 'Incident reports', ar: 'بلاغات الحوادث', permission: 'incident.review' },
+  team: { path: 'team', icon: 'team', en: 'My team', ar: 'فريقي', permission: 'team.create' },
   profile: { path: 'profile', icon: 'user', en: 'Profile', ar: 'الملف الشخصي', permission: '' },
   access: {
     path: 'permissions',
-    icon: 'shield',
+    icon: 'lock',
     en: 'Permissions',
     ar: 'الصلاحيات',
     permission: 'access.manage',
   },
 } as const;
 
-const driversPage = { ...pages.team, en: 'Drivers', ar: 'السائقون' } as const;
+const driversPage = { ...pages.team, icon: 'wheel', en: 'Drivers', ar: 'السائقون' } as const;
+
+// Keep headings descriptive while reserving a single line for each rail link.
+const shortLabels: Record<string, string> = {
+  'warehouse-assignments': 'Warehouse Links',
+  'safety-areas': 'Safety Areas',
+  'environment-areas': 'Environment Areas',
+  assessments: 'Assessments',
+  'reports/environment': 'Environment Report',
+  'reports/warehouse': 'Warehouse Report',
+};
+
+export function sidebarLabel(page: {path: string; en: string}) {
+  return shortLabels[page.path] ?? page.en.replace(/\b[a-z]/g, letter => letter.toUpperCase());
+}
 
 export function navigationFor(user: Identity) {
   return [...Object.values(pages), ...Object.values(reportPages), ...Object.values(monitoringPages)].filter(
