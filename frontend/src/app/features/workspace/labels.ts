@@ -5,6 +5,7 @@ const roles: Record<string, [string, string]> = {
   driver: ['Driver', 'السائق'],
   warehouse: ['Warehouse manager', 'مدير المستودع'],
   recipient: ['Recipient', 'المستلم'],
+  traffic: ['Traffic police', 'شرطة المرور'],
   customs: ['Customs officer', 'موظف الجمارك'],
   env: ['Environmental reviewer', 'المراجع البيئي'],
   safety: ['Safety officer', 'مسؤول السلامة'],
@@ -15,10 +16,12 @@ const kinds: Record<string, [string, string]> = {
   carrier: ['Carrier', 'شركة نقل'],
   warehouse: ['Warehouse', 'مستودع'],
   recipient: ['Recipient', 'جهة مستلمة'],
-  customs: ['Customs', 'الجمارك'],
+  customs: ['Royal Oman Police · Customs', 'شرطة عُمان السلطانية · الجمارك'],
+  traffic: ['Royal Oman Police · Traffic', 'شرطة عُمان السلطانية · المرور'],
   environment: ['Environmental authority', 'جهة بيئية'],
   safety: ['Emergency response', 'جهة استجابة للطوارئ'],
 };
+export const workspaceRoles = Object.keys(roles);
 export const roleName = (key: string, arabic: boolean) => roles[key]?.[arabic ? 1 : 0] ?? key;
 export const kindName = (key: string, arabic: boolean) => kinds[key]?.[arabic ? 1 : 0] ?? key;
 export const featureArabic: Record<string, string> = {
@@ -51,11 +54,13 @@ export const scopeArabic: Record<string, string> = {
   driver: 'الرحلات المسندة للسائق شخصيًا',
   warehouse: 'المستودعات المسندة للحساب',
   recipient: 'التسليمات الموجهة إلى الجهة المستلمة',
+  traffic: 'شحنة واحدة برقمها أو بالرمز ضمن منافذ الانطلاق المعيّنة',
   customs: 'الملفات الجمركية المسندة ضمن نطاق الاختصاص',
   env: 'الملفات البيئية ضمن نطاق الاختصاص',
   safety: 'الحوادث المسندة ونطاق الاستجابة',
 };
 export const actionArabic: Record<string, string> = {
+  'Verify shipment and credentials': 'التحقق من الشحنة والتراخيص',
   Acknowledge: 'تأكيد الاطلاع',
   Approve: 'اعتماد',
   'Approve escalation': 'اعتماد التصعيد',

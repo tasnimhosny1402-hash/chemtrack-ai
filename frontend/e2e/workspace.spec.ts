@@ -75,6 +75,12 @@ test('administration, role catalog and persistent importer sign-in work in both 
   await expect(page.getByRole('group', { name: 'Driver accounts' }).locator('option:checked').filter({ hasText: 'trip-driver' })).toHaveCount(1);
   await page.getByRole('button', { name: 'Save links' }).click();
   await expect(page.getByRole('status')).toHaveText('Fleet links saved.');
+  await link('Traffic Jurisdictions').click();
+  await page.getByRole('combobox', {name:'Traffic officer'}).selectOption({label:'user-traffic · traffic'});
+  await expect(page.getByRole('checkbox', {name:'Sohar Port'})).toBeChecked();
+  await expect(page.getByRole('checkbox', {name:'Sohar Free Zone'})).toBeChecked();
+  await page.getByRole('button', {name:'Save jurisdiction'}).click();
+  await expect(page.getByRole('button', {name:'Save jurisdiction'})).toHaveCount(0);
   await link('Customs Jurisdictions').click();
   await page
     .getByRole('combobox', { name: 'Customs officer', exact: true })
@@ -535,7 +541,8 @@ test('the public hero leads to sign-in and choosing a role keeps the form focuse
   await expect(roles).toBeVisible();
   const username = page.getByLabel('Username', { exact: true });
   expect((await roles.boundingBox())!.y).toBeLessThan((await username.boundingBox())!.y);
-  await expect(roles.locator('option')).toHaveCount(8);
+  await expect(roles.locator('option')).toHaveCount(11);
+  await expect(roles.locator('[value=traffic]')).toHaveText('Traffic police');
   await expect(page.getByRole('link', { name: 'Open demo' })).toHaveCount(0);
   await roles.selectOption('driver');
   await expect(roles).toHaveValue('driver');
@@ -566,6 +573,7 @@ test('admin pages fit the viewport and button links retain their styling', async
     ['organizations/new', 'Create organization', 'إضافة جهة'],
     ['licenses', 'Importer licenses', 'تراخيص المستوردين'],
     ['jurisdictions', 'Customs jurisdictions', 'الاختصاص الجمركي'],
+    ['traffic-areas', 'Traffic jurisdictions', 'اختصاص المرور'],
     ['fleet-links', 'Fleet links', 'ربط الأسطول'],
     ['permissions', 'Permissions', 'الصلاحيات'],
     ['profile', 'Profile', 'الملف الشخصي'],
@@ -783,7 +791,7 @@ test('all sidebar labels fit without clipping in English and Arabic', async ({pa
   // A layout-only fixture covers every navigation label without granting server permissions.
   const permissions = [
     'access.manage','shipment.read','shipment.create','customs.review','customs.permit.issue','fleet.dispatch',
-    'trip.drive','warehouse.receive','warehouse.inventory.read','delivery.release','delivery.confirm',
+    'traffic.verify','trip.drive','warehouse.receive','warehouse.inventory.read','delivery.release','delivery.confirm',
     'environment.assess','incident.review','team.create','fleet.demo.view',
     'report.importer','report.fleet','report.warehouse','report.customs','report.environment','report.safety',
   ];
@@ -792,11 +800,11 @@ test('all sidebar labels fit without clipping in English and Arabic', async ({pa
   }}));
   await page.goto('/workspace/profile');
   const links = page.locator('#workspace-nav a');
-  await expect(links).toHaveCount(33);
+  await expect(links).toHaveCount(35);
   await expect(page.locator('.identity-text strong')).toHaveText('System Admin');
   const icons = await links.locator('.nav-icon svg').evaluateAll(nodes => nodes.map(node => node.innerHTML));
   expect(icons.every(icon => icon.length > 0)).toBe(true);
-  expect(new Set(icons).size).toBe(33);
+  expect(new Set(icons).size).toBe(35);
   for (const ar of [false,true]) {
     if (ar) await page.getByRole('button',{name:'العربية'}).click();
     for (const width of [1280, 769, 320]) {
@@ -854,4 +862,71 @@ test('fleet simulation advances, pauses and respects reduced motion', async ({pa
   await expect(time).toHaveText('09:10:20');
   await expect(path).not.toHaveAttribute('d',frozen!);
   await expect(trace).toHaveCSS('animation-name','none');
+});
+
+test('traffic checks use the same declaration for the QR, camera and exact number', async ({page}, testInfo) => {
+  const token = process.env.CHEMTRACK_TEST_QR, number = process.env.CHEMTRACK_TEST_NUMBER;
+  const password = process.env.CHEMTRACK_TEST_PASSWORD;
+  test.skip(!token || !number || !password, 'Requires an isolated registered shipment');
+  await page.goto('/verify/' + token);
+  const link = page.url();
+  await expect(page.getByText(number!, {exact:true})).toBeVisible();
+  await expect(page.getByText('3082')).toHaveCount(0);
+  await page.getByRole('link',{name:/Traffic police/}).click();
+  await page.getByLabel('Username',{exact:true}).fill('user-traffic');
+  await page.getByLabel('Password',{exact:true}).fill(password!);
+  await page.getByRole('button',{name:'Sign in',exact:true}).click();
+  const heading = page.getByRole('heading',{name:number!,exact:true});
+  await expect(heading).toBeVisible();
+  await expect(page).toHaveURL(/workspace\/traffic$/);
+  await expect(page.locator('#workspace-nav a')).toHaveCount(2);
+  await expect(page.getByText('UN 3082')).toBeVisible();
+  await expect(page.locator('.records li')).toHaveCount(5);
+  if (process.env.CT_VISUAL) await page.screenshot({path:testInfo.outputPath('traffic-en.png'),fullPage:true,animations:'disabled'});
+  const input = page.getByLabel('Shipment number or QR link');
+  await input.fill('CT-9999-99999');
+  await expect(heading).toHaveCount(0);
+  await input.press('Enter');
+  await expect(page.getByRole('alert')).toContainText('jurisdiction');
+  await input.fill('https://other.example/verify/' + token);
+  await input.press('Enter');
+  await expect(page.getByRole('alert')).toContainText('ChemTrack QR link');
+  await input.fill(number!.toLowerCase());
+  await input.press('Enter');
+  await expect(heading).toBeVisible();
+  await input.fill(link);
+  await input.press('Enter');
+  await expect(input).toHaveValue(number!);
+  // Feed an actual encoded QR through a canvas stream without requiring a physical camera.
+  const qr = (await import('qrcode-generator')).default(0,'M');
+  qr.addData(link);
+  qr.make();
+  await page.evaluate(async data => {
+    const image = new Image();
+    image.src = data;
+    await image.decode();
+    const canvas = document.createElement('canvas');
+    canvas.width = image.width;
+    canvas.height = image.height;
+    const ctx = canvas.getContext('2d')!;
+    navigator.mediaDevices.getUserMedia = async () => {
+      const stream = canvas.captureStream(10);
+      const timer = window.setInterval(() => {
+        if (!stream.active) {
+          clearInterval(timer);
+          document.body.dataset.cameraStopped = 'yes';
+        } else ctx.drawImage(image,0,0);
+      },100);
+      return stream;
+    };
+  },qr.createDataURL(6,24));
+  await page.getByRole('button',{name:'Scan QR'}).click();
+  await expect(page.locator('body')).toHaveAttribute('data-camera-stopped','yes');
+  await expect(heading).toBeVisible();
+  await page.setViewportSize({width:375,height:830});
+  await page.getByLabel('Appearance', {exact:true}).selectOption('dark');
+  await page.getByRole('button',{name:'العربية'}).click();
+  await expect(page.getByText('شهادة السائق',{exact:true})).toBeVisible();
+  expect(await page.locator('html').evaluate(el => el.scrollWidth <= el.clientWidth)).toBe(true);
+  if (process.env.CT_VISUAL) await page.screenshot({path:testInfo.outputPath('traffic-ar.png'),fullPage:true,animations:'disabled'});
 });

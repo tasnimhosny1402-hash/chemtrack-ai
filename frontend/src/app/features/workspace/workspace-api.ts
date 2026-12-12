@@ -31,6 +31,7 @@ export interface Account {
   active: boolean;
   team_manager: boolean;
   origins: string[];
+  traffic_origins: string[];
   warehouse_id: string | null;
 }
 export interface Directory {

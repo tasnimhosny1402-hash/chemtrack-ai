@@ -10,6 +10,8 @@ const guide: Partial<Record<Page['path'], [string, string]>> = {
   licenses: ['Check importer licenses and expiry dates.', 'راجع تراخيص المستوردين وتواريخ انتهائها.'],
   permissions: ['Compare active and planned permissions for each role.', 'قارن الصلاحيات المتاحة والمخططة لكل دور.'],
   shipments: ['Follow your shipments from submission to the customs decision.', 'تابع شحناتك من الإرسال إلى قرار الجمارك.'],
+  traffic: ['Enter the shipment number or scan its QR to check the declaration and credentials.', 'أدخل رقم الشحنة أو امسح رمزها للتحقق من بياناتها والتراخيص.'],
+  'traffic-areas': ['Limit roadside checks to the assigned shipment origins.', 'حدّد منافذ الشحنات التي يمكن لموظف المرور فحصها.'],
   customs: ['Find the shipments awaiting review in your jurisdiction.', 'تابع الشحنات التي تنتظر مراجعتك ضمن اختصاصك.'],
   permits: ['Check which approved shipments are awaiting a transport permit.', 'تعرّف على الشحنات المعتمدة التي تنتظر تصريح النقل.'],
   fleet: ['Follow assigned drivers and track active trips on the map.', 'تابع السائقين المعيّنين ومواقع الرحلات الجارية على الخريطة.'],

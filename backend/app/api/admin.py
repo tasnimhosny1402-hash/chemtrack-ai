@@ -48,6 +48,7 @@ def directory(user: Administrator, db: Database):
         "accounts": db.execute("""SELECT a.id, username, organization_id, active, team_manager,
                                   (SELECT warehouse_id FROM warehouse_assignments WHERE account_id=a.id) AS warehouse_id,
                                   ARRAY(SELECT origin FROM customs_jurisdictions WHERE account_id=a.id ORDER BY origin) AS origins,
+                                  ARRAY(SELECT origin FROM traffic_jurisdictions WHERE account_id=a.id ORDER BY origin) AS traffic_origins,
                                   ARRAY(SELECT role FROM account_roles WHERE account_id = a.id ORDER BY role) AS roles
                                   FROM accounts a ORDER BY username""").fetchall(),
     }
@@ -114,6 +115,8 @@ def update_access(account_id: UUID, data: AccessChange, user: Administrator, db:
     set_roles(db, account_id, data.roles)
     if not data.active or Role.WAREHOUSE not in data.roles:
         db.execute("DELETE FROM warehouse_assignments WHERE account_id=%s", (account_id,))
+    if not data.active or Role.TRAFFIC not in data.roles:
+        db.execute("DELETE FROM traffic_jurisdictions WHERE account_id=%s", (account_id,))
     if not data.active or Role.CUSTOMS not in data.roles:
         db.execute("DELETE FROM customs_jurisdictions WHERE account_id=%s", (account_id,))
     db.execute("DELETE FROM access_sessions WHERE account_id = %s", (account_id,))
@@ -175,4 +178,22 @@ def set_jurisdiction(account_id: UUID, data: Jurisdiction, user: Administrator, 
     for origin in sorted(data.origins):
         db.execute("INSERT INTO customs_jurisdictions(account_id, origin) VALUES (%s,%s)", (account_id, origin))
     record_event(db, user.id, user.organization_id, "account.customs_jurisdiction", account_id,
+                 {"previous": sorted(r["origin"] for r in previous), "current": sorted(data.origins)})
+
+
+@router.put("/accounts/{account_id}/traffic-jurisdiction", status_code=204)
+def set_traffic_jurisdiction(account_id: UUID, data: Jurisdiction, user: Administrator, db: Database):
+    officer = db.execute(
+        """SELECT a.id FROM accounts a JOIN account_roles r ON r.account_id=a.id
+           JOIN organizations o ON o.id=a.organization_id
+           WHERE a.id=%s AND a.active AND r.role='traffic' AND o.kind='traffic' FOR UPDATE OF a""",
+        (account_id,),
+    ).fetchone()
+    if not officer:
+        raise HTTPException(404, "Active traffic officer not found")
+    previous = db.execute("DELETE FROM traffic_jurisdictions WHERE account_id=%s RETURNING origin",
+                          (account_id,)).fetchall()
+    for origin in sorted(data.origins):
+        db.execute("INSERT INTO traffic_jurisdictions(account_id, origin) VALUES (%s,%s)", (account_id, origin))
+    record_event(db, user.id, user.organization_id, "account.traffic_jurisdiction", account_id,
                  {"previous": sorted(r["origin"] for r in previous), "current": sorted(data.origins)})

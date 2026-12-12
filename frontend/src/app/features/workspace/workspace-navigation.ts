@@ -32,6 +32,8 @@ export const pages = {
     ar: 'الاختصاص الجمركي',
     permission: 'access.manage',
   },
+  trafficAreas: { path: 'traffic-areas', icon: 'globe', en: 'Traffic jurisdictions', ar: 'اختصاص المرور', permission: 'access.manage' },
+  traffic: { path: 'traffic', icon: 'qr', en: 'Roadside checks', ar: 'الفحص الميداني', permission: 'traffic.verify' },
   shipments: {
     path: 'shipments',
     icon: 'pkg',

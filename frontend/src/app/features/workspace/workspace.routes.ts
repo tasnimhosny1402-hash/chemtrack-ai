@@ -105,6 +105,11 @@ const routes: Routes = [
       page(pages.organizations, NewOrganizationPage, 'organizations/new'),
       page(pages.licenses, LicensesPage),
       page(pages.jurisdictions, JurisdictionsPage),
+      page(pages.trafficAreas, JurisdictionsPage),
+      {
+        path: pages.traffic.path, canActivate: [authorize], data: { permission: pages.traffic.permission },
+        loadComponent: () => import('../traffic/traffic-page').then(m => m.TrafficPage),
+      },
       page(pages.newShipment, NewShipmentPage),
       page(pages.shipments, ShipmentListPage),
       {

@@ -70,7 +70,7 @@
                       <span>{{ t('Account enabled', 'الحساب مفعّل') }}</span>
                     </label>
                   </fieldset>
-                  @if (!a.roles.includes('admin') && (!allowed(a.organization_id).includes('driver') || carrierSelected())) {
+                  @if (!a.roles.includes('admin') && !a.roles.includes('traffic') && (!allowed(a.organization_id).includes('driver') || carrierSelected())) {
                     <label class="account-enabled"><input type="checkbox" name="team_manager" [checked]="a.team_manager" />
                       {{ t('Team manager · can add organization staff', 'مسؤول الفريق · يمكنه إضافة موظفي الجهة') }}
                     </label>
