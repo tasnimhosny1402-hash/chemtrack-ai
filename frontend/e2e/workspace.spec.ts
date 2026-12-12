@@ -56,16 +56,16 @@ test('administration, role catalog and persistent importer sign-in work in both 
   await link('Permissions').click();
   await page.getByLabel('View permissions by role').selectOption('customs');
   await expect(page.getByRole('cell', { name: /Issue permit/ })).toBeVisible();
-  await link('Warehouse Assignments').click();
+  await link('Warehouse Links').click();
   await page.getByLabel('Warehouse employee').selectOption({ label: 'user-warehouse · warehouse' });
   await page.getByLabel('Assigned warehouse').selectOption('WH-01');
   await page.getByRole('button', { name: 'Save assignment' }).click();
   await expect(page.getByRole('status')).toHaveText('Changes saved.');
-  await link('Safety Response Areas').click();
+  await link('Safety Areas').click();
   await page.getByLabel('Responsible safety organization').selectOption({ label: 'safety' });
   await page.getByRole('button', { name: 'Save area' }).click();
   await expect(page.getByRole('status')).toHaveText('Response area saved.');
-  await link('Environmental Jurisdictions').click();
+  await link('Environment Areas').click();
   await page.getByLabel('Environmental organization').selectOption({ label: 'env' });
   await page.getByRole('button', { name: 'Save area' }).click();
   await expect(page.getByRole('status')).toHaveText('Response area saved.');
@@ -777,4 +777,43 @@ test('guided tour uses the signed-in workspace without changing records', async 
   await page.goto('/#demo');
   await expect(page).toHaveURL(/workspace\/incidents\?tour=1$/);
   expect(writes).toEqual([]);
+});
+
+test('all sidebar labels fit without clipping in English and Arabic', async ({page}, testInfo) => {
+  // A layout-only fixture covers every navigation label without granting server permissions.
+  const permissions = [
+    'access.manage','shipment.read','shipment.create','customs.review','customs.permit.issue','fleet.dispatch',
+    'trip.drive','warehouse.receive','warehouse.inventory.read','delivery.release','delivery.confirm',
+    'environment.assess','incident.review','team.create','fleet.demo.view',
+    'report.importer','report.fleet','report.warehouse','report.customs','report.environment','report.safety',
+  ];
+  await page.route('**/api/me', route => route.fulfill({json:{
+    username:'layout', organization:'ChemTrack', roles:['admin'], permissions,
+  }}));
+  await page.goto('/workspace/profile');
+  const links = page.locator('#workspace-nav a');
+  await expect(links).toHaveCount(33);
+  const icons = await links.locator('.nav-icon svg').evaluateAll(nodes => nodes.map(node => node.innerHTML));
+  expect(icons.every(icon => icon.length > 0)).toBe(true);
+  expect(new Set(icons).size).toBe(33);
+  for (const ar of [false,true]) {
+    if (ar) await page.getByRole('button',{name:'العربية'}).click();
+    for (const width of [1280, 769, 320]) {
+      await page.setViewportSize({width,height:850});
+      if (width === 320 && !await links.first().isVisible()) await page.locator('.menu-toggle').click();
+      await expect(links.first()).toBeVisible();
+      await page.evaluate(async () => { await document.fonts.ready; });
+      const clipped = await links.evaluateAll(els => els.filter(el => {
+        const text = el.lastElementChild!;
+        const box = text.getBoundingClientRect();
+        const rail = el.closest('aside')!.getBoundingClientRect();
+        return box.height > parseFloat(getComputedStyle(text).lineHeight) + 1 ||
+          el.scrollWidth > el.clientWidth || box.left < rail.left || box.right > rail.right;
+      }).map(el => el.textContent?.trim()));
+      expect(clipped, 'width ' + width).toEqual([]);
+      if (process.env.CT_VISUAL && width === 769) {
+        await page.locator('aside').screenshot({path:testInfo.outputPath(ar ? 'rail-ar.png' : 'rail-en.png')});
+      }
+    }
+  }
 });

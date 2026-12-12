@@ -4,12 +4,12 @@ import { states as tripStates } from '../transport/transport-api';
 import { shipmentStates } from '../shipment-registration/shipment-status.component';
 
 export const reportPages = {
-  importer: {path:'reports/importer', en:'Shipment summary', ar:'ملخص الشحنات', permission:'report.importer', icon:'chart'},
+  importer: {path:'reports/importer', en:'Shipment summary', ar:'ملخص الشحنات', permission:'report.importer', icon:'pie'},
   fleet: {path:'reports/fleet', en:'Fleet summary', ar:'ملخص الأسطول', permission:'report.fleet', icon:'chart'},
-  warehouse: {path:'reports/warehouse', en:'Warehouse summary', ar:'ملخص المستودع', permission:'report.warehouse', icon:'chart'},
-  customs: {path:'reports/customs', en:'Customs report', ar:'التقرير الجمركي', permission:'report.customs', icon:'chart'},
-  safety: {path:'reports/safety', en:'Safety report', ar:'تقرير السلامة', permission:'report.safety', icon:'chart'},
-  environment: {path:'reports/environment', en:'Environmental report', ar:'التقرير البيئي', permission:'report.environment', icon:'chart'},
+  warehouse: {path:'reports/warehouse', en:'Warehouse summary', ar:'ملخص المستودع', permission:'report.warehouse', icon:'ledger'},
+  customs: {path:'reports/customs', en:'Customs report', ar:'التقرير الجمركي', permission:'report.customs', icon:'fileCheck'},
+  safety: {path:'reports/safety', en:'Safety report', ar:'تقرير السلامة', permission:'report.safety', icon:'activity'},
+  environment: {path:'reports/environment', en:'Environmental report', ar:'التقرير البيئي', permission:'report.environment', icon:'report'},
 } as const;
 export type Kind = keyof typeof reportPages;
 export const exportable = new Set<Kind>(['customs','safety','environment']);

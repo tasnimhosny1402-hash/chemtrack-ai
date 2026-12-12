@@ -6,7 +6,7 @@ import { IconComponent } from '../../shared/presentation';
 import { SignInComponent } from './sign-in.component';
 import { WorkspaceTour } from './workspace-tour';
 import { WorkspacePage } from './workspace-page';
-import { demoPermission, navigationFor } from './workspace-navigation';
+import { demoPermission, navigationFor, sidebarLabel } from './workspace-navigation';
 import { sessionChangeKey } from './workspace-api';
 import { roleName } from './labels';
 
@@ -25,7 +25,8 @@ export class WorkspaceComponent extends WorkspacePage {
     const user = this.session.user();
     return user ? navigationFor(user).map(link => ({
       ...link,
-      sidebarEn: link.en.replace(/\b[a-z]/g, letter => letter.toUpperCase()),
+      sidebarEn: sidebarLabel(link),
+      sidebarAr: link.path === 'monitoring' ? 'نظرة على الأسطول' : link.ar,
     })) : [];
   });
   readonly groups = computed(() => {
