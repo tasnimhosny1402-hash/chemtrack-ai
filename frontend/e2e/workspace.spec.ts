@@ -742,3 +742,36 @@ test('fleet simulation stays isolated, drillable and responsive', async ({page},
   await expect(page).toHaveURL(/workspace\/trips$/);
   await expect(page.locator('a[href*="/monitoring"]')).toHaveCount(0);
 });
+
+test('guided tour uses the signed-in workspace without changing records', async ({page}) => {
+  const password = process.env.CHEMTRACK_TEST_PASSWORD;
+  test.skip(!password, 'Requires isolated accounts');
+  await page.goto('/workspace/tour');
+  await page.getByLabel('Username', {exact:true}).fill('user-safety');
+  await page.getByLabel('Password', {exact:true}).fill(password!);
+  await page.getByRole('button',{name:'Sign in',exact:true}).click();
+  await expect(page).toHaveURL(/workspace\/incidents\?tour=1$/);
+  const tour = page.getByRole('region', {name:'Guided tour'});
+  await expect(tour).toContainText('1 / 7');
+  const writes: string[] = [];
+  page.on('request', request => {
+    if (request.url().includes('/api/') && request.method() !== 'GET') writes.push(request.url());
+  });
+  await expect(page.getByRole('heading', {name:'Incident reports'})).toBeVisible();
+  await tour.getByRole('link',{name:'Next'}).click();
+  await expect(page).toHaveURL(/workspace\/reports\/safety\?tour=1$/);
+  await tour.getByRole('link',{name:'Next'}).click();
+  await expect(page).toHaveURL(/workspace\/monitoring\?tour=1$/);
+  await expect(page.getByText('Simulated data')).toBeVisible();
+  await tour.getByRole('link',{name:'Previous'}).click();
+  await page.setViewportSize({width:375,height:820});
+  await page.getByRole('button',{name:'العربية'}).click();
+  await expect(page.getByRole('region',{name:'العرض الموجّه'})).toContainText('2 / 7');
+  expect(await page.locator('html').evaluate(el => el.scrollWidth <= el.clientWidth)).toBe(true);
+  await page.getByRole('link',{name:'إنهاء العرض'}).click();
+  await expect(page).toHaveURL(/workspace\/reports\/safety$/);
+  await expect(page.locator('ct-workspace-tour')).toHaveCount(0);
+  await page.goto('/#demo');
+  await expect(page).toHaveURL(/workspace\/incidents\?tour=1$/);
+  expect(writes).toEqual([]);
+});

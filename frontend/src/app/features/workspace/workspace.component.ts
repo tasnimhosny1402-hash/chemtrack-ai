@@ -4,6 +4,7 @@ import { RouterLink, RouterOutlet, NavigationEnd, NavigationStart } from '@angul
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { IconComponent } from '../../shared/presentation';
 import { SignInComponent } from './sign-in.component';
+import { WorkspaceTour } from './workspace-tour';
 import { WorkspacePage } from './workspace-page';
 import { demoPermission, navigationFor } from './workspace-navigation';
 import { sessionChangeKey } from './workspace-api';
@@ -11,7 +12,7 @@ import { roleName } from './labels';
 
 @Component({
   selector: 'chemtrack-root',
-  imports: [ThemePickerComponent, RouterLink, RouterOutlet, SignInComponent, IconComponent],
+  imports: [WorkspaceTour, ThemePickerComponent, RouterLink, RouterOutlet, SignInComponent, IconComponent],
   templateUrl: './workspace.component.html',
   styleUrl: './workspace.component.css',
 })
@@ -19,6 +20,7 @@ export class WorkspaceComponent extends WorkspacePage {
   readonly roleName = roleName;
   readonly menuOpen = signal(false);
   readonly url = signal('');
+  readonly touring = computed(() => this.session.router.parseUrl(this.url()).queryParams['tour'] === '1');
   readonly links = computed(() => {
     const user = this.session.user();
     return user ? navigationFor(user) : [];

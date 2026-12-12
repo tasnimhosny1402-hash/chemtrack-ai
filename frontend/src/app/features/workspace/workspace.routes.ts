@@ -15,6 +15,7 @@ import { DriverReportPage, SafetyQueuePage, IncidentDetailPage } from '../trip-i
 import { EnvironmentalQueuePage, EnvironmentalCasePage } from '../environmental-assessments/environment-pages';
 import { IncidentSheetPage } from '../trip-incidents/incident-sheet';
 import { SafetyAreasPage } from '../trip-incidents/safety-areas';
+import { tourSteps } from './workspace-tour';
 import { WorkspaceSession } from './workspace-session';
 import { monitoringPages, navigationFor, pages } from './workspace-navigation';
 import { InboundDetailPage, InboundListPage } from '../receiving/inbound.component';
@@ -85,6 +86,18 @@ const routes: Routes = [
             return user ? inject(Router).parseUrl('/workspace/' + navigationFor(user)[0].path) : true;
           },
         ],
+      },
+      {
+        path: 'tour',
+        pathMatch: 'full',
+        children: [],
+        runGuardsAndResolvers: 'always',
+        canActivate: [() => {
+          const user = inject(WorkspaceSession).user();
+          if (!user) return true;
+          const first = tourSteps(navigationFor(user))[0];
+          return inject(Router).createUrlTree(['/workspace/' + first.path], { queryParams: { tour: 1 } });
+        }],
       },
       page(pages.accounts, AccountsPage),
       page(pages.accounts, NewAccountPage, 'accounts/new'),

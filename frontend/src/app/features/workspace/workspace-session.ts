@@ -101,7 +101,7 @@ export class WorkspaceSession {
     return this.run(async () => {
       await workspaceApi.login(username, password);
       await this.load();
-      const destination = this.requestedUrl || '/workspace';
+      const destination = this.router.url === '/workspace/tour' ? '/workspace/tour' : this.requestedUrl || '/workspace';
       this.requestedUrl = '';
       // The entry route is already active after a fresh sign-in.
       await this.router.navigateByUrl(destination, { replaceUrl: true, onSameUrlNavigation: 'reload' });

@@ -10,6 +10,7 @@ import { submitted } from './workspace-api';
   styleUrl: './sign-in.component.css',
 })
 export class SignInComponent {
+  readonly tour = input(false);
   readonly ar = input.required<boolean>();
   readonly busy = input.required<boolean>();
   readonly error = input.required<string>();

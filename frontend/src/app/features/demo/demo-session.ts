@@ -51,7 +51,7 @@ export class DemoSession {
       en: createEnglishRenderer(this.device, this.language, signal),
     };
     window.addEventListener('hashchange', () => {
-      if (location.hash === '#demo') this.active.startDemo();
+      if (location.hash === '#demo') location.replace('/workspace/tour');
       else this.active.onHashchange();
     }, { signal });
     this.setLanguage(this.language.current);
@@ -66,8 +66,8 @@ export class DemoSession {
       this.active.boot({ role: role.key, view, demo: null, demoMin: false });
     } else {
       if (!location.hash) history.replaceState(history.state, '', location.pathname + location.search + '#home');
-      this.active.boot();
-      if (location.hash === '#demo') this.active.startDemo();
+      if (location.hash === '#demo') location.replace('/workspace/tour');
+      else this.active.boot();
     }
   }
 
@@ -76,6 +76,10 @@ export class DemoSession {
   }
 
   click(event: MouseEvent): void {
+    if (event.target instanceof Element && event.target.closest('[data-a="demo-start"]')) {
+      location.assign('/workspace/tour');
+      return;
+    }
     this.device.onClick(event);
     this.active.onClick(event);
   }

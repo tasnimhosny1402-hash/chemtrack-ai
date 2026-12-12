@@ -7,7 +7,7 @@
   <div class="sign-in-panel">
     <form class="sign-in-form" (submit)="submit($event)" aria-labelledby="sign-in-title">
       <h1 id="sign-in-title">{{ t('Sign in', 'تسجيل الدخول') }}</h1>
-      <p>{{ t('Use the account provided by your organization.', 'استخدم الحساب المخصّص لك من جهتك.') }}</p>
+      <p>{{ tour() ? t('Sign in to start a guided tour of your workspace.', 'سجّل الدخول لبدء العرض الموجّه في مساحة عملك.') : t('Use the account provided by your organization.', 'استخدم الحساب المخصّص لك من جهتك.') }}</p>
 
       @if (error()) {
         <p class="feedback error" role="alert">{{ error() }}</p>
