@@ -1,15 +1,5 @@
-const roles: Record<string, [string, string]> = {
-  admin: ['System administrator', 'مدير النظام'],
-  owner: ['Importer', 'الشركة المستوردة'],
-  transport: ['Carrier', 'شركة النقل'],
-  driver: ['Driver', 'السائق'],
-  warehouse: ['Warehouse manager', 'مدير المستودع'],
-  recipient: ['Recipient', 'المستلم'],
-  traffic: ['Traffic police', 'شرطة المرور'],
-  customs: ['Customs officer', 'موظف الجمارك'],
-  env: ['Environmental reviewer', 'المراجع البيئي'],
-  safety: ['Safety officer', 'مسؤول السلامة'],
-};
+export { roleName } from '../../shared/role-names';
+
 const kinds: Record<string, [string, string]> = {
   platform: ['Platform administration', 'إدارة المنصة'],
   importer: ['Importing organization', 'شركة استيراد'],
@@ -21,7 +11,6 @@ const kinds: Record<string, [string, string]> = {
   environment: ['Environmental authority', 'جهة بيئية'],
   safety: ['Emergency response', 'جهة استجابة للطوارئ'],
 };
-export const roleName = (key: string, arabic: boolean) => roles[key]?.[arabic ? 1 : 0] ?? key;
 export const kindName = (key: string, arabic: boolean) => kinds[key]?.[arabic ? 1 : 0] ?? key;
 export const featureArabic: Record<string, string> = {
   access: 'الحسابات والجهات',

@@ -81,7 +81,7 @@ test('administration, role catalog and persistent importer sign-in work in both 
   await page.getByLabel('View permissions by role').selectOption('customs');
   await expect(page.getByRole('cell', { name: /Issue permit/ })).toBeVisible();
   await link('Warehouse Links').click();
-  await page.getByLabel('Warehouse employee').selectOption({ label: 'user-warehouse · warehouse' });
+  await page.getByLabel('Warehouse Employee').selectOption({ label: 'user-warehouse · warehouse' });
   await page.getByLabel('Assigned warehouse').selectOption('WH-01');
   await page.getByRole('button', { name: 'Save assignment' }).click();
   await expect(page.getByRole('status')).toHaveText('Changes saved.');
@@ -100,14 +100,14 @@ test('administration, role catalog and persistent importer sign-in work in both 
   await page.getByRole('button', { name: 'Save links' }).click();
   await expect(page.getByRole('status')).toHaveText('Fleet links saved.');
   await link('Traffic Jurisdictions').click();
-  await page.getByRole('combobox', {name:'Traffic officer'}).selectOption({label:'user-traffic · traffic'});
+  await page.getByRole('combobox', {name:'Traffic Police'}).selectOption({label:'user-traffic · traffic'});
   await expect(page.getByRole('checkbox', {name:'Sohar Port'})).toBeChecked();
   await expect(page.getByRole('checkbox', {name:'Sohar Free Zone'})).toBeChecked();
   await page.getByRole('button', {name:'Save jurisdiction'}).click();
   await expect(page.getByRole('button', {name:'Save jurisdiction'})).toHaveCount(0);
   await link('Customs Jurisdictions').click();
   await page
-    .getByRole('combobox', { name: 'Customs officer', exact: true })
+    .getByRole('combobox', { name: 'Customs Officer', exact: true })
     .selectOption({ label: 'user-customs · customs' });
   await page.getByLabel('Sohar Port', { exact: true }).check();
   await page.getByRole('button', { name: 'Save jurisdiction' }).click();
@@ -665,14 +665,19 @@ test('the public hero leads to sign-in and choosing a role keeps the form focuse
   const username = page.getByLabel('Username', { exact: true });
   expect((await roles.boundingBox())!.y).toBeLessThan((await username.boundingBox())!.y);
   await expect(roles.locator('option')).toHaveCount(11);
-  await expect(roles.locator('[value=traffic]')).toHaveText('Traffic police');
+  await expect(roles.locator('[value=traffic]')).toHaveText('Traffic Police');
   await expect(page.getByRole('link', { name: 'Open demo' })).toHaveCount(0);
+  await expect(roles.locator('[value=warehouse]')).toHaveText('Warehouse Employee');
+  await expect(roles.locator('[value=recipient]')).toHaveText('Final Recipient');
   await roles.selectOption('driver');
   await expect(roles).toHaveValue('driver');
   await expect(page.getByRole('link', { name: 'Open demo' })).toHaveCount(0);
   await expect(page.getByRole('heading', { name: 'Sign in', exact: true })).toBeVisible();
   await page.getByRole('button', { name: 'العربية', exact: true }).click();
   const arabicRoles = page.getByRole('combobox', { name: 'الدور', exact: true });
+  await expect(arabicRoles.locator('[value=owner]')).toHaveText('المستورد');
+  await expect(arabicRoles.locator('[value=warehouse]')).toHaveText('موظف المستودع');
+  await expect(arabicRoles.locator('[value=recipient]')).toHaveText('المستلم النهائي');
   await arabicRoles.selectOption('owner');
   await expect(arabicRoles).toHaveValue('owner');
   await expect(page.getByRole('link', { name: 'فتح العرض' })).toHaveCount(0);
@@ -958,7 +963,7 @@ test('all sidebar labels fit without clipping in English and Arabic', async ({pa
   await page.goto('/workspace/profile');
   const links = page.locator('#workspace-nav a');
   await expect(links).toHaveCount(36);
-  await expect(page.locator('.identity-text strong')).toHaveText('System Admin');
+  await expect(page.locator('.identity-text strong')).toHaveText('System Administrator');
   const icons = await links.locator('.nav-icon svg').evaluateAll(nodes => nodes.map(node => node.innerHTML));
   expect(icons.every(icon => icon.length > 0)).toBe(true);
   expect(new Set(icons).size).toBe(36);
@@ -1029,7 +1034,7 @@ test('traffic checks use the same declaration for the QR, camera and exact numbe
   const link = page.url();
   await expect(page.getByText(number!, {exact:true})).toBeVisible();
   await expect(page.getByText('3082')).toHaveCount(0);
-  await page.getByRole('link',{name:/Traffic police/}).click();
+  await page.getByRole('link',{name:/Traffic Police/}).click();
   await page.getByLabel('Role', { exact: true }).selectOption('traffic');
   await page.getByLabel('Username',{exact:true}).fill('user-traffic');
   await page.getByLabel('Password',{exact:true}).fill(password!);

@@ -1,3 +1,4 @@
+import { roleName } from '../../shared/role-names';
 import { ThemePickerComponent } from '../../shared/theme-picker.component';
 import { Component, HostListener, output, OnInit, signal } from '@angular/core';
 import { LocalizedPage, IconComponent } from '../../shared/presentation';
@@ -22,13 +23,14 @@ export class HomeComponent extends LocalizedPage implements OnInit {
     { icon: 'siren', title: 'Incident review', description: 'Safety officers review driver reports and can refer incidents for environmental assessment.' },
     { icon: 'qr', title: 'Public QR verification', description: 'The shipment QR shows its registration number and whether final receipt is confirmed.' },
   ];
+  readonly roleName = roleName;
   readonly lifecycle = [
-    { icon: 'filePlus', action: 'Submit shipment', role: 'Importer' },
-    { icon: 'shield', action: 'Review and issue permit', role: 'Customs officer' },
-    { icon: 'route', action: 'Assign driver', role: 'Carrier' },
-    { icon: 'truck', action: 'Transport shipment', role: 'Driver' },
-    { icon: 'warehouse', action: 'Receive and release stock', role: 'Warehouse staff' },
-    { icon: 'pkgcheck', action: 'Confirm receipt', role: 'Final recipient' },
+    { icon: 'filePlus', action: 'Submit shipment', role: 'owner' },
+    { icon: 'shield', action: 'Review and issue permit', role: 'customs' },
+    { icon: 'route', action: 'Assign driver', role: 'transport' },
+    { icon: 'truck', action: 'Transport shipment', role: 'driver' },
+    { icon: 'warehouse', action: 'Receive and release stock', role: 'warehouse' },
+    { icon: 'pkgcheck', action: 'Confirm receipt', role: 'recipient' },
   ];
   readonly sessionLabel = signal('Open platform');
   readonly identity = signal<Identity | null | undefined>(undefined);

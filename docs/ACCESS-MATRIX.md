@@ -4,7 +4,7 @@ The backend catalog defines this matrix. An empty cell denies access. Each grant
 
 **Available in the authenticated workspace** — platform account administration and organization-scoped importer registration, draft editing and submission, origin assignment for customs officers, review, approval or return of pending cases in assigned origins, and importer correction and resubmission under the original registration number. Traffic police can verify one shipment by exact number or QR in their assigned origins. Inspections are audited. Customs can include an approved route description and ordered checkpoints at issuance. The importer, assigned driver, carrier and scoped traffic officer can read the permit route. Google Maps suggestions remain separate. Driver certification and a driving license are separate. Customs officers can issue a transport permit for an approved shipment in their jurisdiction. Importers can view their own permits. Administrators link registry fleets and drivers to workspace identities. A carrier dispatches permitted shipments in its fleet. The assigned driver confirms four pre-trip checks to start the trip, then records checkpoints and completes it. The driver and carrier can review the confirmation, stop reasons and durations in trip history. Tracking in this phase shows driver-reported events. A warehouse employee can confirm receipt of a completed trip at their assigned destination. The employee can view material balances and inbound movement history for that warehouse. The carrier and importer can view the receipt time. The importer addresses a delivery order to a recipient organization. Warehouse release reserves the shipment until that recipient confirms delivery and posts the issue. Drivers can report incidents on active assigned trips and follow their own reports. Safety officers review incidents in areas assigned to their organization and record a closure or escalation decision. Environmental reviewers assess escalations in their assigned origins. Safety officers can read the linked assessment and the versioned material safety sheet for incidents in their response areas. With OpenAI configured, safety officers can request a draft summary of an excerpt from a scoped driver statement. Report views follow the grants below. CSV export is available for customs, environment and safety within their assigned jurisdictions. Administrators, carriers and safety officers can view the simulated fleet dashboard. This permission grants no operational fleet data. The AI Safety Agent answers scoped record questions for carriers, drivers, safety officers and environmental reviewers only. All other business actions below are planned. Every active account can sign in, sign out and change its password. Only platform administrators can view the read-only access matrix. The platform administrator designates team managers. A designated manager provisions staff within their own organization and assigned scope. Carrier managers manage linked driver accounts and approve driving licenses and material eligibility for their own fleet. Assignment and departure recheck current credentials. Traffic officers see license and eligibility status and expiry without the driving license number. The platform administrator creates carrier staff accounts. Driver accounts have no team management grant.
 
-| App feature | System admin | Importer | Carrier | Driver | Warehouse manager | Recipient | Traffic police officer | Customs officer | Environmental reviewer | Safety officer |
+| App feature | System Administrator | Importer | Carrier | Driver | Warehouse Employee | Final Recipient | Traffic Police | Customs Officer | Environmental Reviewer | Safety Officer |
 |---|---|---|---|---|---|---|---|---|---|---|
 | Accounts and organizations | Manage access | Add team accounts (appointed managers) | Manage drivers and approve credentials (appointed managers) | — | Add team accounts (appointed managers) | Add team accounts (appointed managers) | — | Add team accounts (appointed managers) | Add team accounts (appointed managers) | Add team accounts (appointed managers) |
 | Operations dashboard | View simulated fleet | View | View, View simulated fleet | View trip summary | View | View deliveries | — | View cases | View oversight | View incidents, View simulated fleet |
@@ -29,16 +29,16 @@ The backend catalog defines this matrix. An empty cell denies access. Each grant
 
 ## Record scope
 
-- **System admin** (`admin`) — Platform identities and configuration.
+- **System Administrator** (`admin`) — Platform identities and configuration.
 - **Importer** (`owner`) — Own importing organization.
 - **Carrier** (`transport`) — Shipments assigned to the carrier.
 - **Driver** (`driver`) — Trips personally assigned to the driver.
-- **Warehouse manager** (`warehouse`) — Assigned warehouse facilities.
-- **Recipient** (`recipient`) — Deliveries addressed to the recipient organization.
-- **Traffic police officer** (`traffic`) — Individual registered shipments from assigned origins.
-- **Customs officer** (`customs`) — Customs cases assigned within jurisdiction.
-- **Environmental reviewer** (`env`) — Environmental cases within jurisdiction.
-- **Safety officer** (`safety`) — Assigned safety incidents and response area.
+- **Warehouse Employee** (`warehouse`) — Assigned warehouse facilities.
+- **Final Recipient** (`recipient`) — Deliveries addressed to the recipient organization.
+- **Traffic Police** (`traffic`) — Individual registered shipments from assigned origins.
+- **Customs Officer** (`customs`) — Customs cases assigned within jurisdiction.
+- **Environmental Reviewer** (`env`) — Environmental cases within jurisdiction.
+- **Safety Officer** (`safety`) — Assigned safety incidents and response area.
 
 ## Public and demo pages
 

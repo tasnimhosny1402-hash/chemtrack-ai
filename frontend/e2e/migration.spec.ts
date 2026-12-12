@@ -83,7 +83,7 @@ test('home shows operational features and handoffs in both languages', async ({ 
     const lifecycle = page.getByRole('region', { name: arabic ? 'دورة حياة الشحنة' : 'Shipment lifecycle' });
     await expect(features.getByRole('heading', { level: 3 })).toHaveCount(4);
     await expect(lifecycle.getByRole('listitem')).toHaveCount(6);
-    await expect(lifecycle.getByRole('listitem').last()).toContainText(arabic ? 'المستلم النهائي' : 'Final recipient');
+    await expect(lifecycle.getByRole('listitem').last()).toContainText(arabic ? 'المستلم النهائي' : 'Final Recipient');
     const incident = lifecycle.getByRole('complementary', { name: arabic ? 'عند وقوع حادث' : 'If an incident occurs' });
     await expect(incident).toContainText(arabic ? /السائق.*مسؤول السلامة.*إذا صعّده.*المراجع البيئي/ : /driver.*safety officer.*If escalated.*environmental reviewer/);
     await expect(features).not.toContainText(/sensors|AI Agent|حساسات|الذكاء الاصطناعي/i);

@@ -12,7 +12,7 @@ import { outcomes, type Assessment } from './environment-api';
         <strong>{{ outcomes[assessment().outcome][ar() ? 1 : 0] }}</strong></div>
       <div><h3>{{ t('Findings', 'ملاحظات التقييم') }}</h3><p dir="auto" class="decision-note">{{ assessment().findings }}</p></div>
       <dl class="review-facts">
-        <div><dt>{{ t('Environmental reviewer', 'المراجع البيئي') }}</dt><dd><bdi>{{ assessment().reviewer }}</bdi></dd></div>
+        <div><dt>{{ t('Environmental Reviewer', 'المراجع البيئي') }}</dt><dd><bdi>{{ assessment().reviewer }}</bdi></dd></div>
         <div><dt>{{ t('Recorded at · Oman', 'وقت التسجيل بتوقيت عُمان') }}</dt><dd><time [attr.datetime]="assessment().recorded_at">{{ time(assessment().recorded_at, ar()) }}</time></dd></div>
       </dl>
     </div>`,

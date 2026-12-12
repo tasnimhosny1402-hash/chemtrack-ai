@@ -105,7 +105,7 @@
           <li>
             <span class="fl-ic" aria-hidden="true"><ct-icon [icon]="{ name: step.icon, size: 20 }" /></span>
             <b>{{ t(step.action) }}</b>
-            <small>{{ t(step.role) }}</small>
+            <small>{{ roleName(step.role, language() === 'ar') }}</small>
           </li>
         }
       </ol>
