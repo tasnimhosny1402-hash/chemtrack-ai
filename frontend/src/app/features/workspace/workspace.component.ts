@@ -17,12 +17,7 @@ import { roleName } from './labels';
   styleUrl: './workspace.component.css',
 })
 export class WorkspaceComponent extends WorkspacePage {
-  roleName(role: string, arabic: boolean) {
-    if (arabic) return roleName(role, true);
-    if (role === 'admin') return 'System Admin';
-    if (role === 'env') return 'Env. Reviewer';
-    return roleName(role, false).replace(/\b[a-z]/g, letter => letter.toUpperCase());
-  }
+  readonly roleName = roleName;
   readonly menuOpen = signal(false);
   readonly url = signal('');
   readonly touring = computed(() => this.session.router.parseUrl(this.url()).queryParams['tour'] === '1');

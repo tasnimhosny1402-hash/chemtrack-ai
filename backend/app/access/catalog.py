@@ -6,16 +6,16 @@ A, I, C, D = Role.ADMIN, Role.OWNER, Role.CARRIER, Role.DRIVER
 W, R, X, E, S = Role.WAREHOUSE, Role.RECIPIENT, Role.CUSTOMS, Role.ENVIRONMENT, Role.SAFETY
 
 ROLE_NAMES = {
-    A: "System admin",
+    A: "System Administrator",
     I: "Importer",
     C: "Carrier",
     D: "Driver",
-    W: "Warehouse manager",
-    R: "Recipient",
-    Role.TRAFFIC: "Traffic police officer",
-    X: "Customs officer",
-    E: "Environmental reviewer",
-    S: "Safety officer",
+    W: "Warehouse Employee",
+    R: "Final Recipient",
+    Role.TRAFFIC: "Traffic Police",
+    X: "Customs Officer",
+    E: "Environmental Reviewer",
+    S: "Safety Officer",
 }
 
 SCOPES = {

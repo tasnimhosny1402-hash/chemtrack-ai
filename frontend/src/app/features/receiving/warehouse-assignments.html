@@ -2,7 +2,7 @@
   <header class="sheet-heading"><h1>{{ t('Warehouse assignments', 'تعيين المستودعات') }}</h1></header>
   @if (staff().length) {
     <form class="sheet-body" (submit)="assign($event)">
-      <label class="fld">{{ t('Warehouse employee', 'موظف المستودع') }}
+      <label class="fld">{{ roleName('warehouse', ar()) }}
         <select #staffSelect required (change)="accountId.set(staffSelect.value)">
           <option value="">{{ t('Choose an employee', 'اختر الموظف') }}</option>
           @for (a of staff(); track a.id) { <option [value]="a.id">{{ a.username }} · {{ orgName(a.organization_id) }}</option> }

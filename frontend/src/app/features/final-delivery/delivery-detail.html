@@ -24,7 +24,7 @@
       </section>
     }
     @if (view === 'owner' && d.status === 'available') {
-      <label class="fld">{{ t('Final recipient', 'المستلم النهائي') }}
+      <label class="fld">{{ t('Final Recipient', 'المستلم النهائي') }}
         <select #org (change)="selected.set(org.value)"><option value="">{{ t('Choose an organization', 'اختر الجهة') }}</option>
           @for (recipient of recipients(); track recipient.id) { <option [value]="recipient.id">{{ recipient.name }}</option> }
         </select>

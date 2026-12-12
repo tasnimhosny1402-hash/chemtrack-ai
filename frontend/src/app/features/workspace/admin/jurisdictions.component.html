@@ -2,7 +2,7 @@
   <header class="sheet-heading"><h1>{{ traffic ? t('Traffic jurisdictions', 'اختصاص المرور') : t('Customs jurisdictions', 'الاختصاص الجمركي') }}</h1></header>
   @if (officers().length) {
     <form class="sheet-body" (submit)="saveJurisdiction($event)">
-      <label class="fld">{{ traffic ? t('Traffic officer', 'موظف المرور') : t('Customs officer', 'موظف الجمارك') }}
+      <label class="fld">{{ roleName(traffic ? 'traffic' : 'customs', ar()) }}
         <select name="officer" required #account (change)="officerId.set(account.value)">
           <option value="">{{ t('Select officer', 'اختر الموظف') }}</option>
           @for (a of officers(); track a.id) {
