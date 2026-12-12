@@ -1,0 +1,149 @@
+<header class="heading">
+  <h1>{{ t(page.en, page.ar) }}</h1>
+  <div class="simulation">
+    <span>{{ t('Simulated data', 'بيانات محاكاة') }}</span>
+    @if (view === 'overview' || view === 'live') {
+      <button type="button" (click)="simulation.toggle()" [attr.aria-pressed]="simulation.paused()">
+        {{ simulation.paused() ? t('Resume updates','استئناف التحديث') : t('Pause updates','إيقاف التحديث') }}
+      </button>
+    }
+  </div>
+</header>
+
+@if (view === 'overview') {
+  <p class="help">{{ t('Updated every 2 seconds. Select a truck to see its readings.', 'تتحدّث البيانات كل ثانيتين. اختر شاحنة لعرض قراءاتها.') }}</p>
+  <div class="grid three stats">
+    <div class="panel"><small>{{ t('Fleet status','حالة الأسطول') }}</small><strong data-level="high">{{ t('Emergency','طارئة') }}</strong><small>{{ t('1 high-priority truck','شاحنة واحدة بأولوية مرتفعة') }}</small></div>
+    <div class="panel"><small>{{ t('On schedule','في الموعد') }}</small><strong dir="ltr">{{ percentage(onTime(), fleet().length) }}%</strong><small>{{ onTime() }} {{ t('of','من') }} {{ fleet().length }}</small></div>
+    <a class="panel" routerLink="/workspace/monitoring/alerts"><small>{{ t('Active alerts','التنبيهات النشطة') }}</small><strong>{{ alerts().length }}</strong><small>{{ t('View alerts','عرض التنبيهات') }} {{ ar() ? '←' : '→' }}</small></a>
+    <div class="panel"><small>{{ t('Total trucks','إجمالي الشاحنات') }}</small><strong>{{ fleet().length }}</strong></div>
+    <div class="panel"><small>{{ t('Normal','طبيعية') }}</small><strong data-level="normal">{{ fleet().length - alerts().length }}</strong></div>
+    <div class="panel"><small>{{ t('Need attention','تحتاج متابعة') }}</small><strong data-level="medium">{{ alerts().length }}</strong></div>
+  </div>
+  <div class="section-title">
+    <h2>{{ t('Fleet at a glance','الشاحنات') }}</h2>
+    <div class="filters">
+      <button [attr.aria-pressed]="!filter()" (click)="filter.set(null)">{{ t('All','الكل') }}</button>
+      @for (level of scales; track level) {
+        <button [attr.data-level]="level" [attr.aria-pressed]="filter() === level" (click)="filter.set(level)">
+          <span class="dot"></span>{{ label(levels[level]) }}
+        </button>
+      }
+    </div>
+  </div>
+  <div class="grid trucks">
+    @for (truck of filtered(); track truck.id) {
+      <a class="panel truck" [attr.data-level]="truck.level" routerLink="/workspace/monitoring/live" [queryParams]="{truck: truck.id}">
+        <div class="line"><bdi>{{ truck.id }}</bdi><span class="badge">{{ label(levels[truck.level]) }}</span></div>
+        <b>{{ label(truck.material) }}</b><small>{{ label(truck.route) }}</small>
+        <div class="bar"><div [style.width.%]="percentage(truck.temperature,truck.limit)"></div></div>
+        <small><bdi>{{ truck.temperature.toFixed(1) }} °C</bdi> · {{ t('Limit','الحد') }} <bdi>{{ truck.limit }} °C</bdi></small>
+      </a>
+    }
+  </div>
+} @else if (view === 'live') {
+  <p class="help">{{ t('Updates every 2 seconds. Gas shows a relative signal, not a measured concentration.', 'تحديث كل ثانيتين. إشارة الغاز نسبية ولا تمثّل تركيز الغاز.') }}</p>
+  <div class="section-title">
+    <h2>{{ selected() ? selected()!.id : t('Highest priority first','الأعلى أولوية أولًا') }}</h2>
+    @if (selected()) {
+      <a class="btn btn-outline btn-sm" routerLink="/workspace/monitoring/live">{{ t('Back to monitoring','العودة للمراقبة') }}</a>
+    } @else {
+      <button class="btn btn-outline btn-sm" (click)="all.set(!all())">{{ all() ? t('Show top 4','عرض أول 4') : t('Show all 8','عرض الكل (8)') }}</button>
+    }
+  </div>
+  <div class="grid readings">
+    @for (truck of visible(); track truck.id) {
+      <section class="panel" [attr.data-level]="truck.level">
+        <div class="line"><h3><bdi>{{ truck.id }}</bdi> · {{ label(truck.material) }}</h3><span class="badge">{{ label(levels[truck.level]) }}</span></div>
+        <small><bdi>UN {{ truck.un }}</bdi> · {{ label(truck.route) }}</small>
+        <div class="gauges">
+          @for (g of [
+            {name: t('Temperature','الحرارة'), value: truck.temperature.toFixed(1), unit: '°C', percent: percentage(truck.temperature,truck.limit)},
+            {name: t('Gas signal','إشارة الغاز'), value: truck.gas, unit: '%', percent: truck.gas},
+            {name: t('Cargo safety','سلامة الحمولة'), value: truck.safety, unit: '%', percent: truck.safety}
+          ]; track g.name) {
+            <div class="gauge">
+              <svg viewBox="0 0 110 56" aria-hidden="true">
+                <path d="M6 55a49 49 0 0 1 98 0" pathLength="100"/>
+                <path d="M6 55a49 49 0 0 1 98 0" pathLength="100" stroke-dasharray="100" [attr.stroke-dashoffset]="100 - g.percent"/>
+              </svg>
+              <strong dir="ltr">{{ g.value }}<small> {{ g.unit }}</small></strong>
+              <small>{{ g.name }}</small>
+            </div>
+          }
+        </div>
+        <div class="note">{{ label(truck.observation) }} <b>{{ label(truck.followUp) }}</b></div>
+        <footer><span>{{ truck.speed }} {{ t('km/h','كم/س') }}</span><span>{{ t('ETA','الوصول خلال') }} {{ truck.eta }} {{ t('min','د') }}</span><span>{{ t('Limit','الحد') }} <bdi>{{ truck.limit }} °C</bdi></span></footer>
+      </section>
+    }
+  </div>
+} @else if (view === 'risk') {
+  <p class="help">{{ t('Illustrative forecasts. No model is running on these readings.', 'توقّعات توضيحية بمحاكاة. لا تُحلّل هذه القراءات بواسطة نموذج فعلي.') }}</p>
+  <h2>{{ t('Highest-risk trucks','الشاحنات الأعلى خطورة') }}</h2>
+  <div class="grid three">
+    @for (truck of predictions(); track truck.id) {
+      <a class="panel prediction" [attr.data-level]="truck.level" routerLink="/workspace/monitoring/live" [queryParams]="{truck: truck.id}">
+        <div class="line"><h3><bdi>{{ truck.id }}</bdi> · {{ label(truck.material) }}</h3><span class="badge">{{ label(levels[truck.level]) }}</span></div>
+        <small>{{ t('Risk score','مؤشر الخطر') }}</small><strong dir="ltr">{{ truck.risk }}%</strong>
+        @if (truck.timeToLimit; as estimate) {
+          <small>{{ t('Time to temperature limit','بلوغ حد الحرارة') }} · {{ label(estimate) }}</small>
+        }
+        <div class="note">{{ label(truck.observation) }}</div>
+      </a>
+    }
+  </div>
+  <h2>{{ t('Risk over the next 60 minutes','توقّع المخاطر خلال 60 دقيقة') }}</h2>
+  <section class="panel chart">
+    <div class="plot" dir="ltr">
+      @for (y of [100,75,50,25,0]; track y) {
+        <div class="gridline" [class.threshold]="y===75" [style.top.%]="100-y"><span>{{ y }}%</span></div>
+      }
+      <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+        @for (truck of predictions(); track truck.id) {
+          <polyline [attr.data-level]="truck.level" [attr.points]="line(truck)" vector-effect="non-scaling-stroke" />
+        }
+      </svg>
+      <div class="cursor" [style.left.%]="focusIndex()*25"></div>
+      @for (minute of minutes; track minute; let i = $index) {
+        <button [style.left.%]="i*25" [attr.aria-pressed]="focusIndex()===i" (click)="focusIndex.set(i)">
+          {{ i ? '+' + minute : t('Now','الآن') }}
+        </button>
+      }
+    </div>
+    <div class="legend" aria-live="polite">
+      @for (truck of predictions(); track truck.id) {
+        <span [attr.data-level]="truck.level"><span class="dot"></span><bdi>{{ truck.id }}</bdi> · {{ label(truck.material) }} <bdi>{{ focusIndex() ? truck.forecast[focusIndex()-1] : truck.risk }}%</bdi></span>
+      }
+    </div>
+  </section>
+  <h2>{{ t('Suggested follow-up','المتابعة المقترحة') }}</h2>
+  @for (truck of predictions(); track truck.id) {
+    <p class="note" [attr.data-level]="truck.level"><bdi>{{ truck.id }}</bdi> · {{ label(truck.followUp) }}</p>
+  }
+} @else {
+  <p class="help">{{ t('Simulated alerts only. No messages are sent.', 'تنبيهات محاكاة فقط. لم تُرسل أي رسائل إلى الجهات المعروضة.') }}</p>
+  <h2>{{ t('How an alert travels','مسار التنبيه') }}</h2>
+  <ol class="steps">
+    @for (stage of stages; track $index) { <li><b>{{ $index + 1 }}</b>{{ label(stage) }}</li> }
+  </ol>
+  <h2>{{ t('Recipients by severity','المستلمون حسب مستوى التنبيه') }}</h2>
+  <div class="grid three">
+    @for (level of scales.slice(1); track level) {
+      <div class="panel" [attr.data-level]="level">
+        <span class="badge">{{ label(levels[level]) }}</span>
+        <footer>@for (who of recipients[level]; track $index) { <span>{{ label(who) }}</span> }</footer>
+      </div>
+    }
+  </div>
+  <h2>{{ t('Latest alerts · Oman time','آخر التنبيهات بتوقيت عُمان') }}</h2>
+  <div class="grid">
+    @for (truck of alerts(); track truck.id) {
+      <a class="panel alert-row" [attr.data-level]="truck.level" routerLink="/workspace/monitoring/live" [queryParams]="{truck: truck.id}">
+        <div class="line"><h3><bdi>{{ truck.id }}</bdi> · {{ label(truck.material) }} · <bdi>UN {{ truck.un }}</bdi></h3><span class="badge">{{ label(levels[truck.level]) }}</span></div>
+        <small>{{ label(truck.route) }} · <bdi>{{ truck.alertTime }}</bdi></small>
+        <p>{{ label(truck.observation) }}</p>
+        <footer>{{ t('Recipients','المستلمون') }} @for (who of recipients[truck.level]; track $index) { <span>{{ label(who) }}</span> }</footer>
+      </a>
+    }
+  </div>
+}

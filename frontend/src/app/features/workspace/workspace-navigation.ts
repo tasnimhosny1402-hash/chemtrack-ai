@@ -1,6 +1,14 @@
 import { reportPages } from '../workspace-reports/report-config';
 import type { Identity } from './workspace-api';
 
+export const demoPermission = 'fleet.demo.view';
+export const monitoringPages = {
+  overview: { path: 'monitoring', icon: 'dashboard', en: 'Fleet overview', ar: 'نظرة عامة على الأسطول', permission: demoPermission },
+  live: { path: 'monitoring/live', icon: 'gauge', en: 'Live monitoring', ar: 'المراقبة المباشرة', permission: demoPermission },
+  risk: { path: 'monitoring/risk', icon: 'chart', en: 'AI risk prediction', ar: 'توقّع المخاطر', permission: demoPermission },
+  alerts: { path: 'monitoring/alerts', icon: 'bell', en: 'Alerts', ar: 'التنبيهات', permission: demoPermission },
+} as const;
+
 export const pages = {
   accounts: { path: 'accounts', icon: 'users', en: 'Accounts', ar: 'الحسابات', permission: 'access.manage' },
   organizations: {
@@ -74,7 +82,7 @@ export const pages = {
 const driversPage = { ...pages.team, en: 'Drivers', ar: 'السائقون' } as const;
 
 export function navigationFor(user: Identity) {
-  return [...Object.values(pages), ...Object.values(reportPages)].filter(
+  return [...Object.values(pages), ...Object.values(reportPages), ...Object.values(monitoringPages)].filter(
     (page) => !page.permission || user.permissions.includes(page.permission),
   ).map(page => page === pages.team && user.roles.includes('transport') ? driversPage : page);
 }

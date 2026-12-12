@@ -5,7 +5,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { IconComponent } from '../../shared/presentation';
 import { SignInComponent } from './sign-in.component';
 import { WorkspacePage } from './workspace-page';
-import { navigationFor } from './workspace-navigation';
+import { demoPermission, navigationFor } from './workspace-navigation';
 import { sessionChangeKey } from './workspace-api';
 import { roleName } from './labels';
 
@@ -26,7 +26,8 @@ export class WorkspaceComponent extends WorkspacePage {
   readonly groups = computed(() => {
     const links = this.links();
     return [
-      { en: 'Workspace', ar: 'مساحة العمل', links: links.filter((link) => link.permission) },
+      { en: 'Workspace', ar: 'مساحة العمل', links: links.filter((link) => link.permission && link.permission !== demoPermission) },
+      { en: 'Fleet simulation', ar: 'محاكاة الأسطول', links: links.filter((link) => link.permission === demoPermission) },
       { en: 'My account', ar: 'حسابي', links: links.filter((link) => !link.permission) },
     ].filter((group) => group.links.length);
   });

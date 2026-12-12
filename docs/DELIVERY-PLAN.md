@@ -131,3 +131,7 @@ Change the role catalog in `backend/app/access/catalog.py`. Add server-side perm
 ```sh
 (cd backend && python3 -m app.access.catalog) > docs/ACCESS-MATRIX.md
 ```
+
+## Next delivery milestones
+
+See the [Arabic roadmap](ROADMAP-AR.md) for the monitoring pilot, police roles, driver compliance, feedback and device integration.

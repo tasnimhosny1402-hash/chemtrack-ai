@@ -16,7 +16,7 @@ import { EnvironmentalQueuePage, EnvironmentalCasePage } from '../environmental-
 import { IncidentSheetPage } from '../trip-incidents/incident-sheet';
 import { SafetyAreasPage } from '../trip-incidents/safety-areas';
 import { WorkspaceSession } from './workspace-session';
-import { navigationFor, pages } from './workspace-navigation';
+import { monitoringPages, navigationFor, pages } from './workspace-navigation';
 import { InboundDetailPage, InboundListPage } from '../receiving/inbound.component';
 import { WarehouseAssignmentsPage } from '../receiving/warehouse-assignments.component';
 import { DeliveryListPage, DeliveryDetailPage } from '../final-delivery/delivery.component';
@@ -133,6 +133,10 @@ const routes: Routes = [
       page(pages.incidents, IncidentDetailPage, 'incidents/:id'),
       ...Object.entries(reportPages).map(([reportKind, config]) => ({
         ...page(config, WorkspaceReportPage), data: { permission: config.permission, reportKind },
+      })),
+      ...Object.entries(monitoringPages).map(([view, config]) => ({
+        path: config.path, canActivate: [authorize], data: { permission: config.permission, view },
+        loadComponent: () => import('../fleet-monitoring/monitoring-page').then(m => m.MonitoringPage),
       })),
       page(pages.team, TeamListPage),
       page(pages.team, NewTeamMemberPage, 'team/new'),
