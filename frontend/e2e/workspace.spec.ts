@@ -276,7 +276,32 @@ test('administration, role catalog and persistent importer sign-in work in both 
   await page.setViewportSize({ width: 375, height: 800 });
   await expect(page.getByRole('row').filter({ has: link(number) }).locator('.mobile-facts')).toBeVisible();
   await link(number).click();
-  await page.getByRole('button', { name: 'بدء الرحلة' }).click();
+  const start = page.getByRole('button', { name: 'بدء الرحلة' });
+  const checklist = page.getByRole('group', {name:/فحص قبل الانطلاق/});
+  const boxes = checklist.getByRole('checkbox');
+  await expect(boxes).toHaveCount(4);
+  for (let i=0; i<4; i++) {
+    await expect(start).toBeDisabled();
+    await boxes.nth(i).check();
+  }
+  await expect(start).toBeEnabled();
+  await boxes.first().uncheck();
+  await expect(start).toBeDisabled();
+  await boxes.first().check();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+  await expect(start).toBeEnabled();
+  if (process.env.CT_VISUAL) await page.screenshot({path:'output/playwright/predeparture-ar.png',fullPage:true,animations:'disabled'});
+  await page.getByRole('button', {name:'English',exact:true}).click();
+  await expect(page.getByRole('button',{name:'Start trip'})).toBeEnabled();
+  await expect(page.getByText('I checked the vehicle')).toBeVisible();
+  await page.setViewportSize({width:1366,height:820});
+  await page.getByRole('combobox',{name:'Appearance'}).selectOption('dark');
+  if (process.env.CT_VISUAL) await page.screenshot({path:'output/playwright/predeparture-en.png',animations:'disabled'});
+  await page.setViewportSize({width:375,height:800});
+  await page.getByRole('button', {name:'العربية',exact:true}).click();
+  await start.click();
+  await expect(page.locator('.event-list summary')).toContainText('4/4');
+  await expect(checklist).toHaveCount(0);
   await page.getByRole('combobox', { name: 'المظهر' }).selectOption('dark');
   expect(await page.locator('html').evaluate(root => root.scrollWidth <= root.clientWidth)).toBe(true);
   const input = (await page.getByLabel('اسم نقطة المرور').boundingBox())!;
@@ -412,6 +437,10 @@ test('administration, role catalog and persistent importer sign-in work in both 
   await switchAccount('user-transport', password!);
   await link(number).click();
   await expect(page.getByText('تم الاستلام في المستودع', { exact: true })).toBeVisible();
+  await expect(page.locator('.event-list summary')).toHaveCount(1);
+  await page.locator('.event-list summary').click();
+  await expect(page.locator('.event-list details span')).toHaveCount(4);
+  await expect(page.locator('.event-list input')).toHaveCount(0);
   await switchAccount(username, userPassword);
   await expect(page.getByRole('cell', { name: 'معتمدة جمركيًا' })).toBeVisible();
   await expect(link('تصاريح النقل')).toHaveCount(0);

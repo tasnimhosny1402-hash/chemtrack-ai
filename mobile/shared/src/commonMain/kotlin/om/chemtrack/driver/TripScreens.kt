@@ -1,6 +1,7 @@
 package om.chemtrack.driver
 
 import androidx.compose.foundation.layout.*
+import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
@@ -74,6 +75,7 @@ private fun omanTime(time: String) = (Instant.parse(time) + 4.hours).toString().
             FactRow(t("السائق", "Driver"), if (ar) trip.driver_ar else trip.driver_en)
             FactRow(t("المركبة", "Vehicle"), if (ar) trip.vehicleAr else trip.vehicleEn)
             FactRow(t("تصريح النقل", "Transport permit"), trip.permit_number)
+            (if (ar) trip.material_ar else trip.material_en)?.let { FactRow(t("المادة", "Material"), it) }
         }
     }
     if (trip.status == "assigned") {
@@ -99,9 +101,8 @@ private fun omanTime(time: String) = (Instant.parse(time) + 4.hours).toString().
                 }, style = MaterialTheme.typography.bodyMedium)
             }
         }
-        Button({ scope.launch { state.advance("started") } }, Modifier.fillMaxWidth(),
-            enabled = !state.busy && issues.isEmpty()) {
-            ActionText(Res.drawable.ic_play, t("بدء الرحلة", "Start trip"))
+        if (issues.isEmpty()) DeparturePanel(trip, t, state.busy) { checklist ->
+            scope.launch { state.advance("started", checklist = checklist) }
         }
     }
     if (trip.status == "started") {
@@ -160,6 +161,7 @@ private fun omanTime(time: String) = (Instant.parse(time) + 4.hours).toString().
                     fontWeight = FontWeight.SemiBold)
                 Text(omanTime(event.recorded_at) + t(" بتوقيت عُمان", " Oman time"), style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant)
+                event.checklist?.let { DepartureSummary(it, t) }
                 if (event.latitude != null) Text("${event.latitude}, ${event.longitude}", style = MaterialTheme.typography.labelMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
@@ -182,6 +184,7 @@ private fun omanTime(time: String) = (Instant.parse(time) + 4.hours).toString().
 
 @Composable internal fun CheckpointScreen(state: DriverState, trip: Trip, ar: Boolean, dark: Boolean, localPilot: Boolean, t: Words, done: () -> Unit) {
     val scope = rememberCoroutineScope()
+    val focus = LocalFocusManager.current
     var name by remember { mutableStateOf("") }
     var pick by remember { mutableStateOf<Pick?>(null) }
     var picking by remember { mutableStateOf(false) }
@@ -205,17 +208,18 @@ private fun omanTime(time: String) = (Instant.parse(time) + 4.hours).toString().
             TextButton({ picking = true }) { Text(t("اختيار الموقع", "Choose location")) }
             if (pick != null) TextButton({ pick = null }) { Text(t("إزالة الموقع", "Remove location")) }
         }
-        Button({ scope.launch { state.advance("checkpoint", name.trim(), pick?.point); if (state.notice == Notice.Saved) done() } },
+        Button({ focus.clearFocus(); scope.launch { state.advance("checkpoint", name.trim(), pick?.point); if (state.notice == Notice.Saved) done() } },
             enabled = !state.busy && name.isNotBlank()) { Text(t("حفظ نقطة المرور", "Save checkpoint")) }
     }
 }
 
 @Composable internal fun IncidentScreen(state: DriverState, t: Words, done: () -> Unit) {
     val scope = rememberCoroutineScope()
+    val focus = LocalFocusManager.current
     var text by remember { mutableStateOf("") }
     Panel {
         Text(t("إبلاغ عن حادث", "Report an incident"), style = MaterialTheme.typography.titleLarge)
         OutlinedTextField(text, { if (it.length <= 1000) text = it }, Modifier.fillMaxWidth(), minLines = 3, label = { Text(t("وصف الحادث", "Incident description")) })
-        Button({ scope.launch { state.report(text.trim()); if (state.notice == Notice.Saved) done() } }, enabled = !state.busy && text.isNotBlank()) { Text(t("إرسال البلاغ", "Send report")) }
+        Button({ focus.clearFocus(); scope.launch { state.report(text.trim()); if (state.notice == Notice.Saved) done() } }, enabled = !state.busy && text.isNotBlank()) { Text(t("إرسال البلاغ", "Send report")) }
     }
 }

@@ -71,10 +71,11 @@ internal class DriverState(private val origin: String) {
         trips = trips.map { if (it.id == id) updated else it }
     }
 
-    suspend fun advance(kind: String, name: String? = null, location: Location? = null) = perform {
+    suspend fun advance(kind: String, name: String? = null, location: Location? = null,
+                        checklist: DepartureChecklist? = null) = perform {
         val trip = checkNotNull(selected)
         try {
-            api.progress(trip, kind, name, location)
+            api.progress(trip, kind, name, location, checklist)
         } catch (e: ApiFailure) {
             if (kind == "started" && e.status == 409) reloadTrip(trip.id)
             throw e

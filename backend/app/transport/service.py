@@ -1,4 +1,5 @@
 from fastapi import HTTPException
+from psycopg.types.json import Jsonb
 
 from ..access.identity import record_event
 from . import eligibility
@@ -60,7 +61,7 @@ def records(db, user, *, fleet, shipment_id=None):
         row["checks"] = eligibility.check(db, shipment_id, user.organization_id,
                                           account_id=assigned["driver_account_id"])
     row["events"] = db.execute(
-        """SELECT kind,checkpoint,latitude,longitude,recorded_at FROM trip_events
+        """SELECT kind,checkpoint,latitude,longitude,checklist,recorded_at FROM trip_events
                                 WHERE shipment_id=%s ORDER BY version""",
         (shipment_id,),
     ).fetchall()
@@ -69,10 +70,11 @@ def records(db, user, *, fleet, shipment_id=None):
 
 def log(db, user, shipment_id, version, kind, checkpoint=None, details=None, location=None):
     db.execute(
-        """INSERT INTO trip_events(shipment_id,version,kind,checkpoint,actor_id,latitude,longitude)
-           VALUES (%s,%s,%s,%s,%s,%s,%s)""",
+        """INSERT INTO trip_events(shipment_id,version,kind,checkpoint,actor_id,latitude,longitude,checklist)
+           VALUES (%s,%s,%s,%s,%s,%s,%s,%s)""",
         (shipment_id, version, kind, checkpoint, user.id,
-         location.latitude if location else None, location.longitude if location else None),
+         location.latitude if location else None, location.longitude if location else None,
+         Jsonb(details["checklist"]) if details and "checklist" in details else None),
     )
     record_event(
         db,
@@ -142,12 +144,14 @@ def progress(db, user, shipment_id, data):
     ).fetchone()
     if not trip:
         raise HTTPException(404, "Trip not found")
+    checklist = data.checklist.model_dump() if data.checklist else None
     if data.version != trip["version"]:
         previous = db.execute(
-            """SELECT kind,checkpoint,latitude,longitude FROM trip_events WHERE shipment_id=%s AND version=%s""",
+            """SELECT kind,checkpoint,latitude,longitude,checklist FROM trip_events WHERE shipment_id=%s AND version=%s""",
             (shipment_id, data.version + 1),
         ).fetchone()
-        expected = {"kind": data.kind, "checkpoint": data.checkpoint, "latitude": None, "longitude": None}
+        expected = {"kind": data.kind, "checkpoint": data.checkpoint, "latitude": None, "longitude": None,
+                    "checklist": checklist}
         if data.location:
             expected.update(data.location.model_dump())
         if previous == expected:
@@ -158,6 +162,7 @@ def progress(db, user, shipment_id, data):
         raise HTTPException(409, "Action unavailable for this trip status")
     details = {}
     if data.kind == "started":
+        details["checklist"] = checklist
         details["credential_version"] = eligibility.check(
             db, shipment_id, user.organization_id, account_id=user.id, enforce=True,
         )
