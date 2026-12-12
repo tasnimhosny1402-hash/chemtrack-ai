@@ -21,7 +21,6 @@ const kinds: Record<string, [string, string]> = {
   environment: ['Environmental authority', 'جهة بيئية'],
   safety: ['Emergency response', 'جهة استجابة للطوارئ'],
 };
-export const workspaceRoles = Object.keys(roles);
 export const roleName = (key: string, arabic: boolean) => roles[key]?.[arabic ? 1 : 0] ?? key;
 export const kindName = (key: string, arabic: boolean) => kinds[key]?.[arabic ? 1 : 0] ?? key;
 export const featureArabic: Record<string, string> = {

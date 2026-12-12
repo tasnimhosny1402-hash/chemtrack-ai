@@ -25,7 +25,7 @@ def verify_transport(admin, public, clients, shipment, draft, password, sql):
             },
         )
         client = type(public)(public.base)
-        client.login(username, password)
+        client.login(username, password, role)
         return client, record["id"]
 
     driver, driver_id = account("trip-driver", "driver", org)
@@ -62,9 +62,9 @@ def verify_transport(admin, public, clients, shipment, draft, password, sql):
             "password": password, "team_manager": True,
         })
     manager = type(public)(public.base)
-    manager.login("credential-manager", password)
+    manager.login("credential-manager", password, "transport")
     foreign = type(public)(public.base)
-    foreign.login("foreign-manager", password)
+    foreign.login("foreign-manager", password, "transport")
     foreign.call("GET", path, 404)
     data = {"driver_id": "DRV-2041", "version": 0, "license_number": "TEST-PRIVATE",
             "license_expiry": "2099-01-01", "eligibility_expiry": "2099-01-01", "material_ids": ["CHM-008"]}
@@ -96,7 +96,7 @@ def verify_transport(admin, public, clients, shipment, draft, password, sql):
     assert "TEST-PRIVATE" not in sql("SELECT details FROM access_events WHERE action='team.driver_credentials_approved'")
     # Both requests observe the same assignment even when the first transaction is in flight.
     second = type(public)(public.base)
-    second.login("user-transport", password)
+    second.login("user-transport", password, "transport")
     with ThreadPoolExecutor(max_workers=2) as pool:
         list(pool.map(lambda c: c.call("POST", fleet_path + "/assign", 204), [fleet, second]))
     assert driver.call("GET", "transport/trips")[0]["id"] == shipment["id"]
@@ -177,7 +177,7 @@ def verify_transport(admin, public, clients, shipment, draft, password, sql):
     peer.call("POST", events, 404, stop)
     fleet.call("POST", events, 403, stop)
     retry = type(public)(public.base)
-    retry.login("trip-driver", password)
+    retry.login("trip-driver", password, "driver")
     with ThreadPoolExecutor(max_workers=2) as pool:
         list(pool.map(lambda client: client.call("POST", events, 204, stop), [driver, retry]))
     driver.call("POST", events, 409, {**stop, "stop_reason": "different"})

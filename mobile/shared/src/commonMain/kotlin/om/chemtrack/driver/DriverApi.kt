@@ -62,7 +62,7 @@ internal class DriverApi(private val origin: String) {
         checked(client.post("$origin/api/auth/login") {
             header("X-ChemTrack-Request", "1")
             contentType(ContentType.Application.Json)
-            setBody(json.encodeToString(mapOf("username" to username, "password" to password)))
+            setBody(json.encodeToString(mapOf("role" to "driver", "username" to username, "password" to password)))
         })
     }
 

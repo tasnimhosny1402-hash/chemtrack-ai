@@ -23,12 +23,18 @@
         <p class="feedback success" role="status">{{ message() }}</p>
       }
       <div class="fld">
-        <select [attr.aria-label]="t('Role', 'الدور')">
+        <select name="role" required [disabled]="!roles().length" [attr.aria-label]="t('Role', 'الدور')">
           <option value="">{{ t('Choose a role', 'اختر دورا') }}</option>
-          @for (role of roles; track role) {
+          @for (role of roles(); track role) {
             <option [value]="role">{{ roleName(role, ar()) }}</option>
           }
         </select>
+        @if (rolesFailed()) {
+          <div role="alert" class="feedback error">
+            {{ t('Could not load roles.', 'تعذّر تحميل الأدوار.') }}
+            <button type="button" class="btn" (click)="loadRoles()">{{ t('Retry', 'إعادة المحاولة') }}</button>
+          </div>
+        }
       </div>
       <div class="fld">
         <label for="sign-in-user">{{ t('Username', 'اسم المستخدم') }}</label>
@@ -44,7 +50,7 @@
           </button>
         </div>
       </div>
-      <button class="btn btn-primary submit" type="submit" [disabled]="busy()">
+      <button class="btn btn-primary submit" type="submit" [disabled]="busy() || !roles().length">
         {{ busy() ? t('Signing in…', 'جارٍ تسجيل الدخول…') : t('Sign in', 'تسجيل الدخول') }}
       </button>
       <p class="access-help">{{ t('Need access? Contact your workspace administrator.', 'للحصول على حساب، تواصل مع مسؤول مساحة العمل.') }}</p>

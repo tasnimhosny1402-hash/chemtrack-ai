@@ -7,6 +7,12 @@ export interface FeatureAccess {
   planned: string[];
 }
 
+export interface LoginCredentials {
+  role: string;
+  username: string;
+  password: string;
+}
+
 export interface Identity {
   id: string;
   username: string;
@@ -89,7 +95,8 @@ async function changeSession(path: string, body?: unknown): Promise<void> {
 
 export const workspaceApi = {
   me: () => request<Identity>('me'),
-  login: (username: string, password: string) => changeSession('auth/login', { username, password }),
+  loginRoles: () => request<string[]>('auth/roles'),
+  login: (credentials: LoginCredentials) => changeSession('auth/login', credentials),
   logout: () => changeSession('auth/logout'),
   password: (current_password: string, new_password: string) =>
     changeSession('auth/password', { current_password, new_password }),

@@ -56,8 +56,8 @@ class Client:
             body = response.read()
             return json.loads(body) if body else None
 
-    def login(self, username, password):
-        self.call("POST", "auth/login", 204, {"username": username, "password": password})
+    def login(self, username, password, role):
+        self.call("POST", "auth/login", 204, {"username": username, "password": password, "role": role})
 
 
 def wait_ready(client):
@@ -112,11 +112,19 @@ def verify():
         )
         public.call("GET", "me", 401)
         public.call("POST", "shipments", 401, {"reference": "sample"})
-        public.call("POST", "auth/login", 403, {"username": "test-admin", "password": password}, header=False)
-        admin.login("test-admin", password)
+        public.call("POST", "auth/login", 403, {"username": "test-admin", "password": password, "role": "admin"}, header=False)
+        credentials = {"username": "test-admin", "password": password}
+        public.call("POST", "auth/login", 422, credentials)
+        public.call("POST", "auth/login", 422, {**credentials, "role": "unknown"})
+        public.call("POST", "auth/login", 401, {**credentials, "role": "driver"})
+        public.call("GET", "me", 401)
+        admin.login("test-admin", password, "admin")
         directory = admin.call("GET", "admin/directory")
         public.call("GET", "admin/directory", 401)
-        assert len({f["role"] for f in directory["features"]}) == 10
+        roles = public.call("GET", "auth/roles")
+        assignable = set().union(*directory["allowed_roles"].values())
+        assert len(roles) == len(assignable) == 10
+        assert set(roles) == assignable == {f["role"] for f in directory["features"]}
         assert len({f["key"] for f in directory["features"]}) == 20
         admin.call("GET", "shipments", 403)
         original_admin = admin.call("GET", "me")
@@ -143,7 +151,7 @@ def verify():
             data = {"username": login, "roles": [role], "password": password, "organization_id": org["id"]}
             account = admin.call("POST", "admin/accounts", 201, data)
             client = Client(base)
-            client.login(login, password)
+            client.login(login, password, role)
             identity = client.call("GET", "me")
             assert identity["organization_id"] == org["id"] and identity["roles"] == [role]
             assert "features" not in identity
@@ -192,7 +200,7 @@ def verify():
             "SELECT actor_id || '/' || organization_id || '/' || target_id FROM access_events WHERE action='shipment.draft_created'"
         ) == "/".join([uid, org_id, draft["id"]])
         peer = Client(base)
-        peer.login("user-owner", password)
+        peer.login("user-owner", password, "owner")
         registered = verify_registration(
             admin, owner, peer, second, public, clients["driver"][0], org_id, sql
         )
@@ -228,9 +236,9 @@ def verify():
         verify_team(admin, public, clients, password, sql)
         admin.call("PATCH", "admin/accounts/" + uid, 204, {"roles": ["owner"], "active": False})
         owner.call("GET", path, 401)
-        owner.call("POST", "auth/login", 401, {"username": "user-owner", "password": password})
+        owner.call("POST", "auth/login", 401, {"username": "user-owner", "password": password, "role": "owner"})
         admin.call("PATCH", "admin/accounts/" + uid, 204, {"roles": ["owner"], "active": True})
-        owner.login("user-owner", password)
+        owner.login("user-owner", password, "owner")
         driver, driver_id, _ = clients["driver"]
         admin.call("PATCH", "admin/accounts/" + driver_id, 204, {"roles": ["transport"], "active": True})
         assert (
@@ -240,19 +248,21 @@ def verify():
             == "transport"
         )
         driver.call("GET", "me", 401)
-        driver.login("user-driver", password)
+        driver.call("POST", "auth/login", 401, {"username": "user-driver", "password": password, "role": "driver"})
+        driver.call("GET", "me", 401)
+        driver.login("user-driver", password, "transport")
         assert driver.call("GET", "me")["roles"] == ["transport"]
         extra = Client(base)
-        extra.login("user-owner", password)
+        extra.login("user-owner", password, "owner")
         new_password = secrets.token_urlsafe(24)
         owner.call("POST", "auth/password", 204, {"current_password": password, "new_password": new_password})
         extra.call("GET", path, 401)
-        owner.login("user-owner", new_password)
+        owner.login("user-owner", new_password, "owner")
         owner.call("POST", "auth/logout", 204)
         owner.call("GET", path, 401)
         for _ in range(12):
-            public.call("POST", "auth/login", 401, {"username": "missing-user", "password": "incorrect"})
-        public.call("POST", "auth/login", 429, {"username": "missing-user", "password": "incorrect"})
+            public.call("POST", "auth/login", 401, {"username": "missing-user", "password": "incorrect", "role": "driver"})
+        public.call("POST", "auth/login", 429, {"username": "missing-user", "password": "incorrect", "role": "driver"})
         print(
             "Passed: all ten roles, anonymous access, organization isolation, grants, revocation, audit and restart.",
             flush=True,

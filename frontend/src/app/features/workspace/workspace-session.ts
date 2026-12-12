@@ -1,7 +1,7 @@
 import { applyLanguage, readLanguage } from '../../shared/language-preference';
 import { Injectable, computed, inject, signal } from '@angular/core';
 import { Router } from '@angular/router';
-import { ApiError, type Directory, type Identity, submitted, workspaceApi } from './workspace-api';
+import { ApiError, type Directory, type Identity, type LoginCredentials, submitted, workspaceApi } from './workspace-api';
 
 @Injectable({ providedIn: 'root' })
 export class WorkspaceSession {
@@ -56,7 +56,7 @@ export class WorkspaceSession {
       this.errorCopy.set(
         expired
           ? ['Session ended. Sign in again.', 'انتهت الجلسة. سجّل الدخول مجددًا.']
-          : ['Invalid username or password.', 'اسم المستخدم أو كلمة المرور غير صحيحة.'],
+          : ['Check your role, username and password.', 'تحقّق من الدور واسم المستخدم وكلمة المرور.'],
       );
     } else if (e instanceof ApiError && e.status === 429 && !this.user()) {
       this.errorCopy.set([
@@ -88,9 +88,9 @@ export class WorkspaceSession {
       this.busy.set(false);
     }
   }
-  login({ username, password }: { username: string; password: string }) {
+  login(credentials: LoginCredentials) {
     return this.run(async () => {
-      await workspaceApi.login(username, password);
+      await workspaceApi.login(credentials);
       await this.load();
       const destination = this.router.url === '/workspace/tour' ? '/workspace/tour' : this.requestedUrl || '/workspace';
       this.requestedUrl = '';

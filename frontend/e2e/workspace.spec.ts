@@ -40,8 +40,28 @@ test('administration, role catalog and persistent importer sign-in work in both 
   const userPassword = randomBytes(24).toString('hex');
   await page.goto('/');
   await page.getByRole('link', { name: 'Sign in' }).click();
+  const role = page.getByLabel('Role', { exact: true });
+  const options = async (select: Locator) => {
+    await expect(select).toBeEnabled();
+    return select.locator('option').evaluateAll(nodes => nodes
+      .map(node => [(node as HTMLOptionElement).value, node.textContent!.trim()])
+      .filter(([value]) => value).sort());
+  };
+  await expect(role).toHaveValue('');
+  const englishRoles = await options(role);
+  await page.getByRole('button', { name: 'العربية', exact: true }).click();
+  const arabicRoles = await options(page.getByLabel('الدور', { exact: true }));
+  await page.getByRole('button', { name: 'English', exact: true }).click();
   await page.getByLabel('Username', { exact: true }).fill(admin!);
   await page.getByLabel('Password', { exact: true }).fill(password!);
+  await page.getByRole('button', { name: 'Sign in', exact: true }).click();
+  await expect(role).toBeFocused();
+  expect(await role.evaluate((el: HTMLSelectElement) => el.validity.valueMissing)).toBe(true);
+  await role.selectOption('driver');
+  await page.getByRole('button', { name: 'Sign in', exact: true }).click();
+  await expect(page.getByRole('alert')).toContainText('Check your role');
+  expect((await page.request.get('/api/me')).status()).toBe(401);
+  await role.selectOption('admin');
   await page.getByRole('button', { name: 'Sign in', exact: true }).click();
   const link = (name: string) => page.getByRole('link', { name, exact: true });
   await expect(page).toHaveURL(/workspace\/accounts$/);
@@ -54,6 +74,10 @@ test('administration, role catalog and persistent importer sign-in work in both 
   await expect(page).toHaveURL(/workspace\/accounts$/);
   await expect(link('My Shipments')).toHaveCount(0);
   await link('Permissions').click();
+  expect(await options(page.getByLabel('View permissions by role'))).toEqual(englishRoles);
+  await page.getByRole('button', { name: 'العربية', exact: true }).click();
+  expect(await options(page.getByLabel('عرض الصلاحيات حسب الدور'))).toEqual(arabicRoles);
+  await page.getByRole('button', { name: 'English', exact: true }).click();
   await page.getByLabel('View permissions by role').selectOption('customs');
   await expect(page.getByRole('cell', { name: /Issue permit/ })).toBeVisible();
   await link('Warehouse Links').click();
@@ -109,6 +133,7 @@ test('administration, role catalog and persistent importer sign-in work in both 
   await expect(page.getByText(username, { exact: true })).toBeVisible();
   await page.getByRole('button', { name: 'Sign out' }).click();
   await expect(page.getByRole('heading', { name: 'Sign in', exact: true })).toBeVisible();
+  await page.getByLabel('Role', { exact: true }).selectOption('owner');
   await page.getByLabel('Username', { exact: true }).fill(username);
   await page.getByLabel('Password', { exact: true }).fill(userPassword);
   await page.getByRole('button', { name: 'Sign in', exact: true }).click();
@@ -177,6 +202,7 @@ test('administration, role catalog and persistent importer sign-in work in both 
   await expect(page.getByRole('heading', { name: 'الصلاحيات', exact: true })).toHaveCount(0);
   await page.getByRole('button', { name: 'تسجيل الخروج' }).click();
   await expect(page.getByRole('button', { name: 'تسجيل الدخول' })).toBeVisible();
+  await page.getByLabel('الدور', { exact: true }).selectOption('customs');
   await page.getByLabel('اسم المستخدم', { exact: true }).fill('user-customs');
   await page.getByLabel('كلمة المرور', { exact: true }).fill(password!);
   await page.getByRole('button', { name: 'تسجيل الدخول', exact: true }).click();
@@ -202,6 +228,8 @@ test('administration, role catalog and persistent importer sign-in work in both 
   await expect(page.getByRole('status').filter({ hasText: number })).toBeVisible();
   async function switchAccount(account: string, pass: string) {
     await page.getByRole('button', { name: 'تسجيل الخروج' }).click();
+    const roles: Record<string, string> = { [username]: 'owner', 'trip-driver': 'driver', 'user-driver': 'transport' };
+    await page.getByLabel('الدور', { exact: true }).selectOption(roles[account] ?? account.replace(/^user-/, ''));
     await page.getByLabel('اسم المستخدم', { exact: true }).fill(account);
     await page.getByLabel('كلمة المرور', { exact: true }).fill(pass);
     await page.getByRole('button', { name: 'تسجيل الدخول', exact: true }).click();
@@ -552,6 +580,7 @@ test('administration, role catalog and persistent importer sign-in work in both 
   await expect(page.getByRole('heading', { name: 'تسجيل الدخول', exact: true })).toBeVisible();
   await page.goto('/workspace/profile');
   await expect(page.getByRole('heading', { name: 'تسجيل الدخول', exact: true })).toBeVisible();
+  await page.getByLabel('الدور', { exact: true }).selectOption('owner');
   await page.getByLabel('اسم المستخدم', { exact: true }).fill(username);
   await page.getByLabel('كلمة المرور', { exact: true }).fill(replacement);
   await page.getByRole('button', { name: 'تسجيل الدخول', exact: true }).click();
@@ -638,6 +667,7 @@ test('admin pages fit the viewport and button links retain their styling', async
   const password = process.env.CHEMTRACK_TEST_PASSWORD;
   test.skip(!admin || !password, 'Requires the isolated admin fixture.');
   await page.goto('/workspace');
+  await page.getByLabel('Role', { exact: true }).selectOption('admin');
   await page.getByLabel('Username', { exact: true }).fill(admin!);
   await page.getByLabel('Password', { exact: true }).fill(password!);
   await page.getByRole('button', { name: 'Sign in', exact: true }).click();
@@ -761,6 +791,7 @@ test('landing sign-out revokes access and updates open tabs', async ({ page, con
   const admin = process.env.CHEMTRACK_TEST_ADMIN, password = process.env.CHEMTRACK_TEST_PASSWORD;
   test.skip(!admin || !password, 'Requires the isolated admin fixture.');
   await page.goto('/workspace');
+  await page.getByLabel('Role', { exact: true }).selectOption('admin');
   await page.getByLabel('Username', { exact: true }).fill(admin!);
   await page.getByLabel('Password', { exact: true }).fill(password!);
   await page.getByRole('button', { name: 'Sign in', exact: true }).click();
@@ -835,6 +866,7 @@ test('guided tour uses the signed-in workspace without changing records', async 
   const password = process.env.CHEMTRACK_TEST_PASSWORD;
   test.skip(!password, 'Requires isolated accounts');
   await page.goto('/workspace/tour');
+  await page.getByLabel('Role', { exact: true }).selectOption('safety');
   await page.getByLabel('Username', {exact:true}).fill('user-safety');
   await page.getByLabel('Password', {exact:true}).fill(password!);
   await page.getByRole('button',{name:'Sign in',exact:true}).click();
@@ -967,6 +999,7 @@ test('traffic checks use the same declaration for the QR, camera and exact numbe
   await expect(page.getByText(number!, {exact:true})).toBeVisible();
   await expect(page.getByText('3082')).toHaveCount(0);
   await page.getByRole('link',{name:/Traffic police/}).click();
+  await page.getByLabel('Role', { exact: true }).selectOption('traffic');
   await page.getByLabel('Username',{exact:true}).fill('user-traffic');
   await page.getByLabel('Password',{exact:true}).fill(password!);
   await page.getByRole('button',{name:'Sign in',exact:true}).click();

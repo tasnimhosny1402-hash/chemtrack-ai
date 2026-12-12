@@ -21,7 +21,7 @@ def verify_team(admin, public, clients, password, sql):
             "PATCH", "admin/accounts/" + uid, 204, {"roles": [role], "active": True, "team_manager": enabled}
         )
         client.call("GET", "me", 401)
-        client.login("user-" + role, password)
+        client.login("user-" + role, password, role)
         return client
 
     def add(client, role, username, **extra):
@@ -53,7 +53,7 @@ def verify_team(admin, public, clients, password, sql):
     carrier.call("PUT", "team/accounts/" + clients["driver"][1] + "/driver", 404, {"driver_id": "DRV-2042"})
     member = add(carrier, "driver", "team-driver")
     account = type(public)(public.base)
-    account.login("team-driver", password)
+    account.login("team-driver", password, "driver")
     assert account.call("GET", "me")["roles"] == ["driver"]
     account.call("GET", "team", 403)
     path = "team/accounts/" + member["id"] + "/driver"
@@ -66,10 +66,10 @@ def verify_team(admin, public, clients, password, sql):
     for _ in range(2):
         carrier.call("PUT", status, 204, {"active": False})
     account.call("GET", "me", 401)
-    public.call("POST", "auth/login", 401, {"username": "team-driver", "password": password})
+    public.call("POST", "auth/login", 401, {"username": "team-driver", "password": password, "role": "driver"})
     carrier.call("PUT", status, 204, {"active": True})
     account.call("GET", "me", 401)
-    account.login("team-driver", password)
+    account.login("team-driver", password, "driver")
     row = next(a for a in carrier.call("GET", "team")["accounts"] if a["id"] == member["id"])
     assert row["active"] and not row["carrier_suspended"] and row["driver_id"] == "DRV-2042"
     assert sql("SELECT count(*) FROM access_events WHERE action='team.driver_status_changed'") == "2"
