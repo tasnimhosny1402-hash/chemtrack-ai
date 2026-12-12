@@ -28,7 +28,7 @@
         }
       </div>
     </fieldset>
-    @if (o.kind !== 'platform' && (o.kind !== 'carrier' || carrierSelected())) {
+    @if (o.kind !== 'platform' && o.kind !== 'traffic' && (o.kind !== 'carrier' || carrierSelected())) {
       <label class="chk"><input type="checkbox" name="team_manager" />
         {{ t('Team manager · can add organization staff', 'مسؤول الفريق · يمكنه إضافة موظفي الجهة') }}
       </label>

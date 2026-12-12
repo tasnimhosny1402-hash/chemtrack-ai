@@ -1,0 +1,78 @@
+<section class="card lookup">
+  <header>
+    <h1>{{ t('Roadside checks','الفحص الميداني') }}</h1>
+    <small>{{ t('Royal Oman Police · Traffic','شرطة عُمان السلطانية · المرور') }}</small>
+  </header>
+  <form (submit)="$event.preventDefault(); check(entry())">
+    <label class="fld">{{ t('Shipment number or QR link','رقم الشحنة أو رابط التحقق') }}
+      <input #key type="text" dir="ltr" placeholder="CT-2026-10000" autocomplete="off" required maxlength="512"
+        [value]="entry()" (input)="clear(key.value)" [disabled]="busy() || camera()" />
+    </label>
+    <button type="submit" class="btn btn-primary" [disabled]="busy() || camera()">
+      <ct-icon [icon]="{ name:'search', size:18 }" />{{ busy() ? t('Checking…','جارٍ التحقق…') : t('Verify','تحقق') }}
+    </button>
+    <button type="button" class="btn btn-outline" [disabled]="busy() || camera()" (click)="clear(); camera.set(true)">
+      <ct-icon [icon]="{ name:'qr', size:18 }" />{{ t('Scan QR','مسح QR') }}
+    </button>
+  </form>
+  @if (camera()) {
+    <ct-qr-camera [ar]="ar()" (code)="check($event)" (cancel)="camera.set(false)"
+      (unavailable)="camera.set(false); problem.set('camera')" />
+  }
+  @if (problem(); as error) { <p role="alert">{{ text(errors[error]) }}</p> }
+</section>
+
+@if (result(); as row) {
+  <section class="card summary">
+    <header>
+      <h2 dir="ltr">{{ row.registration_number }}</h2>
+      <span class="pill" [class.ok]="row.status === 'customs_approved'">{{ text(statuses[row.status]) }}</span>
+      @if (row.trip) { <span class="pill info">{{ text(statuses[row.trip]) }}</span> }
+      <button class="btn btn-outline btn-sm" (click)="clear()">{{ t('Clear','مسح النتيجة') }}</button>
+    </header>
+    @if (row.status === 'returned') {
+      <p class="caution">{{ t('Last submitted declaration. Corrections are pending.', 'هذه آخر نسخة مُرسلة والشحنة بانتظار التعديل.') }}</p>
+    }
+    <div class="facts">
+      <div>
+        <small>{{ t('Material','المادة') }}</small>
+        <strong>{{ label(row.material) }}</strong>
+        <div class="tags"><bdi>UN {{ row.material.un_number }}</bdi> · {{ t('Class','الفئة') }}
+          <bdi>{{ row.material.hazard_class }}</bdi> · {{ t('Packing group','مجموعة التعبئة') }} <bdi>{{ row.material.packing_group }}</bdi></div>
+      </div>
+      <div>
+        <small>{{ t('Quantity','الكمية') }}</small>
+        <strong><bdi>{{ quantity(row.material.quantity_kg) }}</bdi> {{ t('kg','كغ') }}</strong>
+        <span>{{ t('From','من') }} {{ text(origins[row.origin]) }}</span>
+      </div>
+      <div [class.caution]="!row.permit_number">
+        <small>{{ t('Transport permit','تصريح النقل') }}</small>
+        <strong><bdi>{{ row.permit_number ?? t('Not issued','لم يصدر') }}</bdi></strong>
+        @if (row.permit_issued_at) { <span>{{ t('Issued','صدر') }} <bdi>{{ omanTime(row.permit_issued_at,ar()) }}</bdi></span> }
+      </div>
+    </div>
+  </section>
+  <section class="card records">
+    <header>
+      <h2>{{ t('Registration and licenses','التسجيل والتراخيص') }}</h2>
+      <small>{{ t('Checked','وقت التحقق') }} · <bdi>{{ omanTime(row.checked_at,ar()) }}</bdi> {{ t('Oman','عُمان') }}</small>
+    </header>
+    <ul>
+      @for (kind of keys; track kind) {
+        @let doc = row.documents[kind];
+        <li>
+          <div><small>{{ text(documentNames[kind]) }}</small>
+            <b>{{ kind === 'importer' ? row.importer : label(row[kind]) }}</b>
+          </div>
+          <div class="credential">
+            @if (doc.number) { <small>{{ t('Number','الرقم') }}</small><bdi dir="ltr">{{ doc.number }}</bdi> }
+          </div>
+          <div class="expiry"><small>{{ t('Expiry','الانتهاء') }}</small><bdi>{{ doc.expires_on ?? '—' }}</bdi></div>
+          <span class="pill" [class.ok]="doc.state === 'current'" [class.expired]="doc.state === 'expired'">{{ text(statuses[doc.state]) }}</span>
+        </li>
+      }
+    </ul>
+    <p class="footnote">{{ t('ChemTrack records only. Driving license and transport permit expiry are unavailable.',
+      'البيانات من سجل ChemTrack فقط. رخصة القيادة وتاريخ انتهاء تصريح النقل غير متوفرين.') }}</p>
+  </section>
+}

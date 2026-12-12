@@ -85,6 +85,8 @@ def verify_customs(admin, public, clients, shipment, draft, sql):
     saved = owner.call("PUT", path + "/registration", 200,
                        {**fields, "version": incomplete["version"], "material_id": "CHM-008",
                         "origin": "sohar_free_zone", "quantity_kg": 10})
+    last = clients["traffic"][0].call("POST", "traffic/verify", 200, {"key": shipment["registration_number"]})
+    assert last["status"] == "returned" and last["origin"] == "sohar_port" and last["material"]["un_number"] == "1830"
     resubmit = {"version": saved["version"]}
     pending = owner.call("POST", path + "/submit", 200, resubmit)
     assert owner.call("GET", highlight)["id"] == newer["id"]

@@ -25,6 +25,11 @@
             <span class="badge b-ok">{{ shipment.status === 'delivered' ? t('Receipt confirmed by final recipient', 'أكّد المستلم النهائي الاستلام') : t('Registered in ChemTrack', 'مسجّلة في ChemTrack') }}</span>
           </dd></div>
         </dl>
+        @if (token) {
+          <a class="btn btn-outline" [href]="'/workspace/traffic#' + token" rel="noreferrer">
+            {{ t('Traffic police · Officer access', 'شرطة المرور · دخول الموظف') }}
+          </a>
+        }
       }
     }
   </section>

@@ -18,8 +18,8 @@
       <div class="fld">
         <select [attr.aria-label]="t('Role', 'الدور')">
           <option value="">{{ t('Choose a role', 'اختر دورا') }}</option>
-          @for (role of demoRoles; track role.key) {
-            <option [value]="role.key">{{ ar() ? role.ar : role.en }}</option>
+          @for (role of roles; track role) {
+            <option [value]="role">{{ roleName(role, ar()) }}</option>
           }
         </select>
       </div>

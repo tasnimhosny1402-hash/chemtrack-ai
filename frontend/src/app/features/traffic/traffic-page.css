@@ -1,0 +1,42 @@
+:host { display:grid; gap:1rem; container-type:inline-size; color:var(--ink); font-variant-numeric:tabular-nums; }
+.card { padding:clamp(.9rem,2.2vw,1.4rem); display:grid; gap:1rem; min-width:0; }
+header { display:flex; align-items:center; flex-wrap:wrap; gap:.55rem; }
+header small, header button { margin-inline-start:auto; }
+h1 { font-size:1.4rem; }
+h2 { font-size:1.12rem; }
+form { display:grid; grid-template-columns:minmax(0,1fr) auto auto; align-items:end; gap:.65rem; }
+.fld { min-width:0; margin:0; }
+form input, form .btn { min-height:2.85rem; height:2.85rem; }
+small,.tags,.facts span,.footnote { font-size:.82rem; display:block; color:var(--ink-2); }
+.facts { display:grid; grid-template-columns:1.4fr .8fr 1fr; gap:.7rem; }
+.facts>div { padding:.8rem; background:var(--surface-3); border-radius:var(--r-sm); }
+strong { display:block; font-size:1.1rem; margin:.18rem 0; overflow-wrap:anywhere; }
+.pill { font-size:.79rem; padding:.22rem .65rem; border-radius:2rem; font-weight:650; white-space:nowrap; }
+.pill,.facts .caution,p.caution { background:var(--amber-soft); color:var(--amber-ink); }
+.pill.ok { color:var(--teal-ink); background:var(--teal-soft); }
+.pill.info { color:var(--blue-ink); background:var(--blue-soft); }
+.pill.expired,p[role=alert] { color:var(--red-ink); background:var(--red-soft); }
+p { padding:.65rem .85rem; border-radius:var(--r-sm); margin:0; }
+.footnote { background:var(--surface-3); }
+ul { padding:0; margin:0; list-style:none; }
+li { display:grid; grid-template-columns:2fr 1.25fr 1fr 6rem; align-items:center; gap:.75rem; font-size:.9rem;
+  padding:.7rem .1rem; border-block-start:1px solid var(--line); overflow-wrap:anywhere; }
+li .pill { justify-self:end; }
+@container (max-width:43rem) {
+  form,.facts,li { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .fld,.facts>div:first-child { grid-column:1/-1; }
+  li { grid-template-columns:minmax(0,1fr) auto; gap:.3rem .5rem; }
+  li>div:first-child { grid-column:1; }
+  li>.pill { grid-row:1; grid-column:2; }
+  li>.expiry { grid-column:2; grid-row:2; text-align:end; }
+  li>.credential { grid-row:2; }
+  li>.credential,li>.expiry { font-size:.82rem; }
+  li>.credential:empty + .expiry { grid-column:1; text-align:start; }
+  li>.credential:empty { display:none; }
+  header small { width:100%; }
+  .summary header button { margin-inline-start:0; }
+  .summary h2 { width:100%; }
+  .facts { gap:.45rem; }
+  .facts>div { padding:.65rem; }
+  strong { font-size:1rem; }
+}

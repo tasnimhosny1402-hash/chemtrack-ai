@@ -1,8 +1,8 @@
 <section class="card workspace-sheet sheet-form">
-  <header class="sheet-heading"><h1>{{ t('Customs jurisdictions', 'الاختصاص الجمركي') }}</h1></header>
+  <header class="sheet-heading"><h1>{{ traffic ? t('Traffic jurisdictions', 'اختصاص المرور') : t('Customs jurisdictions', 'الاختصاص الجمركي') }}</h1></header>
   @if (officers().length) {
     <form class="sheet-body" (submit)="saveJurisdiction($event)">
-      <label class="fld">{{ t('Customs officer', 'موظف الجمارك') }}
+      <label class="fld">{{ traffic ? t('Traffic officer', 'موظف المرور') : t('Customs officer', 'موظف الجمارك') }}
         <select name="officer" required #account (change)="officerId.set(account.value)">
           <option value="">{{ t('Select officer', 'اختر الموظف') }}</option>
           @for (a of officers(); track a.id) {
@@ -16,7 +16,7 @@
             <legend>{{ t('Assigned shipment origins', 'منافذ انطلاق الشحنات المعيّنة') }}</legend>
             <div class="choices">
               @for (origin of originKeys; track origin) {
-                <label class="chk"><input type="checkbox" name="origin" [value]="origin" [checked]="a.origins.includes(origin)" />
+                <label class="chk"><input type="checkbox" name="origin" [value]="origin" [checked]="(traffic ? a.traffic_origins : a.origins).includes(origin)" />
                   {{ origins[origin][ar() ? 1 : 0] }}
                 </label>
               }
@@ -27,6 +27,6 @@
       }
     </form>
   } @else {
-    <p class="sheet-empty">{{ t('Create a customs officer account to assign a jurisdiction.', 'أضف حساب موظف جمارك لتعيين نطاق اختصاصه.') }}</p>
+    <p class="sheet-empty">{{ traffic ? t('Create a traffic officer account first.', 'أضف حساب موظف مرور أولًا.') : t('Create a customs officer account to assign a jurisdiction.', 'أضف حساب موظف جمارك لتعيين نطاق اختصاصه.') }}</p>
   }
 </section>

@@ -11,6 +11,7 @@ from pathlib import Path
 from urllib import error, request
 from uuid import uuid4
 
+from traffic_checks import verify_traffic, verify_reassignment
 from report_checks import verify_reports
 from receiving_checks import verify_receiving
 from delivery_checks import verify_delivery
@@ -114,7 +115,7 @@ def verify():
         admin.login("test-admin", password)
         directory = admin.call("GET", "admin/directory")
         public.call("GET", "admin/directory", 401)
-        assert len({f["role"] for f in directory["features"]}) == 9
+        assert len({f["role"] for f in directory["features"]}) == 10
         assert len({f["key"] for f in directory["features"]}) == 20
         admin.call("GET", "shipments", 403)
         original_admin = admin.call("GET", "me")
@@ -129,6 +130,7 @@ def verify():
             "warehouse": "warehouse",
             "recipient": "recipient",
             "customs": "customs",
+            "traffic": "traffic",
             "env": "environment",
             "safety": "safety",
         }
@@ -203,10 +205,12 @@ def verify():
             client.base = base
         wait_ready(owner)
         assert owner.call("GET", path) == draft
-        assert sql("SELECT version_num FROM alembic_version") == "0019_phone_locations"
+        assert sql("SELECT version_num FROM alembic_version") == "0020_traffic_checks"
         assert owner.call("GET", "shipments/" + registered["id"]) == registered
         assert public.call("GET", public_path + token) == verified
+        verify_traffic(admin, public, clients, registered, draft_token, sql)
         verify_customs(admin, public, clients, registered, draft, sql)
+        verify_reassignment(admin, clients, registered)
         verify_transport(admin, public, clients, registered, draft, password, sql)
         verify_receiving(admin, public, clients, registered, draft, password, sql)
         verify_delivery(admin, public, clients, registered, draft, password, sql)
@@ -242,7 +246,7 @@ def verify():
             public.call("POST", "auth/login", 401, {"username": "missing-user", "password": "incorrect"})
         public.call("POST", "auth/login", 429, {"username": "missing-user", "password": "incorrect"})
         print(
-            "Passed: all nine roles, anonymous access, organization isolation, grants, revocation, audit and restart.",
+            "Passed: all ten roles, anonymous access, organization isolation, grants, revocation, audit and restart.",
             flush=True,
         )
         if "--browser" in sys.argv:
@@ -254,6 +258,8 @@ def verify():
                     **os.environ,
                     "CHEMTRACK_TEST_URL": base,
                     "CHEMTRACK_TEST_ADMIN": "test-admin",
+                    "CHEMTRACK_TEST_QR": token,
+                    "CHEMTRACK_TEST_NUMBER": registered["registration_number"],
                     "CHEMTRACK_TEST_PASSWORD": password,
                 },
             )

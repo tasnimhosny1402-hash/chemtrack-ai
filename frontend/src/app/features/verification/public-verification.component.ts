@@ -11,6 +11,7 @@ import { verifyShipment, type VerificationResult } from './verification-api';
   styleUrl: './public-verification.css',
 })
 export class PublicVerificationPage implements OnInit {
+  readonly token = verificationToken(location.pathname);
   readonly ar = signal(false);
   readonly result = signal<VerificationResult>({ state: 'loading' });
 
@@ -28,7 +29,7 @@ export class PublicVerificationPage implements OnInit {
   t(en: string, ar: string) { return this.ar() ? ar : en; }
 
   async load() {
-    const token = verificationToken(location.pathname);
+    const token = this.token;
     this.result.set({ state: 'loading' });
     this.result.set(token ? await verifyShipment(token) : { state: 'missing' });
   }

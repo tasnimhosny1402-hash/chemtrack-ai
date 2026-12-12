@@ -8,6 +8,7 @@ class Role(StrEnum):
     DRIVER = "driver"
     WAREHOUSE = "warehouse"
     RECIPIENT = "recipient"
+    TRAFFIC = "traffic"
     CUSTOMS = "customs"
     ENVIRONMENT = "env"
     SAFETY = "safety"
@@ -19,6 +20,7 @@ ORGANIZATION_ROLES = {
     "carrier": {Role.CARRIER, Role.DRIVER},
     "warehouse": {Role.WAREHOUSE},
     "recipient": {Role.RECIPIENT},
+    "traffic": {Role.TRAFFIC},
     "customs": {Role.CUSTOMS},
     "environment": {Role.ENVIRONMENT},
     "safety": {Role.SAFETY},
@@ -54,6 +56,7 @@ class Permission(StrEnum):
     CREATE_SHIPMENTS = "shipment.create"
     EDIT_SHIPMENTS = "shipment.edit"
     SUBMIT_SHIPMENTS = "shipment.submit"
+    VERIFY_TRAFFIC = "traffic.verify"
     REVIEW_CUSTOMS = "customs.review"
     APPROVE_CUSTOMS = "customs.approve"
     ISSUE_PERMIT = "customs.permit.issue"
