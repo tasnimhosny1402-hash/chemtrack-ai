@@ -1,0 +1,20 @@
+:host { display: block; min-inline-size: 0; }
+.toggle { background: var(--blue-soft); color: var(--blue-ink); }
+.toggle:hover, .toggle[aria-expanded="true"] { border-color: var(--blue); }
+#brief-panel:not([hidden]) {
+  display: grid;
+  gap: .55rem;
+  margin-block-start: .65rem;
+  padding: .9rem;
+  border-radius: var(--r-sm);
+  border-inline-start: 3px solid var(--blue);
+  background: var(--surface-2);
+  overflow-wrap: anywhere;
+}
+.fld { margin: 0; }
+textarea { resize: vertical; }
+button { justify-self: start; }
+small { color: var(--ink-2); line-height: 1.7; }
+strong { color: var(--blue-ink); font-size: .9rem; }
+ul { margin: 0; padding-inline-start: 1.2rem; }
+[role="alert"] { color: var(--red-ink); }

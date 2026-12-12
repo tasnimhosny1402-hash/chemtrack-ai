@@ -29,7 +29,12 @@ export interface SafetySheet {
   training: boolean;
   sections: { title_en: string; title_ar: string; body_en: string; body_ar: string }[];
 }
+export interface IncidentBrief {
+  summary: string;
+  questions: string[];
+}
 interface Incident extends QueueRow {
+  brief_preview: string | null;
   sheet_id: string | null;
   sheet_version: string | null;
   material_en: string;
@@ -46,6 +51,8 @@ export const incidentApi = {
     request<{id: string}>(`transport/trips/${trip}/incidents`, 'POST', {request_id, description}),
   list: () => request<QueueRow[]>('safety/incidents'),
   detail: (id: string) => request<Incident>('safety/incidents/' + id),
+  brief: (id: string, language: 'ar' | 'en', excerpt: string) =>
+    request<IncidentBrief>(`safety/incidents/${id}/brief`, 'POST', {language, excerpt}),
   sheet: (id: string, sheet: string) => request<SafetySheet>(`safety/incidents/${id}/sheets/${sheet}`),
   review: (id: string, status: Decision, note: string) =>
     request<void>(`safety/incidents/${id}/review`, 'POST', {status, note}),

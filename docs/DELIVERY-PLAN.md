@@ -78,7 +78,11 @@ The assigned driver can report an incident from an in-progress trip. The trip de
 
 A safety officer opens a report, records a decision reason, and either closes it or approves escalation. The decision and actor are audited. Escalation is an internal decision in this release. An escalated incident enters the environmental queue for its shipment origin. Under **Environmental jurisdictions**, an administrator independently assigns each origin to an environmental organization. Earlier escalations are included. Reassigning the origin immediately transfers environmental case access.
 
-An authorized reviewer reads the driver statement and safety rationale, selects the observed impact, and records findings. The assessment is final, tied to the incident, and records the reviewer, organization and time. The safety officer can read the linked assessment in the incident detail. External notifications and role-scoped intelligence are subsequent work.
+An authorized reviewer reads the driver statement and safety rationale, selects the observed impact, and records findings. The assessment is final, tied to the incident, and records the reviewer, organization and time. The safety officer can read the linked assessment in the incident detail. External notifications are subsequent work.
+
+### Optional incident summaries
+
+Officers with incident review access can preview a driver statement and remove sensitive words. Only the reviewed excerpt is submitted on demand. The API rechecks jurisdiction and rejects added words. The summary and clarification questions are drafts displayed in memory. They never set severity, fill the decision or trigger escalation. The original review remains available without the provider.
 
 ### Role-scoped reporting
 

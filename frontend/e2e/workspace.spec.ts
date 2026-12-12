@@ -263,9 +263,39 @@ test('administration, role catalog and persistent importer sign-in work in both 
   await expect(page.getByText('بانتظار المراجعة', { exact: true })).toBeVisible();
   await switchAccount('user-safety', password!);
   await link(number).click();
+  // The browser test never calls an external provider.
+  const incidentPath = '**/api/safety/incidents/*';
+  await page.route(incidentPath, async route => {
+    const response = await route.fetch();
+    const detail = await response.json();
+    await route.fulfill({ response, json: { ...detail, brief_preview: detail.description } });
+  });
+  let calls = 0;
+  await page.route(incidentPath + '/brief', async route => {
+    calls++;
+    expect(route.request().postDataJSON()).toEqual({ language: 'ar', excerpt: 'توقف تدريبي' });
+    if (calls === 1) return route.fulfill({ status: 503 });
+    await route.fulfill({ json: { summary: 'توقف ضمن تمرين.', questions: ['متى تم التوقف؟'] } });
+  });
+  await page.reload();
   const statement = page.getByRole('region', { name: 'إفادة السائق' });
   const decision = page.getByRole('region', { name: 'قرار مسؤول السلامة' });
   await expect(statement).toContainText('توقف تدريبي لفحص المركبة');
+  await statement.getByRole('button', {name: 'الملخص الذكي'}).click();
+  const excerpt = statement.getByRole('textbox');
+  await expect(excerpt).toHaveValue('توقف تدريبي لفحص المركبة');
+  expect(calls).toBe(0);
+  await excerpt.fill('توقف تدريبي');
+  const generate = statement.getByRole('button', {name:'إنشاء الملخص'});
+  await generate.click();
+  await expect(statement.getByRole('alert')).toBeVisible();
+  await generate.click();
+  await expect(statement).toContainText('متى تم التوقف؟');
+  await expect(statement).toContainText('توقف ضمن تمرين.');
+  await expect(decision.getByRole('textbox')).toHaveValue('');
+  expect(calls).toBe(2);
+  await page.unroute(incidentPath);
+  await page.unroute(incidentPath + '/brief');
   const driverPanel = (await statement.boundingBox())!;
   expect((await decision.boundingBox())!.y).toBeGreaterThanOrEqual(driverPanel.y + driverPanel.height);
   expect(await page.locator('html').evaluate(root => root.scrollWidth <= root.clientWidth)).toBe(true);

@@ -66,6 +66,14 @@ git diff 3155b9f3afd74472e76cd951e101ce0018435ed2..origin/main -- index.html
 
 Port each accepted change into its Angular feature. Put shared behavior in the demo application layer while a workflow is simulated. When a workflow needs server-side persistence or authorization, add it to FastAPI and connect its Angular feature to that API. Compare the affected flows in English and Arabic, then update the recorded revision once all changes through it have been accounted for.
 
+## Optional OpenAI incident briefs
+
+Use a private file with mode `0600` at `.secrets/openai-local.env` for local Compose or `.secrets/openai.env` in the shared Hermes secrets directory. Set `OPENAI_API_KEY` with Responses write access and optionally `CHEMTRACK_OPENAI_MODEL` (default `gpt-6-luna`). Recreate only the API container after rotation. Missing or empty keys hide the panel. No secret belongs in frontend builds or the repository.
+
+In Safety → Incident reports, open an incident and choose AI summary. Review the preview before generating. Automated masking is partial. Delete remaining personal and confidential information and use synthetic statements for the pilot. The API sends only the chosen excerpt and fixed instructions to OpenAI with `store=false`. This does not guarantee zero provider retention. Attempts are audited by incident, actor, model and language without the text or output. There is no application request quota or automatic retry. Each generation can incur provider charges.
+
+Run `python3 backend/tests/verify_access.py --browser` for isolated tests without a provider key. Add `--live-brief` to make one billable request with a synthetic statement.
+
 ## Hermes demo deployment
 
 Hermes runs the public demo at `https://chemtrack.optimistgm.xyz` as a Docker Compose project named `chemtrack`. Traefik connects to the API over its existing `traefik-public` network. PostgreSQL uses the project's private network and persistent database volume. Both services run without published host ports.

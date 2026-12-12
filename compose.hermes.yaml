@@ -9,6 +9,8 @@ services:
       CHEMTRACK_SECURE_COOKIES: "true"
       CHEMTRACK_SAMPLE_REGISTER: ${CHEMTRACK_SAMPLE_REGISTER:-0}
     env_file:
+      - path: ./.secrets/openai.env
+        required: false
       - path: ./.secrets/maps.env
         required: false
     depends_on:
