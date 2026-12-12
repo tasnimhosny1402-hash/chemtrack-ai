@@ -1,3 +1,4 @@
+import { RiskPanel } from './risk-panel';
 import { Component, computed, signal, OnInit } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { omanTime } from '../../shared/oman-time';
@@ -40,11 +41,12 @@ interface Item {
 interface Answer { state:'answered'|'unsupported'; items: Item[]; checked_at?:string }
 
 @Component({
-  imports:[IconComponent, RouterLink],
+  imports:[IconComponent, RouterLink, RiskPanel],
   templateUrl:'./advisor-page.html',
   styleUrl:'./advisor-page.css',
 })
 export class AdvisorPage extends WorkspacePage implements OnInit {
+  readonly showRisk = signal(true);
   readonly scope = signal<Scope|null>(null);
   readonly target = signal('');
   readonly turns = signal<{question:string; answer:Answer}[]>([]);

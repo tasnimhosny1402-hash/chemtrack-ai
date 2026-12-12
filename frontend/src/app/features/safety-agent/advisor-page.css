@@ -1,8 +1,15 @@
-:host { display:block; max-width:54rem; }
-.agent { display:grid; gap:1rem; padding:clamp(1rem,3vw,1.7rem); color:var(--ink); }
+:host { display:block; max-width:78rem; }
+.agent,.chat {display:grid;grid-template-columns:minmax(0,1fr);gap:1rem;color:var(--ink)}
+.chat {padding:clamp(1rem,3vw,1.7rem);max-width:54rem}
+[hidden] {display:none!important}
+.modes {display:flex;gap:.25rem;margin-inline-start:auto;padding:.25rem;border-radius:var(--r);background:var(--surface-2)}
+.modes button {background:transparent;color:var(--ink-2);font:inherit;font-weight:600;font-size:.9rem;border:0;cursor:pointer;border-radius:var(--r-sm);padding:.55rem .85rem}
+.modes button[aria-pressed=true] {background:var(--teal);color:var(--on-accent)}
+.caption {display:flex;align-items:center;justify-content:space-between;gap:.4rem;flex-wrap:wrap}
+@media(max-width:620px) {.modes{width:100%}.modes button{flex:1;padding:.55rem .2rem}}
 header, .suggestions, .answer { display:flex; gap:.6rem; align-items:center; flex-wrap:wrap; }
 header { border-block-end:1px solid var(--line); padding-bottom:1rem; }
-header button { margin-inline-start:auto; }
+
 .mark { display:grid; place-items:center; width:2.8rem; height:2.8rem; border-radius:var(--r); background:var(--teal-soft); color:var(--teal-ink); }
 h1 { font-size:1.38rem; }
 small,.answer span { color:var(--ink-2); font-size:.83rem; }
