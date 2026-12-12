@@ -2,11 +2,12 @@
   <h1>{{ t(page.en, page.ar) }}</h1>
   <div class="simulation">
     <span>{{ t('Simulated data', 'بيانات محاكاة') }}</span>
-    @if (view === 'overview' || view === 'live') {
-      <button type="button" (click)="simulation.toggle()" [attr.aria-pressed]="simulation.paused()">
-        {{ simulation.paused() ? t('Resume updates','استئناف التحديث') : t('Pause updates','إيقاف التحديث') }}
-      </button>
-    }
+    <small class="sample-time">
+      {{ t('Oman','عُمان') }} <time dir="ltr">{{ simulation.time() }}</time>
+    </small>
+    <button type="button" (click)="simulation.toggle()">
+      {{ simulation.paused() ? t('Resume updates','استئناف التحديث') : t('Pause updates','إيقاف التحديث') }}
+    </button>
   </div>
 </header>
 
@@ -36,7 +37,7 @@
       <a class="panel truck" [attr.data-level]="truck.level" routerLink="/workspace/monitoring/live" [queryParams]="{truck: truck.id}">
         <div class="line"><bdi>{{ truck.id }}</bdi><span class="badge">{{ label(levels[truck.level]) }}</span></div>
         <b>{{ label(truck.material) }}</b><small>{{ label(truck.route) }}</small>
-        <div class="bar"><div [style.width.%]="percentage(truck.temperature,truck.limit)"></div></div>
+        <ct-temperature-trace [history]="truck.history" [paused]="simulation.paused()" [ar]="ar()" />
         <small><bdi>{{ truck.temperature.toFixed(1) }} °C</bdi> · {{ t('Limit','الحد') }} <bdi>{{ truck.limit }} °C</bdi></small>
       </a>
     }
@@ -72,6 +73,7 @@
             </div>
           }
         </div>
+        <ct-temperature-trace [history]="truck.history" [paused]="simulation.paused()" [ar]="ar()" />
         <div class="note">{{ label(truck.observation) }} <b>{{ label(truck.followUp) }}</b></div>
         <footer><span>{{ truck.speed }} {{ t('km/h','كم/س') }}</span><span>{{ t('ETA','الوصول خلال') }} {{ truck.eta }} {{ t('min','د') }}</span><span>{{ t('Limit','الحد') }} <bdi>{{ truck.limit }} °C</bdi></span></footer>
       </section>
@@ -110,7 +112,7 @@
         </button>
       }
     </div>
-    <div class="legend" aria-live="polite">
+    <div class="legend">
       @for (truck of predictions(); track truck.id) {
         <span [attr.data-level]="truck.level"><span class="dot"></span><bdi>{{ truck.id }}</bdi> · {{ label(truck.material) }} <bdi>{{ focusIndex() ? truck.forecast[focusIndex()-1] : truck.risk }}%</bdi></span>
       }
@@ -140,8 +142,8 @@
     @for (truck of alerts(); track truck.id) {
       <a class="panel alert-row" [attr.data-level]="truck.level" routerLink="/workspace/monitoring/live" [queryParams]="{truck: truck.id}">
         <div class="line"><h3><bdi>{{ truck.id }}</bdi> · {{ label(truck.material) }} · <bdi>UN {{ truck.un }}</bdi></h3><span class="badge">{{ label(levels[truck.level]) }}</span></div>
-        <small>{{ label(truck.route) }} · <bdi>{{ truck.alertTime }}</bdi></small>
-        <p>{{ label(truck.observation) }}</p>
+        <small>{{ label(truck.route) }} · <bdi>{{ simulation.alertTime(truck.alertAgeSeconds!) }}</bdi></small>
+        <p><bdi>{{ truck.temperature.toFixed(1) }} °C</bdi> · {{ label(truck.observation) }}</p>
         <footer>{{ t('Recipients','المستلمون') }} @for (who of recipients[truck.level]; track $index) { <span>{{ label(who) }}</span> }</footer>
       </a>
     }

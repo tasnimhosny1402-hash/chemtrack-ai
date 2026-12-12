@@ -42,8 +42,6 @@ a.panel:hover,a.panel:focus-visible { border-color:var(--blue); box-shadow:var(-
 .filters button[aria-pressed="true"],.plot button[aria-pressed="true"] { border-color:var(--tone,var(--blue)); color:var(--tone,var(--blue-ink)); background:var(--wash,var(--blue-soft)); }
 .truck { padding:.85rem; }
 .truck>b { display:block; margin-block-start:.4rem; }
-.bar { margin:.55rem 0 .25rem; background:var(--line); border-radius:2rem; height:.4rem; }
-.bar div { height:100%; border-radius:inherit; background:var(--accent); }
 .gauges { display:grid; grid-template-columns:repeat(3,1fr); gap:.6rem; margin:1.1rem 0; }
 .gauge { text-align:center; }
 .gauge svg { width:100%; max-width:8rem; display:block; margin:auto; }
@@ -72,9 +70,22 @@ polyline { fill:none; stroke:var(--accent); stroke-width:3; stroke-linejoin:roun
 .legend { gap:.5rem 1.25rem; }
 .legend span { gap:.35rem; }
 .legend bdi:last-child { color:var(--tone); }
+.sample-time { display:inline-flex; gap:.35rem; align-items:center; }
+.sample-time time { font-weight:700; color:var(--ink); }
+.sample-time::before { content:""; width:.48rem; height:.48rem; margin-inline:.3rem; border-radius:50%; background:var(--teal); }
+:host(.paused) .sample-time::before { background:var(--ink-3); }
+@keyframes pulse {
+  from { box-shadow:0 0 0 0 color-mix(in srgb,var(--teal) 45%,transparent); }
+  to { box-shadow:0 0 0 .4rem transparent; }
+}
 @media (prefers-reduced-motion:no-preference) {
-  .gauge path { transition:stroke-dashoffset .55s ease; }
-  .bar div { transition:width .55s ease; }
+  :host(:not(.paused)) .sample-time::before { animation:pulse 2s ease-out infinite; }
+  :host(:not(.paused)) .gauge path { transition:stroke-dashoffset 1.2s ease; }
+}
+@container (max-width:26rem) {
+  .simulation { width:100%; justify-content:space-between; }
+  .sample-time { order:1; }
+  .simulation button { order:2; }
 }
 @container (max-width:57rem) {
   .trucks,.steps { grid-template-columns:repeat(2,minmax(0,1fr)); }

@@ -818,3 +818,40 @@ test('all sidebar labels fit without clipping in English and Arabic', async ({pa
     }
   }
 });
+
+test('fleet simulation advances, pauses and respects reduced motion', async ({page}) => {
+  await page.route('**/api/me', route => route.fulfill({ json: {
+    id:'sample', username:'fixture', organization:'ChemTrack', roles:['transport'], permissions:['fleet.demo.view'],
+  }}));
+  await page.clock.install({time:new Date('2026-12-12T05:10:00Z')});
+  await page.clock.pauseAt(new Date('2026-12-12T05:10:10Z'));
+  await page.goto('/workspace/monitoring/live');
+  const time = page.locator('.sample-time time');
+  const trace = page.locator('ct-temperature-trace g').first();
+  const path = trace.locator('path').last();
+  await time.waitFor({state:'attached'});
+  await page.clock.runFor(100);
+  await expect(time).toHaveText('09:10:10');
+  const initial = await path.getAttribute('d');
+  const readings = await page.locator('.gauge strong').allTextContents();
+  await page.clock.runFor(2000);
+  await expect(time).toHaveText('09:10:12');
+  await expect(path).not.toHaveAttribute('d',initial!);
+  expect(await page.locator('.gauge strong').allTextContents()).not.toEqual(readings);
+  await expect(trace).not.toHaveCSS('animation-name','none');
+  await page.getByRole('button',{name:'Pause updates'}).click();
+  await page.clock.runFor(100);
+  const frozen = await path.getAttribute('d');
+  const paused = await page.locator('.gauge strong').allTextContents();
+  await expect(trace).toHaveCSS('animation-name','none');
+  await page.clock.runFor(8000);
+  await expect(time).toHaveText('09:10:12');
+  await expect(path).toHaveAttribute('d',frozen!);
+  expect(await page.locator('.gauge strong').allTextContents()).toEqual(paused);
+  await page.emulateMedia({reducedMotion:'reduce'});
+  await page.getByRole('button',{name:'Resume updates'}).click();
+  await page.clock.runFor(100);
+  await expect(time).toHaveText('09:10:20');
+  await expect(path).not.toHaveAttribute('d',frozen!);
+  await expect(trace).toHaveCSS('animation-name','none');
+});

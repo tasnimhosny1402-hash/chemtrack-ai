@@ -1,6 +1,6 @@
 import { computed, Injectable, signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
-import { timer, map } from 'rxjs';
+import { interval, map } from 'rxjs';
 
 export type Level = 'normal' | 'low' | 'medium' | 'high';
 export type Copy = readonly [string, string];
@@ -21,7 +21,7 @@ export interface Truck {
   forecast: number[];
   observation: Copy;
   followUp: Copy;
-  alertTime?: string;
+  alertAgeSeconds?: number;
   timeToLimit?: Copy;
 }
 
@@ -30,14 +30,14 @@ const fleet: Truck[] = [
   {
     id: 'TRK-01', material: ['Methanol','ميثانول'], un: '1230', route: ['Sohar → Nizwa','صحار ← نزوى'],
     level: 'medium', onTime: false, temperature: 33.4, limit: 35, gas: 22, safety: 41, speed: 82, eta: 96,
-    risk: 68, forecast: [78, 89, 99, 100], alertTime: '14:29:41', timeToLimit: ['About 9 min','نحو 9 دقائق'],
+    risk: 68, forecast: [78, 89, 99, 100], alertAgeSeconds: 155, timeToLimit: ['About 9 min','نحو 9 دقائق'],
     observation: ['Temperature is approaching the demo limit.','الحرارة تقترب من الحد التجريبي.'],
     followUp: ['Review the trend with the carrier.','مراجعة اتجاه القراءات مع الناقل.'],
   },
   {
     id: 'TRK-02', material: ['Ammonia','أمونيا'], un: '1005', route: ['Sur → Muscat','صور ← مسقط'],
     level: 'high', onTime: false, temperature: 31.2, limit: 30, gas: 32, safety: 18, speed: 76, eta: 140,
-    risk: 92, forecast: [94, 97, 99, 100], alertTime: '14:32:08', timeToLimit: ['Already exceeded','تم تجاوز الحد'],
+    risk: 92, forecast: [94, 97, 99, 100], alertAgeSeconds: 8, timeToLimit: ['Already exceeded','تم تجاوز الحد'],
     observation: ['Temperature exceeds the demo limit. The sensor signal is elevated.','تجاوزت الحرارة الحد التجريبي مع ارتفاع إشارة الحساس.'],
     followUp: ['Priority review by the safety officer.','إعطاء الأولوية لمراجعة مسؤول السلامة.'],
   },
@@ -59,7 +59,7 @@ const fleet: Truck[] = [
   {
     id: 'TRK-06', material: ['Gasoline','بنزين'], un: '1203', route: ['Muscat → Sur','مسقط ← صور'],
     level: 'low', onTime: true, temperature: 31, limit: 45, gas: 6, safety: 74, speed: 84, eta: 120,
-    risk: 31, forecast: [33, 34, 36, 37], alertTime: '14:21:15', timeToLimit: ['Stable','مستقر'],
+    risk: 31, forecast: [33, 34, 36, 37], alertAgeSeconds: 661, timeToLimit: ['Stable','مستقر'],
     observation: ['Small change in temperature.','تغيّر طفيف في الحرارة.'],
     followUp: ['Check the next reading.','مقارنة القراءة التالية.'],
   },
@@ -85,24 +85,47 @@ export const recipients: Record<Level, Copy[]> = {
   high: [['Civil Defence','الدفاع المدني'], ['Receiver','المستلم'], ['Sender','المرسل']],
 };
 
-export function simulatedFleet(tick: number): Truck[] {
+const sampleMs = 2000;
+const currentTick = () => Math.floor(Date.now() / sampleMs);
+const clock = new Intl.DateTimeFormat('en-GB', {
+  timeZone: 'Asia/Muscat', hourCycle: 'h23', hour: '2-digit', minute: '2-digit', second: '2-digit',
+});
+
+// Reconstruct the same 40-second window on drill-down without keeping an unbounded log.
+// Values are offsets in tenths of a degree from each truck's baseline.
+function offset(tick: number, index: number) {
+  const phase = tick * .52 + index * 2.3;
+  return Math.round(2.6 * Math.sin(phase) + 1.4 * Math.sin(phase * 2.4 + index) + Math.sin(phase * 3.7));
+}
+
+export function simulatedFleet(tick: number) {
   return fleet.map((vehicle, i) => {
-    const shift = Math.round(3 * Math.sin(tick * .65 + i));
+    // One extra point exits at the left edge during a sample transition.
+    const history = Array.from({length: 22}, (_, n) => offset(tick - 21 + n, i));
+    const shift = history[21];
+    const gasShift = Math.round(1.4 * Math.sin(tick * .82 + i) + shift / 4);
     return {
       ...vehicle,
+      history,
       temperature: Math.round(vehicle.temperature * 10 + shift) / 10,
-      gas: vehicle.gas + Math.sign(shift),
-      safety: vehicle.safety - Math.sign(shift),
-      speed: vehicle.speed + shift,
+      gas: vehicle.gas + gasShift,
+      safety: vehicle.safety - gasShift - Math.sign(shift),
+      risk: vehicle.forecast.length ? vehicle.risk + Math.round(shift / 3) : vehicle.risk,
+      speed: vehicle.speed + Math.round(4 * Math.sin(tick * .4 - i)),
     };
   });
 }
 
 @Injectable()
 export class FleetSimulation {
-  private readonly tick = toSignal(timer(0, 2000).pipe(map(() => Math.floor(Date.now() / 2000))), {initialValue: 0});
+  private readonly start = currentTick();
+  private readonly tick = toSignal(interval(sampleMs).pipe(map(currentTick)), {initialValue: this.start});
   private readonly frozen = signal<number | null>(null);
   readonly paused = computed(() => this.frozen() !== null);
-  readonly trucks = computed(() => simulatedFleet(this.frozen() ?? this.tick()));
+  readonly sample = computed(() => this.frozen() ?? this.tick());
+  readonly time = computed(() => clock.format(this.sample() * sampleMs));
+  readonly trucks = computed(() => simulatedFleet(this.sample()));
+
+  alertTime(ageSeconds: number) { return clock.format(this.start * sampleMs - ageSeconds * 1000); }
   toggle() { this.frozen.set(this.paused() ? null : this.tick()); }
 }
