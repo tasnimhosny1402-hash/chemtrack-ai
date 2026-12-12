@@ -1,39 +1,16 @@
 import { CheckpointPicker, type PickedPoint } from './checkpoint-picker';
 import { TripMap } from './trip-map';
 import { RefreshButton } from '../../shared/refresh-button';
-import { Component, computed, inject, OnInit, signal } from '@angular/core';
-import { ActivatedRoute, RouterLink } from '@angular/router';
+import { Component, computed, OnInit, signal } from '@angular/core';
+import { RouterLink } from '@angular/router';
 import { IconComponent } from '../../shared/presentation';
 import { omanTime } from '../../shared/oman-time';
 import { WarehouseReceiptComponent } from '../receiving/receipt.component';
-import { WorkspacePage } from '../workspace/workspace-page';
-import { origins } from '../customs-review/customs-api';
 import { incidentStates } from '../trip-incidents/incident-api';
-import { states, transportApi, type Detail, type ProgressKind, type Trip, type TransportView } from './transport-api';
+import { transportApi, type Detail, type ProgressKind } from './transport-api';
+import { TransportPage } from './transport-page';
 
-abstract class TransportPage extends WorkspacePage {
-  readonly route = inject(ActivatedRoute);
-  readonly view: TransportView = this.route.snapshot.data['permission'] === 'fleet.dispatch' ? 'fleet' : 'trips';
-  readonly states = states;
-  readonly origins = origins;
-  readonly busy = signal(false);
-  title() { return this.view === 'fleet' ? this.t('Fleet shipments', 'شحنات الأسطول') : this.t('My trips', 'رحلاتي'); }
-}
-@Component({ templateUrl: './trip-list.html', imports: [RefreshButton, RouterLink], styleUrl: './transport.css' })
-export class TransportListPage extends TransportPage implements OnInit {
-  readonly rows = signal<Trip[]>([]);
-  readonly loaded = signal(false);
-  ngOnInit() { void this.refresh(); }
-  async refresh() {
-    this.busy.set(true);
-    this.loaded.set(false);
-    this.session.clearFeedback();
-    try { this.rows.set(await transportApi.list(this.view)); this.loaded.set(true); }
-    catch (error) { this.session.failure(error); }
-    finally { this.busy.set(false); }
-  }
-}
-@Component({ templateUrl: './trip-detail.html', imports: [RefreshButton, RouterLink, IconComponent, WarehouseReceiptComponent, TripMap, CheckpointPicker], styleUrl: './transport.css' })
+@Component({ templateUrl: './trip-detail.html', imports: [RefreshButton, RouterLink, IconComponent, WarehouseReceiptComponent, TripMap, CheckpointPicker], styleUrls: ['./trip-status.css', './transport.css'] })
 export class TripDetailPage extends TransportPage implements OnInit {
   readonly row = signal<Detail | null>(null);
   readonly incidentStates = incidentStates;

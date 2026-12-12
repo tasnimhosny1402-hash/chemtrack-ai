@@ -48,7 +48,7 @@ npm ci
 npm start
 ```
 
-The local `npm run build` includes the prototype. Hermes uses `npm run build:hermes` via `compose.hermes.yaml`. This entry boots the public home, workspace, QR verification and mobile map without the prototype. A build graph check rejects prototype modules in any bundle. The authenticated guided tour and role-scoped fleet simulation remain available.
+The local `npm run build` includes the prototype. Hermes uses `npm run build:hermes` via `compose.hermes.yaml`. This entry boots the public home, workspace, QR verification and mobile map without the prototype. A build graph check rejects prototype modules in any bundle. The authenticated guided tour and role-scoped fleet simulation remain available. See the [Hermes first-load measurements and reproduction steps](docs/PERFORMANCE-7.3.3-AR.md) for the route-specific loading and caching checks.
 
 To package a committed release from the repository root, use `./infra/hermes-archive.sh > /tmp/chemtrack-release.tar`. Extract it in a fresh release directory and configure the environment and secret mounts separately. The archive excludes standalone prototypes and local demonstration modules.
 

@@ -162,12 +162,14 @@ test('administration, role catalog and persistent importer sign-in work in both 
   await link('شحنة جديدة').click();
   await checkReferenceLayout('مرجع الشحنة', 'إنشاء مسودة');
   await link('شحناتي').click();
+  await expect(page).toHaveURL(/workspace\/shipments$/);
   await page.goBack();
   await expect(page.getByLabel('مرجع الشحنة')).toBeVisible();
   await page.goForward();
   await expect(page.getByRole('cell', { name: number })).toBeVisible();
   await expect(page.getByRole('cell', { name: 'بانتظار المراجعة الجمركية' })).toBeVisible();
   await link('Browser draft').click();
+  await expect(page).toHaveURL(/workspace\/shipments\/[a-f0-9-]+$/);
   await page.reload();
   await expect(page.getByRole('heading', { name: 'تفاصيل النقل' })).toBeVisible();
   await expect(page.getByRole('definition').filter({ hasText: '1250.5 كغ' })).toBeVisible();
@@ -190,6 +192,7 @@ test('administration, role catalog and persistent importer sign-in work in both 
   await customsCard.getByRole('link', { name: 'فتح قائمة المراجعة' }).click();
   await expect(page).toHaveURL(/workspace\/customs$/);
   await link(number).click();
+  await expect(page).toHaveURL(/workspace\/customs\/[a-f0-9-]+$/);
   await page.reload();
   const reason = 'يرجى تصحيح الكمية';
   await page.getByRole('button', { name: 'إرجاع للتعديل' }).click();
@@ -272,6 +275,7 @@ test('administration, role catalog and persistent importer sign-in work in both 
   await expect(page.getByText('بانتظار المراجعة', { exact: true })).toBeVisible();
   await switchAccount('user-safety', password!);
   await link(number).click();
+  await expect(page).toHaveURL(/workspace\/incidents\/[a-f0-9-]+$/);
   // The browser test never calls an external provider.
   const incidentPath = '**/api/safety/incidents/*';
   await page.route(incidentPath, async route => {
@@ -330,6 +334,7 @@ test('administration, role catalog and persistent importer sign-in work in both 
   await page.getByLabel('نتيجة التقييم').selectOption('possible');
   await page.getByLabel('ملاحظات التقييم').fill('يوصى بمعاينة الموقع ضمن التمرين');
   await page.getByRole('button', {name: 'تسجيل التقييم'}).click();
+  await expect(page.getByText('يوصى بمعاينة الموقع ضمن التمرين')).toBeVisible();
   await page.reload();
   await expect(page.getByText('يوصى بمعاينة الموقع ضمن التمرين')).toBeVisible();
   await page.goto('/workspace/reports/environment');

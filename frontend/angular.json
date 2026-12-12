@@ -22,6 +22,8 @@
             "tsConfig": "tsconfig.json",
             "assets": [
               { "glob": "**/*", "input": "public" },
+              { "glob": "LICENSE", "input": "node_modules/@fontsource-variable/ibm-plex-sans", "output": "licenses/ibm-plex-sans" },
+              { "glob": "LICENSE", "input": "node_modules/@fontsource/ibm-plex-mono", "output": "licenses/ibm-plex-mono" },
               { "glob": "LICENSE", "input": "node_modules/@fontsource-variable/noto-sans-arabic", "output": "licenses/noto-sans-arabic" }
             ],
             "styles": ["src/styles.css", "src/app/features/workspace/workspace-controls.css", "src/app/features/workspace/workspace-sheet.css"],

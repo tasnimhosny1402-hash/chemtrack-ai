@@ -5,7 +5,8 @@ import { RefreshButton } from '../../shared/refresh-button';
 import { origins, type Origin } from '../customs-review/customs-api';
 import { request } from '../workspace/workspace-api';
 import { WorkspacePage } from '../workspace/workspace-page';
-import { dateLabels, exportable, type Kind, reportPages, statusLabels } from './report-config';
+import { type Kind, reportPages } from './report-pages';
+import { dateLabels, exportable, statusLabels } from './report-config';
 
 interface Row {
   id: string; shipment: string; origin: Origin | null; event_at: string; status: string;
