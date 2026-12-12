@@ -34,7 +34,7 @@ def verify_delivery(admin, public, clients, shipment, draft, password, sql):
 
     def race(client, username, path):
         peer = type(public)(public.base)
-        peer.login(username, password)
+        peer.login(username, password, username.removeprefix("user-"))
         with ThreadPoolExecutor(max_workers=2) as pool:
             a, b = pool.map(lambda c: c.call("POST", path), (client, peer))
         assert a == b == client.call("POST", path)

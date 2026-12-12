@@ -112,7 +112,7 @@ Provision each device once from the trusted server console. Provide the resultin
 (umask 077 && docker compose exec -T api python -m app.telemetry.provision CT-IOT-DEMO VH-3317 --simulated > .secrets/gps-demo-token)
 ```
 
-Sign in with the assigned driver’s account via `POST /api/auth/login` and retain the session cookie. Send the following payload to `POST /api/telemetry/gps` with the cookie, `Content-Type: application/json`, `X-ChemTrack-Request: 1` and `X-ChemTrack-Device-Token`. Generate one UUID per observation and retain it with the original timestamp across offline retries.
+Sign in with the assigned driver’s account via `POST /api/auth/login` with `username`, `password` and `"role": "driver"` and retain the session cookie. Send the following payload to `POST /api/telemetry/gps` with the cookie, `Content-Type: application/json`, `X-ChemTrack-Request: 1` and `X-ChemTrack-Device-Token`. Generate one UUID per observation and retain it with the original timestamp across offline retries.
 
 ```json
 {"schema_version":1,"type":"gps.fix","device_id":"CT-IOT-DEMO","message_id":"cf552b0c-20e8-41f2-b0ff-2f126baaa005","captured_at":"2026-12-11T12:05:00Z","gps":{"fix":true,"lat":24.35,"lng":56.74,"speed_kmh":36.5,"course_deg":128}}

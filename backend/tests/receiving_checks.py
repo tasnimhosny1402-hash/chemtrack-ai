@@ -35,7 +35,7 @@ def verify_receiving(admin, public, clients, shipment, draft, password, sql):
     assert staff.call("GET", stock)["materials"] == []
     staff.call("GET", history, 404)
     peer = type(public)(public.base)
-    peer.login("user-warehouse", password)
+    peer.login("user-warehouse", password, "warehouse")
     with ThreadPoolExecutor(max_workers=2) as pool:
         first, second = pool.map(lambda c: c.call("POST", receive), [staff, peer])
     assert first == second == staff.call("POST", receive)

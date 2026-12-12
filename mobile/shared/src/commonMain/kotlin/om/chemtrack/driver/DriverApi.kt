@@ -27,6 +27,7 @@ internal data class Trip(
     val driver_en: String,
     val destination_ar: String,
     val destination_en: String,
+    val stopped: Boolean = false,
     val material_ar: String? = null,
     val material_en: String? = null,
     val checks: Map<String, String> = emptyMap(),
@@ -36,12 +37,13 @@ internal data class Trip(
 )
 
 @Serializable internal data class TripEvent(val kind: String, val recorded_at: String, val checkpoint: String?,
-    val latitude: Double?, val longitude: Double?, val checklist: DepartureChecklist? = null)
+    val latitude: Double?, val longitude: Double?, val checklist: DepartureChecklist? = null,
+    val stop_reason: String? = null, val resumed_at: String? = null, val duration_seconds: Long? = null)
 @Serializable internal data class Incident(val description: String, val status: String, val reported_at: String)
 @Serializable internal data class Profile(val id: String, val username: String, val organization: String, val roles: List<String>, val permissions: List<String>)
 @Serializable internal data class Location(val latitude: Double, val longitude: Double)
 @Serializable internal data class Progress(val version: Int, val kind: String, val checkpoint: String? = null, val location: Location? = null,
-    val checklist: DepartureChecklist? = null)
+    val checklist: DepartureChecklist? = null, val stop_reason: String? = null)
 
 internal class ApiFailure(val status: Int) : Exception()
 
@@ -60,7 +62,7 @@ internal class DriverApi(private val origin: String) {
         checked(client.post("$origin/api/auth/login") {
             header("X-ChemTrack-Request", "1")
             contentType(ContentType.Application.Json)
-            setBody(json.encodeToString(mapOf("username" to username, "password" to password)))
+            setBody(json.encodeToString(mapOf("role" to "driver", "username" to username, "password" to password)))
         })
     }
 
@@ -80,8 +82,8 @@ internal class DriverApi(private val origin: String) {
         })
     }
 
-    suspend fun progress(trip: Trip, kind: String, checkpoint: String?, location: Location?, checklist: DepartureChecklist?) =
-        post("transport/trips/${trip.id}/events", json.encodeToString(Progress(trip.version, kind, checkpoint, location, checklist)))
+    suspend fun progress(trip: Trip, kind: String, checkpoint: String?, location: Location?, checklist: DepartureChecklist?, reason: String?) =
+        post("transport/trips/${trip.id}/events", json.encodeToString(Progress(trip.version, kind, checkpoint, location, checklist, reason)))
 
     suspend fun report(id: String, requestId: String, description: String) =
         post("transport/trips/$id/incidents", json.encodeToString(mapOf("request_id" to requestId, "description" to description)))

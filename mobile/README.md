@@ -2,6 +2,12 @@
 
 Open `mobile/` in Android Studio or `iosApp/Driver.xcodeproj` in Xcode. Shared Kotlin code owns the driver screens, session, API models and trip actions. Platform entry points provide the HTTP engine, map web view and native launcher. The app uses Arabic or English, Noto Sans Arabic, the ChemTrack mark and the workspace light and dark palettes.
 
+## Driver sign-in and stops
+
+The mobile app always sends the driver role on sign-in. Update installed clients before signing in again. The server requires the role and verifies account membership. The web client starts with an empty role selection.
+
+On an active trip the assigned driver can record a stop with a reason and resume it when ready. Both actions require connectivity. The server timestamps each action. GPS sharing and incident reporting stay available during a stop. Resume before recording a checkpoint or ending the trip.
+
 ## Pre-trip check
 
 The assigned driver confirms rest, vehicle inspection, load security and document matching. All four boxes start unchecked. Starting requires connectivity and sends a single event with the checklist. The server revalidates transport credentials before accepting it. The driver and carrier can expand the saved checklist under the start time. Previously started trips have no inferred answers.

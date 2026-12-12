@@ -26,7 +26,7 @@ private fun originName(key: String, t: Words) = when (key) {
     "sohar_free_zone" -> t("المنطقة الحرة بصحار", "Sohar Free Zone")
     else -> key
 }
-private fun omanTime(time: String) = (Instant.parse(time) + 4.hours).toString().take(16).replace('T', ' ')
+internal fun omanTime(time: String) = (Instant.parse(time) + 4.hours).toString().take(16).replace('T', ' ')
 
 @Composable internal fun TripList(state: DriverState, ar: Boolean, t: Words, open: (String) -> Unit) {
     val scope = rememberCoroutineScope()
@@ -42,7 +42,7 @@ private fun omanTime(time: String) = (Instant.parse(time) + 4.hours).toString().
                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
                     Text(item.number, Modifier.weight(1f), style = MaterialTheme.typography.titleLarge,
                         fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
-                    Status(item.status, t)
+                    Status(if (item.stopped) "stopped" else item.status, t)
                 }
                 Text(originName(item.origin, t) + t(" إلى ", " to ") + if (ar) item.warehouseAr else item.warehouseEn)
             }
@@ -54,6 +54,8 @@ private fun omanTime(time: String) = (Instant.parse(time) + 4.hours).toString().
                                     t: Words, go: (Page) -> Unit, back: () -> Unit) {
     val scope = rememberCoroutineScope()
     var finish by remember { mutableStateOf(false) }
+    var stopping by remember(trip.id, trip.version) { mutableStateOf(false) }
+    val openStop = trip.events.lastOrNull()?.takeIf { it.kind == "stopped" && it.resumed_at == null }
     Surface(shape = panelShape, modifier = Modifier.fillMaxWidth(), color = MaterialTheme.colorScheme.primaryContainer,
         contentColor = MaterialTheme.colorScheme.onPrimaryContainer) {
         Column(Modifier.padding(horizontal = 14.dp, vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
@@ -67,7 +69,7 @@ private fun omanTime(time: String) = (Instant.parse(time) + 4.hours).toString().
             }
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text(trip.number, Modifier.weight(1f), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
-                Status(trip.status, t)
+                Status(if (openStop != null) "stopped" else trip.status, t)
             }
             Text(originName(trip.origin, t) + t(" إلى ", " to ") + if (ar) trip.warehouseAr else trip.warehouseEn,
                 style = MaterialTheme.typography.bodyMedium)
@@ -108,8 +110,15 @@ private fun omanTime(time: String) = (Instant.parse(time) + 4.hours).toString().
     if (trip.status == "started") {
         val mayReport = state.profile?.permissions?.contains("incident.report") == true
         val palette = MaterialTheme.colorScheme
+        if (openStop != null) StopRecord(openStop, t)
+        if (stopping && openStop == null) StopDialog(t, state.busy, { stopping = false }) { reason ->
+            scope.launch {
+                state.advance("stopped", reason = reason)
+                stopping = false
+            }
+        }
         val actions = buildList {
-            add(TripAction(t("تسجيل نقطة مرور", "Record checkpoint"), Res.drawable.ic_pin,
+            if (openStop == null) add(TripAction(t("تسجيل نقطة مرور", "Record checkpoint"), Res.drawable.ic_pin,
                 ButtonDefaults.buttonColors()) { go(Page.Checkpoint) })
             if (mayReport) add(TripAction(t("إبلاغ عن حادث", "Report an incident"), Res.drawable.ic_alert,
                 ButtonDefaults.buttonColors(palette.errorContainer, palette.onErrorContainer)) { go(Page.Incident) })
@@ -118,7 +127,11 @@ private fun omanTime(time: String) = (Instant.parse(time) + 4.hours).toString().
                 Res.drawable.ic_signal,
                 if (sharing) ButtonDefaults.buttonColors(palette.secondary, palette.onSecondary)
                 else ButtonDefaults.buttonColors(palette.outlineVariant, palette.onSurface)) { state.toggleTracking(trip) })
-            add(TripAction(t("إنهاء الرحلة", "End trip"), Res.drawable.ic_flag,
+            if (openStop == null) add(TripAction(t("بدء توقف", "Record stop"), Res.drawable.ic_pause,
+                ButtonDefaults.buttonColors(palette.tertiaryContainer, palette.onTertiaryContainer)) { stopping = true })
+            else add(TripAction(t("استئناف الرحلة", "Resume trip"), Res.drawable.ic_play,
+                ButtonDefaults.buttonColors(palette.secondary, palette.onSecondary)) { scope.launch { state.advance("resumed") } })
+            if (openStop == null) add(TripAction(t("إنهاء الرحلة", "End trip"), Res.drawable.ic_flag,
                 ButtonDefaults.buttonColors(palette.secondaryContainer, palette.onSecondaryContainer)) { finish = true })
         }
         BoxWithConstraints(Modifier.fillMaxWidth()) {
@@ -137,7 +150,6 @@ private fun omanTime(time: String) = (Instant.parse(time) + 4.hours).toString().
                                 }
                             }
                         }
-                        if (row.size < columns) Spacer(Modifier.weight(1f))
                     }
                 }
             }
@@ -148,8 +160,13 @@ private fun omanTime(time: String) = (Instant.parse(time) + 4.hours).toString().
     if (trip.events.isNotEmpty()) Panel {
         Text(t("سجل الرحلة", "Trip history"), style = MaterialTheme.typography.titleMedium,
             fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.secondary)
-        for ((index, event) in trip.events.asReversed().withIndex()) {
+        val history = if (openStop == null) trip.events else trip.events.dropLast(1)
+        for ((index, event) in history.asReversed().withIndex()) {
             if (index > 0) HorizontalDivider()
+            if (event.kind == "stopped") {
+                StopRecord(event, t)
+                continue
+            }
             val label = when (event.kind) {
                 "assigned" -> t("إسناد الرحلة", "Trip assigned")
                 "started" -> t("بدء الرحلة", "Trip started")

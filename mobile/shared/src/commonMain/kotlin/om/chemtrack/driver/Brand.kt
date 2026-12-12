@@ -77,6 +77,7 @@ internal val panelShape = RoundedCornerShape(16.dp)
 @Composable internal fun Status(value: String, t: Words) {
     val title = when (value) {
         "assigned" -> t("مسندة", "Assigned")
+        "stopped" -> t("متوقفة", "Stopped")
         "started" -> t("قيد النقل", "In transit")
         "completed" -> t("مكتملة", "Completed")
         "open" -> t("بانتظار المراجعة", "Awaiting review")
@@ -88,7 +89,7 @@ internal val panelShape = RoundedCornerShape(16.dp)
     val (background, foreground) = when (value) {
         "assigned" -> palette.primaryContainer to palette.onPrimaryContainer
         "started" -> palette.secondaryContainer to palette.onSecondaryContainer
-        "open" -> palette.tertiaryContainer to palette.onTertiaryContainer
+        "open", "stopped" -> palette.tertiaryContainer to palette.onTertiaryContainer
         "escalated" -> palette.errorContainer to palette.onErrorContainer
         else -> palette.outlineVariant to palette.onSurface
     }

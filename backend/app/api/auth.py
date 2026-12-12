@@ -14,6 +14,7 @@ from ..access.identity import (
     record_event,
     verify_password,
 )
+from ..access.policy import Role
 from .dependencies import Database, User
 
 router = APIRouter(tags=["Identity"])
@@ -21,6 +22,7 @@ COOKIE = "chemtrack_session"
 
 
 class Login(Input):
+    role: Role
     username: Username
     password: Annotated[SecretStr, Field(min_length=1, max_length=128)]
 
@@ -49,13 +51,23 @@ def check_attempts(db, username, address):
         raise HTTPException(429, "Too many attempts. Try again later.", headers={"Retry-After": "900"})
 
 
+@router.get("/auth/roles")
+def login_roles() -> list[Role]:
+    return list(Role)
+
+
 @router.post("/auth/login", status_code=204)
 def login(data: Login, request: Request, response: Response, db: Database):
     check_attempts(db, data.username, request.client.host if request.client else "unknown")
-    account = db.execute("SELECT * FROM accounts WHERE username = %s FOR SHARE", (data.username,)).fetchone()
+    account = db.execute(
+        """SELECT a.id, a.active, a.password_hash,
+                  EXISTS (SELECT 1 FROM account_roles r WHERE r.account_id = a.id AND r.role = %s) AS has_role
+           FROM accounts a WHERE a.username = %s FOR SHARE""",
+        (data.role.value, data.username),
+    ).fetchone()
     encoded = account["password_hash"] if account and account["active"] else None
-    if not verify_password(encoded, data.password.get_secret_value()):
-        raise HTTPException(401, "Invalid username or password")
+    if not verify_password(encoded, data.password.get_secret_value()) or not account or not account["has_role"]:
+        raise HTTPException(401, "Invalid role or credentials")
     db.execute("DELETE FROM login_windows WHERE bucket = %s", ("login:" + digest(data.username).hex(),))
     previous = request.cookies.get(COOKIE)
     if previous:

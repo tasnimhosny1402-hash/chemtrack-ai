@@ -43,7 +43,10 @@ class DepartureChecklist(Input):
 class Progress(Revision):
     checklist: DepartureChecklist | None = None
     location: CheckpointLocation | None = None
-    kind: Literal["started", "checkpoint", "completed"]
+    kind: Literal["started", "checkpoint", "completed", "stopped", "resumed"]
+    stop_reason: Annotated[str, StringConstraints(
+        strip_whitespace=True, min_length=1, max_length=160, pattern=r"^[^\p{Cc}]+$"
+    )] | None = None
     checkpoint: (
         Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=120)] | None
     ) = None
@@ -93,6 +96,8 @@ def driver_trip(shipment_id: UUID, user: Driver, db: Database, request: Request)
 
 @router.post("/transport/trips/{shipment_id}/events", status_code=204)
 def record_progress(shipment_id: UUID, data: Progress, user: Driver, db: Database):
+    if (data.kind == "stopped") != (data.stop_reason is not None):
+        raise HTTPException(422, "Provide a reason only when starting a stop")
     if (data.kind == "started") != (data.checklist is not None):
         raise HTTPException(422, "A complete checklist is required only when starting a trip")
     if (data.kind == "checkpoint") != (data.checkpoint is not None):
