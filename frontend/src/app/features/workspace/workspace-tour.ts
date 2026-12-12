@@ -1,5 +1,7 @@
-import { Component, computed, input } from '@angular/core';
+import { Component, computed, effect, ElementRef, HostListener, input, signal, viewChild } from '@angular/core';
 import { RouterLink } from '@angular/router';
+import { IconComponent } from '../../shared/presentation';
+import { roleName } from './labels';
 import { WorkspacePage } from './workspace-page';
 import { navigationFor } from './workspace-navigation';
 
@@ -27,52 +29,64 @@ const guide: Partial<Record<Page['path'], [string, string]>> = {
   'monitoring/live': ['Compare simulated sensor readings by truck.', 'قارن قراءات الحساسات التجريبية لكل شاحنة.'],
   'monitoring/risk': ['Choose a time on the chart to compare simulated risk scores.', 'اختر وقتًا على الرسم لمقارنة مؤشرات الخطر التجريبية.'],
   'monitoring/alerts': ['Review simulated alerts and their intended recipients.', 'راجع التنبيهات التجريبية والجهات المستهدفة.'],
+  'safety-agent': ['Choose a record and ask a question. Answers link back to the source.', 'اختر سجلًا واسأل عنه. يمكنك فتح المصدر من الإجابة.'],
   profile: ['Your profile contains your account details and password settings.', 'في ملفك الشخصي تجد بيانات الحساب وإعدادات كلمة المرور.'],
 };
 
 export function tourSteps(links: Page[]) {
   const reports: [string, string] = ['Use filters to review records within your scope.', 'استخدم عوامل التصفية لمراجعة السجلات ضمن نطاقك.'];
+  const position = (page: Page) => page.path === 'profile' ? 2 : page.path === 'safety-agent' ? 1 : 0;
   return links.flatMap(link => {
     const hint = link.path.startsWith('reports/') ? reports : guide[link.path];
     return hint ? [{...link, hint}] : [];
-  }).sort((a,b) => Number(a.path === 'profile') - Number(b.path === 'profile'));
+  }).sort((a,b) => position(a) - position(b));
 }
 
 @Component({
   selector: 'ct-workspace-tour',
-  imports: [RouterLink],
-  template: `
-    @if (steps()[index()]; as current) {
-      <section aria-live="polite" [attr.aria-label]="t('Guided tour','العرض الموجّه')">
-        <div>
-          <strong>{{ t('Guided tour','العرض الموجّه') }} · <bdi>{{ index()+1 }} / {{ steps().length }}</bdi></strong>
-          <p>{{ t(current.hint[0], current.hint[1]) }}</p>
-          <small>{{ t('Live workspace. Actions here affect your records.', 'هذه مساحة العمل الفعلية. أي إجراء تنفّذه يؤثّر في سجلاتك.') }}</small>
-        </div>
-        <nav>
-          @if (index() > 0) {
-            <a class="btn btn-sm btn-outline" [routerLink]="'/workspace/'+steps()[index()-1].path" [queryParams]="{tour:1}">{{ t('Previous','السابق') }}</a>
-          }
-          @if (steps()[index()+1]; as next) {
-            <a class="btn btn-sm btn-primary" [routerLink]="'/workspace/'+next.path" [queryParams]="{tour:1}">{{ t('Next','التالي') }}</a>
-          }
-          <a class="btn btn-sm btn-ghost" [routerLink]="'/workspace/'+current.path">{{ t('End tour','إنهاء العرض') }}</a>
-        </nav>
-      </section>
-    }
-  `,
-  styles: [`
-    section,nav { display:flex; flex-wrap:wrap; align-items:center; gap:.6rem; }
-    section { margin-bottom:1.2rem; padding:.85rem 1rem; background:var(--blue-soft); border-radius:var(--r); color:var(--ink); }
-    section>div { flex:1 1 19rem; }
-    strong { font-size:.86rem; color:var(--blue-ink); }
-    small { color:var(--ink-2); }
-    a { text-decoration:none; }
-  `],
+  imports: [RouterLink, IconComponent],
+  templateUrl: './workspace-tour.html',
+  styleUrl: './workspace-tour.css',
+  host: { '[style.height.px]': 'space()' },
 })
 export class WorkspaceTour extends WorkspacePage {
   readonly links = input.required<Page[]>();
   readonly path = input.required<string>();
   readonly steps = computed(() => tourSteps(this.links()));
   readonly index = computed(() => this.steps().findIndex(step => step.path === this.path()));
+  readonly role = computed(() => roleName(this.session.user()?.roles[0] ?? '', this.ar()));
+  readonly small = signal(false);
+  readonly running = signal(false);
+  readonly space = signal(0);
+  private readonly panel = viewChild<ElementRef<HTMLElement>>('panel');
+
+  constructor() {
+    super();
+    effect(cleanup => {
+      const element = this.panel()?.nativeElement;
+      if (!element) return this.space.set(0);
+      const observer = new ResizeObserver(() => this.space.set(element.offsetHeight + 22));
+      observer.observe(element);
+      cleanup(() => observer.disconnect());
+    });
+    effect(cleanup => {
+      if (!this.running()) return;
+      const next = this.steps()[this.index()+1];
+      if (!next) return this.running.set(false);
+      const timer = window.setTimeout(async () => {
+        const moved = await this.session.router.navigate(['/workspace',next.path], {queryParams:{tour:1}});
+        if (!moved) this.running.set(false);
+      },5200);
+      cleanup(() => window.clearTimeout(timer));
+    });
+  }
+
+  @HostListener('document:visibilitychange')
+  @HostListener('document:input')
+  pause() { this.running.set(false); }
+
+  minimize() {
+    this.pause();
+    this.small.update(value => !value);
+  }
 }

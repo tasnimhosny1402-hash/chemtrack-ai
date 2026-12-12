@@ -1,0 +1,56 @@
+@if (steps()[index()]; as current) {
+  <section #panel [class.compact]="small()" [attr.aria-label]="t('Guided tour','العرض الموجّه')">
+    <header>
+      <bdi class="count" dir="ltr">{{ index()+1 }} / {{ steps().length }}</bdi>
+      <strong aria-live="polite">{{ t(current.en,current.ar) }}</strong>
+      <span class="role"><ct-icon [icon]="{name:'id',size:15}" />{{ role() }}</span>
+      <button type="button" class="icon" (click)="minimize()" [attr.aria-expanded]="!small()"
+        [attr.aria-label]="small() ? t('Expand tour','توسيع العرض') : t('Minimize tour','تصغير العرض')">
+        <ct-icon [icon]="{name:small()?'expand':'min',size:17}" />
+      </button>
+      <a class="icon" [routerLink]="'/workspace/'+current.path" [attr.aria-label]="t('End tour','إنهاء العرض')" (click)="pause()">
+        <ct-icon [icon]="{name:'x',size:17}" />
+      </a>
+    </header>
+    @if (!small()) {
+      <div class="body">
+        <div>
+          <p>{{ t(current.hint[0],current.hint[1]) }}</p>
+          <small>{{ t('Live workspace · Actions affect your records.', 'مساحة عمل فعلية · الإجراءات تؤثّر في سجلاتك.') }}</small>
+        </div>
+        <nav>
+          @if (index() > 0) {
+            <a class="btn btn-outline" [routerLink]="'/workspace/'+steps()[index()-1].path" [queryParams]="{tour:1}" (click)="pause()">
+              <ct-icon [icon]="{name:ar()?'chevR':'chevL',size:16}" />{{ t('Previous','السابق') }}
+            </a>
+          } @else {
+            <button class="btn btn-outline" disabled><ct-icon [icon]="{name:ar()?'chevR':'chevL',size:16}" />{{ t('Previous','السابق') }}</button>
+          }
+          @if (steps()[index()+1]; as next) {
+            <button class="btn btn-outline" [attr.aria-pressed]="running()" (click)="running.set(!running())">
+              <ct-icon [icon]="{name:running()?'pause':'play',size:15}" />
+              {{ running() ? t('Pause','إيقاف مؤقت') : t('Auto play','تشغيل تلقائي') }}
+            </button>
+            <a class="btn btn-primary" [routerLink]="'/workspace/'+next.path" [queryParams]="{tour:1}" (click)="pause()">
+              {{ t('Next','التالي') }}<ct-icon [icon]="{name:ar()?'chevL':'chevR',size:16}" />
+            </a>
+          } @else {
+            <a class="btn btn-outline" [routerLink]="'/workspace/'+steps()[0].path" [queryParams]="{tour:1}">
+              <ct-icon [icon]="{name:'refresh',size:15}" />{{ t('Restart','إعادة العرض') }}
+            </a>
+            <a class="btn btn-ok" [routerLink]="'/workspace/'+current.path">
+              <ct-icon [icon]="{name:'check',size:16}" />{{ t('Finish','إنهاء') }}
+            </a>
+          }
+        </nav>
+      </div>
+      <div class="progress">
+        @for (step of steps(); track step.path; let i = $index) {
+          <a [routerLink]="'/workspace/'+step.path" [queryParams]="{tour:1}" [class.done]="i < index()"
+            [attr.aria-current]="i === index() ? 'step' : null" [attr.title]="t(step.en,step.ar)"
+            [attr.aria-label]="(i+1)+' · '+t(step.en,step.ar)" (click)="pause()"></a>
+        }
+      </div>
+    }
+  </section>
+}
