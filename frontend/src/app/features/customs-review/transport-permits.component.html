@@ -1,9 +1,44 @@
 <section class="card workspace-sheet">
   <header class="sheet-heading">
     <h1>{{ t('Transport permits', 'تصاريح النقل') }}</h1>
-    <button ctRefresh [ar]="ar()" [busy]="busy()" (click)="refresh()"></button>
+    @if (selected()) {
+      <button class="btn btn-outline" [disabled]="busy()" (click)="open(null)">{{ t('Back to permits','العودة للتصاريح') }}</button>
+    } @else {
+      <button ctRefresh [ar]="ar()" [busy]="busy()" (click)="refresh()"></button>
+    }
   </header>
-  @if (rows(); as cases) {
+  @if (selected(); as row) {
+    <div class="permit">
+      <header>
+        <h2><bdi>{{ row.registration_number }}</bdi></h2>
+        <span>{{ origins[row.origin][ar() ? 1 : 0] }} {{ t('to','إلى') }} {{ ar() ? row.destination_ar : row.destination_en }}</span>
+        <span><bdi>{{ row.importer }}</bdi></span>
+      </header>
+      @if (row.permit_number) {
+        <strong><bdi>{{ row.permit_number }}</bdi></strong>
+        <ct-permit-route [route]="row.approved_route" [ar]="ar()" />
+      } @else {
+        <label class="fld">{{ t('Approved route description (optional)','وصف المسار المعتمد (اختياري)') }}
+          <input #descriptionField type="text" maxlength="300" [disabled]="busy()" [value]="description()"
+            (input)="description.set(descriptionField.value)" />
+        </label>
+        <label class="fld">{{ t('Checkpoints in order','نقاط المرور بالترتيب') }}
+          <textarea #pointsField rows="4" [disabled]="busy()" [value]="lines()" (input)="lines.set(pointsField.value)"
+            aria-describedby="checkpoint-help"></textarea>
+        </label>
+        <small id="checkpoint-help">{{ t('One per line, up to 20 checkpoints of 100 characters each.','نقطة في كل سطر، حتى 20 نقطة و100 حرف لكل نقطة.') }}</small>
+        @if (invalid()) {
+          <p role="alert">{{ !description().trim() ? t('Enter the route description or clear the checkpoints.','أدخل وصف المسار أو امسح نقاط المرور.') : t('Check the number and length of checkpoints.','راجع عدد النقاط وطول كل نقطة.') }}</p>
+        }
+        <div class="confirm">
+          <small>{{ t('Route details are final once issued.', 'لا يمكن تعديل المسار بعد إصدار التصريح.') }}</small>
+          <button type="button" class="btn btn-primary" (click)="issue(row)" [disabled]="busy() || invalid()">
+            {{ description().trim() ? t('Issue with route','إصدار مع المسار') : t('Issue without route','إصدار بدون مسار') }}
+          </button>
+        </div>
+      }
+    </div>
+  } @else if (rows(); as cases) {
     @if (cases.length) {
       <div class="tbl-wrap">
         <table class="tbl">
@@ -23,9 +58,9 @@
                 <td>{{ origins[row.origin][ar() ? 1 : 0] }}</td>
                 <td>
                   @if (row.permit_number) {
-                    <bdi>{{ row.permit_number }}</bdi>
+                    <button class="btn btn-outline" (click)="open(row)" [disabled]="busy()"><bdi>{{ row.permit_number }}</bdi></button>
                   } @else {
-                    <button type="button" class="btn btn-primary" (click)="issue(row)" [disabled]="busy()">
+                    <button type="button" class="btn btn-primary" (click)="open(row)" [disabled]="busy()">
                       {{ t('Issue permit', 'إصدار تصريح') }}
                     </button>
                   }

@@ -45,8 +45,12 @@ def records(db, user, *, fleet, shipment_id=None):
     row = db.execute(query + " AND s.id=%s", (scope, shipment_id)).fetchone()
     if not row:
         raise HTTPException(404, "Trip not found")
+    permit = db.execute(
+        "SELECT received_at, approved_route FROM shipments WHERE id=%s", (shipment_id,),
+    ).fetchone()
+    row["approved_route"] = permit["approved_route"]
     if fleet:
-        row["received_at"] = db.execute("SELECT received_at FROM shipments WHERE id=%s", (shipment_id,)).fetchone()["received_at"]
+        row["received_at"] = permit["received_at"]
     else:
         row["incidents"] = db.execute("""SELECT id,description,status,reported_at FROM trip_incidents
                                          WHERE shipment_id=%s AND reporter_id=%s ORDER BY reported_at DESC,id""",

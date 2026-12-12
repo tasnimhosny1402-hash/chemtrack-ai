@@ -128,7 +128,13 @@ def verify_customs(admin, public, clients, shipment, draft, sql):
     admin.call("PUT", peer_grant, 204, origin)
     listed = officer.call("GET", "customs/permits")
     assert len(listed) == 1 and listed[0]["id"] == approved["id"]
-    issue_revision = {"version": approved["version"]}
+    route = {"description": "Pilot route 12", "checkpoints": ["Gate 1", "نقطة 2"]}
+    issue_revision = {"version": approved["version"], "approved_route": route}
+    for invalid in ({"description": "  "}, {"description": "x"*301}, {"checkpoints": ["A"]*21},
+                    {"checkpoints": [" "]}, {"checkpoints": ["A"*101]}, {"checkpoints": ["a\nb"]},
+                    {"points": []}, {"checkpoints": [{"lat": 0, "lng": 0}]}):
+        officer.call("POST", permit_path, 422, {**issue_revision, "approved_route": {**route, **invalid}})
+    assert officer.call("GET", "customs/permits")[0]["approved_route"] is None
     peer.call("POST", permit_path, 409, revision)
     ready = Barrier(2)
 
@@ -139,10 +145,17 @@ def verify_customs(admin, public, clients, shipment, draft, sql):
     with ThreadPoolExecutor(max_workers=2) as pool:
         first, second = pool.map(issue, [officer, peer])
     assert first == second == officer.call("POST", permit_path, 200, issue_revision)
+    assert first["approved_route"] == route
+    for other in (None, {**route, "description": "Changed"}, {**route, "checkpoints": route["checkpoints"][::-1]}):
+        officer.call("POST", permit_path, 409, {**issue_revision, "approved_route": other})
+    assert officer.call("GET", "customs/permits")[0]["approved_route"] == route
+    assert sql(f"""SELECT details->'approved_route'->>'description' FROM access_events
+                   WHERE action='shipment.permit_issued' AND target_id='{shipment["id"]}'""") == route["description"]
     report = officer.call("GET", "reports/customs?shipment=" + shipment["registration_number"])
     assert report["rows"][0]["permit_number"] == first["permit_number"]
     issued = owner.call("GET", path)
     assert issued["permit_number"] == first["permit_number"] and issued["permit_issued_at"]
+    assert issued["approved_route"] == route
     assert issued["status"] == "customs_approved"
     clients["second-owner"][0].call("GET", path, 404)
     assert peer.call("GET", "customs/permits")[0]["permit_number"] == issued["permit_number"]

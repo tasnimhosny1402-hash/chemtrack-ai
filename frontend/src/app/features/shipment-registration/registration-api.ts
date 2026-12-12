@@ -1,3 +1,4 @@
+import type { ApprovedRoute } from '../../shared/permit-route';
 import { request } from '../workspace/workspace-api';
 
 export interface Entry {
@@ -39,6 +40,7 @@ export interface Shipment extends Fields {
   verification_token: string | null;
   submitted_at: string | null;
   permit_number: string | null;
+  approved_route: ApprovedRoute | null;
   received_at: string | null;
   permit_issued_at: string | null;
 }

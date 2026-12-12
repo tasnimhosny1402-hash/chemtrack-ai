@@ -13,6 +13,7 @@ def inspect_shipment(db, officer, key: str | UUID):
     predicate = "s.verification_token=%s" if qr else "s.registration_number=%s"
     row = db.execute(
         f"""SELECT s.id, s.registration_number, s.status, s.permit_number, s.permit_issued_at,
+                   s.approved_route,
                    s.received_at, t.status AS trip, f.confirmed_at, o.name AS importer,
                    j.origin, COALESCE(e.details->>'quantity_kg',
                        CASE WHEN s.status <> 'returned' THEN s.quantity_kg::text END) AS quantity_kg,
@@ -76,6 +77,7 @@ def inspect_shipment(db, officer, key: str | UUID):
         "checked_at": now, "registration_number": row["registration_number"],
         "origin": row["origin"], "status": row["status"],
         "trip": "delivered" if row["confirmed_at"] else "received" if row["received_at"] else row["trip"],
+        "approved_route": row["approved_route"],
         "permit_number": row["permit_number"], "permit_issued_at": row["permit_issued_at"],
         "material": {**label("material_id"), "un_number": material["un_number"],
                      "hazard_class": material["hazard_class"], "packing_group": material["packing_group"],

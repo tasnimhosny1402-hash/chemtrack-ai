@@ -25,6 +25,7 @@
           }
           <div><dt>{{ t('Transport permit', 'تصريح النقل') }}</dt><dd><bdi>{{ r.permit_number }}</bdi></dd></div>
         </dl>
+        <ct-permit-route [route]="r.approved_route" [ar]="ar()" />
         @if (r.received_at) { <ct-warehouse-receipt [at]="r.received_at" [ar]="ar()" /> }
         @if (issues().length) {
           <div class="notice warn" role="status">

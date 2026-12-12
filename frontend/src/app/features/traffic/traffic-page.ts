@@ -1,3 +1,4 @@
+import { PermitRoute } from '../../shared/permit-route';
 import { Component, inject, signal } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import { IconComponent } from '../../shared/presentation';
@@ -10,7 +11,7 @@ import { QrCamera } from './qr-camera';
 import { verifyTraffic, type Inspection, type Label } from './traffic-api';
 
 @Component({
-  imports: [IconComponent, QrCamera],
+  imports: [PermitRoute, IconComponent, QrCamera],
   templateUrl: './traffic-page.html',
   styleUrl: './traffic-page.css',
 })

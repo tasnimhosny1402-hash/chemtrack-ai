@@ -77,7 +77,25 @@ internal fun omanTime(time: String) = (Instant.parse(time) + 4.hours).toString()
             FactRow(t("السائق", "Driver"), if (ar) trip.driver_ar else trip.driver_en)
             FactRow(t("المركبة", "Vehicle"), if (ar) trip.vehicleAr else trip.vehicleEn)
             FactRow(t("تصريح النقل", "Transport permit"), trip.permit_number)
+            if (trip.approved_route == null) {
+                FactRow(t("المسار المعتمد", "Approved route"), t("غير مسجّل في التصريح", "Not recorded on permit"))
+            }
             (if (ar) trip.material_ar else trip.material_en)?.let { FactRow(t("المادة", "Material"), it) }
+        }
+    }
+    trip.approved_route?.let { route ->
+        Panel {
+            Text(t("المسار المعتمد بالتصريح", "Approved permit route"),
+                style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold,
+                color = MaterialTheme.colorScheme.secondary)
+            Text(route.description)
+            if (route.checkpoints.isNotEmpty()) {
+                var expanded by remember(trip.id) { mutableStateOf(false) }
+                TextButton(onClick = { expanded = !expanded }) {
+                    Text(t("نقاط المرور", "Checkpoints") + " (" + route.checkpoints.size + ")" + if (expanded) " ▴" else " ▾")
+                }
+                if (expanded) route.checkpoints.forEachIndexed { index, point -> FactRow((index + 1).toString(), point) }
+            }
         }
     }
     if (trip.status == "assigned") {

@@ -51,6 +51,7 @@
         @if (row.permit_issued_at) { <span>{{ t('Issued','صدر') }} <bdi>{{ omanTime(row.permit_issued_at,ar()) }}</bdi></span> }
       </div>
     </div>
+    @if (row.permit_number) { <ct-permit-route [route]="row.approved_route" [ar]="ar()" /> }
   </section>
   <section class="card records">
     <header>

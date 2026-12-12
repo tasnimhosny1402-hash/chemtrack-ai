@@ -94,6 +94,10 @@ Report pages show totals by status and paginated records. Filters match shipment
 
 Safety officers open the current material sheet from an incident in their assigned response area. The link identifies a specific revision. Each document read rechecks the incident jurisdiction and the shipment material. Local Compose seeds eight bilingual training sheets at version 1.0 from the prototype material directory. Operational deployments require verified supplier documents for the actual products.
 
+### Approved route on a transport permit
+
+At issuance, a scoped customs officer may include `approved_route` with a one-line `description` (up to 300 characters) and ordered `checkpoints` (up to 20 names, 100 characters each). Omitting the route keeps the permit valid. Existing permits stay unchanged. The permit and audit entry are written together. Reissuing with a different description or checkpoint order returns a conflict. Importers, carriers, assigned drivers and traffic officers read the itinerary within their existing scopes. Public verification omits it. Google Maps does not receive the description or checkpoints, and its driving suggestion cannot change the permit.
+
 ### Checkpoint maps
 
 Drivers can select an optional checkpoint location using Google Places search in Oman, a map click or a draggable pin, then confirm it before recording the event. Fleet and assigned-driver trip details show the recorded positions. Opening a trip detail page loads Google Maps automatically when configured. Historical points without coordinates stay in the timeline. The trip map overlays reported checkpoints on a suggested driving route between the shipment origin and the registered warehouse area. A blue pin marks the origin, an amber diamond marks a checkpoint, and a warehouse icon marks the destination. The legend identifies the dashed blue suggested route and solid teal GPS track. The road line is a planning reference, not evidence of vehicle movement or hazmat route approval.

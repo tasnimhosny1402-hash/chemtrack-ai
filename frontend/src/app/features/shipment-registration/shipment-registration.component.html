@@ -26,6 +26,7 @@
             <div><dt>{{ t('Transport permit', 'تصريح النقل') }}</dt><dd><bdi>{{ row.permit_number ?? t('Awaiting issuance', 'بانتظار الإصدار') }}</bdi></dd></div>
           }
         </dl>
+        @if (row.permit_number) { <ct-permit-route [route]="row.approved_route" [ar]="ar()" /> }
         @if (row.received_at) {
           <ct-warehouse-receipt [at]="row.received_at" [ar]="ar()" />
           <div><a class="btn btn-outline" [routerLink]="['/workspace/shipments', row.id, 'delivery']">{{ t('Final delivery', 'التسليم النهائي') }}</a></div>

@@ -1,0 +1,10 @@
+.permit {display:grid;gap:1rem;min-width:0}
+.permit header {display:grid;gap:.25rem;background:var(--surface-2);padding:1rem;border-radius:var(--r-sm);overflow-wrap:anywhere}
+.permit h2 {font-size:1.2rem}
+.permit .fld {display:grid;gap:.35rem;margin:0;font-weight:600}
+.permit input,.permit textarea {width:100%;font-weight:400}
+.permit textarea {resize:vertical;min-height:6rem}
+.permit small,.permit header > span {color:var(--ink-2)}
+#checkpoint-help {margin-top:-.6rem}
+.confirm {display:flex;align-items:center;justify-content:space-between;gap:.7rem;flex-wrap:wrap}
+[role=alert] {color:var(--red-ink)}

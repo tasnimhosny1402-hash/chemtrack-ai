@@ -90,6 +90,7 @@ def verify_transport(admin, public, clients, shipment, draft, password, sql):
     fleet.call("POST", fleet_path + "/assign", 409)
     attest()
     inspection = clients["traffic"][0].call("POST", "traffic/verify", 200, {"key": shipment["registration_number"]})
+    assert inspection["approved_route"]["description"] == "Pilot route 12"
     assert inspection["documents"]["license"]["state"] == "current"
     assert inspection["documents"]["eligibility"]["state"] == "current"
     assert "TEST-PRIVATE" not in str(inspection) + str(fleet.call("GET", fleet_path))
@@ -100,6 +101,9 @@ def verify_transport(admin, public, clients, shipment, draft, password, sql):
     with ThreadPoolExecutor(max_workers=2) as pool:
         list(pool.map(lambda c: c.call("POST", fleet_path + "/assign", 204), [fleet, second]))
     assert driver.call("GET", "transport/trips")[0]["id"] == shipment["id"]
+    route = driver.call("GET", trip_path)["approved_route"]
+    assert route == inspection["approved_route"] and route["checkpoints"] == ["Gate 1", "نقطة 2"]
+    assert fleet.call("GET", fleet_path)["approved_route"] == route
     assert peer.call("GET", "transport/trips") == []
     peer.call("GET", trip_path, 404)
     checks = {"rested": True, "vehicle_checked": True, "load_secured": True, "documents_match": True}
