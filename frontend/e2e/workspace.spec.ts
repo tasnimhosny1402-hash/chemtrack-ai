@@ -755,7 +755,7 @@ test('fleet simulation stays isolated, drillable and responsive', async ({page},
   await expect(page.locator('a[href*="/monitoring"]')).toHaveCount(0);
 });
 
-test('guided tour uses the signed-in workspace without changing records', async ({page}) => {
+test('guided tour uses the signed-in workspace without changing records', async ({page}, testInfo) => {
   const password = process.env.CHEMTRACK_TEST_PASSWORD;
   test.skip(!password, 'Requires isolated accounts');
   await page.goto('/workspace/tour');
@@ -764,7 +764,15 @@ test('guided tour uses the signed-in workspace without changing records', async 
   await page.getByRole('button',{name:'Sign in',exact:true}).click();
   await expect(page).toHaveURL(/workspace\/incidents\?tour=1$/);
   const tour = page.getByRole('region', {name:'Guided tour'});
-  await expect(tour).toContainText('1 / 7');
+  await expect(tour).toContainText('1 / 8');
+  await expect(tour).toHaveCSS('position','fixed');
+  const rect = await tour.boundingBox();
+  expect(Math.abs(rect!.y + rect!.height + 14 - page.viewportSize()!.height)).toBeLessThan(2);
+  expect(rect!.width).toBeLessThanOrEqual(720);
+  await tour.getByRole('button',{name:'Minimize tour'}).click();
+  await expect(tour.getByRole('link',{name:'Next'})).toHaveCount(0);
+  await tour.getByRole('button',{name:'Expand tour'}).click();
+  if (process.env.CT_VISUAL) await page.screenshot({path:testInfo.outputPath('tour-en.png'),animations:'disabled'});
   const writes: string[] = [];
   page.on('request', request => {
     if (request.url().includes('/api/') && request.method() !== 'GET') writes.push(request.url());
@@ -778,12 +786,21 @@ test('guided tour uses the signed-in workspace without changing records', async 
   await tour.getByRole('link',{name:'Previous'}).click();
   await page.setViewportSize({width:375,height:820});
   await page.getByRole('button',{name:'العربية'}).click();
-  await expect(page.getByRole('region',{name:'العرض الموجّه'})).toContainText('2 / 7');
+  await expect(page.getByRole('region',{name:'العرض الموجّه'})).toContainText('2 / 8');
+  if (process.env.CT_VISUAL) await page.screenshot({path:testInfo.outputPath('tour-ar.png'),animations:'disabled'});
   expect(await page.locator('html').evaluate(el => el.scrollWidth <= el.clientWidth)).toBe(true);
   await page.getByRole('link',{name:'إنهاء العرض'}).click();
   await expect(page).toHaveURL(/workspace\/reports\/safety$/);
   await expect(page.locator('ct-workspace-tour')).toHaveCount(0);
   await page.goto('/#demo');
+  await expect(page).toHaveURL(/workspace\/incidents\?tour=1$/);
+  const mobile = page.getByRole('region',{name:'العرض الموجّه'});
+  await mobile.getByRole('button',{name:'تشغيل تلقائي'}).click();
+  await expect(page).toHaveURL(/workspace\/reports\/safety\?tour=1$/, {timeout:9000});
+  await mobile.getByRole('button',{name:'إيقاف مؤقت'}).click();
+  await mobile.getByRole('link',{name:/8 ·/}).click();
+  await expect(page).toHaveURL(/workspace\/profile\?tour=1$/);
+  await mobile.getByRole('link',{name:'إعادة العرض'}).click();
   await expect(page).toHaveURL(/workspace\/incidents\?tour=1$/);
   expect(writes).toEqual([]);
 });
