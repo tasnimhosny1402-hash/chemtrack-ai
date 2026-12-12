@@ -69,6 +69,22 @@ def directory(db, user):
     ).fetchall()
     drivers = []
     if org["kind"] == "carrier":
+        # Show the manager a summary without putting license numbers in the account list.
+        statuses = db.execute(
+            """SELECT l.account_id, CASE
+                   WHEN p.version IS NULL OR cardinality(p.material_ids)=0 THEN 'missing'
+                   WHEN LEAST(d.expires_on,p.license_expiry,p.eligibility_expiry)
+                        < (now() AT TIME ZONE 'Asia/Muscat')::date THEN 'expired'
+                   ELSE 'current' END AS status
+               FROM carrier_links c JOIN drivers d ON d.carrier_id=c.carrier_id
+               JOIN driver_links l ON l.driver_id=d.id
+               LEFT JOIN driver_credentials p ON p.organization_id=c.organization_id
+                   AND p.driver_id=d.id AND p.account_id=l.account_id
+               WHERE c.organization_id=%s""", (org["id"],),
+        ).fetchall()
+        by_account = {r["account_id"]: r["status"] for r in statuses}
+        for account in accounts:
+            account["credentials"] = by_account.get(account["id"])
         drivers = db.execute(
             """SELECT d.id,d.name_ar,d.name_en FROM drivers d
                                 JOIN carrier_links c ON c.carrier_id=d.carrier_id

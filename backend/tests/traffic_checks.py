@@ -24,7 +24,8 @@ def verify_traffic(admin, public, clients, shipment, draft_token, sql):
         assert item.pop("checked_at").endswith("+04:00")
         assert item["registration_number"] == number and item["status"] == "pending_customs"
         assert not item["permit_number"] and item["material"]["un_number"] == "1830"
-        assert all(doc["state"] == "current" for doc in item["documents"].values())
+        for kind, doc in item["documents"].items():
+            assert doc["state"] == ("missing" if kind in {"license", "eligibility"} else "current")
         assert not {"id", "reference", "verification_token", "organization_id", "return_reason"} & item.keys()
     assert result == qr
     assert sql(f"""SELECT string_agg(details->>'method',',' ORDER BY id) FROM access_events

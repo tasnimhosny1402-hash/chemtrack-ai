@@ -7,13 +7,21 @@ import { IconComponent } from '../../shared/presentation';
 import { omanTime } from '../../shared/oman-time';
 import { WarehouseReceiptComponent } from '../receiving/receipt.component';
 import { incidentStates } from '../trip-incidents/incident-api';
-import { transportApi, type Detail, type ProgressKind } from './transport-api';
+import { checks, transportApi, type Detail, type ProgressKind } from './transport-api';
 import { TransportPage } from './transport-page';
 
 @Component({ templateUrl: './trip-detail.html', imports: [RefreshButton, RouterLink, IconComponent, WarehouseReceiptComponent, TripMap, CheckpointPicker], styleUrls: ['./trip-status.css', './transport.css'] })
 export class TripDetailPage extends TransportPage implements OnInit {
   readonly row = signal<Detail | null>(null);
   readonly incidentStates = incidentStates;
+  readonly issues = computed(() => {
+    const result = this.row()?.checks;
+    if (!result) return [];
+    return (Object.keys(checks) as (keyof typeof checks)[])
+      .filter(k => result[k] && result[k] !== 'current')
+      .map(k => ({ label: checks[k][this.ar() ? 1 : 0], reason: result[k] === 'expired' ? this.t('Expired','منتهية')
+        : result[k] === 'insufficient' ? this.t('Insufficient','غير كافية') : this.t('Missing','غير متوفرة') }));
+  });
   readonly point = signal('');
   readonly picking = signal(false);
   readonly location = signal<PickedPoint | undefined>(undefined);
@@ -59,7 +67,10 @@ export class TripDetailPage extends TransportPage implements OnInit {
       this.location.set(undefined);
       this.picking.set(false);
       this.row.set(await transportApi.detail(this.view, row.id));
-    } catch (error) { this.session.failure(error); }
+    } catch (error) {
+      if (kind === 'assign' || kind === 'started') await this.refresh();
+      this.session.failure(error);
+    }
     finally { this.busy.set(false); }
   }
   time(value: string) {

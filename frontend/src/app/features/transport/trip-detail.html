@@ -8,7 +8,7 @@
   @if (row(); as r) {
     <header class="trip-title">
       <h1><bdi>{{ r.registration_number }}</bdi></h1>
-      <span class="trip-status" [attr.data-state]="r.status ?? 'ready'">{{ states[r.status ?? 'ready'][ar() ? 1 : 0] }}</span>
+      <span class="trip-status" [attr.data-state]="r.status ?? 'ready'">{{ !r.status && issues().length ? t('Needs review','تحتاج مراجعة') : states[r.status ?? 'ready'][ar() ? 1 : 0] }}</span>
     </header>
     <div class="trip-columns">
       <section class="card trip-summary">
@@ -20,14 +20,26 @@
         <dl class="trip-facts">
           <div><dt>{{ t('Driver', 'السائق') }}</dt><dd>{{ ar() ? r.driver_ar : r.driver_en }}</dd></div>
           <div><dt>{{ t('Vehicle', 'المركبة') }}</dt><dd><bdi>{{ ar() ? r.vehicle_ar : r.vehicle_en }}</bdi></dd></div>
+          @if (r.material_en) {
+            <div><dt>{{ t('Material', 'المادة') }}</dt><dd>{{ ar() ? r.material_ar : r.material_en }}</dd></div>
+          }
           <div><dt>{{ t('Transport permit', 'تصريح النقل') }}</dt><dd><bdi>{{ r.permit_number }}</bdi></dd></div>
         </dl>
         @if (r.received_at) { <ct-warehouse-receipt [at]="r.received_at" [ar]="ar()" /> }
+        @if (issues().length) {
+          <div class="notice warn" role="status">
+            <strong>{{ t('Check before departure','مطلوب قبل الانطلاق') }}</strong>
+            @for (item of issues(); track item.label) { <div>{{ item.label }} · {{ item.reason }}</div> }
+            @if (view === 'fleet' && session.user()?.permissions?.includes('team.create')) {
+              <a routerLink="/workspace/team">{{ t('Drivers','السائقون') }}</a>
+            }
+          </div>
+        }
         @if (view === 'fleet' && !r.status) {
-          <button class="btn btn-primary" [disabled]="busy()" (click)="act('assign')">{{ t('Assign trip to registered driver', 'إسناد الرحلة للسائق المسجّل') }}</button>
+          <button class="btn btn-primary" [disabled]="busy() || issues().length > 0" (click)="act('assign')">{{ t('Assign trip to registered driver', 'إسناد الرحلة للسائق المسجّل') }}</button>
         }
         @if (view === 'trips' && r.status === 'assigned') {
-          <button class="btn btn-primary" [disabled]="busy()" (click)="act('started')">{{ t('Start trip', 'بدء الرحلة') }}</button>
+          <button class="btn btn-primary" [disabled]="busy() || issues().length > 0" (click)="act('started')">{{ t('Start trip', 'بدء الرحلة') }}</button>
         }
         @if (view === 'trips' && r.status === 'started') {
           @if (picking()) {

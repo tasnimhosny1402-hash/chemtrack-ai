@@ -136,6 +136,7 @@ const routes: Routes = [
         loadComponent: () => import('../safety-agent/advisor-page').then(m => m.AdvisorPage),
       },
       page(pages.team, () => import('../team/team.component').then(m => m.TeamListPage)),
+      page(pages.team, () => import('../team/credentials').then(m => m.CredentialsPage), 'team/:id/credentials'),
       page(pages.team, () => import('../team/team.component').then(m => m.NewTeamMemberPage), 'team/new'),
       page(pages.profile, () => import('./profile.component').then(m => m.ProfilePage)),
       page(pages.access, () => import('./feature-access.component').then(m => m.FeatureAccessComponent)),
