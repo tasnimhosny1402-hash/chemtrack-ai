@@ -75,9 +75,9 @@
           <ng-template [ctFragment]="page.heroPanel"></ng-template>
           <figcaption>
             <span>{{ t('Demo shipment · All shipment data and approvals shown here are simulated.') }}</span>
-            <button class="btn btn-outline" data-a="demo-start">
+            <a class="btn btn-outline demo-link" href="/workspace/tour">
               <ct-icon [icon]="page.playIcon" />{{ t('Watch the guided demo') }}
-            </button>
+            </a>
           </figcaption>
         </figure>
       }
@@ -128,9 +128,9 @@
     <div class="wrap cta-in">
       <div>
         <h2 id="demo-title">{{ t('Guided demo') }}</h2>
-        <p>{{ t('Explore simulated truck sensor readings and AI incident analysis.') }}</p>
+        <p>{{ t('Explore your workspace with your account. Sensor readings are clearly marked as simulated.') }}</p>
       </div>
-      <a class="btn btn-light btn-lg demo-link" href="/#demo">
+      <a class="btn btn-light btn-lg demo-link" href="/workspace/tour">
         <ct-icon [icon]="page.playIcon" />
         {{ t('Start guided demo') }}
       </a>
@@ -142,7 +142,7 @@
         <img src="/images/chemtrack-mark.png" width="22" height="29" alt="" />
         <bdi>ChemTrack AI</bdi>
       </a>
-      <small>{{ t('© 2026 · Independent competition prototype. Demo data is fictional.') }}</small>
+      <small>{{ t('© 2026 · ChemTrack AI · Independent pilot') }}</small>
     </div>
   </footer>
 </div>

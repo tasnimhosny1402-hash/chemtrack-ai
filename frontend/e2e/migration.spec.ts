@@ -57,25 +57,15 @@ test('device simulator starts, accepts scenario changes and stops', async ({ pag
   await expect(page.locator('ct-device-idle ol')).toBeVisible();
 });
 
-test('guided demo advances through all steps in both directions', async ({ page }) => {
+test('both public tour entries lead to the authenticated workspace', async ({ page }) => {
   await page.goto('/');
-  const demoLink = page.getByRole('link', { name: 'Start guided demo' });
-  await expect(demoLink).toHaveAttribute('href', '/#demo');
-  await demoLink.click();
-  const panel = page.locator('.demo[role="region"]');
-  await expect(panel).toBeVisible();
-  const dots = panel.locator('[data-a="demo-go"]');
-  const count = await dots.count();
-  expect(count).toBeGreaterThan(2);
-  for (let i = 1; i < count; i++) {
-    await panel.locator('[data-a="demo-next"]').click();
-    await expect(dots.nth(i)).toHaveClass(/cur/);
-  }
-  await panel.locator('[data-a="demo-prev"]').click();
-  await expect(dots.nth(count - 2)).toHaveClass(/cur/);
-  await page.goBack();
-  await expect(page.getByRole('heading', { name: 'Expected Impact' })).toBeVisible();
-  await expect(panel).toHaveCount(0);
+  await expect(page.getByRole('link', {name: 'Watch the guided demo'})).toHaveAttribute('href', '/workspace/tour');
+  await page.getByRole('link', { name: 'Start guided demo' }).click();
+  await expect(page).toHaveURL(/workspace\/tour$/);
+  await expect(page.getByText('Sign in to start a guided tour of your workspace.')).toBeVisible();
+  await expect(page.locator('.demo[role="region"]')).toHaveCount(0);
+  await page.goto('/#demo');
+  await expect(page).toHaveURL(/workspace\/tour$/);
 });
 
 test('home shows operational features and handoffs in both languages', async ({ page }) => {
@@ -97,19 +87,19 @@ test('home shows operational features and handoffs in both languages', async ({ 
     const incident = lifecycle.getByRole('complementary', { name: arabic ? 'عند وقوع حادث' : 'If an incident occurs' });
     await expect(incident).toContainText(arabic ? /السائق.*مسؤول السلامة.*إذا صعّده.*المراجع البيئي/ : /driver.*safety officer.*If escalated.*environmental reviewer/);
     await expect(features).not.toContainText(/sensors|AI Agent|حساسات|الذكاء الاصطناعي/i);
-    await expect(page.locator('.l-cta')).toContainText(arabic ? 'حساسات' : 'sensor');
+    await expect(page.locator('.l-cta')).toContainText(arabic ? /صلاحيات حسابك.*حساسات.*محاكاة/ : /workspace.*sensor readings.*simulated/i);
   }
   await page.setViewportSize({ width: 375, height: 800 });
   expect(await page.locator('html').evaluate(el => el.scrollWidth <= el.clientWidth)).toBe(true);
 });
 
-test('shared demo link opens the first step in Arabic', async ({ page }) => {
+test('shared tour opens in Arabic and requires a session', async ({ page }) => {
   await page.goto('/');
   await page.locator('.l-head [data-a="lang"]').click();
   const href = await page.getByRole('link', { name: 'بدء العرض التجريبي' }).getAttribute('href');
   await page.goto('/workspace');
   await page.goto(href!);
-  await expect(page.locator('.demo [data-a="demo-go"]').first()).toHaveClass(/cur/);
+  await expect(page.getByText('سجّل الدخول لبدء العرض الموجّه في مساحة عملك.')).toBeVisible();
   await expect(page.locator('html')).toHaveAttribute('lang', 'ar');
 });
 

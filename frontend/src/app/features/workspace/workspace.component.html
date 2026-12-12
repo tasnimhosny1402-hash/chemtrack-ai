@@ -73,12 +73,16 @@
       @if (session.message()) {
         <p class="notice info" role="status">{{ session.message() }}</p>
       }
+      @if (touring() && active(); as step) {
+        <ct-workspace-tour [links]="links()" [path]="step.path" />
+      }
       <router-outlet />
     </main>
   </div>
 } @else {
   <main class="login-page">
     <ct-sign-in
+      [tour]="url() === '/workspace/tour'"
       [ar]="ar()"
       [busy]="session.busy()"
       [error]="session.error()"

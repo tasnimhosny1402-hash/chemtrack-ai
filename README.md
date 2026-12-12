@@ -66,6 +66,12 @@ git diff 3155b9f3afd74472e76cd951e101ce0018435ed2..origin/main -- index.html
 
 Port each accepted change into its Angular feature. Put shared behavior in the demo application layer while a workflow is simulated. When a workflow needs server-side persistence or authorization, add it to FastAPI and connect its Angular feature to that API. Compare the affected flows in English and Arabic, then update the recorded revision once all changes through it have been accounted for.
 
+## Guided workspace tour
+
+The homepage tour links and legacy `/#demo` deep link lead to `/workspace/tour`. Sign in to start a bilingual walk-through of the current role’s workspace. Each step opens the normal protected route. Previous, Next and End tour only navigate. Manual actions on those pages still affect the real records. The team’s standalone root prototype remains separate.
+
+Administrators, carriers and safety officers can also open `/workspace/monitoring` to explore eight simulated vehicles. The four monitoring pages never fetch live telemetry, generate AI calls or dispatch notifications. See the [Arabic rollout plan](docs/ROADMAP-AR.md).
+
 ## Optional OpenAI incident briefs
 
 Use a private file with mode `0600` at `.secrets/openai-local.env` for local Compose or `.secrets/openai.env` in the shared Hermes secrets directory. Set `OPENAI_API_KEY` with Responses write access and optionally `CHEMTRACK_OPENAI_MODEL` (default `gpt-6-luna`). Recreate only the API container after rotation. Missing or empty keys hide the panel. No secret belongs in frontend builds or the repository.

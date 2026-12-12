@@ -41,6 +41,6 @@ The backend catalog defines this matrix. An empty cell denies access. Each grant
 
 ## Public and demo pages
 
-The landing page, role tour, roadmap, simulated public tracking and guided demo are public. They use sample data. Public shipment verification uses a separate read-only endpoint with either an exact registration number or a random per-shipment QR token. Only the registration number and verification status (registered or final receipt confirmed) are public. Drafts have no public verification result. Driver identities, contacts, documents, live coordinates and internal case data stay private.
+The homepage and standalone prototype are public. The guided workspace tour requires a session and follows existing role permissions. Simulated fleet data is marked explicitly. Public shipment verification uses a separate read-only endpoint with either an exact registration number or a random per-shipment QR token. Only the registration number and verification status (registered or final receipt confirmed) are public. Drafts have no public verification result. Driver identities, contacts, documents, live coordinates and internal case data stay private.
 
 Customs, environment and safety have separate grants. The combined regulator selector exists in the demo. A platform administrator has no implicit customs approval, shipment-read or incident authority. AI must use the caller’s record scope. Commands sent to physical devices require a future explicit policy.
