@@ -484,7 +484,8 @@ test('administration, role catalog and persistent importer sign-in work in both 
   await expect(page).toHaveURL(/workspace\/fleet$/);
   await page.getByRole('button', { name: 'القائمة', exact: true }).click();
   const nav = page.getByRole('navigation', { name: 'تنقل مساحة العمل' });
-  await expect(nav.getByRole('link')).toHaveCount(7);
+  await expect(nav.getByRole('link')).toHaveCount(8);
+  await expect(nav.getByRole('link', { name: 'مستشار السلامة' })).toBeVisible();
   await expect(nav.getByRole('group', { name: 'محاكاة الأسطول' }).getByRole('link')).toHaveCount(4);
   await expect(nav.getByRole('link', { name: 'الصلاحيات' })).toHaveCount(0);
   await page.goto('/workspace/customs');
@@ -791,7 +792,7 @@ test('all sidebar labels fit without clipping in English and Arabic', async ({pa
   // A layout-only fixture covers every navigation label without granting server permissions.
   const permissions = [
     'access.manage','shipment.read','shipment.create','customs.review','customs.permit.issue','fleet.dispatch',
-    'traffic.verify','trip.drive','warehouse.receive','warehouse.inventory.read','delivery.release','delivery.confirm',
+    'advisor.ask','traffic.verify','trip.drive','warehouse.receive','warehouse.inventory.read','delivery.release','delivery.confirm',
     'environment.assess','incident.review','team.create','fleet.demo.view',
     'report.importer','report.fleet','report.warehouse','report.customs','report.environment','report.safety',
   ];
@@ -800,11 +801,11 @@ test('all sidebar labels fit without clipping in English and Arabic', async ({pa
   }}));
   await page.goto('/workspace/profile');
   const links = page.locator('#workspace-nav a');
-  await expect(links).toHaveCount(35);
+  await expect(links).toHaveCount(36);
   await expect(page.locator('.identity-text strong')).toHaveText('System Admin');
   const icons = await links.locator('.nav-icon svg').evaluateAll(nodes => nodes.map(node => node.innerHTML));
   expect(icons.every(icon => icon.length > 0)).toBe(true);
-  expect(new Set(icons).size).toBe(35);
+  expect(new Set(icons).size).toBe(36);
   for (const ar of [false,true]) {
     if (ar) await page.getByRole('button',{name:'العربية'}).click();
     for (const width of [1280, 769, 320]) {
@@ -929,4 +930,34 @@ test('traffic checks use the same declaration for the QR, camera and exact numbe
   await expect(page.getByText('شهادة السائق',{exact:true})).toBeVisible();
   expect(await page.locator('html').evaluate(el => el.scrollWidth <= el.clientWidth)).toBe(true);
   if (process.env.CT_VISUAL) await page.screenshot({path:testInfo.outputPath('traffic-ar.png'),fullPage:true,animations:'disabled'});
+});
+
+test('AI Safety Agent ties answers to one selected source and clears on change', async ({page}, testInfo) => {
+  const user = {username:'fixture',organization:'Test', roles:['driver'], permissions:['trip.drive','advisor.ask']};
+  await page.route('**/api/me',r=>r.fulfill({json:user}));
+  const records = [1,2].map(i => ({id:randomUUID(),shipment:'CT-2026-1000'+i, at:null}));
+  await page.route('**/api/advisor',r=>r.fulfill({json:{page:'trips',records}}));
+  await page.route('**/api/advisor/*',r=>{
+    expect(r.request().url()).toContain(records[0].id);
+    const input = r.request().postDataJSON();
+    expect(Object.keys(input)).toEqual(['question']);
+    return r.fulfill({json:input.question.includes('weather') ?
+      {state:'unsupported',items:[]} :
+      {state:'answered',checked_at:'2026-12-12T08:00:00Z',items:[{key:'status',fact:{state:'started'}}]}});
+  });
+  await page.goto('/workspace/safety-agent');
+  const main = page.getByRole('main');
+  await main.getByRole('button',{name:'What is the status?'}).click();
+  await expect(main.getByText('In transit',{exact:true})).toBeVisible();
+  await expect(main.getByRole('link',{name:/Open source/})).toHaveAttribute('href','/workspace/trips/'+records[0].id);
+  await main.getByRole('textbox').fill('weather');
+  await main.getByRole('textbox').press('Enter');
+  await expect(main.getByText(/only answer supported/)).toBeVisible();
+  await main.getByRole('combobox').selectOption(records[1].id);
+  await expect(main.locator('article')).toHaveCount(0);
+  await page.setViewportSize({width:375,height:812});
+  await page.getByRole('button',{name:'العربية'}).click();
+  await expect(main.getByText('ما وجهة الرحلة؟')).toBeVisible();
+  expect(await page.locator('html').evaluate(el => el.scrollWidth <= el.clientWidth)).toBe(true);
+  if (process.env.CT_VISUAL) await page.screenshot({path:testInfo.outputPath('advisor-ar.png'),animations:'disabled'});
 });

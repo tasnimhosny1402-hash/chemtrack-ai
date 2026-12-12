@@ -25,6 +25,10 @@ def verify_environment(admin, public, clients, origin, incident_id, closed_id, s
     reviewer.call("GET", queue + "/" + closed_id, 404)
     reviewer.call("POST", queue + "/" + closed_id + "/assessment", 404, body)
     assert reviewer.call("GET", case)["assessment"] is None
+    assert reviewer.call("GET", "advisor")["records"][0]["id"] == incident_id
+    reviewer.call("POST", "advisor/" + closed_id, 404, {"question":"status"})
+    assert reviewer.call("POST", "advisor/" + incident_id, 200, {"question":"SDS version"})["state"] == "unsupported"
+    outsider.call("POST", "advisor/" + incident_id, 404, {"question":"status"})
     assert outsider.call("GET", queue) == []
     outsider.call("GET", case, 404)
     outsider.call("POST", record, 404, body)

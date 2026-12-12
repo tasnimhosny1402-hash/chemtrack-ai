@@ -156,6 +156,10 @@ const routes: Routes = [
         path: config.path, canActivate: [authorize], data: { permission: config.permission, view },
         loadComponent: () => import('../fleet-monitoring/monitoring-page').then(m => m.MonitoringPage),
       })),
+      {
+        path: pages.advisor.path, canActivate: [authorize], data: { permission: pages.advisor.permission },
+        loadComponent: () => import('../safety-agent/advisor-page').then(m => m.AdvisorPage),
+      },
       page(pages.team, TeamListPage),
       page(pages.team, NewTeamMemberPage, 'team/new'),
       page(pages.profile, ProfilePage),

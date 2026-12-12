@@ -70,6 +70,7 @@ export const pages = {
   environmentAreas: { path: 'environment-areas', icon: 'leaf', en: 'Environmental jurisdictions', ar: 'الاختصاص البيئي', permission: 'access.manage' },
   assessments: { path: 'assessments', icon: 'waves', en: 'Environmental assessments', ar: 'التقييمات البيئية', permission: 'environment.assess' },
   incidents: { path: 'incidents', icon: 'siren', en: 'Incident reports', ar: 'بلاغات الحوادث', permission: 'incident.review' },
+  advisor: { path: 'safety-agent', icon: 'spark', en: 'AI Safety Agent', ar: 'مستشار السلامة', permission: 'advisor.ask' },
   team: { path: 'team', icon: 'team', en: 'My team', ar: 'فريقي', permission: 'team.create' },
   profile: { path: 'profile', icon: 'user', en: 'Profile', ar: 'الملف الشخصي', permission: '' },
   access: {

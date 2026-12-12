@@ -1,0 +1,63 @@
+<section class="card agent">
+  <header>
+    <span class="mark"><ct-icon [icon]="{name:'spark',size:24}" /></span>
+    <div><h1>{{ t('AI Safety Agent','مستشار السلامة') }}</h1>
+      <small>GPT-6 Luna · {{ t('Read only','للاطلاع فقط') }}</small>
+    </div>
+    @if (turns().length) {
+      <button class="btn btn-outline btn-sm" [disabled]="busy()" (click)="reset(target())">{{ t('Clear chat','مسح المحادثة') }}</button>
+    }
+  </header>
+  @if (scope(); as source) {
+    @if (source.records.length) {
+      <label class="fld">{{ source.page === 'trips' || source.page === 'fleet' ? t('Shipment','الشحنة') : t('Incident','البلاغ') }}
+        <select #choice [value]="target()" [disabled]="busy()" (change)="reset(choice.value); query.value=''">
+          @for (row of source.records; track row.id) {
+            <option [value]="row.id">{{ row.shipment }} {{ row.at ? ' · '+time(row.at,ar()) : '' }}</option>
+          }
+        </select>
+      </label>
+      <div class="suggestions">
+        @for (key of suggestions(); track key) {
+          <button [disabled]="busy()" (click)="ask(text(topics[key]))">{{ text(topics[key]) }}</button>
+        }
+      </div>
+      <form (submit)="$event.preventDefault(); ask(query.value); query.value=''">
+        <input #query dir="auto" required maxlength="200" autocomplete="off" [disabled]="busy()"
+          [attr.aria-label]="t('Question','السؤال')" [placeholder]="t('Ask about the selected record','اسأل عن السجل المحدد')" />
+        <button class="btn btn-primary" [disabled]="busy()"><ct-icon [icon]="{name:'send',size:17}" />{{ t('Send','إرسال') }}</button>
+      </form>
+      <small>{{ t('Supported questions go to OpenAI. Leave out names and private details.', 'تُرسل الأسئلة المدعومة إلى OpenAI. تجنّب الأسماء والبيانات الخاصة.') }}</small>
+      <div aria-live="polite" class="responses">
+        @if (busy()) { <p>{{ t('Checking the record…','جارٍ مراجعة السجل…') }}</p> }
+        @if (failed()) { <p role="alert">{{ t('Advisor unavailable. Try again or open the record.', 'تعذّر الاتصال بالمستشار. أعد المحاولة أو افتح السجل.') }}</p> }
+        @for (turn of turns(); track turn) {
+          <article>
+            <strong dir="auto">{{ turn.question }}</strong>
+            @if (turn.answer.state === 'unsupported') {
+              <p>{{ t('I can only answer supported questions about this record. Try a suggestion above.', 'أجيب فقط عن الأسئلة المدعومة لهذا السجل. جرّب أحد الأسئلة المقترحة.') }}</p>
+            }
+            @for (item of turn.answer.items; track item.key) {
+              <div class="answer">
+                <span>{{ text(names[item.key]) }}</span>
+                @if (item.fact; as fact) {
+                  @if (fact.state) { <b>{{ text(statuses[fact.state]) }}</b> }
+                  @if (fact.value) { <bdi>{{ fact.value }}</bdi> }
+                  @if (fact.at) { <bdi>{{ time(fact.at,ar()) }}</bdi> }
+                  @if (fact.en) { <b>{{ ar() ? fact.ar : fact.en }}</b> }
+                  @if (fact.id) {
+                    <a [routerLink]="['/workspace/incidents',target(),'sheets',fact.id]">{{ t('Open sheet','فتح النشرة') }}</a>
+                  }
+                } @else { <b>{{ t('No entry on file','لا توجد بيانات مسجّلة') }}</b> }
+              </div>
+            }
+            @if (turn.answer.checked_at; as at) { <small>{{ t('Checked','وقت التحقق') }} · <bdi>{{ time(at,ar()) }}</bdi></small> }
+          </article>
+        }
+      </div>
+      <a class="source" [routerLink]="['/workspace',source.page,target()]">{{ t('Open source record','فتح السجل المصدر') }} {{ ar()?'←':'→' }}</a>
+    } @else {
+      <p>{{ t('No records are available in your scope.','لا توجد سجلات متاحة ضمن اختصاصك.') }}</p>
+    }
+  }
+</section>

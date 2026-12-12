@@ -89,6 +89,13 @@ def verify_transport(admin, public, clients, shipment, draft, password, sql):
     driver.call("POST", events, 409, {**point, "location": None})
     recorded = fleet.call("GET", fleet_path)["events"][-1]
     assert (recorded["latitude"], recorded["longitude"]) == (24.35, 56.74)
+    advisor = "advisor/" + shipment["id"]
+    for participant in (driver, fleet):
+        assert participant.call("GET", "advisor")["records"][0]["id"] == shipment["id"]
+        assert participant.call("POST", advisor, 200, {"question":"assessment"})["state"] == "unsupported"
+        participant.call("POST", advisor, 422, {"question":"status", "role":"safety"})
+    for outsider in (peer, other):
+        outsider.call("POST", advisor, 404, {"question":"status"})
     verify_gps(driver, fleet, peer, other, public, shipment, sql)
     fix = fleet.call("GET", fleet_path + "/gps")["position"]
     assert datetime.fromisoformat(fleet.call("GET", summary)["last_location_at"]) == datetime.fromisoformat(fix["captured_at"])
