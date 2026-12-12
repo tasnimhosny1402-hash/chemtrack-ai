@@ -7,6 +7,8 @@ services:
       CHEMTRACK_SAMPLE_REGISTER: "1"
       CHEMTRACK_SECURE_COOKIES: "false"  # Local loopback HTTP. Swarm defaults to secure cookies.
     env_file:
+      - path: ./.secrets/openai-local.env
+        required: false
       - path: ./.secrets/maps-local.env
         required: false
     build:

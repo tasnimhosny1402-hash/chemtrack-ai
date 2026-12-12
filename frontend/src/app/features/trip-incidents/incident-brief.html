@@ -1,0 +1,38 @@
+<button type="button" class="btn btn-sm toggle" aria-controls="brief-panel"
+        [attr.aria-expanded]="expanded()" (click)="expanded.set(!expanded())">
+  <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+       stroke-width="1.8" stroke-linejoin="round" aria-hidden="true">
+    <path d="m10 4 2.5 6.5L19 13l-6.5 2.5L10 22l-2.5-6.5L1 13l6.5-2.5Z M19 1v8m-4-4h8"/>
+  </svg>
+  {{ expanded() ? t('Hide AI summary', 'إخفاء الملخص الذكي') : t('AI summary', 'الملخص الذكي') }}
+</button>
+<div id="brief-panel" [hidden]="!expanded()" aria-live="polite">
+  @if (result(); as brief) {
+    <p dir="auto">{{ brief.summary }}</p>
+    @if (brief.questions.length) {
+      <strong>{{ t('Questions to clarify', 'أسئلة للتوضيح') }}</strong>
+      <ul>
+        @for (question of brief.questions; track $index) { <li dir="auto">{{ question }}</li> }
+      </ul>
+    }
+    <small>{{ t('Check the AI draft against the original statement before deciding.',
+              'راجع المسودة مع الإفادة الأصلية قبل اتخاذ القرار.') }}</small>
+  } @else {
+    <label class="fld">
+      {{ t('Excerpt to send to OpenAI', 'النص الذي سيُرسل إلى OpenAI') }}
+      <textarea #excerpt dir="auto" rows="3" maxlength="1000" [value]="preview()"
+                [disabled]="busy()" (input)="error.set(null)"></textarea>
+    </label>
+    <small>{{ t('Remove names, locations and private details. Delete words only. The original stays unchanged.',
+              'احذف الأسماء والمواقع وأي بيانات خاصة دون إضافة كلمات. لن تتغيّر الإفادة الأصلية.') }}</small>
+    @if (error() === 'excerpt') {
+      <p role="alert">{{ t('Keep words from the original excerpt in order.', 'أبقِ كلمات من النص الأصلي بترتيبها.') }}</p>
+    } @else if (error()) {
+      <p role="alert">{{ t('Summary unavailable. You can continue the review.', 'تعذّر إنشاء الملخص. يمكنك متابعة المراجعة.') }}</p>
+    }
+    <button type="button" class="btn btn-primary btn-sm" [disabled]="busy() || !excerpt.value.trim()"
+            (click)="generate(excerpt.value)">
+      {{ busy() ? t('Summarizing…', 'جارٍ التلخيص…') : t('Generate summary', 'إنشاء الملخص') }}
+    </button>
+  }
+</div>

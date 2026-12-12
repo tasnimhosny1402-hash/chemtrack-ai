@@ -7,6 +7,7 @@ import { omanTime } from '../../shared/oman-time';
 import { origins } from '../customs-review/customs-api';
 import { WorkspacePage } from '../workspace/workspace-page';
 import { transportApi, type Detail } from '../transport/transport-api';
+import { IncidentBriefPanel } from './incident-brief';
 import { incidentApi, incidentStates, type Decision } from './incident-api';
 
 @Component({templateUrl: './report.html', imports: [RouterLink]})
@@ -50,7 +51,7 @@ export class SafetyQueuePage extends WorkspacePage implements OnInit {
   }
 }
 
-@Component({templateUrl: './review.html', styleUrl: './incident-detail.css', imports: [RouterLink, IconComponent]})
+@Component({templateUrl: './review.html', styleUrl: './incident-detail.css', imports: [RouterLink, IconComponent, IncidentBriefPanel]})
 export class IncidentDetailPage extends WorkspacePage implements OnInit {
   readonly outcomes = outcomes;
   readonly id = inject(ActivatedRoute).snapshot.paramMap.get('id')!;

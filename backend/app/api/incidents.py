@@ -1,12 +1,13 @@
 from typing import Annotated, Literal
 from uuid import UUID
 
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends, HTTPException, Request
 from pydantic import StringConstraints
 
 from ..access.identity import Identity, Input, record_event
 from ..access.policy import Permission
-from ..incidents import service
+from ..ai.brief import Brief, Language
+from ..incidents import briefing, service
 from ..registration.service import Origin
 from .dependencies import Database, require
 
@@ -20,6 +21,11 @@ Note = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max
 class Report(Input):
     request_id: UUID
     description: Note
+
+
+class BriefRequest(Input):
+    language: Language
+    excerpt: Note
 
 
 class Decision(Input):
@@ -43,8 +49,15 @@ def queue(user: Officer, db: Database):
 
 
 @router.get("/safety/incidents/{incident_id}")
-def incident(incident_id: UUID, user: Officer, db: Database):
-    return service.detail(db, user, incident_id)
+def incident(incident_id: UUID, user: Officer, db: Database, request: Request):
+    row = service.detail(db, user, incident_id)
+    row["brief_preview"] = briefing.preview(row) if request.app.state.settings.openai_api_key else None
+    return row
+
+
+@router.post("/safety/incidents/{incident_id}/brief")
+def create_brief(incident_id: UUID, data: BriefRequest, user: Officer, db: Database, request: Request) -> Brief:
+    return briefing.generate(db, user, incident_id, data, request.app.state.settings)
 
 
 @router.get("/safety/incidents/{incident_id}/sheets/{sheet_id}")

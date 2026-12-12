@@ -86,6 +86,7 @@ def verify():
             container,
             "-e",
             "PGDATABASE=" + database,
+            *([] if "--live-brief" in sys.argv else ["-e", "OPENAI_API_KEY="]),
             "-p",
             "127.0.0.1::8000",
             "api",

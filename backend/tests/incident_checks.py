@@ -1,3 +1,4 @@
+import sys
 from concurrent.futures import ThreadPoolExecutor
 from uuid import uuid4
 
@@ -33,6 +34,25 @@ def verify_incidents(admin, public, clients, driver, peer, shipment, sql):
     assert safety.call("GET", queue)[0]["id"] == ids[0]
     detail = safety.call("GET", incident)
     assert detail["description"] == report["description"]
+    brief = incident + "/brief"
+    body = {"language": "ar", "excerpt": report["description"]}
+    public.call("POST", brief, 401, body)
+    driver.call("POST", brief, 403, body)
+    admin.call("POST", brief, 403, body)
+    outside.call("POST", brief, 404, body)
+    safety.call("POST", brief, 422, {**body, "model": "override"})
+    safety.call("POST", brief, 422, {**body, "language": "invalid"})
+    if "--live-brief" in sys.argv:
+        assert detail["brief_preview"] == report["description"]
+        safety.call("POST", brief, 422, {**body, "excerpt": "Unrelated message"})
+        result = safety.call("POST", brief, 200, body)
+        assert result["summary"] and len(result["questions"]) <= 2
+        assert safety.call("GET", incident) == detail
+        assert sql(f"SELECT count(*) FROM access_events WHERE target_id='{ids[0]}' AND action='incident.brief_requested'") == "1"
+        print("Passed: synthetic live OpenAI brief, no mutation to incident.", flush=True)
+    else:
+        assert detail["brief_preview"] is None
+        safety.call("POST", brief, 503, body)
     sheet_path = incident + "/sheets/" + detail["sheet_id"]
     sheet = safety.call("GET", sheet_path)
     assert sheet["version"] == detail["sheet_version"] == "1.0"
@@ -52,11 +72,12 @@ def verify_incidents(admin, public, clients, driver, peer, shipment, sql):
     safety.call("POST", incident + "/review", 204, decision)
     safety.call("POST", incident + "/review", 409, {**decision, "status": "escalated"})
     assert driver.call("GET", path)["incidents"][0]["status"] == "closed"
-    assert sql(f"SELECT count(*) FROM access_events WHERE target_id='{ids[0]}'") == "2"
+    assert sql(f"SELECT count(*) FROM access_events WHERE target_id='{ids[0]}' AND action != 'incident.brief_requested'") == "2"
     another = driver.call("POST", reports, 201, {**report, "request_id": str(uuid4())})
     safety.call("POST", queue + "/" + another["id"] + "/review", 204, {**decision, "status": "escalated"})
     verify_environment(admin, public, clients, driver.call("GET", path)["origin"], another["id"], ids[0], sql)
     admin.call("PUT", area, 204, {"previous": organization, "organization_id": None})
     safety.call("GET", incident, 404)
+    safety.call("POST", brief, 404, body)
     safety.call("GET", sheet_path, 404)
     print("Passed: active-trip reporting, idempotency, safety area isolation, review and audit.", flush=True)
