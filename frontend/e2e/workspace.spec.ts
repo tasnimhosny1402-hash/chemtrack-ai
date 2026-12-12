@@ -793,6 +793,7 @@ test('all sidebar labels fit without clipping in English and Arabic', async ({pa
   await page.goto('/workspace/profile');
   const links = page.locator('#workspace-nav a');
   await expect(links).toHaveCount(33);
+  await expect(page.locator('.identity-text strong')).toHaveText('System Admin');
   const icons = await links.locator('.nav-icon svg').evaluateAll(nodes => nodes.map(node => node.innerHTML));
   expect(icons.every(icon => icon.length > 0)).toBe(true);
   expect(new Set(icons).size).toBe(33);

@@ -32,7 +32,7 @@ aside {
 }
 .side-head {
   justify-content: flex-start;
-  padding: 0.85rem;
+  padding: 0.85rem 0.65rem;
   border: 1px solid var(--side-line);
   border-radius: 0.85rem;
   background: var(--side-hover);
