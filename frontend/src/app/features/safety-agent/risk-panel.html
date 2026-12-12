@@ -1,0 +1,47 @@
+<div class="notice">
+  <ct-icon [icon]="{name:'activity',size:20}" />
+  <div><strong>{{ ar()?'محاكاة تدريبية':'Training simulation' }}</strong>
+    <small>{{ ar()?'بيانات افتراضية دون تحليل Luna أو إرسال تنبيهات.':'Fictional data. No Luna analysis or alerts sent.' }}</small>
+  </div>
+  <span class="clock">{{ ar()?'مسقط':'Muscat' }} <bdi>{{ time() }}</bdi></span>
+  <button class="btn btn-outline btn-sm" (click)="toggle()">{{ frozen() ? (ar()?'استئناف':'Resume') : (ar()?'إيقاف مؤقت':'Pause') }}</button>
+</div>
+<div class="bands" role="group" [attr.aria-label]="ar()?'مستوى الخطورة':'Risk level'">
+  @for (stat of totals; track stat.band) {
+    <button [attr.data-risk]="stat.band" [attr.aria-pressed]="filter() === stat.band"
+      (click)="choose(filter() === stat.band ? null : stat.band)">
+      <span><i></i>{{ text(levels[stat.band]) }}</span><b>{{ stat.count }}</b>
+    </button>
+  }
+</div>
+<div class="grid">
+  <section class="card">
+    <header><h2><ct-icon [icon]="{name:'truck',size:19}" />{{ ar()?'مراقبة الشاحنات':'Truck monitoring' }}</h2>
+      <button class="all" (click)="choose(null)" [disabled]="!filter()">{{ ar()?'الكل':'All' }} ({{ rows.length }})</button>
+    </header>
+    @for (row of visible(); track row.truck) {
+      <button class="truck" [attr.data-risk]="row.band" [attr.aria-pressed]="selected() === row" (click)="selected.set(row)">
+        <bdi>{{ row.truck }}</bdi><span>{{ text(row.material) }}</span><b>{{ text(levels[row.band]) }}</b>
+      </button>
+    }
+  </section>
+  <section class="card">
+    @let current = selected();
+    <header><h2><ct-icon [icon]="{name:'shield',size:19}" />{{ ar()?'تقييم المخاطر':'Risk assessment' }}</h2><bdi>{{ current.truck }}</bdi></header>
+    <div class="finding" [attr.data-risk]="current.band">
+      <strong>{{ text(levels[current.band]) }} · {{ text(current.material) }}</strong>
+      <p>{{ text(current.reason) }}</p>
+      <small>{{ text(current.indicator) }}</small>
+      <div class="trace" dir="ltr" aria-hidden="true">
+        @for (value of signalBars(); track $index) { <i [style.height.%]="value"></i> }
+      </div>
+      <small>{{ ar()?'إشارة توضيحية':'Illustrative signal' }} · <bdi>{{ time() }}</bdi></small>
+    </div>
+    <header><h2><ct-icon [icon]="{name:'bell',size:18}" />{{ ar()?'سجل التنبيهات':'Alert log' }}</h2><b>{{ alerts().length }}</b></header>
+    @for (row of alerts(); track row.truck) {
+      <button class="entry" [attr.data-risk]="row.band" [attr.aria-pressed]="selected() === row" (click)="selected.set(row)">
+        <bdi>{{ row.at }}</bdi><span><i></i><bdi>{{ row.truck }}</bdi> · {{ text(row.reason) }}</span>
+      </button>
+    } @empty { <small>{{ ar()?'لا توجد تنبيهات لهذا المستوى.':'No alerts at this level.' }}</small> }
+  </section>
+</div>

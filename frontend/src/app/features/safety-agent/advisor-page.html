@@ -1,14 +1,23 @@
-<section class="card agent">
+<section class="agent">
   <header>
     <span class="mark"><ct-icon [icon]="{name:'spark',size:24}" /></span>
     <div><h1>{{ t('AI Safety Agent','مستشار السلامة') }}</h1>
-      <small>GPT-6 Luna · {{ t('Read only','للاطلاع فقط') }}</small>
+
     </div>
+    <div class="modes" role="group" [attr.aria-label]="t('Agent view','عرض المستشار')">
+      <button [attr.aria-pressed]="showRisk()" (click)="showRisk.set(true)">{{ t('Risk simulation','محاكاة المخاطر') }}</button>
+      <button [attr.aria-pressed]="!showRisk()" (click)="showRisk.set(false)">{{ t('Ask Luna','اسأل Luna') }}</button>
+    </div>
+  </header>
+  @if (scope(); as source) {
+    <ct-risk-panel [hidden]="!showRisk()" [ar]="ar()" />
+    <div class="card chat" [hidden]="showRisk()">
+    <div class="caption">
+      <strong>GPT-6 Luna · {{ t('Read only','للاطلاع فقط') }}</strong>
     @if (turns().length) {
       <button class="btn btn-outline btn-sm" [disabled]="busy()" (click)="reset(target())">{{ t('Clear chat','مسح المحادثة') }}</button>
     }
-  </header>
-  @if (scope(); as source) {
+    </div>
     @if (source.records.length) {
       <label class="fld">{{ source.page === 'trips' || source.page === 'fleet' ? t('Shipment','الشحنة') : t('Incident','البلاغ') }}
         <select #choice [value]="target()" [disabled]="busy()" (change)="reset(choice.value); query.value=''">
@@ -59,5 +68,6 @@
     } @else {
       <p>{{ t('No records are available in your scope.','لا توجد سجلات متاحة ضمن اختصاصك.') }}</p>
     }
+    </div>
   }
 </section>

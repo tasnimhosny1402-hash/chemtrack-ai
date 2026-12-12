@@ -29,7 +29,7 @@ const guide: Partial<Record<Page['path'], [string, string]>> = {
   'monitoring/live': ['Compare simulated sensor readings by truck.', 'قارن قراءات الحساسات التجريبية لكل شاحنة.'],
   'monitoring/risk': ['Choose a time on the chart to compare simulated risk scores.', 'اختر وقتًا على الرسم لمقارنة مؤشرات الخطر التجريبية.'],
   'monitoring/alerts': ['Review simulated alerts and their intended recipients.', 'راجع التنبيهات التجريبية والجهات المستهدفة.'],
-  'safety-agent': ['Choose a record and ask a question. Answers link back to the source.', 'اختر سجلًا واسأل عنه. يمكنك فتح المصدر من الإجابة.'],
+  'safety-agent': ['Explore simulated alerts or ask Luna about a record in your scope.', 'استعرض التنبيهات التجريبية أو اسأل Luna عن سجل ضمن صلاحياتك.'],
   profile: ['Your profile contains your account details and password settings.', 'في ملفك الشخصي تجد بيانات الحساب وإعدادات كلمة المرور.'],
 };
 
