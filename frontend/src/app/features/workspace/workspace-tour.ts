@@ -74,7 +74,7 @@ export class WorkspaceTour extends WorkspacePage {
       const next = this.steps()[this.index()+1];
       if (!next) return this.running.set(false);
       const timer = window.setTimeout(async () => {
-        const moved = await this.session.router.navigate(['/workspace',next.path], {queryParams:{tour:1}});
+        const moved = await this.session.router.navigate(['/workspace/' + next.path], {queryParams:{tour:1}});
         if (!moved) this.running.set(false);
       },5200);
       cleanup(() => window.clearTimeout(timer));
