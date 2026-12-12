@@ -32,6 +32,7 @@ TEAM_MANAGER_ROLES = {Role.OWNER, Role.CARRIER, Role.WAREHOUSE, Role.RECIPIENT,
 
 
 class Permission(StrEnum):
+    ASK_ADVISOR = "advisor.ask"
     VIEW_FLEET_DEMO = "fleet.demo.view"
     REPORT_IMPORTER = "report.importer"
     REPORT_FLEET = "report.fleet"

@@ -152,6 +152,13 @@ def verify():
                 client.call("GET", "shipments", 403)
                 client.call("POST", "shipments", 403, {"reference": "a"})
             clients[name] = client, account["id"], org["id"]
+        public.call("GET", "advisor", 401)
+        admin.call("GET", "advisor", 403)
+        for name, (client, _, _) in clients.items():
+            allowed = name.removeprefix("second-") in {"transport", "driver", "safety", "env"}
+            client.call("GET", "advisor", 200 if allowed else 403)
+            if not allowed:
+                client.call("POST", "advisor/" + str(uuid4()), 403, {"question": "status"})
         owner, uid, org_id = clients["owner"]
         second, _, other_org = clients["second-owner"]
         admin.call(
