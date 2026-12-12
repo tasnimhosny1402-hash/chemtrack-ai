@@ -1,8 +1,8 @@
 {
   "extends": "./tsconfig.json",
   "compilerOptions": {
-    "rootDir": "src/demo",
-    "outDir": ".generated/demo",
+    "rootDir": "src",
+    "outDir": ".generated",
     "declaration": true,
     "types": ["w3c-web-serial"],
     "noEmitOnError": true,

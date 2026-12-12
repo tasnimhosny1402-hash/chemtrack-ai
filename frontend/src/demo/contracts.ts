@@ -44,18 +44,7 @@ export type ShipmentSeed = [
   options?: { h?: number; dev?: number; p?: number; reason?: string; delay?: number }
 ];
 
-export interface FieldOptions {
-  r?: boolean | number;
-  req?: boolean | number;
-  ph?: string;
-  rows?: number;
-  html?: string;
-  min?: number;
-  dir?: string;
-  cls?: string;
-  hint?: string;
-  options?: string[][];
-}
+export type { FieldOptions } from '../ui/models';
 
 export interface EnvironmentResult {
   eff: number;

@@ -99,7 +99,7 @@ test('shared tour opens in Arabic and requires a session', async ({ page }) => {
   const href = await page.getByRole('link', { name: 'بدء العرض التجريبي' }).getAttribute('href');
   await page.goto('/workspace');
   await page.goto(href!);
-  await expect(page.getByText('سجّل الدخول لبدء العرض الموجّه في مساحة عملك.')).toBeVisible();
+  await expect(page.getByText('سجّل الدخول لبدء العرض الموجّه.')).toBeVisible();
   await expect(page.locator('html')).toHaveAttribute('lang', 'ar');
 });
 

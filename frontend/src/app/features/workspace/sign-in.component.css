@@ -105,3 +105,15 @@
     background-image: linear-gradient(to top, rgba(6, 43, 57, .98), rgba(6, 43, 57, .5)), url('/images/workspace-port.webp');
   }
 }
+.tour-notice {
+  display: flex;
+  align-items: flex-start;
+  gap: .65rem;
+  margin-block: .65rem 1.25rem;
+  padding: .85rem 1rem;
+  border-radius: .75rem;
+  background: var(--blue-soft);
+  color: var(--blue-ink);
+}
+.tour-notice strong, .tour-notice span { display: block; }
+.tour-notice span { margin-top: .15rem; color: var(--ink-2); font-size: .9rem; }

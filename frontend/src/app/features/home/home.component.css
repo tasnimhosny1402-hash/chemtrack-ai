@@ -4,7 +4,7 @@
   padding-block: clamp(2.25rem, 5vw, 4.5rem);
   gap: clamp(2rem, 5vw, 5rem);
 }
-.hero-copy, .shipment-preview { min-width: 0; }
+.hero-copy, .tour-preview { min-width: 0; }
 .hero h1 { max-width: 21ch; text-wrap: balance; line-height: 1.35; }
 .hero .lead { max-width: 45ch; margin-block: .85rem 1.35rem; line-height: 1.7; }
 .brand-l { text-decoration: none; }
@@ -22,8 +22,12 @@
 .verification-result dt { color: var(--ink-2); font-size: var(--text-caption); }
 .verification-result dd { margin: .2rem 0 0; color: var(--teal-ink); font-weight: 650; }
 .tracking-controls .inp, .tracking-controls button { min-height: 2.75rem; }
-.shipment-preview { margin: 0; }
-.shipment-preview figcaption { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: .6rem; margin-block-start: .8rem; font-size: var(--text-caption); color: var(--ink-2); }
+.tour-preview {
+  display: flex; align-items: flex-end; justify-content: flex-start; padding: clamp(1rem, 3vw, 2rem);
+  min-height: clamp(15rem, 27vw, 23rem); border-radius: 1.15rem; box-shadow: var(--shadow-lg);
+  background: linear-gradient(0deg, rgba(5, 31, 56, .83), transparent 60%),
+    url('/images/workspace-port.webp') center 56% / cover, #063642;
+}
 @media (max-width: 55rem) {
   .hero-in { grid-template-columns: minmax(0, 1fr); }
   .hero h1 { max-width: 25ch; }

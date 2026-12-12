@@ -1,4 +1,3 @@
-@let page = model();
 <div class="landing" id="home">
   <header class="l-head">
     <div class="wrap l-head-in">
@@ -8,12 +7,15 @@
       </a>
       <nav class="l-nav" [attr.aria-label]="t('Page sections')">
         <button type="button" (click)="qrInput.focus()">{{ t('Verify a shipment') }}</button>
-        <button data-a="scroll" data-x="features">{{ t('Features') }}</button>
-        <button data-a="scroll" data-x="lifecycle">{{ t('Shipment lifecycle') }}</button>
+        <button type="button" (click)="featuresSection.scrollIntoView()">{{ t('Features') }}</button>
+        <button type="button" (click)="lifecycleSection.scrollIntoView()">{{ t('Shipment lifecycle') }}</button>
       </nav>
       <div class="row">
         <ct-theme-picker [ar]="language() === 'ar'" />
-        <ng-template [ctFragment]="page.langBtn"></ng-template>
+        @let ar = language() === 'ar';
+        <button class="btn btn-outline btn-sm lang-btn" data-a="lang" type="button" (click)="toggleLanguage.emit()"
+                [attr.lang]="ar ? 'en' : 'ar'" [attr.aria-label]="ar ? 'English' : 'العربية'"
+                [attr.title]="ar ? 'English' : 'العربية'">{{ ar ? 'EN' : 'ع' }}</button>
         <a class="btn btn-primary session-action" href="/workspace">
           <ct-icon [icon]="{ name: sessionLabel() === 'Workspace' ? 'dashboard' : 'signIn', size: 20 }" />
           <span>{{ t(sessionLabel()) }}</span>
@@ -71,19 +73,17 @@
       } @else if (user && user.permissions.includes('customs.review')) {
         <ct-customs-queue-card [identity]="user" [language]="language()" />
       } @else if (user !== undefined) {
-        <figure class="shipment-preview">
-          <ng-template [ctFragment]="page.heroPanel"></ng-template>
-          <figcaption>
-            <span>{{ t('Demo shipment · All shipment data and approvals shown here are simulated.') }}</span>
-            <a class="btn btn-outline demo-link" href="/workspace/tour">
-              <ct-icon [icon]="page.playIcon" />{{ t('Watch the guided demo') }}
+        <ng-content>
+          <div class="tour-preview">
+            <a class="btn btn-light demo-link" href="/workspace/tour">
+              <ct-icon [icon]="{ name: 'play', size: 18 }" />{{ t('Watch the guided demo') }}
             </a>
-          </figcaption>
-        </figure>
+          </div>
+        </ng-content>
       }
     </div>
   </section>
-  <section id="features" class="l-sec" aria-labelledby="features-title">
+  <section #featuresSection id="features" class="l-sec" aria-labelledby="features-title">
     <div class="wrap">
       <h2 id="features-title">{{ t('Features') }}</h2>
       <div class="feat-grid">
@@ -97,7 +97,7 @@
       </div>
     </div>
   </section>
-  <section id="lifecycle" class="l-sec alt" aria-labelledby="lifecycle-title">
+  <section #lifecycleSection id="lifecycle" class="l-sec alt" aria-labelledby="lifecycle-title">
     <div class="wrap">
       <h2 id="lifecycle-title">{{ t('Shipment lifecycle') }}</h2>
       <ol class="flow">
@@ -131,7 +131,7 @@
         <p>{{ t('Explore your workspace with your account. Sensor readings are clearly marked as simulated.') }}</p>
       </div>
       <a class="btn btn-light btn-lg demo-link" href="/workspace/tour">
-        <ct-icon [icon]="page.playIcon" />
+        <ct-icon [icon]="{ name: 'play', size: 16 }" />
         {{ t('Start guided demo') }}
       </a>
     </div>

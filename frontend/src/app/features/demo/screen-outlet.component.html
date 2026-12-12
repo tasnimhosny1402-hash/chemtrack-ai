@@ -1,7 +1,17 @@
 @let page = screen();
 @switch (page.kind) {
   @case ('home') {
-    <ct-home [model]="page" [language]="language()" />
+    <ct-home [language]="language()">
+      <figure class="shipment-preview">
+        <ng-template [ctFragment]="page.heroPanel"></ng-template>
+        <figcaption>
+          <span>{{ language() === 'ar' ? 'معاينة تجريبية · بيانات الشحنة والموافقات المعروضة هنا محاكاة.' : 'Demo shipment · All shipment data and approvals shown here are simulated.' }}</span>
+          <a class="btn btn-outline" href="/workspace/tour">
+            <ct-icon [icon]="page.playIcon" />{{ language() === 'ar' ? 'شاهد العرض الموجّه' : 'Watch the guided demo' }}
+          </a>
+        </figcaption>
+      </figure>
+    </ct-home>
   }
   @case ('roles') {
     <ct-roles [model]="page" [language]="language()" />
