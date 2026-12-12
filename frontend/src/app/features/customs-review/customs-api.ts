@@ -1,3 +1,4 @@
+import type { ApprovedRoute } from '../../shared/permit-route';
 import { request } from '../workspace/workspace-api';
 import type { RegistrationDirectory } from '../shipment-registration/registration-api';
 
@@ -27,6 +28,9 @@ export interface CustomsCase {
   };
 }
 export interface PermitCase {
+  destination_en: string;
+  destination_ar: string;
+  approved_route: ApprovedRoute | null;
   id: string;
   version: number;
   registration_number: string;
@@ -37,8 +41,8 @@ export interface PermitCase {
 }
 export const customsApi = {
   permits: () => request<PermitCase[]>('customs/permits'),
-  issuePermit: (row: PermitCase) =>
-    request<{ permit_number: string }>('customs/permits/' + encodeURIComponent(row.id), 'POST', { version: row.version }),
+  issuePermit: (row: PermitCase, approved_route: ApprovedRoute | null) =>
+    request<{ permit_number: string }>('customs/permits/' + encodeURIComponent(row.id), 'POST', { version: row.version, approved_route }),
   read: (id: string) => request<CustomsCase>('customs/queue/' + encodeURIComponent(id)),
   queue: () => request<CustomsCase[]>('customs/queue'),
   queueSummary: () => request<{ pending_count: number }>('customs/queue/summary'),

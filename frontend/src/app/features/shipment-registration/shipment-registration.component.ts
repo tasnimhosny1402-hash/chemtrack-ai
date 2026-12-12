@@ -1,3 +1,4 @@
+import { PermitRoute } from '../../shared/permit-route';
 import { IconComponent } from '../../shared/presentation';
 import { ShipmentTransportFacts } from './shipment-transport-facts';
 import { RefreshButton } from '../../shared/refresh-button';
@@ -42,7 +43,7 @@ const FIELD_ERRORS: Record<string, [string, string]> = {
 
 @Component({
   selector: 'ct-shipment-registration',
-  imports: [IconComponent, ShipmentTransportFacts, RefreshButton, VerificationQrComponent, RouterLink, ShipmentStatusComponent, WarehouseReceiptComponent],
+  imports: [PermitRoute, IconComponent, ShipmentTransportFacts, RefreshButton, VerificationQrComponent, RouterLink, ShipmentStatusComponent, WarehouseReceiptComponent],
   templateUrl: './shipment-registration.component.html',
   styleUrl: './shipment-registration.component.css',
 })

@@ -37,6 +37,11 @@ class DriverPilotTest {
         click(data.getString("trip"))
         if (disposable) {
             awaitText("فحص قبل الانطلاق")
+            click("نقاط المرور (2) ▾")
+            awaitText("Gate 1")
+            awaitText("نقطة 2")
+            capture("route")
+            click("نقاط المرور (2) ▴")
             val start = screen.onNodeWithText("بدء الرحلة")
             start.assertIsNotEnabled()
             val checks = screen.onAllNodes(isToggleable())
@@ -46,6 +51,7 @@ class DriverPilotTest {
                 checks[i].performScrollTo().performClick().assertIsOn()
             }
             start.assertIsEnabled().performScrollTo()
+            screen.onNodeWithText("Pilot route 12").assertExists()
             capture("departure")
             click("بدء الرحلة")
             awaitText("فحص قبل الانطلاق · 4/4 ▾")

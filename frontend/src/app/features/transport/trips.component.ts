@@ -1,3 +1,4 @@
+import { PermitRoute } from '../../shared/permit-route';
 import { StopRecord } from './stop-record';
 import { ApiError } from '../workspace/workspace-api';
 import { DepartureChecklistComponent } from './departure-checklist';
@@ -13,7 +14,7 @@ import { incidentStates } from '../trip-incidents/incident-api';
 import { checks, transportApi, type Detail, type DepartureChecklist, type ProgressKind } from './transport-api';
 import { TransportPage } from './transport-page';
 
-@Component({ templateUrl: './trip-detail.html', imports: [StopRecord, DepartureChecklistComponent, RefreshButton, RouterLink, IconComponent, WarehouseReceiptComponent, TripMap, CheckpointPicker], styleUrls: ['./trip-status.css', './transport.css'] })
+@Component({ templateUrl: './trip-detail.html', imports: [PermitRoute, StopRecord, DepartureChecklistComponent, RefreshButton, RouterLink, IconComponent, WarehouseReceiptComponent, TripMap, CheckpointPicker], styleUrls: ['./trip-status.css', './transport.css'] })
 export class TripDetailPage extends TransportPage implements OnInit {
   readonly row = signal<Detail | null>(null);
   readonly incidentStates = incidentStates;

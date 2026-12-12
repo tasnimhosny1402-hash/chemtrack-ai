@@ -11,6 +11,8 @@ import kotlinx.serialization.json.Json
 const val serviceOrigin = "https://chemtrack.optimistgm.xyz"
 internal expect fun sessionClient(): HttpClient
 
+@Serializable internal data class ApprovedRoute(val description: String, val checkpoints: List<String>)
+
 @Serializable
 internal data class Trip(
     val id: String,
@@ -27,6 +29,7 @@ internal data class Trip(
     val driver_en: String,
     val destination_ar: String,
     val destination_en: String,
+    val approved_route: ApprovedRoute? = null,
     val stopped: Boolean = false,
     val material_ar: String? = null,
     val material_en: String? = null,

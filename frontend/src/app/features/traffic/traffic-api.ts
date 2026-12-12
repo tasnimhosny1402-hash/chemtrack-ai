@@ -1,3 +1,4 @@
+import type { ApprovedRoute } from '../../shared/permit-route';
 import { request } from '../workspace/workspace-api';
 import type { Origin } from '../customs-review/customs-api';
 
@@ -10,6 +11,7 @@ export interface Inspection {
   status: 'pending_customs' | 'customs_approved' | 'returned';
   trip: 'assigned' | 'started' | 'completed' | 'received' | 'delivered' | null;
   permit_number: string | null;
+  approved_route: ApprovedRoute | null;
   permit_issued_at: string | null;
   material: Label & { un_number: string; hazard_class: string; packing_group: string; quantity_kg: string };
   importer: string;

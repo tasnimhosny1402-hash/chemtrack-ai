@@ -1,3 +1,4 @@
+import type { ApprovedRoute } from '../../shared/permit-route';
 import { request } from '../workspace/workspace-api';
 import { Origin } from '../customs-review/customs-api';
 import type { Entry } from '../shipment-registration/registration-api';
@@ -50,6 +51,7 @@ export interface DepartureChecklist {
   documents_match: boolean;
 }
 export interface Detail extends Trip {
+  approved_route: ApprovedRoute | null;
   material_ar?: string;
   material_en?: string;
   checks?: Partial<Record<keyof typeof checks, 'expired' | 'current' | 'missing' | 'insufficient'>>;

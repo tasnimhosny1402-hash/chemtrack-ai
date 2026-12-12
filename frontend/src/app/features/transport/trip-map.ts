@@ -21,13 +21,15 @@ export type MapTrip = Pick<Detail, 'id' | 'origin' | 'destination_ar' | 'destina
           <span>{{ ar() ? trip().destination_ar : trip().destination_en }}</span>
         </span>
         @if (route(); as road) {
-          @if (road.distanceMeters !== undefined) {
-            <span class="distance">{{ ar() ? 'نحو' : 'About' }} <bdi>{{ km(road.distanceMeters) }}</bdi> {{ ar() ? 'كم' : 'km' }}</span>
-          }
+          <span class="distance">{{ ar() ? 'اقتراح Google Maps' : 'Google Maps suggestion' }}
+            @if (road.distanceMeters !== undefined) {
+              · <bdi>{{ km(road.distanceMeters) }}</bdi> {{ ar() ? 'كم' : 'km' }}
+            }
+          </span>
         }
       </div>
       @if (routeFailed()) {
-        <p role="status">{{ ar() ? 'تعذّر عرض مسار القيادة.' : 'Driving route unavailable.' }}</p>
+        <p role="status">{{ ar() ? 'تعذّر تحميل اقتراح Google Maps.' : 'Google Maps suggestion unavailable.' }}</p>
       }
       @if (failed()) { <p role="alert">{{ ar() ? 'تعذّر تحميل خرائط Google.' : 'Google Maps could not load.' }}</p> }
       <div #canvas class="canvas" [hidden]="failed()"></div>
@@ -37,7 +39,9 @@ export type MapTrip = Pick<Detail, 'id' | 'origin' | 'destination_ar' | 'destina
           <li><img src="/images/map-checkpoint.svg" alt="">{{ ar() ? 'نقطة مرور' : 'Checkpoint' }}</li>
           <li><img src="/images/map-origin.svg" alt="">{{ ar() ? 'البداية' : 'Start' }}</li>
           <li><img src="/images/map-destination.svg" alt="">{{ ar() ? 'الوجهة' : 'Destination' }}</li>
-          <li><i class="proposed" aria-hidden="true"></i>{{ ar() ? 'المسار المقترح' : 'Suggested route' }}</li>
+          @if (route()) {
+            <li><i class="proposed" aria-hidden="true"></i>{{ ar() ? 'مقترح فقط' : 'Suggested only' }}</li>
+          }
           <li><i class="recorded" aria-hidden="true"></i>{{ ar() ? 'المسار الفعلي' : 'GPS track' }}</li>
         </ul>
         @if (trip().status === 'started' || trip().status === 'completed') {
@@ -59,7 +63,7 @@ export type MapTrip = Pick<Detail, 'id' | 'origin' | 'destination_ar' | 'destina
     .route-summary { margin-block-start: .35rem; gap: .35rem .85rem; }
     .endpoints { min-width: 0; }
     .direction { color: var(--ink-2); }
-    .distance { padding-inline-start: .85rem; border-inline-start: 1px solid var(--line-2); color: var(--ink-2); white-space: nowrap; font-variant-numeric: tabular-nums; }
+    .distance { padding-inline-start: .85rem; border-inline-start: 1px solid var(--line-2); color: var(--ink-2); font-variant-numeric: tabular-nums; }
     p { margin-block-start: .6rem; color: var(--ink-2); }
     .map-key { display: flex; flex-wrap: wrap; gap: .4rem 1rem; align-items: center; margin: .6rem 0 0;
       padding: 0; list-style: none; color: var(--ink-2); font-size: .8125rem; }

@@ -43,7 +43,7 @@ class Registration(Revision):
 
 COLUMNS = """id, reference, status, created_at, version, material_id, quantity_kg, origin,
              warehouse_id, carrier_id, vehicle_id, driver_id, submitted_at, registration_number, return_reason,
-             permit_number, permit_issued_at, received_at,
+             permit_number, permit_issued_at, approved_route, received_at,
              CASE WHEN registration_number IS NOT NULL THEN verification_token END AS verification_token"""
 
 
