@@ -53,6 +53,47 @@ def verify_transport(admin, public, clients, shipment, draft, password, sql):
     other.call("GET", fleet_path, 404)
     other.call("POST", fleet_path + "/assign", 404)
 
+    path = f"team/drivers/{driver_id}/credentials"
+    for blocked in (admin, driver, fleet):
+        blocked.call("GET", path, 403)
+    for name, company in (("credential-manager", org), ("foreign-manager", clients["driver"][2])):
+        admin.call("POST", "admin/accounts", 201, {
+            "username": name, "organization_id": company, "roles": ["transport"],
+            "password": password, "team_manager": True,
+        })
+    manager = type(public)(public.base)
+    manager.login("credential-manager", password)
+    foreign = type(public)(public.base)
+    foreign.login("foreign-manager", password)
+    foreign.call("GET", path, 404)
+    data = {"driver_id": "DRV-2041", "version": 0, "license_number": "TEST-PRIVATE",
+            "license_expiry": "2099-01-01", "eligibility_expiry": "2099-01-01", "material_ids": ["CHM-008"]}
+    assert manager.call("GET", path)["version"] == 0
+    foreign.call("PUT", path, 404, data)
+    driver.call("PUT", path, 403, data)
+    for invalid in (["bad"], ["CHM-001", "CHM-001"]):
+        manager.call("PUT", path, 422, {**data, "material_ids": invalid})
+    fleet.call("POST", fleet_path + "/assign", 409)
+
+    def attest(**override):
+        manager.call("PUT", path, 204, {**data, **override})
+        data["version"] += 1
+
+    today = sql("SELECT (now() AT TIME ZONE 'Asia/Muscat')::date")
+    attest(license_expiry=today, eligibility_expiry=today)
+    assert all(v == "current" for v in fleet.call("GET", fleet_path)["checks"].values())
+    attest(license_expiry="2020-01-01")
+    manager.call("PUT", path, 409, {**data, "version": 0})
+    assert fleet.call("GET", fleet_path)["checks"]["license"] == "expired"
+    fleet.call("POST", fleet_path + "/assign", 409)
+    attest(material_ids=["CHM-002"])
+    fleet.call("POST", fleet_path + "/assign", 409)
+    attest()
+    inspection = clients["traffic"][0].call("POST", "traffic/verify", 200, {"key": shipment["registration_number"]})
+    assert inspection["documents"]["license"]["state"] == "current"
+    assert inspection["documents"]["eligibility"]["state"] == "current"
+    assert "TEST-PRIVATE" not in str(inspection) + str(fleet.call("GET", fleet_path))
+    assert "TEST-PRIVATE" not in sql("SELECT details FROM access_events WHERE action='team.driver_credentials_approved'")
     # Both requests observe the same assignment even when the first transaction is in flight.
     second = type(public)(public.base)
     second.login("user-transport", password)
@@ -69,6 +110,16 @@ def verify_transport(admin, public, clients, shipment, draft, password, sql):
     driver.call("POST", trip_path + "/phone-location", 409, phone_fix)
     driver.call("POST", events, 409, {"version": 1, "kind": "completed"})
     assert fleet.call("GET", summary) is None
+    for change in ({"eligibility_expiry":"2020-01-01"}, {"license_expiry":"2020-01-01"}, {"material_ids":[]}):
+        attest(**change)
+        driver.call("POST", events, 409, {"version": 1, "kind": "started"})
+        assert driver.call("GET", trip_path)["version"] == 1
+    attest()
+    expiry = sql("SELECT expires_on FROM vehicles WHERE id=(SELECT vehicle_id FROM shipments WHERE id='" + shipment["id"] + "')")
+    vehicle = " WHERE id=(SELECT vehicle_id FROM shipments WHERE id='" + shipment["id"] + "')"
+    sql("UPDATE vehicles SET expires_on=CURRENT_DATE-1" + vehicle)
+    driver.call("POST", events, 409, {"version": 1, "kind": "started"})
+    sql(f"UPDATE vehicles SET expires_on='{expiry}'" + vehicle)
     driver.call("POST", events, 204, {"version": 1, "kind": "started"})
     detail = fleet.call("GET", fleet_path)
     assert fleet.call("GET", summary) == {

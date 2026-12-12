@@ -2,7 +2,7 @@ import { request } from '../workspace/workspace-api';
 import type { Origin } from '../customs-review/customs-api';
 
 export interface Label { en: string; ar: string }
-type DocumentKey = 'vehicle' | 'driver' | 'carrier' | 'importer' | 'warehouse';
+type DocumentKey = 'license' | 'eligibility' | 'vehicle' | 'driver' | 'carrier' | 'importer' | 'warehouse';
 export interface Inspection {
   registration_number: string;
   checked_at: string;

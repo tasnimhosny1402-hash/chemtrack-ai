@@ -11,7 +11,8 @@
       <thead><tr>
         <th scope="col">{{ t('Username', 'اسم المستخدم') }}</th>
         <th scope="col">{{ carrier() ? t('Fleet driver', 'السائق في الأسطول') : t('Role', 'الدور') }}</th>
-        <th scope="col">{{ t('Status', 'الحالة') }}</th>
+        <th scope="col">{{ carrier() ? t('Account','الحساب') : t('Status', 'الحالة') }}</th>
+        @if (carrier()) { <th scope="col">{{ t('Credentials','التراخيص') }}</th> }
         @if (carrier()) { <th scope="col">{{ t('Actions', 'الإجراءات') }}</th> }
       </tr></thead>
       <tbody>@for (a of d.accounts; track a.id) {
@@ -31,6 +32,12 @@
           <td><span class="badge" [class]="a.active ? 'b-ok' : 'b-muted'">{{ a.active ? t('Active', 'نشط') : t('Disabled', 'معطّل') }}</span></td>
           @if (carrier()) {
             <td>
+              @if (a.credentials) {
+                <a class="btn btn-sm" [class]="a.credentials === 'current' ? 'btn-outline' : 'btn-warn'"
+                   [attr.aria-label]="t('Credentials','التراخيص')" [routerLink]="['/workspace/team',a.id,'credentials']">{{ a.credentials === 'current' ? t('Current','سارية') : a.credentials === 'expired' ? t('Expired','منتهية') : t('Incomplete','ناقصة') }}</a>
+              } @else { — }
+            </td>
+            <td>
               @if (a.active && !a.driver_id && d.drivers.length) {
                 <button class="btn btn-sm btn-outline" [attr.aria-expanded]="editing() === a.id"
                         [disabled]="busy()" (click)="editing.set(editing() === a.id ? '' : a.id)">
@@ -47,7 +54,7 @@
           }
         </tr>
         @if (editing() === a.id) {
-          <tr><td colspan="4"><form class="sheet-body" (submit)="link($event, a.id)">
+          <tr><td colspan="5"><form class="sheet-body" (submit)="link($event, a.id)">
             <label class="fld">{{ t('Driver in your fleet', 'السائق في سجل الأسطول') }}
               <select name="driver" required><option value="">{{ t('Choose a driver', 'اختر السائق') }}</option>
                 @for (s of d.drivers; track s.id) { <option [value]="s.id">{{ ar() ? s.name_ar : s.name_en }}</option> }
@@ -57,7 +64,7 @@
           </form></td></tr>
         }
       } @empty {
-        <tr><td [attr.colspan]="carrier() ? 4 : 3">
+        <tr><td [attr.colspan]="carrier() ? 5 : 3">
           {{ carrier() ? t('No driver accounts yet.', 'لا توجد حسابات سائقين بعد.') : t('No accounts in your assigned scope.', 'لا توجد حسابات ضمن نطاقك المعيّن.') }}
         </td></tr>
       }</tbody>

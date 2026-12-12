@@ -242,6 +242,17 @@ test('administration, role catalog and persistent importer sign-in work in both 
   const drivers = page.getByRole('table', { name: 'السائقون' });
   await expect(drivers.getByRole('rowheader', { name: 'trip-driver' })).toBeVisible();
   await expect(drivers.getByText('user-transport')).toHaveCount(0);
+  const linked = drivers.getByRole('row').filter({hasText: 'trip-driver'});
+  await linked.getByRole('link', {name: 'التراخيص'}).click();
+  await expect(page.getByLabel('رقم رخصة القيادة')).toHaveValue('TEST-PRIVATE');
+  await page.getByLabel('رقم رخصة القيادة').fill('E2E-DRIVER');
+  await page.setViewportSize({width:375,height:800});
+  await expect(page.locator('input[value="CHM-008"]')).toBeChecked();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+  if (process.env.CT_VISUAL) await page.screenshot({path:'output/playwright/credentials-ar.png',fullPage:true});
+  await page.getByRole('button',{name:'اعتماد البيانات'}).click();
+  await expect(link('إضافة سائق')).toBeVisible();
+  await page.setViewportSize({width:1366,height:800});
   await link('إضافة سائق').click();
   await expect(page.getByLabel('الدور', { exact: true })).toHaveCount(0);
   await page.getByLabel('السائق في سجل الأسطول').selectOption('DRV-2042');
@@ -250,6 +261,8 @@ test('administration, role catalog and persistent importer sign-in work in both 
   await page.getByRole('button', { name: 'إنشاء الحساب' }).click();
   const newDriver = drivers.getByRole('row').filter({ hasText: 'driver-' + id });
   await expect(newDriver).toContainText('DRV-2042');
+  await expect(newDriver.getByRole('link',{name:'التراخيص'})).toHaveText('ناقصة');
+  await expect(linked.getByRole('link',{name:'التراخيص'})).toHaveText('سارية');
   await newDriver.getByRole('button', { name: 'تعطيل' }).click();
   await expect(newDriver).toContainText('معطّل');
   await newDriver.getByRole('button', { name: 'تفعيل' }).click();
@@ -904,7 +917,7 @@ test('traffic checks use the same declaration for the QR, camera and exact numbe
   await expect(page).toHaveURL(/workspace\/traffic$/);
   await expect(page.locator('#workspace-nav a')).toHaveCount(2);
   await expect(page.getByText('UN 3082')).toBeVisible();
-  await expect(page.locator('.records li')).toHaveCount(5);
+  await expect(page.locator('.records li')).toHaveCount(7);
   if (process.env.CT_VISUAL) await page.screenshot({path:testInfo.outputPath('traffic-en.png'),fullPage:true,animations:'disabled'});
   const input = page.getByLabel('Shipment number or QR link');
   await input.fill('CT-9999-99999');

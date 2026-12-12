@@ -62,7 +62,7 @@
         @let doc = row.documents[kind];
         <li>
           <div><small>{{ text(documentNames[kind]) }}</small>
-            <b>{{ kind === 'importer' ? row.importer : label(row[kind]) }}</b>
+            <b>{{ kind === 'importer' ? row.importer : label(kind === 'license' ? row.driver : kind === 'eligibility' ? row.material : row[kind]) }}</b>
           </div>
           <div class="credential">
             @if (doc.number) { <small>{{ t('Number','الرقم') }}</small><bdi dir="ltr">{{ doc.number }}</bdi> }
@@ -72,7 +72,7 @@
         </li>
       }
     </ul>
-    <p class="footnote">{{ t('ChemTrack records only. Driving license and transport permit expiry are unavailable.',
-      'البيانات من سجل ChemTrack فقط. رخصة القيادة وتاريخ انتهاء تصريح النقل غير متوفرين.') }}</p>
+    <p class="footnote">{{ t('ChemTrack records only. Transport permits show issuance only.',
+      'البيانات من سجل ChemTrack فقط. يظهر إصدار تصريح النقل فقط.') }}</p>
   </section>
 }

@@ -76,8 +76,34 @@ private fun omanTime(time: String) = (Instant.parse(time) + 4.hours).toString().
             FactRow(t("تصريح النقل", "Transport permit"), trip.permit_number)
         }
     }
-    if (trip.status == "assigned") Button({ scope.launch { state.advance("started") } }, Modifier.fillMaxWidth(),
-        enabled = !state.busy) { ActionText(Res.drawable.ic_play, t("بدء الرحلة", "Start trip")) }
+    if (trip.status == "assigned") {
+        val issues = trip.checks.filterValues { it != "current" }
+        if (issues.isNotEmpty()) {
+            Text(t("راجع الناقل قبل الانطلاق", "Contact the carrier before departure"),
+                fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.error)
+            issues.forEach { (key, value) ->
+                val label = when (key) {
+                    "license" -> t("رخصة القيادة", "Driving license")
+                    "certificate" -> t("شهادة السائق", "Driver certificate")
+                    "eligibility" -> t("أهلية نقل المادة", "Material eligibility")
+                    "vehicle" -> t("تسجيل المركبة", "Vehicle registration")
+                    "capacity" -> t("سعة المركبة", "Vehicle capacity")
+                    "carrier" -> t("ترخيص الناقل", "Carrier license")
+                    "permit" -> t("تصريح النقل", "Transport permit")
+                    else -> t("ربط السائق", "Driver link")
+                }
+                Text(label + " · " + when (value) {
+                    "expired" -> t("منتهية", "Expired")
+                    "insufficient" -> t("غير كافية", "Insufficient")
+                    else -> t("غير متوفرة", "Missing")
+                }, style = MaterialTheme.typography.bodyMedium)
+            }
+        }
+        Button({ scope.launch { state.advance("started") } }, Modifier.fillMaxWidth(),
+            enabled = !state.busy && issues.isEmpty()) {
+            ActionText(Res.drawable.ic_play, t("بدء الرحلة", "Start trip"))
+        }
+    }
     if (trip.status == "started") {
         val mayReport = state.profile?.permissions?.contains("incident.report") == true
         val palette = MaterialTheme.colorScheme

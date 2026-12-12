@@ -7,7 +7,7 @@ export interface FleetDirectory {
   drivers: (Entry & { carrier_id: string; account_id: string | null })[];
 }
 export const states = {
-  ready: ['Ready to assign', 'جاهزة للإسناد'],
+  ready: ['Awaiting assignment', 'بانتظار الإسناد'],
   assigned: ['Assigned', 'مسندة'],
   started: ['In transit', 'قيد النقل'],
   completed: ['Completed', 'مكتملة'],
@@ -32,7 +32,20 @@ export interface Trip {
   version: number | null;
 }
 export interface CheckpointLocation { latitude: number; longitude: number }
+export const checks = {
+  link: ['Active driver link','ربط حساب السائق'],
+  license: ['Driving license','رخصة القيادة'],
+  certificate: ['Driver certificate','شهادة السائق'],
+  eligibility: ['Material eligibility','أهلية نقل المادة'],
+  carrier: ['Carrier license','ترخيص الناقل'],
+  vehicle: ['Vehicle registration','تسجيل المركبة'],
+  permit: ['Transport permit','تصريح النقل'],
+  capacity: ['Vehicle capacity','سعة المركبة'],
+} as const;
 export interface Detail extends Trip {
+  material_ar?: string;
+  material_en?: string;
+  checks?: Partial<Record<keyof typeof checks, 'expired' | 'current' | 'missing' | 'insufficient'>>;
   maps_browser_key: string;
   incidents?: import('../trip-incidents/incident-api').DriverReport[];
   received_at?: string | null;

@@ -1,6 +1,7 @@
 from fastapi import HTTPException
 
 from ..access.identity import record_event
+from . import eligibility
 
 SUMMARY = """SELECT s.id,s.reference,s.registration_number,s.permit_number,s.origin,
                     w.name_ar AS warehouse_ar,w.name_en AS warehouse_en,
@@ -48,6 +49,16 @@ def records(db, user, *, fleet, shipment_id=None):
         row["incidents"] = db.execute("""SELECT id,description,status,reported_at FROM trip_incidents
                                          WHERE shipment_id=%s AND reporter_id=%s ORDER BY reported_at DESC,id""",
                                       (shipment_id, user.id)).fetchall()
+    if row["status"] in (None, "assigned"):
+        assigned = db.execute(
+            """SELECT t.driver_account_id, m.name_ar, m.name_en FROM shipments s
+               JOIN materials m ON m.id=s.material_id LEFT JOIN trips t ON t.shipment_id=s.id
+               WHERE s.id=%s""", (shipment_id,),
+        ).fetchone()
+        row["material_ar"] = assigned["name_ar"]
+        row["material_en"] = assigned["name_en"]
+        row["checks"] = eligibility.check(db, shipment_id, user.organization_id,
+                                          account_id=assigned["driver_account_id"])
     row["events"] = db.execute(
         """SELECT kind,checkpoint,latitude,longitude,recorded_at FROM trip_events
                                 WHERE shipment_id=%s ORDER BY version""",
@@ -102,16 +113,7 @@ def dispatch(db, user, shipment_id):
     ).fetchone()
     if not driver:
         raise HTTPException(409, "Driver account must be linked before assignment")
-    valid = db.execute(
-        """SELECT 1 FROM carriers c JOIN vehicles v ON v.carrier_id=c.id
-                          JOIN drivers d ON d.carrier_id=c.id WHERE c.id=%(carrier_id)s
-                          AND v.id=%(vehicle_id)s AND d.id=%(driver_id)s AND v.capacity_kg >= %(quantity_kg)s
-                          AND LEAST(v.expires_on,d.expires_on,c.expires_on) >= (now() AT TIME ZONE 'Asia/Muscat')::date
-                          FOR SHARE OF v,d""",
-        row,
-    ).fetchone()
-    if not valid:
-        raise HTTPException(409, "Registered transport credentials are invalid or expired")
+    revision = eligibility.check(db, shipment_id, user.organization_id, account_id=driver["id"], enforce=True)
     db.execute(
         """INSERT INTO trips(shipment_id,organization_id,driver_account_id,status)
                   VALUES (%s,%s,%s,'assigned')""",
@@ -125,6 +127,7 @@ def dispatch(db, user, shipment_id):
         "assigned",
         details={
             "driver_account_id": str(driver["id"]),
+            "credential_version": revision,
             "driver_id": row["driver_id"],
             "carrier_id": row["carrier_id"],
             "vehicle_id": row["vehicle_id"],
@@ -153,7 +156,12 @@ def progress(db, user, shipment_id, data):
     required = "assigned" if data.kind == "started" else "started"
     if trip["status"] != required:
         raise HTTPException(409, "Action unavailable for this trip status")
+    details = {}
+    if data.kind == "started":
+        details["credential_version"] = eligibility.check(
+            db, shipment_id, user.organization_id, account_id=user.id, enforce=True,
+        )
     status = "started" if data.kind == "checkpoint" else data.kind
     version = data.version + 1
     db.execute("UPDATE trips SET status=%s,version=%s WHERE shipment_id=%s", (status, version, shipment_id))
-    log(db, user, shipment_id, version, data.kind, data.checkpoint, location=data.location)
+    log(db, user, shipment_id, version, data.kind, data.checkpoint, details=details, location=data.location)

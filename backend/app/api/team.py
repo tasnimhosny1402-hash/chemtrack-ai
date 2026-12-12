@@ -3,7 +3,7 @@ from uuid import UUID
 
 from fastapi import APIRouter, Depends, HTTPException
 
-from ..access import team
+from ..access import driver_credentials, team
 from ..access.identity import Identity, Input, NewPassword, Username
 from ..access.policy import Permission, Role
 from ..registration.service import Key
@@ -49,3 +49,13 @@ class DriverStatus(Input):
 @router.put("/drivers/{account_id}/status", status_code=204)
 def update_driver_status(account_id: UUID, data: DriverStatus, user: Manager, db: Database):
     team.set_driver_active(db, user, account_id, data.active)
+
+
+@router.get("/drivers/{account_id}/credentials")
+def credentials(account_id: UUID, user: Manager, db: Database):
+    return driver_credentials.profile(db, user, account_id)
+
+
+@router.put("/drivers/{account_id}/credentials", status_code=204)
+def approve_credentials(account_id: UUID, data: driver_credentials.Approval, user: Manager, db: Database):
+    driver_credentials.approve(db, user, account_id, data)

@@ -27,6 +27,7 @@ internal data class Trip(
     val driver_en: String,
     val destination_ar: String,
     val destination_en: String,
+    val checks: Map<String, String> = emptyMap(),
     val maps_browser_key: String = "",
     val events: List<TripEvent> = emptyList(),
     val incidents: List<Incident> = emptyList(),

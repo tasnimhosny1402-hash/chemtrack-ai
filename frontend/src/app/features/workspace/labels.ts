@@ -66,7 +66,7 @@ export const actionArabic: Record<string, string> = {
   'Approve escalation': 'اعتماد التصعيد',
   'Assign vehicle and driver': 'تعيين المركبة والسائق',
   'Close incident': 'إغلاق الحادث',
-  'Manage company drivers (appointed managers)': 'إدارة سائقي الشركة (لمسؤول الفريق المعيّن)',
+  'Manage drivers and approve credentials (appointed managers)': 'إدارة السائقين واعتماد تراخيصهم (لمسؤول الفريق المعيّن)',
   'Add team accounts (appointed managers)': 'إضافة موظفي الجهة (لمسؤول الفريق المعيّن)',
   'View inventory': 'عرض المخزون وحركات الوارد',
   'Confirm receipt': 'تأكيد الاستلام',

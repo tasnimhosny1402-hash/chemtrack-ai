@@ -24,6 +24,7 @@ export class TrafficPage extends WorkspacePage {
   readonly omanTime = omanTime;
   readonly documentNames = {
     vehicle:['Vehicle registration','تسجيل المركبة'], driver:['Driver certificate','شهادة السائق'],
+    license:['Driving license','رخصة القيادة'], eligibility:['Material eligibility','أهلية نقل المادة'],
     carrier:['Carrier license','ترخيص الناقل'], importer:['Importer license','ترخيص المستورد'],
     warehouse:['Warehouse license','ترخيص المستودع'],
   } as const;

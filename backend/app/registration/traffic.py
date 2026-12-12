@@ -3,6 +3,7 @@ from uuid import UUID
 
 from ..access.identity import record_event
 from .service import MUSCAT
+from ..transport.eligibility import state as credential_state
 
 
 def inspect_shipment(db, officer, key: str | UUID):
@@ -18,6 +19,7 @@ def inspect_shipment(db, officer, key: str | UUID):
                    e.details->'registry' AS registry, l.number AS importer_number,
                    l.expires_on AS importer_expiry, c.license AS carrier_number, c.expires_on AS carrier_expiry,
                    v.expires_on AS vehicle_expiry, d.certificate AS driver_number, d.expires_on AS driver_expiry,
+                   p.license_expiry,p.eligibility_expiry,p.material_ids,
                    w.license AS warehouse_number, w.expires_on AS warehouse_expiry
             FROM shipments s
             JOIN LATERAL (
@@ -33,6 +35,10 @@ def inspect_shipment(db, officer, key: str | UUID):
             LEFT JOIN carriers c ON c.id=e.details#>>'{{registry,carrier_id,id}}'
             LEFT JOIN vehicles v ON v.id=e.details#>>'{{registry,vehicle_id,id}}' AND v.carrier_id=c.id
             LEFT JOIN drivers d ON d.id=e.details#>>'{{registry,driver_id,id}}' AND d.carrier_id=c.id
+            LEFT JOIN carrier_links cl ON cl.carrier_id=c.id
+            LEFT JOIN driver_links dl ON dl.driver_id=d.id
+            LEFT JOIN driver_credentials p ON p.driver_id=d.id AND p.organization_id=cl.organization_id
+                 AND p.account_id=dl.account_id
             LEFT JOIN warehouses w ON w.id=e.details#>>'{{registry,warehouse_id,id}}'
             LEFT JOIN trips t ON t.shipment_id=s.id
             LEFT JOIN final_deliveries f ON f.shipment_id=s.id
@@ -59,6 +65,11 @@ def inspect_shipment(db, officer, key: str | UUID):
         return {"number": number, "expires_on": expiry, "state": state}
 
     material = registry["material_id"]
+    documents = {kind: document(kind) for kind in ("vehicle", "driver", "carrier", "importer", "warehouse")}
+    for kind in ("license", "eligibility"):
+        applies = kind == "license" or material["id"] in (row["material_ids"] or [])
+        expiry = row[kind + "_expiry"] if applies else None
+        documents[kind] = {"number": None, "expires_on": expiry, "state": credential_state(expiry, now.date())}
     record_event(db, officer.id, officer.organization_id, "traffic.verified", row["id"],
                  {"method": "qr" if qr else "number", "origin": row["origin"]})
     return {
@@ -71,5 +82,5 @@ def inspect_shipment(db, officer, key: str | UUID):
                      "quantity_kg": row["quantity_kg"]},
         "importer": row["importer"], "carrier": label("carrier_id"), "vehicle": label("vehicle_id"),
         "driver": label("driver_id"), "warehouse": label("warehouse_id"),
-        "documents": {kind: document(kind) for kind in ("vehicle", "driver", "carrier", "importer", "warehouse")},
+        "documents": documents,
     }
