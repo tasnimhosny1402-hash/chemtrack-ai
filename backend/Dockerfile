@@ -3,7 +3,8 @@ WORKDIR /build
 COPY frontend/package*.json ./
 RUN npm ci --no-audit --no-fund
 COPY frontend/ ./
-RUN npm run build
+ARG FRONTEND_BUILD=build
+RUN npm run "$FRONTEND_BUILD"
 
 FROM python:3.12-slim
 

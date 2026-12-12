@@ -1,7 +1,7 @@
 import { Component, input } from '@angular/core';
 import type { DemoPage, Language } from '@chemtrack/demo';
 import { DeviceComponent } from '../device/device.component';
-import { FragmentDirective } from '../../shared/presentation';
+import { FragmentDirective, IconComponent } from '../../shared/presentation';
 import { HomeComponent } from '../home/home.component';
 import { RolesComponent } from '../roles/roles.component';
 import { RestrictedComponent } from '../restricted/restricted.component';
@@ -27,10 +27,9 @@ import { AdvisorComponent } from '../advisor/advisor.component';
 import { DocumentsComponent } from '../documents/documents.component';
 @Component({
   selector: 'ct-screen-outlet',
-  styles: [':host { display: contents; }'],
   imports: [
     DeviceComponent,
-    FragmentDirective,
+    FragmentDirective, IconComponent,
     HomeComponent,
     RolesComponent,
     RestrictedComponent,
@@ -56,6 +55,15 @@ import { DocumentsComponent } from '../documents/documents.component';
     DocumentsComponent,
   ],
   templateUrl: './screen-outlet.component.html',
+  styles: [`
+    :host { display: contents; }
+    .shipment-preview { min-width: 0; margin: 0; }
+    .shipment-preview figcaption {
+      display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap;
+      gap: .6rem; margin-block-start: .8rem; font-size: var(--text-caption); color: var(--ink-2);
+    }
+    .shipment-preview a { text-decoration: none; }
+  `],
 })
 export class ScreenOutletComponent {
   readonly screen = input.required<DemoPage>();

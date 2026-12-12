@@ -1,7 +1,6 @@
 import { ThemePickerComponent } from '../../shared/theme-picker.component';
-import { Component, HostListener, input, OnInit, signal } from '@angular/core';
-import { LocalizedPage, FragmentDirective, IconComponent } from '../../shared/presentation';
-import type { HomeModel } from '@chemtrack/demo';
+import { Component, HostListener, output, OnInit, signal } from '@angular/core';
+import { LocalizedPage, IconComponent } from '../../shared/presentation';
 import { workspaceApi, ApiError, sessionChangeKey, type Identity } from '../workspace/workspace-api';
 import { CarrierTripCardComponent } from './carrier-trip-card.component';
 import { ImporterShipmentCardComponent } from './importer-shipment-card.component';
@@ -11,12 +10,12 @@ import { verifyShipment, type VerificationResult } from '../verification/verific
 
 @Component({
   selector: 'ct-home',
-  imports: [ThemePickerComponent, FragmentDirective, IconComponent, CarrierTripCardComponent, ImporterShipmentCardComponent, CustomsQueueCardComponent],
+  imports: [ThemePickerComponent, IconComponent, CarrierTripCardComponent, ImporterShipmentCardComponent, CustomsQueueCardComponent],
   templateUrl: './home.component.html',
   styleUrl: './home.component.css',
 })
 export class HomeComponent extends LocalizedPage implements OnInit {
-  readonly model = input.required<HomeModel>();
+  readonly toggleLanguage = output<void>();
   readonly features = [
     { icon: 'truck', title: 'Trip tracking', description: 'When the driver shares their phone location, the carrier can follow the trip on the map.' },
     { icon: 'warehouse', title: 'Warehouse stock', description: 'Warehouse staff record receipts and releases and check the balance for each material.' },

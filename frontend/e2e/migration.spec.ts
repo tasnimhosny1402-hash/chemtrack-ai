@@ -62,7 +62,7 @@ test('both public tour entries lead to the authenticated workspace', async ({ pa
   await expect(page.getByRole('link', {name: 'Watch the guided demo'})).toHaveAttribute('href', '/workspace/tour');
   await page.getByRole('link', { name: 'Start guided demo' }).click();
   await expect(page).toHaveURL(/workspace\/tour$/);
-  await expect(page.getByText('Sign in to start a guided tour of your workspace.')).toBeVisible();
+  await expect(page.getByText('Sign in to start the tour.')).toBeVisible();
   await expect(page.locator('.demo[role="region"]')).toHaveCount(0);
   await page.goto('/#demo');
   await expect(page).toHaveURL(/workspace\/tour$/);
@@ -99,7 +99,7 @@ test('shared tour opens in Arabic and requires a session', async ({ page }) => {
   const href = await page.getByRole('link', { name: 'بدء العرض التجريبي' }).getAttribute('href');
   await page.goto('/workspace');
   await page.goto(href!);
-  await expect(page.getByText('سجّل الدخول لبدء العرض الموجّه في مساحة عملك.')).toBeVisible();
+  await expect(page.getByText('سجّل الدخول لبدء الجولة.')).toBeVisible();
   await expect(page.locator('html')).toHaveAttribute('lang', 'ar');
 });
 

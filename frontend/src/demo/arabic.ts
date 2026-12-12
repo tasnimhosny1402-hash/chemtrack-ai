@@ -3,7 +3,7 @@ import { toText } from './ui/text';
 import type { DemoFrame, DemoPage, FormField } from './screen-model';
 import { defaultUI } from './application/default-ui';
 import { DemoSnapshotStore } from './persistence/demo-snapshot-store';
-import { ic } from './ui/icons';
+import { ic } from '../ui/icons';
 import { posAt, subPts } from './domain/route-geometry';
 import { DAY, nowIso, rel, pad, pad4, daysTo } from './domain/time-and-format';
 import { seed, ROUTES } from './fixtures/arabic';

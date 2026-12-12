@@ -48,7 +48,13 @@ npm ci
 npm start
 ```
 
-Run `npm run build` for a production bundle. To exercise navigation in both languages, shipment creation and reload, the device simulator and the guided demo, start the local Docker stack and run these commands in `frontend/`.
+The local `npm run build` includes the prototype. Hermes uses `npm run build:hermes` via `compose.hermes.yaml`. This entry boots the public home, workspace, QR verification and mobile map without the prototype. A build graph check rejects prototype modules in any bundle. The authenticated guided tour and role-scoped fleet simulation remain available.
+
+To package a committed release from the repository root, use `./infra/hermes-archive.sh > /tmp/chemtrack-release.tar`. Extract it in a fresh release directory and configure the environment and secret mounts separately. The archive excludes standalone prototypes and local demonstration modules.
+
+For live-only tests, point `CHEMTRACK_TEST_URL` to an isolated server running that image and run `CHEMTRACK_HERMES_BUILD=1 npx playwright test hermes.spec.ts` from `frontend/`.
+
+To exercise navigation in both languages, shipment creation and reload, the device simulator and the guided demo, start the local Docker stack and run these commands in `frontend/`.
 
 ```sh
 npx playwright install chromium

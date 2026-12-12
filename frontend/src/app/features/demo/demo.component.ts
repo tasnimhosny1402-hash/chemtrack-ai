@@ -10,11 +10,13 @@ import {
 import type { DemoFrame, Language } from '@chemtrack/demo';
 import { PlatformShellComponent } from '../platform-shell/platform-shell.component';
 import { ScreenOutletComponent } from './screen-outlet.component';
-import { FragmentDirective } from '../../shared/presentation';
+import { arabicCopy } from './screen-copy';
+import { ARABIC_COPY, FragmentDirective } from '../../shared/presentation';
 import { DemoSession } from './demo-session';
 
 @Component({
   selector: 'chemtrack-root',
+  providers: [{ provide: ARABIC_COPY, useValue: arabicCopy }],
   host: {
     '(click)': 'session?.click($event)',
     '(input)': 'session?.input($event)',

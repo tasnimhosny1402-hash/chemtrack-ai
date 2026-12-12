@@ -1,13 +1,20 @@
-import { Component, Directive, ElementRef, inject, input, Input, OnDestroy } from '@angular/core';
+import { Component, Directive, ElementRef, inject, InjectionToken, input, Input, OnDestroy } from '@angular/core';
 import DOMPurify from 'dompurify';
-import { iconSvg, type FormField, type IconModel, type Language, type PageHeading } from '@chemtrack/demo';
-import { arabicCopy } from './screen-copy';
+import { ic as iconSvg } from '../../ui/icons';
+import type { FormField, IconModel, PageHeading } from '../../ui/models';
+import type { Language } from './language-preference';
+import { arabicCopy } from './home-copy';
+
+export const ARABIC_COPY = new InjectionToken<Record<string, string>>('Arabic copy', {
+  providedIn: 'root', factory: () => arabicCopy,
+});
 
 @Directive()
 export abstract class LocalizedPage {
+  private readonly copy = inject(ARABIC_COPY);
   readonly language = input.required<Language>();
   protected t(text: string): string {
-    return this.language() === 'ar' ? (arabicCopy[text] ?? text) : text;
+    return this.language() === 'ar' ? (this.copy[text] ?? text) : text;
   }
 }
 

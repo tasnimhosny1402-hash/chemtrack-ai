@@ -1,7 +1,7 @@
 // A new browsing session starts in English, regardless of browser locale.
 // Keep a deliberate language switch across reloads and routes in this tab.
 const key = 'ct_lang';
-type Language = 'en' | 'ar';
+export type Language = 'en' | 'ar';
 
 export function readLanguage(): Language {
   try {

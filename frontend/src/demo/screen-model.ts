@@ -1,22 +1,5 @@
-export interface IconModel {
-  name: string;
-  size: number;
-}
-export interface FormField {
-  id: string;
-  path: string;
-  label: string;
-  type: string;
-  value: string;
-  error?: string;
-  options: import('./contracts').FieldOptions;
-  placeholder: string;
-}
-export interface PageHeading {
-  title: string;
-  description: string;
-  actions: string;
-}
+import type { IconModel, FormField, PageHeading } from '../ui/models';
+export type { IconModel, FormField, PageHeading } from '../ui/models';
 
 export interface PlatformShellModel {
   kind: 'platform-shell';

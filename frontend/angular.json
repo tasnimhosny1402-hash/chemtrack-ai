@@ -9,6 +9,12 @@
       "architect": {
         "build": {
           "builder": "@angular/build:application",
+          "configurations": {
+            "hermes": {
+              "browser": "src/main.hermes.ts",
+              "tsConfig": "tsconfig.hermes.json"
+            }
+          },
           "options": {
             "outputPath": "dist",
             "index": "src/index.html",
@@ -18,7 +24,7 @@
               { "glob": "**/*", "input": "public" },
               { "glob": "LICENSE", "input": "node_modules/@fontsource-variable/noto-sans-arabic", "output": "licenses/noto-sans-arabic" }
             ],
-            "styles": ["src/demo/styles.css", "src/app/features/workspace/workspace-controls.css", "src/app/features/workspace/workspace-sheet.css"],
+            "styles": ["src/styles.css", "src/app/features/workspace/workspace-controls.css", "src/app/features/workspace/workspace-sheet.css"],
             "optimization": {
               "scripts": true,
               "styles": { "minify": true, "inlineCritical": false },

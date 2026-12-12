@@ -4,6 +4,7 @@
   "scripts": {
     "start": "concurrently --kill-others \"tsc -p tsconfig.demo.json --watch --preserveWatchOutput\" \"ng serve\"",
     "build": "ng build",
+    "build:hermes": "ng build --configuration hermes --stats-json && node src/check-hermes.mjs",
     "build:demo": "tsc -p tsconfig.demo.json",
     "prebuild": "npm run build:demo",
     "prestart": "npm run build:demo",
