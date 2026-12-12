@@ -475,7 +475,8 @@ test('administration, role catalog and persistent importer sign-in work in both 
   await expect(page).toHaveURL(/workspace\/fleet$/);
   await page.getByRole('button', { name: 'القائمة', exact: true }).click();
   const nav = page.getByRole('navigation', { name: 'تنقل مساحة العمل' });
-  await expect(nav.getByRole('link')).toHaveCount(3);
+  await expect(nav.getByRole('link')).toHaveCount(7);
+  await expect(nav.getByRole('group', { name: 'محاكاة الأسطول' }).getByRole('link')).toHaveCount(4);
   await expect(nav.getByRole('link', { name: 'الصلاحيات' })).toHaveCount(0);
   await page.goto('/workspace/customs');
   await expect(page).toHaveURL(/workspace\/fleet$/);
@@ -692,4 +693,52 @@ test('landing sign-out revokes access and updates open tabs', async ({ page, con
   await expect(landing.getByRole('link', { name: 'تسجيل الدخول', exact: true })).toBeVisible();
   await expect(logout).toHaveCount(0);
   await expect(landing.getByRole('link', { name: 'مساحة العمل', exact: true })).toHaveCount(0);
+});
+
+test('fleet simulation stays isolated, drillable and responsive', async ({page}, testInfo) => {
+  const user = {id:'sample', username:'fixture', organization:'ChemTrack', roles:['transport'], permissions:['fleet.demo.view']};
+  await page.route('**/api/me', route => route.fulfill({ json: user }));
+  const requests: string[] = [];
+  page.on('request', req => {
+    if (req.url().includes('/api/') && !req.url().endsWith('/api/me')) requests.push(req.url());
+  });
+  for (const ar of [false, true]) {
+    await page.setViewportSize(ar ? {width:375,height:820} : {width:1380,height:960});
+    await page.goto('/workspace/monitoring');
+    if (ar) {
+      await page.getByLabel('Appearance', {exact:true}).selectOption('dark');
+      await page.getByRole('button',{name:'العربية'}).click();
+    }
+    const main = page.getByRole('main');
+    const inspect = async (name: string) => {
+      await expect(main).toContainText(ar ? 'بيانات محاكاة' : 'Simulated data');
+      expect(await page.locator('html').evaluate(el => el.scrollWidth <= el.clientWidth)).toBeTruthy();
+      if (process.env.CT_VISUAL) await page.screenshot({path:testInfo.outputPath(name + (ar ? '-ar' : '-en') + '.png'),fullPage:true});
+    };
+    await expect(main.locator('.truck')).toHaveCount(8);
+    await inspect('overview');
+    await main.getByRole('button',{name: ar?'مرتفع':'High',exact:true}).click();
+    await expect(main.locator('.truck')).toHaveCount(1);
+    await main.getByRole('link',{name:/TRK-02/}).click();
+    await expect(main.locator('.gauge')).toHaveCount(3);
+    await main.locator('.section-title a').click();
+    await expect(main.locator('.gauge')).toHaveCount(12);
+    await inspect('live');
+    await main.locator('.section-title button').click();
+    await expect(main.locator('.gauge')).toHaveCount(24);
+    await page.goto('/workspace/monitoring/risk');
+    await main.getByRole('button',{name:'+60'}).click();
+    await expect(main.locator('.legend')).toContainText('37%');
+    await inspect('risk');
+    await page.goto('/workspace/monitoring/alerts');
+    await expect(main.locator('.alert-row')).toHaveCount(3);
+    await inspect('alerts');
+  }
+  expect(requests).toEqual([]);
+  user.roles = ['driver'];
+  user.permissions = ['trip.drive'];
+  await page.route('**/api/transport/trips', route => route.fulfill({json:[]}));
+  await page.goto('/workspace/monitoring/live');
+  await expect(page).toHaveURL(/workspace\/trips$/);
+  await expect(page.locator('a[href*="/monitoring"]')).toHaveCount(0);
 });

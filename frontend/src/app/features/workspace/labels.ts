@@ -88,6 +88,7 @@ export const actionArabic: Record<string, string> = {
   'Query case': 'الاستعلام عن الملف',
   'Query facility': 'الاستعلام عن المنشأة',
   'Query fleet': 'الاستعلام عن الأسطول',
+  'View simulated fleet': 'عرض محاكاة الأسطول',
   'Summarize driver statement': 'تلخيص إفادة السائق',
   'Query incident': 'الاستعلام عن الحادث',
   'Query oversight data': 'الاستعلام عن بيانات الرقابة',

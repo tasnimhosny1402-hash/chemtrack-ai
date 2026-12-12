@@ -118,6 +118,7 @@ def verify():
         assert len({f["key"] for f in directory["features"]}) == 20
         admin.call("GET", "shipments", 403)
         original_admin = admin.call("GET", "me")
+        assert "fleet.demo.view" in original_admin["permissions"]
         admin.call(
             "PATCH", "admin/accounts/" + original_admin["id"], 409, {"active": False, "roles": ["admin"]}
         )
@@ -143,6 +144,7 @@ def verify():
             identity = client.call("GET", "me")
             assert identity["organization_id"] == org["id"] and identity["roles"] == [role]
             assert "features" not in identity
+            assert ("fleet.demo.view" in identity["permissions"]) == (role in {"transport", "safety"})
             client.call("GET", "admin/directory", 403)
             if role != "owner":
                 client.call("GET", "shipments", 403)
