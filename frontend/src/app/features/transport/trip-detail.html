@@ -8,7 +8,7 @@
   @if (row(); as r) {
     <header class="trip-title">
       <h1><bdi>{{ r.registration_number }}</bdi></h1>
-      <span class="trip-status" [attr.data-state]="r.status ?? 'ready'">{{ !r.status && issues().length ? t('Needs review','تحتاج مراجعة') : states[r.status ?? 'ready'][ar() ? 1 : 0] }}</span>
+      <span class="trip-status" [attr.data-state]="openStop() ? 'ready' : r.status ?? 'ready'">{{ openStop() ? t('Stopped','متوقفة') : !r.status && issues().length ? t('Needs review','تحتاج مراجعة') : states[r.status ?? 'ready'][ar() ? 1 : 0] }}</span>
     </header>
     <div class="trip-columns">
       <section class="card trip-summary">
@@ -42,31 +42,49 @@
           <ct-departure-checklist [ar]="ar()" [busy]="busy()" (start)="act('started', $event)" />
         }
         @if (view === 'trips' && r.status === 'started') {
-          @if (picking()) {
-            <ct-checkpoint-picker [key]="r.maps_browser_key" [ar]="ar()" [center]="lastPosition()" [initial]="location()"
-              (picked)="usePoint($event)" (cancelled)="picking.set(false)" />
-          }
-          <form class="checkpoint-form" (submit)="$event.preventDefault(); act('checkpoint')">
-            <label class="fld">{{ t('Checkpoint name', 'اسم نقطة المرور') }}
-              <input #cp required maxlength="120" [value]="point()" (input)="point.set(cp.value)" />
-            </label>
-            @if (r.maps_browser_key && !picking()) {
-              <div class="location-actions">
-                <button type="button" class="btn btn-outline" (click)="picking.set(true)" [disabled]="busy()">
-                  {{ location() ? t('Change location', 'تغيير الموقع') : t('Choose location', 'اختيار الموقع') }}
-                </button>
-                @if (location()) {
-                  <button type="button" class="btn btn-ghost" (click)="location.set(undefined)" [disabled]="busy()">{{ t('Remove location', 'إزالة الموقع') }}</button>
-                }
+          @if (openStop(); as stop) {
+            <ct-stop-record [stop]="stop" [ar]="ar()" />
+            <button class="btn btn-ok" [disabled]="busy()" (click)="act('resumed')">{{ t('Resume trip','استئناف الرحلة') }}</button>
+          } @else if (stopping()) {
+            <form class="checkpoint-form" (submit)="$event.preventDefault(); act('stopped')">
+              <label class="fld">{{ t('Stop reason','سبب التوقف') }}
+                <input #why required maxlength="160" dir="auto" [disabled]="busy()" [value]="reason()" (input)="reason.set(why.value)" />
+              </label>
+              <div class="sheet-actions">
+                <button class="btn btn-warn" [disabled]="busy() || !reason().trim()">{{ t('Confirm stop','تأكيد التوقف') }}</button>
+                <button type="button" class="btn btn-outline" [disabled]="busy()" (click)="stopping.set(false); reason.set('')">{{ t('Cancel','إلغاء') }}</button>
               </div>
+            </form>
+          } @else {
+            @if (picking()) {
+              <ct-checkpoint-picker [key]="r.maps_browser_key" [ar]="ar()" [center]="lastPosition()" [initial]="location()"
+                (picked)="usePoint($event)" (cancelled)="picking.set(false)" />
             }
-            <button class="btn btn-primary" [disabled]="busy() || picking() || !point().trim()">{{ t('Record checkpoint', 'تسجيل نقطة مرور') }}</button>
-          </form>
+            <form class="checkpoint-form" (submit)="$event.preventDefault(); act('checkpoint')">
+              <label class="fld">{{ t('Checkpoint name', 'اسم نقطة المرور') }}
+                <input #cp required maxlength="120" [value]="point()" (input)="point.set(cp.value)" />
+              </label>
+              @if (r.maps_browser_key && !picking()) {
+                <div class="location-actions">
+                  <button type="button" class="btn btn-outline" (click)="picking.set(true)" [disabled]="busy()">
+                    {{ location() ? t('Change location', 'تغيير الموقع') : t('Choose location', 'اختيار الموقع') }}
+                  </button>
+                  @if (location()) {
+                    <button type="button" class="btn btn-ghost" (click)="location.set(undefined)" [disabled]="busy()">{{ t('Remove location', 'إزالة الموقع') }}</button>
+                  }
+                </div>
+              }
+              <button class="btn btn-primary" [disabled]="busy() || picking() || !point().trim()">{{ t('Record checkpoint', 'تسجيل نقطة مرور') }}</button>
+            </form>
+          }
           <div class="finish-trip">
             <a class="btn btn-outline" [routerLink]="['/workspace/trips', r.id, 'report']">{{ t('Report an incident', 'إبلاغ عن حادث') }}</a>
-            <button class="btn btn-outline" type="button" [disabled]="busy()" (click)="act('completed')">
-              <ct-icon aria-hidden="true" [icon]="{ name: 'flag', size: 16 }" />{{ t('End trip', 'إنهاء الرحلة') }}
-            </button>
+            @if (!openStop() && !stopping()) {
+              <button class="btn btn-warn" type="button" [disabled]="busy() || picking()" (click)="stopping.set(true)">{{ t('Record stop','بدء توقف') }}</button>
+              <button class="btn btn-outline" type="button" [disabled]="busy()" (click)="act('completed')">
+                <ct-icon aria-hidden="true" [icon]="{ name: 'flag', size: 16 }" />{{ t('End trip', 'إنهاء الرحلة') }}
+              </button>
+            }
           </div>
         }
       </section>
@@ -77,11 +95,16 @@
           </header>
           <ol class="event-list">
             @for (e of latestEvents(); track e) {
-              <li><strong>{{ events[e.kind][ar() ? 1 : 0] }}</strong>
-                @if (e.checklist) { <ct-departure-checklist [ar]="ar()" [record]="e.checklist" /> }
-                @if (e.checkpoint) { <span dir="auto">{{ e.checkpoint }}</span> }
-                @if (e.latitude !== null && e.longitude !== null) { <bdi dir="ltr">{{ e.latitude }}, {{ e.longitude }}</bdi> }
-                <time [attr.datetime]="e.recorded_at">{{ time(e.recorded_at) }}</time>
+              <li>
+                @if (e.kind === 'stopped') {
+                  <ct-stop-record [stop]="e" [ar]="ar()" />
+                } @else {
+                  <strong>{{ events[e.kind][ar() ? 1 : 0] }}</strong>
+                  @if (e.checklist) { <ct-departure-checklist [ar]="ar()" [record]="e.checklist" /> }
+                  @if (e.checkpoint) { <span dir="auto">{{ e.checkpoint }}</span> }
+                  @if (e.latitude !== null && e.longitude !== null) { <bdi dir="ltr">{{ e.latitude }}, {{ e.longitude }}</bdi> }
+                  <time [attr.datetime]="e.recorded_at">{{ time(e.recorded_at) }}</time>
+                }
               </li>
             }
           </ol>

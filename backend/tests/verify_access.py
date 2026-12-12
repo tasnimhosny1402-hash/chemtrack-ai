@@ -87,6 +87,7 @@ def verify():
             container,
             "-e",
             "PGDATABASE=" + database,
+            "-e", "CHEMTRACK_MAPS_BROWSER_KEY=",  # No external map requests from the disposable fixture.
             *([] if "--live-brief" in sys.argv else ["-e", "OPENAI_API_KEY="]),
             "-p",
             "127.0.0.1::8000",
@@ -212,7 +213,7 @@ def verify():
             client.base = base
         wait_ready(owner)
         assert owner.call("GET", path) == draft
-        assert sql("SELECT version_num FROM alembic_version") == "0022_departure_checklist"
+        assert sql("SELECT version_num FROM alembic_version") == "0023_trip_stops"
         assert owner.call("GET", "shipments/" + registered["id"]) == registered
         assert public.call("GET", public_path + token) == verified
         verify_traffic(admin, public, clients, registered, draft_token, sql)

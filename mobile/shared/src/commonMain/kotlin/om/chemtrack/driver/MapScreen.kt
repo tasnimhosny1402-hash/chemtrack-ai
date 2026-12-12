@@ -47,7 +47,7 @@ internal fun choice(url: String): Pick? {
         putJsonObject("trip") {
             put("id", trip.id); put("origin", trip.origin); put("status", trip.status)
             put("destination_ar", trip.destination_ar); put("destination_en", trip.destination_en)
-            put("maps_browser_key", trip.maps_browser_key); put("events", Json.encodeToJsonElement(trip.events))
+            put("maps_browser_key", trip.maps_browser_key); put("events", Json.encodeToJsonElement(trip.events.filter { it.kind == "checkpoint" }))
         }
     }
     val host = if (localPilot) "http://127.0.0.1:8000" else serviceOrigin

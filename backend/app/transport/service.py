@@ -9,7 +9,8 @@ SUMMARY = """SELECT s.id,s.reference,s.registration_number,s.permit_number,s.ori
                     w.location_en AS destination_en,w.location_ar AS destination_ar,
                     v.name_ar AS vehicle_ar,v.name_en AS vehicle_en,
                     d.name_ar AS driver_ar,d.name_en AS driver_en,
-                    t.status,t.version
+                    t.status,t.version, EXISTS (SELECT 1 FROM trip_events stop
+                        WHERE stop.shipment_id=t.shipment_id AND stop.version=t.version AND stop.kind='stopped') AS stopped
              FROM shipments s
              JOIN warehouses w ON w.id=s.warehouse_id
              JOIN vehicles v ON v.id=s.vehicle_id
@@ -60,9 +61,15 @@ def records(db, user, *, fleet, shipment_id=None):
         row["material_en"] = assigned["name_en"]
         row["checks"] = eligibility.check(db, shipment_id, user.organization_id,
                                           account_id=assigned["driver_account_id"])
+    # A resume is the next version after its stop. Return one history item per interval.
     row["events"] = db.execute(
-        """SELECT kind,checkpoint,latitude,longitude,checklist,recorded_at FROM trip_events
-                                WHERE shipment_id=%s ORDER BY version""",
+        """SELECT e.kind,e.checkpoint,e.latitude,e.longitude,e.checklist,e.recorded_at,
+                  e.stop_reason,r.recorded_at AS resumed_at,
+                  CASE WHEN e.kind='stopped' THEN GREATEST(0, FLOOR(EXTRACT(EPOCH FROM
+                      (COALESCE(r.recorded_at,statement_timestamp())-e.recorded_at))))::bigint END AS duration_seconds
+           FROM trip_events e LEFT JOIN trip_events r ON e.kind='stopped' AND r.kind='resumed'
+                AND r.shipment_id=e.shipment_id AND r.version=e.version+1
+           WHERE e.shipment_id=%s AND e.kind<>'resumed' ORDER BY e.version""",
         (shipment_id,),
     ).fetchall()
     return row
@@ -70,11 +77,13 @@ def records(db, user, *, fleet, shipment_id=None):
 
 def log(db, user, shipment_id, version, kind, checkpoint=None, details=None, location=None):
     db.execute(
-        """INSERT INTO trip_events(shipment_id,version,kind,checkpoint,actor_id,latitude,longitude,checklist)
-           VALUES (%s,%s,%s,%s,%s,%s,%s,%s)""",
+        """INSERT INTO trip_events(shipment_id,version,kind,checkpoint,actor_id,latitude,longitude,
+                                   checklist,stop_reason,recorded_at)
+           VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s,clock_timestamp())""",
         (shipment_id, version, kind, checkpoint, user.id,
          location.latitude if location else None, location.longitude if location else None,
-         Jsonb(details["checklist"]) if details and "checklist" in details else None),
+         Jsonb(details["checklist"]) if details and "checklist" in details else None,
+         (details or {}).get("stop_reason")),
     )
     record_event(
         db,
@@ -147,11 +156,11 @@ def progress(db, user, shipment_id, data):
     checklist = data.checklist.model_dump() if data.checklist else None
     if data.version != trip["version"]:
         previous = db.execute(
-            """SELECT kind,checkpoint,latitude,longitude,checklist FROM trip_events WHERE shipment_id=%s AND version=%s""",
+            """SELECT kind,checkpoint,latitude,longitude,checklist,stop_reason FROM trip_events WHERE shipment_id=%s AND version=%s""",
             (shipment_id, data.version + 1),
         ).fetchone()
         expected = {"kind": data.kind, "checkpoint": data.checkpoint, "latitude": None, "longitude": None,
-                    "checklist": checklist}
+                    "checklist": checklist, "stop_reason": data.stop_reason}
         if data.location:
             expected.update(data.location.model_dump())
         if previous == expected:
@@ -160,13 +169,24 @@ def progress(db, user, shipment_id, data):
     required = "assigned" if data.kind == "started" else "started"
     if trip["status"] != required:
         raise HTTPException(409, "Action unavailable for this trip status")
+    # Other progress events cannot split a stop/resume pair. GPS and incidents
+    # have independent records and remain available during a stop.
+    if required == "started":
+        latest = db.execute(
+            "SELECT kind FROM trip_events WHERE shipment_id=%s AND version=%s",
+            (shipment_id, trip["version"]),
+        ).fetchone()
+        if (latest["kind"] == "stopped") != (data.kind == "resumed"):
+            raise HTTPException(409, "Stop state changed. Refresh the trip.")
     details = {}
+    if data.kind == "stopped":
+        details["stop_reason"] = data.stop_reason
     if data.kind == "started":
         details["checklist"] = checklist
         details["credential_version"] = eligibility.check(
             db, shipment_id, user.organization_id, account_id=user.id, enforce=True,
         )
-    status = "started" if data.kind == "checkpoint" else data.kind
+    status = "completed" if data.kind == "completed" else "started"
     version = data.version + 1
     db.execute("UPDATE trips SET status=%s,version=%s WHERE shipment_id=%s", (status, version, shipment_id))
     log(db, user, shipment_id, version, data.kind, data.checkpoint, details=details, location=data.location)

@@ -105,6 +105,7 @@ export const actionArabic: Record<string, string> = {
   'Edit draft': 'تعديل المسودة',
   'Read incident telemetry': 'قراءة بيانات أجهزة الحادث',
   'Record assessment': 'تسجيل تقييم',
+  'Record and resume stops': 'تسجيل التوقف واستئناف الرحلة',
   'Record checkpoint': 'تسجيل نقطة تفتيش',
   'Record environmental assessment': 'تسجيل تقييم بيئي',
   'Record handoff': 'تسجيل التسليم',

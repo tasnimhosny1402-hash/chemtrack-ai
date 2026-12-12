@@ -109,6 +109,7 @@ def verify_transport(admin, public, clients, shipment, draft, password, sql):
     driver.call("POST", trip_path + "/incidents", 409, example)
     events = trip_path + "/events"
     phone_fix = {"message_id": str(uuid4()), "captured_at": "2026-01-10T00:00:00Z", "lat": 24, "lng": 56}
+    driver.call("POST", events, 409, {"kind": "stopped", "version": 1, "stop_reason": "Rest"})
     driver.call("POST", trip_path + "/phone-location", 409, phone_fix)
     driver.call("POST", events, 409, {"version": 1, "kind": "completed"})
     assert fleet.call("GET", summary) is None
@@ -165,23 +166,62 @@ def verify_transport(admin, public, clients, shipment, draft, password, sql):
         participant.call("POST", advisor, 422, {"question":"status", "role":"safety"})
     for outsider in (peer, other):
         outsider.call("POST", advisor, 404, {"question":"status"})
+    stop = {"kind": "stopped", "version": 3, "stop_reason": "  استراحة  "}
+    resume = {"kind": "resumed", "version": 4}
+    for reason in (None, "  ", "x" * 161, "two\nlines"):
+        driver.call("POST", events, 422, {**stop, "stop_reason": reason})
+    for extra in ({"duration_seconds": 60}, {"location": point["location"]}, {"checkpoint": "test"}):
+        driver.call("POST", events, 422, {**stop, **extra})
+    driver.call("POST", events, 422, {**resume, "stop_reason": "invalid"})
+    driver.call("POST", events, 409, {**resume, "version": 3})
+    peer.call("POST", events, 404, stop)
+    fleet.call("POST", events, 403, stop)
+    retry = type(public)(public.base)
+    retry.login("trip-driver", password)
+    with ThreadPoolExecutor(max_workers=2) as pool:
+        list(pool.map(lambda client: client.call("POST", events, 204, stop), [driver, retry]))
+    driver.call("POST", events, 409, {**stop, "stop_reason": "different"})
+    driver.call("POST", events, 409, {**stop, "version": 4})
+    driver.call("POST", events, 409, {**point, "version": 4})
+    driver.call("POST", events, 409, {"kind": "completed", "version": 4})
+    assert driver.call("GET", "transport/trips")[0]["stopped"]
+    assert next(row for row in fleet.call("GET", "transport/fleet") if row["id"] == shipment["id"])["stopped"]
+    active = fleet.call("GET", fleet_path)["events"][-1]
+    assert active["stop_reason"] == "استراحة" and active["resumed_at"] is None
+    assert active["duration_seconds"] >= 0 and fleet.call("GET", summary)["status"] == "started"
+    other.call("GET", fleet_path, 404)
     verify_gps(driver, fleet, peer, other, public, shipment, sql)
     fix = fleet.call("GET", fleet_path + "/gps")["position"]
     assert datetime.fromisoformat(fleet.call("GET", summary)["last_location_at"]) == datetime.fromisoformat(fix["captured_at"])
     verify_incidents(admin, public, clients, driver, peer, shipment, sql)
+    driver.call("POST", events, 204, resume)
+    driver.call("POST", events, 204, resume)
+    driver.call("POST", events, 409, {**resume, "version": 5})
+    # Pin a known interval only in the disposable database to check hour boundaries.
+    sql(f"""UPDATE trip_events SET recorded_at=(SELECT recorded_at FROM trip_events
+             WHERE shipment_id='{shipment["id"]}' AND version=5) - interval '3661 seconds'
+             WHERE shipment_id='{shipment["id"]}' AND version=4""")
+    driver.call("POST", events, 204, {**stop, "version": 5, "stop_reason": "Fuel"})
+    driver.call("POST", events, 204, {**resume, "version": 6})
+    assert not driver.call("GET", "transport/trips")[0]["stopped"]
+    stops = fleet.call("GET", fleet_path)["events"][-2:]
+    assert [row["stop_reason"] for row in stops] == ["استراحة", "Fuel"]
+    assert stops[0]["duration_seconds"] == 3661 and all(row["resumed_at"] for row in stops)
+    assert stops[1]["duration_seconds"] >= 0
     staff, staff_id, _ = clients["warehouse"]
     scope = "admin/accounts/" + staff_id + "/warehouse"
     admin.call("PUT", scope, 204, {"previous": None, "warehouse_id": "WH-01"})
     assert staff.call("GET", "warehouse/inbound") == []
     staff.call("POST", "warehouse/inbound/" + shipment["id"] + "/receive", 404)
     admin.call("PUT", scope, 204, {"previous": "WH-01", "warehouse_id": None})
-    driver.call("POST", events, 204, {"version": 3, "kind": "completed"})
+    driver.call("POST", events, 204, {"version": 7, "kind": "completed"})
     assert fleet.call("GET", summary) is None
     driver.call("POST", trip_path + "/phone-location", 409, phone_fix)
-    driver.call("POST", events, 409, {**point, "version": 4})
+    driver.call("POST", events, 409, {**point, "version": 8})
+    driver.call("POST", events, 409, {**stop, "version": 8})
     driver.call("POST", trip_path + "/incidents", 409, example)
     detail = fleet.call("GET", fleet_path)
-    assert detail["status"] == "completed" and detail["version"] == 4
+    assert detail["status"] == "completed" and detail["version"] == 8
     delayed = {**phone_fix, "captured_at": recorded["recorded_at"]}
     driver.call("POST", trip_path + "/phone-location", 204, delayed)
     driver.call("POST", trip_path + "/phone-location", 204, delayed)
@@ -191,9 +231,9 @@ def verify_transport(admin, public, clients, shipment, draft, password, sql):
     assert len(matching) == 1 and datetime.fromisoformat(matching[0]["received_at"]) > captured
 
     assert detail["events"] == driver.call("GET", trip_path)["events"]
-    assert [e["kind"] for e in detail["events"]] == ["assigned", "started", "checkpoint", "completed"]
+    assert [e["kind"] for e in detail["events"]] == ["assigned", "started", "checkpoint", "stopped", "stopped", "completed"]
     assert (
         sql(f"SELECT count(*) FROM access_events WHERE target_id='{shipment['id']}' AND action LIKE 'trip.%'")
-        == "4"
+        == "8"
     )
     print("Passed: fleet and driver scope, assignment, retries, trip progress and audit.", flush=True)

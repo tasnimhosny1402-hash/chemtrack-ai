@@ -24,7 +24,7 @@
                   <span>{{ t('Vehicle', 'المركبة') }} · <bdi>{{ vehicle }}</bdi></span>
                 </span>
               </th>
-              <td><span class="trip-status" [attr.data-state]="r.status ?? 'ready'">{{ states[r.status ?? 'ready'][ar() ? 1 : 0] }}</span></td>
+              <td><span class="trip-status" [attr.data-state]="r.stopped ? 'ready' : r.status ?? 'ready'">{{ r.stopped ? t('Stopped','متوقفة') : states[r.status ?? 'ready'][ar() ? 1 : 0] }}</span></td>
               <td class="full-column">{{ destination }}</td>
               <td class="full-column"><bdi>{{ vehicle }}</bdi></td>
             </tr>

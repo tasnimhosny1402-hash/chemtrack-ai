@@ -13,8 +13,9 @@ export const states = {
   completed: ['Completed', 'مكتملة'],
   checkpoint: ['Checkpoint', 'نقطة مرور'],
 } as const;
-export type ProgressKind = 'started' | 'completed' | 'checkpoint';
+export type ProgressKind = 'started' | 'completed' | 'checkpoint' | 'stopped' | 'resumed';
 export interface Trip {
+  stopped?: boolean;
   id: string;
   registration_number: string;
   permit_number: string;
@@ -55,7 +56,17 @@ export interface Detail extends Trip {
   maps_browser_key: string;
   incidents?: import('../trip-incidents/incident-api').DriverReport[];
   received_at?: string | null;
-  events: { checklist?: DepartureChecklist | null; kind: ProgressKind | 'assigned'; checkpoint: string | null; latitude: number | null; longitude: number | null; recorded_at: string }[];
+  events: {
+    kind: Exclude<ProgressKind, 'resumed'> | 'assigned';
+    recorded_at: string;
+    checklist?: DepartureChecklist | null;
+    checkpoint: string | null;
+    latitude: number | null;
+    longitude: number | null;
+    stop_reason?: string | null;
+    resumed_at?: string | null;
+    duration_seconds?: number | null;
+  }[];
 }
 export type TransportView = 'fleet' | 'trips';
 export interface ActiveFleetTrip extends Pick<Trip, 'id' | 'registration_number' | 'origin' | 'warehouse_ar' | 'warehouse_en'> {
@@ -83,7 +94,8 @@ export const transportApi = {
   detail: (view: TransportView, id: string) => request<Detail>('transport/' + view + '/' + encodeURIComponent(id)),
   gps: (view: TransportView, id: string) => request<GPSState>('transport/' + view + '/' + encodeURIComponent(id) + '/gps'),
   assign: (id: string) => request<void>('transport/fleet/' + encodeURIComponent(id) + '/assign', 'POST'),
-  advance: (id: string, version: number, kind: ProgressKind, checkpoint?: string, location?: CheckpointLocation,
-            checklist?: DepartureChecklist) =>
-    request<void>('transport/trips/' + encodeURIComponent(id) + '/events', 'POST', { version, kind, checkpoint, location, checklist }),
+  advance: (id: string, version: number, kind: ProgressKind, fields: {
+    checkpoint?: string; location?: CheckpointLocation; checklist?: DepartureChecklist; stop_reason?: string;
+  }) =>
+    request<void>('transport/trips/' + encodeURIComponent(id) + '/events', 'POST', { version, kind, ...fields }),
 };
