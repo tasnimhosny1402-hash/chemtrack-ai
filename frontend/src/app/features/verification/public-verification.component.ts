@@ -1,3 +1,4 @@
+import { applyLanguage, readLanguage } from '../../shared/language-preference';
 import { Component, OnInit, signal } from '@angular/core';
 import { ThemePickerComponent } from '../../shared/theme-picker.component';
 import { verificationToken } from './verification-link';
@@ -14,21 +15,14 @@ export class PublicVerificationPage implements OnInit {
   readonly result = signal<VerificationResult>({ state: 'loading' });
 
   ngOnInit() {
-    let arabic = navigator.language.startsWith('ar');
-    try {
-      const saved = localStorage.getItem('ct_lang');
-      if (saved === 'ar' || saved === 'en') arabic = saved === 'ar';
-    } catch { /* Use the browser language when storage is unavailable. */ }
-    this.setLanguage(arabic);
+    this.setLanguage(readLanguage() === 'ar');
     void this.load();
   }
 
   setLanguage(arabic: boolean) {
     this.ar.set(arabic);
-    document.documentElement.lang = arabic ? 'ar' : 'en';
-    document.documentElement.dir = arabic ? 'rtl' : 'ltr';
+    applyLanguage(arabic ? 'ar' : 'en');
     document.title = this.t('Shipment verification', 'التحقق من الشحنة') + ' | ChemTrack AI';
-    try { localStorage.setItem('ct_lang', arabic ? 'ar' : 'en'); } catch { /* Current page only. */ }
   }
 
   t(en: string, ar: string) { return this.ar() ? ar : en; }

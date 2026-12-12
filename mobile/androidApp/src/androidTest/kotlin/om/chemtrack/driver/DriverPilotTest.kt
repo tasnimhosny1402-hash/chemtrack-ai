@@ -31,6 +31,7 @@ class DriverPilotTest {
     @Test fun driverWorkflow() {
         val data = fixture()
         val disposable = data.optBoolean("disposable")
+        useArabic()
         capture("login")
         signIn(data.getString("user"), data.getString("password"))
         click(data.getString("trip"))
@@ -68,6 +69,7 @@ class DriverPilotTest {
 
     @Test fun mapAndCheckpointPicker() {
         val data = fixture()
+        useArabic()
         capture("login")
         signIn(data.getString("user"), data.getString("password"))
         click(data.getString("trip"))
@@ -124,6 +126,12 @@ class DriverPilotTest {
         File(cache, "pilot-$name.png").outputStream().use {
             screen.onRoot().captureToImage().asAndroidBitmap().compress(Bitmap.CompressFormat.PNG, 100, it)
         }
+    }
+
+    private fun useArabic() {
+        awaitText("Sign in")
+        screen.onNodeWithContentDescription("العربية").performClick()
+        awaitText("تسجيل الدخول")
     }
 
     private fun signIn(user: String, password: String) {

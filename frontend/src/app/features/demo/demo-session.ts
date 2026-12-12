@@ -1,3 +1,4 @@
+import { applyLanguage, readLanguage } from '../../shared/language-preference';
 import {
   createArabicRenderer,
   createDevicePanel,
@@ -10,14 +11,6 @@ import {
   type LanguageSession,
   type PrototypeRenderer,
 } from '@chemtrack/demo';
-
-function readLanguage(): Language {
-  try {
-    return localStorage.getItem('ct_lang') === 'ar' ? 'ar' : 'en';
-  } catch {
-    return 'en';
-  }
-}
 
 export class DemoSession {
   private readonly lifetime = new AbortController();
@@ -98,8 +91,9 @@ export class DemoSession {
   private setLanguage(language: Language): void {
     this.language.current = language;
     const dir = language === 'ar' ? 'rtl' : 'ltr';
-    document.documentElement.lang = this.app.lang = language;
-    document.documentElement.dir = this.app.dir = this.toasts.dir = dir;
+    applyLanguage(language);
+    this.app.lang = language;
+    this.app.dir = this.toasts.dir = dir;
     this.toasts.replaceChildren();
   }
 
@@ -109,11 +103,6 @@ export class DemoSession {
     renderer.stop();
     const next = this.language.current === 'ar' ? 'en' : 'ar';
     this.setLanguage(next);
-    try {
-      localStorage.setItem('ct_lang', next);
-    } catch {
-      // The current session can still switch languages when storage is unavailable.
-    }
     this.renderers[next].boot(context);
   }
 

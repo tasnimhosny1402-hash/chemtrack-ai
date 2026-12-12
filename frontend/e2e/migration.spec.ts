@@ -169,3 +169,29 @@ test('inline verification drops stale results and allows a retry after an error'
   await expect(form).toContainText('Registered in ChemTrack');
   await expect(input).toHaveValue('CT-TEST');
 });
+
+test.describe('default language', () => {
+  test.use({ locale: 'ar-OM' });
+
+  test('starts in English and keeps an explicit Arabic selection in the same tab', async ({page, context}) => {
+    await context.addInitScript(() => localStorage.setItem('ct_lang', 'ar'));
+    await context.route('**/api/me', route => route.fulfill({status:401, json:{}}));
+    await page.goto('/verify/');
+    await expect(page.getByRole('heading', {name:'Shipment verification'})).toBeVisible();
+    await expect(page.locator('html')).toHaveAttribute('dir','ltr');
+    await page.goto('/');
+    await expect(page.getByRole('link', {name:'Sign in', exact:true})).toBeVisible();
+    await page.locator('.l-head [data-a="lang"]').click();
+    await page.goto('/workspace');
+    await expect(page.getByLabel('اسم المستخدم', {exact:true})).toBeVisible();
+    await page.reload();
+    await expect(page.getByLabel('اسم المستخدم', {exact:true})).toBeVisible();
+    await page.goto('/verify/');
+    await expect(page.getByRole('heading', {name:'التحقق من الشحنة'})).toBeVisible();
+    await expect(page.locator('html')).toHaveAttribute('dir','rtl');
+    const fresh = await context.newPage();
+    await fresh.goto('/workspace');
+    await expect(fresh.getByLabel('Username', {exact:true})).toBeVisible();
+    await expect(fresh.locator('html')).toHaveAttribute('lang','en');
+  });
+});

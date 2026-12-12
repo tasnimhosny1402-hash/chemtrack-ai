@@ -1,3 +1,4 @@
+import { applyLanguage, readLanguage } from '../../shared/language-preference';
 import { Injectable, computed, inject, signal } from '@angular/core';
 import { Router } from '@angular/router';
 import { ApiError, type Directory, type Identity, submitted, workspaceApi } from './workspace-api';
@@ -28,11 +29,7 @@ export class WorkspaceSession {
     return this.ar() ? ar : en;
   }
   async initialize() {
-    try {
-      this.setLanguage(localStorage.getItem('ct_lang') === 'ar');
-    } catch {
-      this.setLanguage(false);
-    }
+    this.setLanguage(readLanguage() === 'ar');
     try {
       await this.load();
     } catch (e) {
@@ -41,13 +38,7 @@ export class WorkspaceSession {
   }
   setLanguage(ar: boolean) {
     this.ar.set(ar);
-    document.documentElement.lang = ar ? 'ar' : 'en';
-    document.documentElement.dir = ar ? 'rtl' : 'ltr';
-    try {
-      localStorage.setItem('ct_lang', ar ? 'ar' : 'en');
-    } catch {
-      /* Session only. */
-    }
+    applyLanguage(ar ? 'ar' : 'en');
   }
   private clear() {
     this.user.set(null);
