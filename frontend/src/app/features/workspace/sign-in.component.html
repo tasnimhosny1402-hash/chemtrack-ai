@@ -10,10 +10,7 @@
       @if (tour()) {
         <div class="tour-notice" role="status">
           <ct-icon [icon]="{ name: 'play', size: 20 }" />
-          <div>
-            <strong>{{ t('Sign in to start a guided tour of your workspace.', 'سجّل الدخول لبدء العرض الموجّه.') }}</strong>
-            <span>{{ t('Your tour starts automatically and follows your account permissions.', 'تبدأ الجولة تلقائيًا بعد الدخول وتعرض الصفحات المتاحة لحسابك.') }}</span>
-          </div>
+          <strong>{{ t('Sign in to start the tour.', 'سجّل الدخول لبدء الجولة.') }}</strong>
         </div>
       } @else {
         <p>{{ t('Use the account provided by your organization.', 'استخدم الحساب المخصّص لك من جهتك.') }}</p>

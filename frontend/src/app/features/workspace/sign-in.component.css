@@ -107,7 +107,7 @@
 }
 .tour-notice {
   display: flex;
-  align-items: flex-start;
+  align-items: center;
   gap: .65rem;
   margin-block: .65rem 1.25rem;
   padding: .85rem 1rem;
@@ -115,5 +115,3 @@
   background: var(--blue-soft);
   color: var(--blue-ink);
 }
-.tour-notice strong, .tour-notice span { display: block; }
-.tour-notice span { margin-top: .15rem; color: var(--ink-2); font-size: .9rem; }

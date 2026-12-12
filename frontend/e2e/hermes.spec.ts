@@ -20,10 +20,10 @@ test('tour shows a bilingual sign-in notice only for the tour entry', async ({pa
   await expect(tour).toBeVisible();
   if (process.env.CT_VISUAL) await page.screenshot({path:info.outputPath('home-en.png')});
   await tour.click();
-  await expect(page.getByRole('status')).toContainText('starts automatically');
+  await expect(page.getByRole('status')).toHaveText('Sign in to start the tour.');
   await page.setViewportSize({width:375,height:800});
   await page.getByRole('button',{name:'العربية'}).click();
-  await expect(page.getByRole('status')).toContainText('تبدأ الجولة تلقائيًا');
+  await expect(page.getByRole('status')).toHaveText('سجّل الدخول لبدء الجولة.');
   expect(await page.locator('html').evaluate(el=>el.scrollWidth <= el.clientWidth)).toBe(true);
   if (process.env.CT_VISUAL) await page.screenshot({path:info.outputPath('notice-ar.png')});
   await page.goto('/workspace');
