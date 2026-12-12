@@ -61,6 +61,7 @@ class DriverPilotTest {
             screen.waitUntil(6000) {
                 screen.onAllNodesWithText("المدة 00:00:00").fetchSemanticsNodes().isEmpty()
             }
+            screen.onNodeWithText("Mobile rest").assertExists()
             capture("stop")
             click("استئناف الرحلة")
             awaitText("تسجيل نقطة مرور")

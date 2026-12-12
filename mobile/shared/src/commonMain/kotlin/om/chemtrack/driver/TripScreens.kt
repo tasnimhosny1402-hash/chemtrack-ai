@@ -160,7 +160,8 @@ internal fun omanTime(time: String) = (Instant.parse(time) + 4.hours).toString()
     if (trip.events.isNotEmpty()) Panel {
         Text(t("سجل الرحلة", "Trip history"), style = MaterialTheme.typography.titleMedium,
             fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.secondary)
-        for ((index, event) in trip.events.asReversed().withIndex()) {
+        val history = if (openStop == null) trip.events else trip.events.dropLast(1)
+        for ((index, event) in history.asReversed().withIndex()) {
             if (index > 0) HorizontalDivider()
             if (event.kind == "stopped") {
                 StopRecord(event, t)

@@ -347,7 +347,8 @@ test('administration, role catalog and persistent importer sign-in work in both 
   await page.reload();
   await expect(resume).toBeVisible();
   await expect(page.getByRole('button', { name:'إنهاء الرحلة' })).toHaveCount(0);
-  const interval = page.locator('.event-list ct-stop-record');
+  const interval = page.locator('ct-stop-record');
+  await expect(interval).toHaveCount(1);
   await expect(interval).toContainText('استراحة السائق');
   const elapsed = interval.locator('header bdi');
   const firstDuration = await elapsed.innerText();
@@ -660,6 +661,20 @@ test('the public hero leads to sign-in and choosing a role keeps the form focuse
   await expect(arabicRoles).toHaveValue('owner');
   await expect(page.getByRole('link', { name: 'فتح العرض' })).toHaveCount(0);
   await expect(page.getByRole('button', { name: 'تسجيل الدخول', exact: true })).toBeVisible();
+});
+
+test('sign-in waits for the role catalog and recovers without a default selection', async ({ page }) => {
+  await page.route('**/api/auth/roles', route => route.fulfill({ status: 503 }), { times: 1 });
+  await page.goto('/workspace');
+  const select = page.getByLabel('Role', {exact:true});
+  const signIn = page.getByRole('button', { name:'Sign in', exact:true });
+  await expect(page.getByRole('alert')).toContainText('Could not load roles');
+  await expect(select).toBeDisabled();
+  await expect(signIn).toBeDisabled();
+  await page.getByRole('button', {name:'Retry'}).click();
+  await expect(select).toBeEnabled();
+  await expect(select).toHaveValue('');
+  await expect(signIn).toBeEnabled();
 });
 
 test('admin pages fit the viewport and button links retain their styling', async ({ page }) => {

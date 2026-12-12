@@ -43,7 +43,12 @@ export class TripDetailPage extends TransportPage implements OnInit {
     this.location.set(point);
     this.picking.set(false);
   }
-  readonly latestEvents = computed(() => [...(this.row()?.events ?? [])].reverse());
+  readonly latestEvents = computed(() => {
+    const events = [...(this.row()?.events ?? [])];
+    // Drivers see the current stop next to Resume. Carriers see it in the timeline.
+    if (this.view === 'trips' && this.openStop()) events.pop();
+    return events.reverse();
+  });
   readonly events = {
     assigned: ['Trip assigned', 'إسناد الرحلة'],
     started: ['Trip started', 'بدء الرحلة'],
