@@ -1,4 +1,4 @@
-import { reportPages } from '../workspace-reports/report-config';
+import { reportPages } from '../workspace-reports/report-pages';
 import type { Identity } from './workspace-api';
 
 export const demoPermission = 'fleet.demo.view';

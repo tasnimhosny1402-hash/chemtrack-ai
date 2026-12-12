@@ -1,5 +1,5 @@
-import { reportPages } from '../workspace-reports/report-config';
-import { WorkspaceReportPage } from '../workspace-reports/workspace-report';
+import type { ShipmentRegistrationComponent } from '../shipment-registration/shipment-registration.component';
+import { reportPages } from '../workspace-reports/report-pages';
 import { inject, provideAppInitializer, Injectable, type ApplicationConfig } from '@angular/core';
 import {
   provideRouter,
@@ -11,34 +11,9 @@ import {
   type Route,
   type Routes,
 } from '@angular/router';
-import { DriverReportPage, SafetyQueuePage, IncidentDetailPage } from '../trip-incidents/incident-pages';
-import { EnvironmentalQueuePage, EnvironmentalCasePage } from '../environmental-assessments/environment-pages';
-import { IncidentSheetPage } from '../trip-incidents/incident-sheet';
-import { SafetyAreasPage } from '../trip-incidents/safety-areas';
 import { tourSteps } from './workspace-tour';
 import { WorkspaceSession } from './workspace-session';
 import { monitoringPages, navigationFor, pages } from './workspace-navigation';
-import { InboundDetailPage, InboundListPage } from '../receiving/inbound.component';
-import { WarehouseAssignmentsPage } from '../receiving/warehouse-assignments.component';
-import { DeliveryListPage, DeliveryDetailPage } from '../final-delivery/delivery.component';
-import { InventoryListPage, InventoryMaterialPage } from '../inventory/inventory.component';
-import { TeamListPage, NewTeamMemberPage } from '../team/team.component';
-import { FleetLinksPage } from '../transport/fleet-links.component';
-import { TransportListPage, TripDetailPage } from '../transport/trips.component';
-import { AccountsPage } from './admin/accounts.component';
-import { NewAccountPage } from './admin/new-account.component';
-import { NewOrganizationPage } from './admin/new-organization.component';
-import { OrganizationsPage } from './admin/organizations.component';
-import { LicensesPage } from './admin/licenses.component';
-import { JurisdictionsPage } from './admin/jurisdictions.component';
-import { ProfilePage } from './profile.component';
-import { FeatureAccessComponent } from './feature-access.component';
-import { ShipmentListPage } from '../shipment-registration/shipment-list.component';
-import { NewShipmentPage } from '../shipment-registration/new-shipment-page.component';
-import { ShipmentRegistrationComponent } from '../shipment-registration/shipment-registration.component';
-import { CustomsReviewComponent } from '../customs-review/customs-review.component';
-import { TransportPermitsPage } from '../customs-review/transport-permits.component';
-import { CustomsCasePage } from '../customs-review/customs-case.component';
 
 const authorize: CanActivateFn = async (route, state) => {
   const session = inject(WorkspaceSession);
@@ -65,10 +40,10 @@ const authorize: CanActivateFn = async (route, state) => {
 
 function page(
   config: { path: string; permission: string },
-  component: Route['component'],
+  loadComponent: NonNullable<Route['loadComponent']>,
   path: string = config.path,
 ): Route {
-  return { path, component, canActivate: [authorize], data: { permission: config.permission } };
+  return { path, loadComponent, canActivate: [authorize], data: { permission: config.permission } };
 }
 
 const routes: Routes = [
@@ -99,21 +74,21 @@ const routes: Routes = [
           return inject(Router).createUrlTree(['/workspace/' + first.path], { queryParams: { tour: 1 } });
         }],
       },
-      page(pages.accounts, AccountsPage),
-      page(pages.accounts, NewAccountPage, 'accounts/new'),
-      page(pages.organizations, OrganizationsPage),
-      page(pages.organizations, NewOrganizationPage, 'organizations/new'),
-      page(pages.licenses, LicensesPage),
-      page(pages.jurisdictions, JurisdictionsPage),
-      page(pages.trafficAreas, JurisdictionsPage),
+      page(pages.accounts, () => import('./admin/accounts.component').then(m => m.AccountsPage)),
+      page(pages.accounts, () => import('./admin/new-account.component').then(m => m.NewAccountPage), 'accounts/new'),
+      page(pages.organizations, () => import('./admin/organizations.component').then(m => m.OrganizationsPage)),
+      page(pages.organizations, () => import('./admin/new-organization.component').then(m => m.NewOrganizationPage), 'organizations/new'),
+      page(pages.licenses, () => import('./admin/licenses.component').then(m => m.LicensesPage)),
+      page(pages.jurisdictions, () => import('./admin/jurisdictions.component').then(m => m.JurisdictionsPage)),
+      page(pages.trafficAreas, () => import('./admin/jurisdictions.component').then(m => m.JurisdictionsPage)),
       {
         path: pages.traffic.path, canActivate: [authorize], data: { permission: pages.traffic.permission },
         loadComponent: () => import('../traffic/traffic-page').then(m => m.TrafficPage),
       },
-      page(pages.newShipment, NewShipmentPage),
-      page(pages.shipments, ShipmentListPage),
+      page(pages.newShipment, () => import('../shipment-registration/new-shipment-page.component').then(m => m.NewShipmentPage)),
+      page(pages.shipments, () => import('../shipment-registration/shipment-list.component').then(m => m.ShipmentListPage)),
       {
-        ...page(pages.shipments, ShipmentRegistrationComponent, 'shipments/:id'),
+        ...page(pages.shipments, () => import('../shipment-registration/shipment-registration.component').then(m => m.ShipmentRegistrationComponent), 'shipments/:id'),
         canDeactivate: [
           (editor: ShipmentRegistrationComponent) =>
             !editor.session.user() ||
@@ -123,34 +98,34 @@ const routes: Routes = [
             ),
         ],
       },
-      page(pages.customs, CustomsReviewComponent),
-      page(pages.customs, CustomsCasePage, 'customs/:id'),
-      page(pages.permits, TransportPermitsPage),
-      page(pages.fleetLinks, FleetLinksPage),
-      page(pages.fleet, TransportListPage),
-      page(pages.fleet, TripDetailPage, 'fleet/:id'),
-      page(pages.trips, TransportListPage),
-      page(pages.trips, TripDetailPage, 'trips/:id'),
-      page(pages.warehouseAssignments, WarehouseAssignmentsPage),
-      page(pages.inbound, InboundListPage),
-      page(pages.inbound, InboundDetailPage, 'inbound/:id'),
-      page({ path: 'shipments/:id/delivery', permission: 'delivery.request' }, DeliveryDetailPage),
-      page(pages.releases, DeliveryListPage),
-      page(pages.releases, DeliveryDetailPage, 'releases/:id'),
-      page(pages.deliveries, DeliveryListPage),
-      page(pages.deliveries, DeliveryDetailPage, 'deliveries/:id'),
-      page(pages.inventory, InventoryListPage),
-      page(pages.inventory, InventoryMaterialPage, 'inventory/:id'),
-      page({path: 'trips/:id/report', permission: 'incident.report'}, DriverReportPage),
-      page(pages.safetyAreas, SafetyAreasPage),
-      { ...page(pages.environmentAreas, SafetyAreasPage), data: { permission: pages.environmentAreas.permission, areaKind: 'environment' } },
-      page(pages.assessments, EnvironmentalQueuePage),
-      page(pages.assessments, EnvironmentalCasePage, 'assessments/:id'),
-      page(pages.incidents, SafetyQueuePage),
-      page(pages.incidents, IncidentSheetPage, 'incidents/:id/sheets/:sheet'),
-      page(pages.incidents, IncidentDetailPage, 'incidents/:id'),
+      page(pages.customs, () => import('../customs-review/customs-review.component').then(m => m.CustomsReviewComponent)),
+      page(pages.customs, () => import('../customs-review/customs-case.component').then(m => m.CustomsCasePage), 'customs/:id'),
+      page(pages.permits, () => import('../customs-review/transport-permits.component').then(m => m.TransportPermitsPage)),
+      page(pages.fleetLinks, () => import('../transport/fleet-links.component').then(m => m.FleetLinksPage)),
+      page(pages.fleet, () => import('../transport/trip-list').then(m => m.TransportListPage)),
+      page(pages.fleet, () => import('../transport/trips.component').then(m => m.TripDetailPage), 'fleet/:id'),
+      page(pages.trips, () => import('../transport/trip-list').then(m => m.TransportListPage)),
+      page(pages.trips, () => import('../transport/trips.component').then(m => m.TripDetailPage), 'trips/:id'),
+      page(pages.warehouseAssignments, () => import('../receiving/warehouse-assignments.component').then(m => m.WarehouseAssignmentsPage)),
+      page(pages.inbound, () => import('../receiving/inbound.component').then(m => m.InboundListPage)),
+      page(pages.inbound, () => import('../receiving/inbound.component').then(m => m.InboundDetailPage), 'inbound/:id'),
+      page({ path: 'shipments/:id/delivery', permission: 'delivery.request' }, () => import('../final-delivery/delivery.component').then(m => m.DeliveryDetailPage)),
+      page(pages.releases, () => import('../final-delivery/delivery.component').then(m => m.DeliveryListPage)),
+      page(pages.releases, () => import('../final-delivery/delivery.component').then(m => m.DeliveryDetailPage), 'releases/:id'),
+      page(pages.deliveries, () => import('../final-delivery/delivery.component').then(m => m.DeliveryListPage)),
+      page(pages.deliveries, () => import('../final-delivery/delivery.component').then(m => m.DeliveryDetailPage), 'deliveries/:id'),
+      page(pages.inventory, () => import('../inventory/inventory.component').then(m => m.InventoryListPage)),
+      page(pages.inventory, () => import('../inventory/inventory.component').then(m => m.InventoryMaterialPage), 'inventory/:id'),
+      page({path: 'trips/:id/report', permission: 'incident.report'}, () => import('../trip-incidents/incident-pages').then(m => m.DriverReportPage)),
+      page(pages.safetyAreas, () => import('../trip-incidents/safety-areas').then(m => m.SafetyAreasPage)),
+      { ...page(pages.environmentAreas, () => import('../trip-incidents/safety-areas').then(m => m.SafetyAreasPage)), data: { permission: pages.environmentAreas.permission, areaKind: 'environment' } },
+      page(pages.assessments, () => import('../environmental-assessments/environment-pages').then(m => m.EnvironmentalQueuePage)),
+      page(pages.assessments, () => import('../environmental-assessments/environment-pages').then(m => m.EnvironmentalCasePage), 'assessments/:id'),
+      page(pages.incidents, () => import('../trip-incidents/incident-pages').then(m => m.SafetyQueuePage)),
+      page(pages.incidents, () => import('../trip-incidents/incident-sheet').then(m => m.IncidentSheetPage), 'incidents/:id/sheets/:sheet'),
+      page(pages.incidents, () => import('../trip-incidents/incident-pages').then(m => m.IncidentDetailPage), 'incidents/:id'),
       ...Object.entries(reportPages).map(([reportKind, config]) => ({
-        ...page(config, WorkspaceReportPage), data: { permission: config.permission, reportKind },
+        ...page(config, () => import('../workspace-reports/workspace-report').then(m => m.WorkspaceReportPage)), data: { permission: config.permission, reportKind },
       })),
       ...Object.entries(monitoringPages).map(([view, config]) => ({
         path: config.path, canActivate: [authorize], data: { permission: config.permission, view },
@@ -160,10 +135,10 @@ const routes: Routes = [
         path: pages.advisor.path, canActivate: [authorize], data: { permission: pages.advisor.permission },
         loadComponent: () => import('../safety-agent/advisor-page').then(m => m.AdvisorPage),
       },
-      page(pages.team, TeamListPage),
-      page(pages.team, NewTeamMemberPage, 'team/new'),
-      page(pages.profile, ProfilePage),
-      page(pages.access, FeatureAccessComponent),
+      page(pages.team, () => import('../team/team.component').then(m => m.TeamListPage)),
+      page(pages.team, () => import('../team/team.component').then(m => m.NewTeamMemberPage), 'team/new'),
+      page(pages.profile, () => import('./profile.component').then(m => m.ProfilePage)),
+      page(pages.access, () => import('./feature-access.component').then(m => m.FeatureAccessComponent)),
       { path: '**', redirectTo: '' },
     ],
   },

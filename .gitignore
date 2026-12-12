@@ -7,3 +7,5 @@ frontend/.angular/
 compose.override.yaml
 frontend/.generated/
 frontend/test-results/
+
+frontend/output/playwright/

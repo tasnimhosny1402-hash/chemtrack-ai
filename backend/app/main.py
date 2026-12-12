@@ -3,14 +3,14 @@ from functools import partial
 
 from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
-from fastapi.responses import FileResponse, JSONResponse
-from fastapi.staticfiles import StaticFiles
+from fastapi.responses import JSONResponse
 
 from .api import admin, advisor, auth, customs, delivery, environment, incidents, permits, receiving, reports, shipments, team, telemetry, traffic, transport, verification
 from .api.health import health_router
 from .core.config import Settings
 from .db.migrate import migrate
 from .db.postgres import database_is_ready
+from .frontend import mount_frontend
 
 
 def create_app(settings: Settings | None = None) -> FastAPI:
@@ -59,21 +59,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         app.include_router(router, prefix="/api")
 
     if settings.frontend_directory.is_dir():
-
-        @app.get("/verify/{page:path}", include_in_schema=False)
-        @app.get("/verify", include_in_schema=False)
-        def public_verification_page():
-            return FileResponse(settings.frontend_directory / "index.html", headers={
-                "Referrer-Policy": "no-referrer", "X-Robots-Tag": "noindex, nofollow", "Cache-Control": "no-store",
-            })
-
-        @app.get("/mobile-map", include_in_schema=False)
-        @app.get("/workspace/{page:path}", include_in_schema=False)
-        @app.get("/workspace", include_in_schema=False)
-        def workspace():
-            return FileResponse(settings.frontend_directory / "index.html")
-
-        app.mount("/", StaticFiles(directory=settings.frontend_directory, html=True), name="frontend")
+        mount_frontend(app, settings.frontend_directory)
     return app
 
 

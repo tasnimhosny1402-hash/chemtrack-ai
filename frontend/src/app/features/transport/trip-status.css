@@ -1,0 +1,17 @@
+.trip-status {
+  display: inline-flex;
+  align-items: center;
+  gap: .45rem;
+  border-radius: 2rem;
+  padding: .2rem .75rem;
+  background: var(--muted-soft);
+  color: var(--ink-2);
+  font-size: .8125rem;
+  font-weight: 650;
+  white-space: nowrap;
+}
+.trip-status::before { content: ''; width: .45rem; height: .45rem; background: currentColor; border-radius: 50%; }
+.trip-status[data-state='ready'] { background: var(--amber-soft); color: var(--amber-ink); }
+.trip-status[data-state='assigned'] { background: var(--blue-soft); color: var(--blue-ink); }
+.trip-status[data-state='started'] { background: var(--teal-soft); color: var(--teal-ink); }
+.trip-status[data-state='completed'] { color: var(--ink-2); background: var(--surface-3); }

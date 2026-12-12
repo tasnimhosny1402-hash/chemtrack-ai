@@ -16,9 +16,16 @@ def database(request: Request):
 Database = Annotated[Connection, Depends(database, scope="function")]
 
 
-def current_user(request: Request, db: Database) -> Identity:
+def session_token(request: Request) -> str:
     token = request.cookies.get("chemtrack_session")
-    user = get_identity(db, token) if token else None
+    if not token:
+        raise HTTPException(401, "Sign in required")
+    return token
+
+
+# Reject guests before opening a database connection for the session check.
+def current_user(token: Annotated[str, Depends(session_token)], db: Database) -> Identity:
+    user = get_identity(db, token)
     if user is None:
         raise HTTPException(401, "Sign in required")
     return user

@@ -1,0 +1,7 @@
+.trip-table a { display: inline-block; padding-block: .3rem; }
+.mobile-facts { display: none; }
+@media (max-width: 32rem) {
+  .trip-table .full-column { display: none; }
+  .mobile-facts { display: grid; gap: .1rem; font-weight: 400; font-size: .8125rem; color: var(--ink-2); overflow-wrap: anywhere; }
+  .trip-table :is(td, th) { padding-inline: .6rem; }
+}

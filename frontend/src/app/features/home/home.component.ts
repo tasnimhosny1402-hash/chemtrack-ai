@@ -48,7 +48,11 @@ export class HomeComponent extends LocalizedPage implements OnInit {
     if (event.key === sessionChangeKey) void this.refreshSession();
   }
 
-  @HostListener('window:pageshow')
+  @HostListener('window:pageshow', ['$event'])
+  restored(event: PageTransitionEvent) {
+    if (event.persisted) void this.refreshSession();
+  }
+
   @HostListener('document:visibilitychange')
   async refreshSession() {
     if (this.signingOut()) return;
