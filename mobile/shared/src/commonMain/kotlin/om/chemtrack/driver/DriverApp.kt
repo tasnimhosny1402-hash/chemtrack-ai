@@ -21,7 +21,7 @@ internal enum class Page { Trips, Profile, Detail, Checkpoint, Incident }
 fun DriverApp(origin: String, localPilot: Boolean) {
     val state = remember(origin) { DriverState(origin) }
     DisposableEffect(state) { onDispose { state.close() } }
-    var ar by rememberSaveable { mutableStateOf(true) }
+    var ar by rememberSaveable { mutableStateOf(false) }
     val systemDark = isSystemInDarkTheme()
     var dark by rememberSaveable { mutableStateOf(systemDark) }
     var page by remember(state.authenticated) { mutableStateOf(Page.Trips) }
