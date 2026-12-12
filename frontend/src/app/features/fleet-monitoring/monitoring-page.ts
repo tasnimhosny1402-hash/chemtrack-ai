@@ -1,3 +1,4 @@
+import { TemperatureTrace } from './temperature-trace';
 import { Component, computed, inject, signal } from '@angular/core';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { toSignal } from '@angular/core/rxjs-interop';
@@ -6,7 +7,8 @@ import { monitoringPages } from '../workspace/workspace-navigation';
 import { FleetSimulation, levels, recipients, type Copy, type Level, type Truck } from './fleet-simulation';
 
 @Component({
-  imports: [RouterLink],
+  host: {'[class.paused]': 'simulation.paused()'},
+  imports: [RouterLink, TemperatureTrace],
   providers: [FleetSimulation],
   templateUrl: './monitoring-page.html',
   styleUrl: './monitoring-page.css',
@@ -32,8 +34,8 @@ export class MonitoringPage extends WorkspacePage {
   readonly onTime = computed(() => this.fleet().filter(truck => truck.onTime).length);
   readonly filtered = computed(() => this.fleet().filter(truck => !this.filter() || truck.level === this.filter()));
   readonly ranked = computed(() => [...this.fleet()].sort((a, b) => b.risk - a.risk));
-  readonly alerts = computed(() => this.fleet().filter(truck => truck.alertTime)
-    .sort((a, b) => b.alertTime!.localeCompare(a.alertTime!)));
+  readonly alerts = computed(() => this.fleet().filter(truck => truck.alertAgeSeconds !== undefined)
+    .sort((a, b) => a.alertAgeSeconds! - b.alertAgeSeconds!));
   readonly predictions = computed(() => this.ranked().filter(truck => truck.forecast.length));
   readonly selected = computed(() => this.fleet().find(t => t.id === this.params()?.get('truck')));
   readonly visible = computed(() => {
