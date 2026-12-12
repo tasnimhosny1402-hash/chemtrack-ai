@@ -102,7 +102,9 @@ def verify_transport(admin, public, clients, shipment, draft, password, sql):
     assert driver.call("GET", "transport/trips")[0]["id"] == shipment["id"]
     assert peer.call("GET", "transport/trips") == []
     peer.call("GET", trip_path, 404)
-    peer.call("POST", trip_path + "/events", 404, {"version": 1, "kind": "started"})
+    checks = {"rested": True, "vehicle_checked": True, "load_secured": True, "documents_match": True}
+    start = {"version": 1, "kind": "started", "checklist": checks}
+    peer.call("POST", trip_path + "/events", 404, start)
     example = {"request_id": str(uuid4()), "description": "Example incident"}
     driver.call("POST", trip_path + "/incidents", 409, example)
     events = trip_path + "/events"
@@ -110,17 +112,33 @@ def verify_transport(admin, public, clients, shipment, draft, password, sql):
     driver.call("POST", trip_path + "/phone-location", 409, phone_fix)
     driver.call("POST", events, 409, {"version": 1, "kind": "completed"})
     assert fleet.call("GET", summary) is None
+    fleet.call("POST", events, 403, start)
+    driver.call("POST", events, 422, {"version": 1, "kind": "started"})
+    for bad in (None, {}, {**checks, "extra": True}, {**checks, "rested": 1}, {**checks, "rested": "true"},
+                *({**checks, key: False} for key in checks)):
+        driver.call("POST", events, 422, {**start, "checklist": bad})
+    assert driver.call("GET", trip_path)["version"] == 1
     for change in ({"eligibility_expiry":"2020-01-01"}, {"license_expiry":"2020-01-01"}, {"material_ids":[]}):
         attest(**change)
-        driver.call("POST", events, 409, {"version": 1, "kind": "started"})
+        driver.call("POST", events, 409, start)
         assert driver.call("GET", trip_path)["version"] == 1
     attest()
     expiry = sql("SELECT expires_on FROM vehicles WHERE id=(SELECT vehicle_id FROM shipments WHERE id='" + shipment["id"] + "')")
     vehicle = " WHERE id=(SELECT vehicle_id FROM shipments WHERE id='" + shipment["id"] + "')"
     sql("UPDATE vehicles SET expires_on=CURRENT_DATE-1" + vehicle)
-    driver.call("POST", events, 409, {"version": 1, "kind": "started"})
+    driver.call("POST", events, 409, start)
     sql(f"UPDATE vehicles SET expires_on='{expiry}'" + vehicle)
-    driver.call("POST", events, 204, {"version": 1, "kind": "started"})
+    assert len(fleet.call("GET", fleet_path)["events"]) == 1
+    driver.call("POST", events, 204, start)
+    driver.call("POST", events, 204, start)  # Response lost, retry from the same client version.
+    driver.call("POST", events, 422, {**start, "version": 2, "kind": "completed"})
+    driver.call("POST", events, 422, {**start, "version": 2, "kind": "checkpoint", "checkpoint": "Sohar"})
+    history = driver.call("GET", trip_path)["events"]
+    assert [e["checklist"] for e in history] == [None, checks]
+    assert history == fleet.call("GET", fleet_path)["events"]
+    assert sql(f"""SELECT count(*) FROM access_events WHERE action='trip.started'
+                   AND actor_id='{driver_id}' AND target_id='{shipment["id"]}'
+                   AND details->'checklist'->>'rested'='true'""") == "1"
     detail = fleet.call("GET", fleet_path)
     assert fleet.call("GET", summary) == {
         "id": shipment["id"], "registration_number": shipment["registration_number"],

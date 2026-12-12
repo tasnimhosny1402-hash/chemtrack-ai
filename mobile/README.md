@@ -2,6 +2,12 @@
 
 Open `mobile/` in Android Studio or `iosApp/Driver.xcodeproj` in Xcode. Shared Kotlin code owns the driver screens, session, API models and trip actions. Platform entry points provide the HTTP engine, map web view and native launcher. The app uses Arabic or English, Noto Sans Arabic, the ChemTrack mark and the workspace light and dark palettes.
 
+## Pre-trip check
+
+The assigned driver confirms rest, vehicle inspection, load security and document matching. All four boxes start unchecked. Starting requires connectivity and sends a single event with the checklist. The server revalidates transport credentials before accepting it. The driver and carrier can expand the saved checklist under the start time. Previously started trips have no inferred answers.
+
+Update the Android client before using the new start action. Older clients cannot send the required checklist. The local debug build uses the USB gateway and the release build connects to the public service.
+
 ## Local Android pilot
 
 Use JDK 21, Android SDK 37.1 and the Gradle wrapper. From the repository root, with the local Compose database already configured:

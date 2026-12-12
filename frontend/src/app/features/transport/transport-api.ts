@@ -42,6 +42,12 @@ export const checks = {
   permit: ['Transport permit','تصريح النقل'],
   capacity: ['Vehicle capacity','سعة المركبة'],
 } as const;
+export interface DepartureChecklist {
+  rested: boolean;
+  vehicle_checked: boolean;
+  load_secured: boolean;
+  documents_match: boolean;
+}
 export interface Detail extends Trip {
   material_ar?: string;
   material_en?: string;
@@ -49,7 +55,7 @@ export interface Detail extends Trip {
   maps_browser_key: string;
   incidents?: import('../trip-incidents/incident-api').DriverReport[];
   received_at?: string | null;
-  events: { kind: ProgressKind | 'assigned'; checkpoint: string | null; latitude: number | null; longitude: number | null; recorded_at: string }[];
+  events: { checklist?: DepartureChecklist | null; kind: ProgressKind | 'assigned'; checkpoint: string | null; latitude: number | null; longitude: number | null; recorded_at: string }[];
 }
 export type TransportView = 'fleet' | 'trips';
 export interface ActiveFleetTrip extends Pick<Trip, 'id' | 'registration_number' | 'origin' | 'warehouse_ar' | 'warehouse_en'> {
@@ -77,6 +83,7 @@ export const transportApi = {
   detail: (view: TransportView, id: string) => request<Detail>('transport/' + view + '/' + encodeURIComponent(id)),
   gps: (view: TransportView, id: string) => request<GPSState>('transport/' + view + '/' + encodeURIComponent(id) + '/gps'),
   assign: (id: string) => request<void>('transport/fleet/' + encodeURIComponent(id) + '/assign', 'POST'),
-  advance: (id: string, version: number, kind: ProgressKind, checkpoint?: string, location?: CheckpointLocation) =>
-    request<void>('transport/trips/' + encodeURIComponent(id) + '/events', 'POST', { version, kind, checkpoint, location }),
+  advance: (id: string, version: number, kind: ProgressKind, checkpoint?: string, location?: CheckpointLocation,
+            checklist?: DepartureChecklist) =>
+    request<void>('transport/trips/' + encodeURIComponent(id) + '/events', 'POST', { version, kind, checkpoint, location, checklist }),
 };

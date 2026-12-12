@@ -27,6 +27,8 @@ internal data class Trip(
     val driver_en: String,
     val destination_ar: String,
     val destination_en: String,
+    val material_ar: String? = null,
+    val material_en: String? = null,
     val checks: Map<String, String> = emptyMap(),
     val maps_browser_key: String = "",
     val events: List<TripEvent> = emptyList(),
@@ -34,11 +36,12 @@ internal data class Trip(
 )
 
 @Serializable internal data class TripEvent(val kind: String, val recorded_at: String, val checkpoint: String?,
-    val latitude: Double?, val longitude: Double?)
+    val latitude: Double?, val longitude: Double?, val checklist: DepartureChecklist? = null)
 @Serializable internal data class Incident(val description: String, val status: String, val reported_at: String)
 @Serializable internal data class Profile(val id: String, val username: String, val organization: String, val roles: List<String>, val permissions: List<String>)
 @Serializable internal data class Location(val latitude: Double, val longitude: Double)
-@Serializable internal data class Progress(val version: Int, val kind: String, val checkpoint: String? = null, val location: Location? = null)
+@Serializable internal data class Progress(val version: Int, val kind: String, val checkpoint: String? = null, val location: Location? = null,
+    val checklist: DepartureChecklist? = null)
 
 internal class ApiFailure(val status: Int) : Exception()
 
@@ -77,8 +80,8 @@ internal class DriverApi(private val origin: String) {
         })
     }
 
-    suspend fun progress(trip: Trip, kind: String, checkpoint: String?, location: Location?) =
-        post("transport/trips/${trip.id}/events", json.encodeToString(Progress(trip.version, kind, checkpoint, location)))
+    suspend fun progress(trip: Trip, kind: String, checkpoint: String?, location: Location?, checklist: DepartureChecklist?) =
+        post("transport/trips/${trip.id}/events", json.encodeToString(Progress(trip.version, kind, checkpoint, location, checklist)))
 
     suspend fun report(id: String, requestId: String, description: String) =
         post("transport/trips/$id/incidents", json.encodeToString(mapOf("request_id" to requestId, "description" to description)))

@@ -38,8 +38,8 @@
         @if (view === 'fleet' && !r.status) {
           <button class="btn btn-primary" [disabled]="busy() || issues().length > 0" (click)="act('assign')">{{ t('Assign trip to registered driver', 'إسناد الرحلة للسائق المسجّل') }}</button>
         }
-        @if (view === 'trips' && r.status === 'assigned') {
-          <button class="btn btn-primary" [disabled]="busy() || issues().length > 0" (click)="act('started')">{{ t('Start trip', 'بدء الرحلة') }}</button>
+        @if (view === 'trips' && r.status === 'assigned' && !issues().length) {
+          <ct-departure-checklist [ar]="ar()" [busy]="busy()" (start)="act('started', $event)" />
         }
         @if (view === 'trips' && r.status === 'started') {
           @if (picking()) {
@@ -78,6 +78,7 @@
           <ol class="event-list">
             @for (e of latestEvents(); track e) {
               <li><strong>{{ events[e.kind][ar() ? 1 : 0] }}</strong>
+                @if (e.checklist) { <ct-departure-checklist [ar]="ar()" [record]="e.checklist" /> }
                 @if (e.checkpoint) { <span dir="auto">{{ e.checkpoint }}</span> }
                 @if (e.latitude !== null && e.longitude !== null) { <bdi dir="ltr">{{ e.latitude }}, {{ e.longitude }}</bdi> }
                 <time [attr.datetime]="e.recorded_at">{{ time(e.recorded_at) }}</time>

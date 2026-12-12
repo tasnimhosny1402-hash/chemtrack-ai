@@ -212,7 +212,7 @@ def verify():
             client.base = base
         wait_ready(owner)
         assert owner.call("GET", path) == draft
-        assert sql("SELECT version_num FROM alembic_version") == "0021_driver_credentials"
+        assert sql("SELECT version_num FROM alembic_version") == "0022_departure_checklist"
         assert owner.call("GET", "shipments/" + registered["id"]) == registered
         assert public.call("GET", public_path + token) == verified
         verify_traffic(admin, public, clients, registered, draft_token, sql)

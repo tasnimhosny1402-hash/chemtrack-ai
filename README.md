@@ -86,6 +86,25 @@ In Safety → Incident reports, open an incident and choose AI summary. Review t
 
 Run `python3 backend/tests/verify_access.py --browser` for isolated tests without a provider key. Add `--live-brief` to make one billable request with a synthetic statement.
 
+## Pre-trip confirmation
+
+Only an assigned driver may start a trip. After confirming all four items, the web and mobile clients submit one request to `POST /api/transport/trips/{shipment_id}/events` with the current trip version. For example, a newly assigned trip uses the following body.
+
+```json
+{
+  "version": 1,
+  "kind": "started",
+  "checklist": {
+    "rested": true,
+    "vehicle_checked": true,
+    "load_secured": true,
+    "documents_match": true
+  }
+}
+```
+
+Missing, false, extra and non-boolean answers are rejected. The server rechecks eligibility under the trip lock and records the checklist, driver and time atomically. Retry the same request with the original version after a lost response. Checkpoint and completion events omit the checklist. Old trips retain their original history. Roll out updated clients with the API.
+
 ## Hermes demo deployment
 
 Hermes runs the public demo at `https://chemtrack.optimistgm.xyz` as a Docker Compose project named `chemtrack`. Traefik connects to the API over its existing `traefik-public` network. PostgreSQL uses the project's private network and persistent database volume. Both services run without published host ports.

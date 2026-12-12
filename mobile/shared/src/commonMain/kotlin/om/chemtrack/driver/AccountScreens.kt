@@ -1,6 +1,7 @@
 package om.chemtrack.driver
 
 import androidx.compose.foundation.layout.*
+import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -30,6 +31,7 @@ import om.chemtrack.driver.resources.*
 
 @Composable internal fun ProfileScreen(state: DriverState, t: Words) {
     val scope = rememberCoroutineScope()
+    val focus = LocalFocusManager.current
     var editingPassword by remember { mutableStateOf(false) }
     Text(t("الملف الشخصي", "Profile"), style = MaterialTheme.typography.headlineSmall)
     state.profile?.let { profile ->
@@ -59,7 +61,7 @@ import om.chemtrack.driver.resources.*
             SecretField(t("كلمة المرور الحالية", "Current password"), current, { current = it }, t, ime = ImeAction.Next)
             SecretField(t("كلمة المرور الجديدة", "New password"), next, { next = it }, t, ime = ImeAction.Done)
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-                Button({ scope.launch { state.password(current, next) } },
+                Button({ focus.clearFocus(); scope.launch { state.password(current, next) } },
                     enabled = !state.busy && current.isNotEmpty() && next.length in 8..128) {
                     Text(t("حفظ كلمة المرور", "Save password"))
                 }

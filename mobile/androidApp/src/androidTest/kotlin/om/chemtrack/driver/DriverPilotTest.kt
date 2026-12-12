@@ -36,7 +36,19 @@ class DriverPilotTest {
         signIn(data.getString("user"), data.getString("password"))
         click(data.getString("trip"))
         if (disposable) {
+            awaitText("فحص قبل الانطلاق")
+            val start = screen.onNodeWithText("بدء الرحلة")
+            start.assertIsNotEnabled()
+            val checks = screen.onAllNodes(isToggleable())
+            checks.assertCountEquals(4)
+            for (i in 0 until 4) {
+                start.assertIsNotEnabled()
+                checks[i].performScrollTo().performClick().assertIsOn()
+            }
+            start.assertIsEnabled().performScrollTo()
+            capture("departure")
             click("بدء الرحلة")
+            awaitText("فحص قبل الانطلاق · 4/4 ▾")
             click("تسجيل نقطة مرور")
             field(0, "Mobile QA")
             click("حفظ نقطة المرور")

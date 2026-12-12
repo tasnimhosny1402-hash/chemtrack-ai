@@ -2,7 +2,7 @@ from typing import Annotated, Literal
 from uuid import UUID
 
 from fastapi import APIRouter, Depends, HTTPException, Request
-from pydantic import Field, StringConstraints
+from pydantic import Field, StrictBool, StringConstraints, model_validator
 
 from ..access.identity import Identity, Input
 from ..access.policy import Permission
@@ -27,7 +27,21 @@ class CheckpointLocation(Input):
     longitude: Annotated[float, Field(ge=-180, le=180, allow_inf_nan=False)]
 
 
+class DepartureChecklist(Input):
+    rested: StrictBool
+    vehicle_checked: StrictBool
+    load_secured: StrictBool
+    documents_match: StrictBool
+
+    @model_validator(mode="after")
+    def confirmed(self):
+        if not all(self.model_dump().values()):
+            raise ValueError("Confirm all departure checks")
+        return self
+
+
 class Progress(Revision):
+    checklist: DepartureChecklist | None = None
     location: CheckpointLocation | None = None
     kind: Literal["started", "checkpoint", "completed"]
     checkpoint: (
@@ -79,6 +93,8 @@ def driver_trip(shipment_id: UUID, user: Driver, db: Database, request: Request)
 
 @router.post("/transport/trips/{shipment_id}/events", status_code=204)
 def record_progress(shipment_id: UUID, data: Progress, user: Driver, db: Database):
+    if (data.kind == "started") != (data.checklist is not None):
+        raise HTTPException(422, "A complete checklist is required only when starting a trip")
     if (data.kind == "checkpoint") != (data.checkpoint is not None):
         raise HTTPException(422, "Specify a checkpoint name only when recording a checkpoint")
     if data.location is not None and data.kind != "checkpoint":

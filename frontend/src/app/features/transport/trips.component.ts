@@ -1,3 +1,4 @@
+import { DepartureChecklistComponent } from './departure-checklist';
 import { CheckpointPicker, type PickedPoint } from './checkpoint-picker';
 import { TripMap } from './trip-map';
 import { RefreshButton } from '../../shared/refresh-button';
@@ -7,10 +8,10 @@ import { IconComponent } from '../../shared/presentation';
 import { omanTime } from '../../shared/oman-time';
 import { WarehouseReceiptComponent } from '../receiving/receipt.component';
 import { incidentStates } from '../trip-incidents/incident-api';
-import { checks, transportApi, type Detail, type ProgressKind } from './transport-api';
+import { checks, transportApi, type Detail, type DepartureChecklist, type ProgressKind } from './transport-api';
 import { TransportPage } from './transport-page';
 
-@Component({ templateUrl: './trip-detail.html', imports: [RefreshButton, RouterLink, IconComponent, WarehouseReceiptComponent, TripMap, CheckpointPicker], styleUrls: ['./trip-status.css', './transport.css'] })
+@Component({ templateUrl: './trip-detail.html', imports: [DepartureChecklistComponent, RefreshButton, RouterLink, IconComponent, WarehouseReceiptComponent, TripMap, CheckpointPicker], styleUrls: ['./trip-status.css', './transport.css'] })
 export class TripDetailPage extends TransportPage implements OnInit {
   readonly row = signal<Detail | null>(null);
   readonly incidentStates = incidentStates;
@@ -51,7 +52,7 @@ export class TripDetailPage extends TransportPage implements OnInit {
     catch (error) { this.row.set(null); this.session.failure(error); }
     finally { this.busy.set(false); }
   }
-  async act(kind: 'assign' | ProgressKind) {
+  async act(kind: 'assign' | ProgressKind, checklist?: DepartureChecklist) {
     const row = this.row();
     if (!row || this.busy()) return;
     this.busy.set(true);
@@ -61,7 +62,7 @@ export class TripDetailPage extends TransportPage implements OnInit {
       else if (row.version !== null) {
         const pin = this.location();
         const location = kind === 'checkpoint' && pin ? {latitude: pin.latitude, longitude: pin.longitude} : undefined;
-        await transportApi.advance(row.id, row.version, kind, kind === 'checkpoint' ? this.point().trim() : undefined, location);
+        await transportApi.advance(row.id, row.version, kind, kind === 'checkpoint' ? this.point().trim() : undefined, location, checklist);
       }
       this.point.set('');
       this.location.set(undefined);
